@@ -1826,8 +1826,15 @@ impl Studio {
     }
 
     fn close_gallery(&mut self) {
+        if let Gallery::Unseen = self.feeds.shared {
+            return;
+        }
+        self.feeds.asked += 1;
         if let Gallery::Here(list) = std::mem::take(&mut self.feeds.shared) {
-            list.iter().for_each(|i| drop(self.thumbs.remove(&i.look.id)));
+            for i in list {
+                self.thumbs.remove(&i.look.id);
+                self.thumb_todo.retain(|t| t.id != i.look.id);
+            }
         }
     }
 

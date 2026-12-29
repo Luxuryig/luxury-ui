@@ -101,6 +101,7 @@ pub struct Launcher {
     words: Vec<Word>,
     note: bool,
     dates: bool,
+    drives: Option<Vec<(String, f32, f32)>>,
     luck: (String, Option<(String, String)>, Option<String>),
     hours24: bool,
     opened: Instant,
@@ -202,7 +203,7 @@ impl Launcher {
     pub fn ask_day(&mut self, day: i32, feeds: &Feeds) {
         let name = clock::civil(day);
         let words = format!("{} {} {}", name.2, crate::dates::MONTHS[name.1 as usize - 1], name.0);
-        self.try_out(&if self.dates { format!("date {words} ") } else { format!("days {} {words}", if day < clock::today() { "since" } else { "until" }) }, feeds);
+        self.try_out(&if self.dates && day >= clock::today() { format!("date {words} ") } else { format!("days {} {words}", if day < clock::today() { "since" } else { "until" }) }, feeds);
     }
 
     pub fn picture(p: &Profile, monitor: Monitor, feeds: &Feeds, setups: Vec<(String, String)>, query: &str, behind: impl Fn((i32, i32)) -> Option<Rc<Behind>>, soft: Option<Image>) -> Option<(Image, (i32, i32))> {
@@ -254,6 +255,7 @@ impl Launcher {
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             dates: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "dates"),
             luck: Default::default(),
+            drives: None,
             words: Vec::new(),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
@@ -385,7 +387,7 @@ impl Launcher {
             for (city, w) in all {
                 let show = |c: f32| format!("{:.0}\u{B0}", if self.fahrenheit { c * 1.8 + 32.0 } else { c });
                 let feels = w.air.map_or(String::new(), |a| format!("Feels like {}", show(a.feels)));
-                let feels = w.soon().map_or(feels, |(what, hour)| format!("{what} from around {}", crate::board::time_of(hour * 60, self.hours24)));
+                let feels = w.soon(clock::unix() as i64).map_or(feels, |(what, hour)| format!("{what} from around {}", crate::board::time_of(hour * 60, self.hours24)));
                 self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place), note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
             }
         }
@@ -396,7 +398,8 @@ impl Launcher {
                 }
             }
             "disk" | "disks" | "drive" | "drives" | "storage" | "free space" => {
-                self.rows.extend(sensors::drives().into_iter().map(|(d, free, total)| Row {
+                let drives = self.drives.get_or_insert_with(sensors::drives);
+                self.rows.extend(drives.clone().into_iter().map(|(d, free, total)| Row {
                     face: Face::Glyph("\u{EDA2}"),
                     title: format!("{} has {free:.0} GB free", d.trim_end_matches('\\')),
                     note: format!("of {total:.0} GB"),
@@ -455,8 +458,17 @@ impl Launcher {
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.dates && k.eq_ignore_ascii_case("date")).map(|(_, w)| w.trim())
             && let Some(d) = crate::dates::list(what, clock::today()).into_iter().next()
         {
-            let (bare, when) = (d.name == what, clock::date(&clock::system(d.day), "d MMMM yyyy"));
-            self.rows.push(Row { face: Face::Glyph("\u{E787}"), title: if bare { format!("What is on {when}?") } else { format!("Add {}, {when}", d.name) }, note: if bare { "Type a name" } else { "Your dates" }.into(), pick: if bare { Pick::Type("") } else { Pick::Remember("dates", what.into(), String::new()) } });
+            let when = crate::dates::spell(d.day);
+            let mut add = |title: String, note: &str, pick: Pick| self.rows.push(Row { face: Face::Glyph("\u{E787}"), title, note: note.into(), pick });
+            if d.name == what {
+                add(format!("What is on {when}?"), "Type a name", Pick::Type(""));
+            } else {
+                let yearly = if d.years > 0 { what.to_string() } else { format!("{} {}", when.rsplit_once(' ').map_or("", |w| w.0), d.name) };
+                if d.years == 0 {
+                    add(format!("Add {}, {when}", d.name), "Your dates", Pick::Remember("dates", crate::dates::only(&format!("{when} {}", d.name)), String::new()));
+                }
+                add(format!("Add {}, every year", d.name), "Your dates", Pick::Remember("dates", yearly, String::new()));
+            }
         }
         if let Some((c, names)) = asks::color(&q) {
             self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));

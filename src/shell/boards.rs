@@ -5,7 +5,7 @@ use crate::gfx::{Canvas, Font, Paint};
 use crate::model::{Align, Rect};
 use crate::modules::{heat, note, painted_sky, rate};
 use crate::view::*;
-use crate::win::weather::Weather;
+use crate::win::{clock, weather::Weather};
 
 pub const WIDE: f32 = 316.0;
 
@@ -23,7 +23,7 @@ pub fn weather(l: &Look, w: Option<&Weather>, fahrenheit: bool, hours24: bool, k
     if let Some((high, low)) = w.today {
         words.push(text(format!("High {}  Low {}", show(high), show(low)), small.clone(), muted));
     }
-    if let Some((what, hour)) = w.soon() {
+    if let Some((what, hour)) = w.soon(clock::unix() as i64) {
         words.push(text(format!("{what} from around {}", time_of(hour * 60, hours24)), small.clone(), l.accent));
     }
     let now = (w.code, w.day);
@@ -31,7 +31,7 @@ pub fn weather(l: &Look, w: Option<&Weather>, fahrenheit: bool, hours24: bool, k
     let right = row(12.0, vec![face, text(show(w.celsius), l.number(40.0, Weight::Light), ink)]);
     let mut rows = vec![Node::Split { w: WIDE, left: Box::new(column(1.0, Align::Start, words)), right: Box::new(right) }];
 
-    let hours: Vec<_> = w.hours.iter().take(6).cloned().collect();
+    let hours: Vec<_> = w.coming(clock::unix() as i64).iter().take(6).cloned().collect();
     if !hours.is_empty() {
         let (one, two) = (l.number(l.size - 2.0, Weight::Regular), l.number(l.size, Weight::SemiBold));
         rows.push(line(l));

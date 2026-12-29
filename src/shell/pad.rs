@@ -32,6 +32,7 @@ pub struct Pad {
     pub part: String,
     pub text: String,
     before: String,
+    pub saved: bool,
     title: &'static str,
     size: f32,
     kit: Kit,
@@ -80,6 +81,7 @@ impl Pad {
             hwnd,
             part: m.id.clone(),
             before: text.clone(),
+            saved: false,
             text,
             title,
             size: m.num("size").clamp(12.0, 22.0),
@@ -95,6 +97,11 @@ impl Pad {
 
     pub fn changed(&self) -> bool {
         self.text != self.before
+    }
+
+    pub fn kept(&mut self) {
+        self.before.clone_from(&self.text);
+        self.saved = true;
     }
 
     pub fn handle(&mut self, e: &Event) -> bool {

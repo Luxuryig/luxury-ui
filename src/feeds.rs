@@ -11,6 +11,7 @@ use crate::win::update::{self, Status};
 use crate::win::specs::{self, Specs};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
+use crate::win::clock::unix;
 use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, rates::{self, Rates}, search, thread};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -96,7 +97,7 @@ pub enum Msg {
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
     Update(Status),
-    Shared(Gallery),
+    Shared(u32, Gallery),
     Widget(String, u64, News),
     Turned(String, String),
 }
@@ -243,6 +244,7 @@ pub struct Feeds {
     pub wall: Option<Option<Image>>,
     pub update: Option<Status>,
     pub shared: Gallery,
+    pub asked: u32,
     pub plates: bool,
     pub listed: Option<(String, Vec<(String, std::path::PathBuf)>)>,
     pub found: Option<(String, Vec<(String, std::path::PathBuf)>)>,
@@ -274,10 +276,6 @@ pub struct Feeds {
 }
 
 const FRAME: Duration = Duration::from_millis(33);
-
-fn unix() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs())
-}
 
 impl Feeds {
     pub fn new(hwnd: isize) -> Self {
@@ -353,6 +351,7 @@ impl Feeds {
             wall: None,
             update: None,
             shared: Gallery::Unseen,
+            asked: 0,
             plates: false,
             listed: None,
             found: None,
@@ -431,7 +430,7 @@ impl Feeds {
         f.mixer = [("Music", 0.7), ("Browser", 0.45), ("Chat", 1.0)].map(|(id, v)| audio::Source::sample(id, v)).into();
         let ahead = [("Mon", 1, 7.0, 1.0), ("Tue", 61, 5.0, 2.0), ("Wed", 71, 1.0, -3.0), ("Thu", 0, 3.0, -4.0), ("Fri", 3, 6.0, 0.0)].map(|(name, code, high, low)| weather::Day { name, code, high, low }).to_vec();
         let hours = [(18, 1, 4.0), (21, 61, 3.0), (0, 61, 2.0), (3, 3, 2.0), (6, 71, 1.0), (9, 1, 2.0)].map(|(hour, code, celsius)| weather::Hour { hour, code, celsius, day: hour == 9 }).to_vec();
-        f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600, air: Some(weather::Air { feels: 1.0, wind: 14.0, damp: 81, rain: Some(60) }) });
+        f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600, at: 0, air: Some(weather::Air { feels: 1.0, wind: 14.0, damp: 81, rain: Some(60) }) });
         f.uptime = 134;
         f.specs = [("Processor", "Ryzen 7 9800X3D"), ("Graphics", "GeForce RTX 5080"), ("Memory", "32 GB"), ("Display", "2560 \u{D7} 1440")].map(|(k, v)| (k, v.to_string())).to_vec();
         f.busy = [
@@ -601,9 +600,10 @@ impl Feeds {
 
     pub fn look_in_gallery(&mut self) {
         self.shared = Gallery::Asking;
-        let post = self.post();
+        self.asked += 1;
+        let (post, turn) = (self.post(), self.asked);
         thread("gallery", move || {
-            post.send(Msg::Shared(gallery::ask()));
+            post.send(Msg::Shared(turn, gallery::ask()));
         });
     }
 
@@ -1039,10 +1039,11 @@ impl Feeds {
                     self.update = Some(s);
                     bit::UPDATE
                 }
-                Msg::Shared(g) => {
+                Msg::Shared(turn, g) if turn == self.asked => {
                     self.shared = g;
                     bit::SHARED
                 }
+                Msg::Shared(..) => 0,
                 Msg::Wall(img) => {
                     self.wall = Some(img);
                     0

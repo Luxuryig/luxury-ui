@@ -6,6 +6,7 @@ use serde::Deserialize;
 const LIST: &str = "/gallery.json";
 const LARGEST: usize = 4 << 20;
 const MOST: usize = 400;
+const ROOM: usize = 12 << 20;
 
 pub struct Item {
     pub about: String,
@@ -55,7 +56,13 @@ pub fn read(data: &[u8]) -> Option<Vec<Item>> {
         }
         Some(Item { about: short(&s.about, 90), by: short(&s.by, 40), piece, look })
     };
-    Some(list.into_iter().take(MOST).filter_map(item).collect())
+    let mut room = ROOM;
+    let fits = |i: &Item| {
+        let size = serde_json::to_vec(&i.look).map_or(ROOM, |v| v.len());
+        room = room.saturating_sub(size);
+        room > 0
+    };
+    Some(list.into_iter().take(MOST).filter_map(item).take_while(fits).collect())
 }
 
 pub fn ask() -> Gallery {

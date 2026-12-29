@@ -12,6 +12,7 @@ pub struct Weather {
     pub today: Option<(f32, f32)>,
     pub sun: Option<(u32, u32)>,
     pub shift: i32,
+    pub at: i64,
     pub air: Option<Air>,
 }
 
@@ -211,6 +212,7 @@ fn forecast(place: &Value) -> Option<Weather> {
         today: now.get("daily").and_then(|d| Some((d.get("temperature_2m_max")?.get(0)?.as_f64()? as f32, d.get("temperature_2m_min")?.get(0)?.as_f64()? as f32))),
         sun: now.get("daily").and_then(sun),
         shift: now.get("utc_offset_seconds").and_then(Value::as_i64).unwrap_or(0) as i32,
+        at: clock::unix() as i64,
         air: air(&now),
     })
 }
@@ -225,9 +227,23 @@ fn falls(code: u32) -> Option<&'static str> {
 }
 
 impl Weather {
-    pub fn soon(&self) -> Option<(&'static str, u32)> {
-        let ahead = || self.hours.iter().skip(1).take(12);
-        match falls(self.code) {
+    fn late(&self, now: i64) -> usize {
+        let hour = |t: i64| (t + self.shift as i64).div_euclid(3600);
+        if self.at == 0 { 0 } else { (hour(now) - hour(self.at)).max(0) as usize }
+    }
+
+    pub fn coming(&self, now: i64) -> &[Hour] {
+        &self.hours[self.late(now).min(self.hours.len())..]
+    }
+
+    pub fn soon(&self, now: i64) -> Option<(&'static str, u32)> {
+        let late = self.late(now);
+        let hours = self.coming(now);
+        let ahead = || hours.iter().skip(1).take(12);
+        if late > 6 {
+            return None;
+        }
+        match falls(if late == 0 { self.code } else { hours.first()?.code }) {
             Some(_) => ahead().find(|h| falls(h.code).is_none()).map(|h| ("Dry", h.hour)),
             None => ahead().find_map(|h| Some((falls(h.code)?, h.hour))),
         }
@@ -273,10 +289,12 @@ mod tests {
     #[test]
     fn says_when_the_rain_comes_and_goes() {
         let day = |code: u32, codes: &[u32]| Weather { code, hours: codes.iter().zip(20..).map(|(c, h)| Hour { hour: h % 24, code: *c, celsius: 4.0, day: false }).collect(), ..Default::default() };
-        assert_eq!(day(2, &[2, 3, 61, 61]).soon(), Some(("Rain", 22)));
-        assert_eq!(day(0, &[0, 0, 1, 3, 71]).soon(), Some(("Snow", 0)));
-        assert_eq!(day(63, &[63, 63, 3]).soon(), Some(("Dry", 22)));
-        assert_eq!((day(3, &[3, 3, 45]).soon(), day(61, &[61, 80]).soon(), day(0, &[]).soon()), (None, None, None));
+        assert_eq!(day(2, &[2, 3, 61, 61]).soon(0), Some(("Rain", 22)));
+        assert_eq!(day(0, &[0, 0, 1, 3, 71]).soon(0), Some(("Snow", 0)));
+        assert_eq!(day(63, &[63, 63, 3]).soon(0), Some(("Dry", 22)));
+        let old = Weather { at: 3000, shift: 7200, ..day(2, &[2, 3, 61, 61, 0]) };
+        assert_eq!((old.soon(3500), old.soon(3700), old.soon(3600 * 2 + 5), old.soon(3600 * 9)), (Some(("Rain", 22)), Some(("Rain", 22)), Some(("Dry", 0)), None));
+        assert_eq!((day(3, &[3, 3, 45]).soon(0), day(61, &[61, 80]).soon(0), day(0, &[]).soon(0)), (None, None, None));
     }
 
     #[test]

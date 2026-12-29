@@ -60,21 +60,26 @@ pub fn disk() -> (f32, f32) {
 }
 
 pub fn drives() -> Vec<(String, f32, f32)> {
+    const FIXED: u32 = 3;
     let (send, wait) = std::sync::mpsc::channel();
-    super::thread("drives", move || read_drives(|d| send.send(d).is_ok()));
+    let mask = unsafe { GetLogicalDrives() };
+    let all = (0..26u8).filter(|n| mask & 1 << n != 0).map(|n| format!("{}:\\", (b'A' + n) as char));
+    for d in all.filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) } == FIXED) {
+        let send = send.clone();
+        super::thread("drives", move || {
+            if let Some((free, total)) = space(&d) {
+                let _ = send.send((d, free, total));
+            }
+        });
+    }
+    drop(send);
     let end = Instant::now() + Duration::from_millis(250);
     let mut out = Vec::new();
     while let Ok(d) = wait.recv_timeout(end.saturating_duration_since(Instant::now())) {
         out.push(d);
     }
+    out.sort_by(|a: &(String, f32, f32), b| a.0.cmp(&b.0));
     out
-}
-
-fn read_drives(tell: impl Fn((String, f32, f32)) -> bool) {
-    const FIXED: u32 = 3;
-    let mask = unsafe { GetLogicalDrives() };
-    let all = (0..26u8).filter(|n| mask & 1 << n != 0).map(|n| format!("{}:\\", (b'A' + n) as char));
-    all.filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) } == FIXED).filter_map(|d| space(&d).map(|(free, total)| (d, free, total))).all(tell);
 }
 
 pub fn address() -> Option<String> {

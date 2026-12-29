@@ -64,6 +64,7 @@ enum Job {
     Wallpaper,
     NextPaper,
     Relayout,
+    Count,
     Tile,
     Windows,
     PeekEnd,
@@ -149,6 +150,7 @@ struct Hover {
 
 struct Host {
     msg: HWND,
+    many: usize,
     profile: Profile,
     state: State,
     panels: Vec<(String, Panel)>,
@@ -536,6 +538,7 @@ impl Host {
             color: None,
             screens: Vec::new(),
             minute: u32::MAX,
+            many: monitor::all().len(),
             stop: false,
         }
     }
@@ -619,8 +622,7 @@ impl Host {
     fn scene_now(&self) -> String {
         let on_battery = self.state.scenes.iter().any(|s| s.kind == SceneKind::Battery) && sensors::on_battery();
         let (minute, day) = (win::clock::minute(), win::clock::weekday(win::clock::today()));
-        let screens = if self.state.scenes.iter().any(|s| s.kind == SceneKind::Screens) { monitor::all().len() } else { 1 };
-        let now = Moment { minute, weekday: day, exe: &self.exe, on_battery, screens };
+        let now = Moment { minute, weekday: day, exe: &self.exe, on_battery, screens: self.many };
         self.state.scenes.iter().find(|s| s.matches(&now)).map(|s| s.profile.clone()).unwrap_or_default()
     }
 
@@ -631,6 +633,16 @@ impl Host {
         }
         self.chosen = None;
         store::load_profile(&self.scene).unwrap_or_else(store::load_active)
+    }
+
+    fn count_screens(&mut self) {
+        let many = monitor::all().len();
+        if many < self.many && power::idle() > Duration::from_secs(60) {
+            self.later(Job::Count, 60_000);
+            return;
+        }
+        self.many = many;
+        self.check_scenes();
     }
 
     fn check_scenes(&mut self) {
@@ -854,10 +866,13 @@ impl Host {
 
     fn tell(&mut self, news: News) {
         let place = match self.profile.glance.place {
-            GlancePlace::Off if matches!(news, News::Timer | News::Plan) => GlancePlace::Top,
+            GlancePlace::Off if matches!(news, News::Timer | News::Plan | News::Hidden) => GlancePlace::Top,
             place => place,
         };
         let urgent = matches!(news, News::Timer | News::Plan);
+        if self.glance.as_ref().is_some_and(|g| g.stays_over(news)) {
+            return;
+        }
         let (x, y) = window::cursor_pos();
         let Some(m) = monitor::at(x, y).filter(|_| place != GlancePlace::Off && (urgent || !self.filled)) else { return };
         match self.glance.as_mut().filter(|g| g.fits(&m)) {
@@ -1754,7 +1769,7 @@ impl Host {
                     self.keep_part();
                 }
             }
-            Act::Unhide if self.editing => {}
+            Act::Unhide if self.editing => self.tell(News::Busy),
             Act::Unhide => {
                 if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == self.hidden) {
                     s.enabled = true;
@@ -2059,7 +2074,7 @@ impl Host {
         self.jobs.remove(&Job::Note);
         window::set_cursor(IDC_ARROW);
         self.later(Job::Settle, 1500);
-        if self.editing || !p.changed() {
+        if self.editing || !(p.changed() || p.saved) {
             return;
         }
         if self.put_note(&p.part, &p.text) {
@@ -2081,6 +2096,7 @@ impl Host {
         {
             log("shell", e);
         }
+        self.pad.iter_mut().for_each(|p| p.kept());
     }
 
     fn keep_habit(&mut self, id: &str, line: usize, ago: i32) {
@@ -2181,10 +2197,13 @@ impl Host {
         window::set_cursor(IDC_ARROW);
         let Some(p) = self.panel(c.panel) else { return };
         p.dirty = true;
-        let (area, at) = (p.area, p.carried.take());
+        let (area, at, screen) = (p.area, p.carried.take(), p.monitor.clone());
         let Some(r) = at.filter(|_| c.moving && !self.editing) else { return };
         if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == c.id) {
             layout::set_widget_position(s, area, r.x, r.y);
+            if !screen.matches(&s.monitor) {
+                s.monitor = "primary".into();
+            }
             self.keep_part();
         }
     }
@@ -2659,13 +2678,15 @@ impl Host {
     }
 
     fn widgets_over_desktop(&mut self, front: HWND) {
-        let raised = matches!(wins::class(front).as_str(), "WorkerW" | "Progman");
+        let raised = wins::is_desktop(front);
         let widgets: Vec<HWND> = self.panels.iter().filter(|p| !p.1.surface.on_top()).map(|p| p.1.hwnd).collect();
         let lift = raised && (self.lifted || widgets.iter().any(|w| wins::is_above(front, *w)));
         if lift != self.lifted {
             window::lift(lift);
             widgets.iter().for_each(|w| wins::put_behind(*w, if lift { wins::just_above(front) } else { HWND_BOTTOM }));
             self.lifted = lift;
+        } else if lift {
+            widgets.iter().filter(|w| wins::is_above(front, **w)).for_each(|w| wins::put_behind(*w, wins::just_above(front)));
         }
     }
 
@@ -2678,6 +2699,9 @@ impl Host {
     fn check_fullscreen(&mut self) {
         let h = unsafe { GetForegroundWindow() };
         let app = wins::is_app(h);
+        if self.lifted && wins::is_desktop(h) {
+            self.widgets_over_desktop(h);
+        }
         if self.shade.on() && self.shade.follow(h) {
             self.dim();
         }
@@ -2752,7 +2776,7 @@ impl Host {
                 self.apply_wallpaper();
             }
             Job::Relayout => {
-                self.check_scenes();
+                self.count_screens();
                 let p = self.plain();
                 self.apply(p, true);
             }
@@ -2793,6 +2817,7 @@ impl Host {
                 self.later(Job::FullAgain, 2000);
             }
             Job::Note => self.keep_note(),
+            Job::Count => self.count_screens(),
             Job::Files => {
                 if let Some(q) = self.launcher.as_mut().filter(|l| l.wants_files()).map(Launcher::ask_files) {
                     self.feeds.find_files(q);

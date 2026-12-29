@@ -53,6 +53,15 @@ impl News {
     fn asks(self) -> bool {
         matches!(self, News::Timer | News::Plan | News::Hidden)
     }
+
+    fn weight(self) -> u8 {
+        match self {
+            News::Plan => 3,
+            News::Timer => 2,
+            News::Hidden | News::Volume | News::Busy | News::Stuck => 1,
+            _ => 0,
+        }
+    }
 }
 
 pub struct Glance {
@@ -112,7 +121,14 @@ impl Glance {
         window::see_through(self.hwnd, !news.asks());
     }
 
+    pub fn stays_over(&self, news: News) -> bool {
+        self.news.asks() && self.until > Instant::now() && news.weight() < self.news.weight()
+    }
+
     pub fn hit(&self, x: i32, y: i32) -> Option<&Hit> {
+        if self.until <= Instant::now() {
+            return None;
+        }
         let k = self.monitor.scale;
         self.hits.iter().find(|h| h.rect.contains(x as f32 / k, y as f32 / k))
     }

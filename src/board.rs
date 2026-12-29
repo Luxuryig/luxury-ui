@@ -363,7 +363,7 @@ pub fn hours(m: &Module, cx: &Cx, w: &Weather) -> Node {
     let (tinted, bright, f) = (m.str("tone") == "Colour", t.text.luma() < 0.4, m.str("units") == "Fahrenheit");
     let show = move |c: f32| format!("{:.0}\u{B0}", if f { c * 1.8 + 32.0 } else { c });
     let (now, place, words, today) = (show(w.celsius), if m.on("place") { w.place.clone() } else { "Weather".into() }, w.text(), w.today);
-    let (code, list) = ((w.code, w.day), w.hours.iter().filter(|h| h.hour % 3 == 0).take(6).cloned().collect::<Vec<_>>());
+    let (code, list) = ((w.code, w.day), w.coming(clock::unix() as i64).iter().filter(|h| h.hour % 3 == 0).take(6).cloned().collect::<Vec<_>>());
     let (wide, tall) = (cx.room, high(cx));
     let paint = move |g: &mut Canvas, r: Rect, sky: (u32, bool), c: Color| if tinted { crate::modules::painted_sky(g, r, sky, bright) } else { crate::modules::sky(g, r, sky, c) };
     fixed(wide, tall, move |g, r| {

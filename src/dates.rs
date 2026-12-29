@@ -56,7 +56,20 @@ impl Date {
     }
 }
 
+const ONCE: &str = ", once";
+
+pub fn only(line: &str) -> String {
+    format!("{line}{ONCE}")
+}
+
+pub fn spell(day: i32) -> String {
+    let (y, m, d) = clock::civil(day);
+    let month = MONTHS[m as usize - 1];
+    format!("{d} {}{} {y}", month[..1].to_uppercase(), &month[1..])
+}
+
 fn read(line: &str, today: i32) -> Option<Date> {
+    let (line, once) = line.trim().strip_suffix(ONCE).map_or((line, false), |l| (l, true));
     let words: Vec<&str> = line.split_whitespace().collect();
     let n = words.len();
     for size in (1..=n.min(3)).rev() {
@@ -67,6 +80,9 @@ fn read(line: &str, today: i32) -> Option<Date> {
             let name = name.trim_matches([':', '-', ',', ' ']);
             let name = if name.is_empty() { line.trim() } else { name };
             let dated = date.split([' ', '-', ',']).any(|w| w.len() == 4 && w.chars().all(|c| c.is_ascii_digit()));
+            if once && day < today {
+                return None;
+            }
             let (y, m, d) = clock::civil(day);
             let (next, years) = if day < today {
                 let now = clock::civil(today).0;
@@ -74,7 +90,7 @@ fn read(line: &str, today: i32) -> Option<Date> {
             } else {
                 (day, 0)
             };
-            return Some(Date { name: name.into(), day: next, years, once: dated && years == 0 });
+            return Some(Date { name: name.into(), day: next, years, once: once || dated && years == 0 });
         }
     }
     None
@@ -100,6 +116,8 @@ mod tests {
         assert_eq!(one("Christmas"), Some(("Christmas".into(), (2027, 12, 25), 0)));
         assert_eq!(one("Trip 29 December"), Some(("Trip".into(), (2026, 12, 29), 0)));
         assert_eq!(one("Leap 29 feb 2000"), Some(("Leap".into(), (2028, 2, 29), 28)));
+        assert_eq!(one("28 December 2026 Dentist, once"), None);
+        assert_eq!(one(&only(&format!("{} Dentist", spell(clock::days(2027, 3, 14))))), Some(("Dentist".into(), (2027, 3, 14), 0)));
         for l in ["", "Mum", "31 feb Nothing", "Buy 3 apples"] {
             assert_eq!(one(l), None, "{l}");
         }

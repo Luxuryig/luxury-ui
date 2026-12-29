@@ -64,7 +64,7 @@ impl Color {
     pub fn clear_on(self, back: &[Color], goal: f32) -> Color {
         let worst = |c: Color| back.iter().map(|b| c.contrast(*b)).fold(f32::MAX, f32::min);
         let end = if worst(Color::WHITE) > worst(Color::rgb(0)) { Color::WHITE } else { Color::rgb(0) };
-        (0..=20).map(|n| self.mix(end, n as f32 / 20.0)).find(|c| worst(*c) >= goal).unwrap_or(end)
+        (0..=20).map(|n| Color::hex(&self.mix(end, n as f32 / 20.0).to_hex())).find(|c| worst(*c) >= goal).unwrap_or(end)
     }
     pub fn readable(self) -> Color {
         if self.luma() > 0.55 { Color::rgb(0x1A1012) } else { Color::WHITE }

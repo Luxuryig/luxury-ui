@@ -200,6 +200,10 @@ pub fn is_above(a: HWND, b: HWND) -> bool {
     false
 }
 
+pub fn is_desktop(h: HWND) -> bool {
+    matches!(class(h).as_str(), "WorkerW" | "Progman")
+}
+
 pub fn just_above(h: HWND) -> HWND {
     unsafe { GetWindow(h, GW_HWNDPREV) }.unwrap_or(HWND_TOP)
 }
