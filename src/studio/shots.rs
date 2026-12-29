@@ -421,7 +421,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.presets = samples();
     s.monitors = vec![sample];
     let share = name.split_once('/').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok().filter(|b| *b > 0)?)));
-    let turn = std::cell::Cell::new(0);
+    let (turn, at) = (std::cell::Cell::new(0), std::cell::Cell::new(Instant::now()));
     let snap = |s: &mut Studio, name: &str| {
         if share.is_some_and(|(a, b)| turn.replace(turn.get() + 1) % b != a) {
             return;
@@ -432,7 +432,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
                 s.make_thumb(p);
             }
             for _ in 0..40 {
-                s.kit.anim.step(Instant::now() + Duration::from_millis(50));
+                at.set(at.get() + Duration::from_millis(50));
+                s.kit.anim.step(at.get());
             }
             if let Some(mut c) = Canvas::new(&mut img.data, w as u32, h as u32, scale) {
                 s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
