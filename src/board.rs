@@ -1,0 +1,423 @@
+use crate::gfx::text::Weight;
+use crate::gfx::{Canvas, Color};
+use crate::model::*;
+use crate::view::*;
+use crate::win::clock;
+use crate::win::media::Track;
+use crate::win::weather::Weather;
+use std::f32::consts::{PI, TAU};
+
+pub const MEASURES: &[&str] = &["CPU", "Memory", "Disk", "Network", "Battery", "Volume", "Day", "Week", "Month", "Year", "Nothing"];
+
+fn percent(v: f32) -> String {
+    format!("{:.0}%", v * 100.0)
+}
+
+fn high(cx: &Cx) -> f32 {
+    (cx.surface.height - 2.0 * cx.look.padding).max(40.0)
+}
+
+fn spread(w: f32, h: f32, n: usize, draw: impl Fn(&mut Canvas, usize, Rect) + 'static) -> Node {
+    fixed(w, h, move |g, r| {
+        let wide = r.w / n.max(1) as f32;
+        (0..n).for_each(|i| draw(g, i, Rect::new(r.x + wide * i as f32, r.y, wide, r.h)));
+    })
+}
+
+struct Gauge {
+    glyph: &'static str,
+    level: f32,
+    value: String,
+    name: &'static str,
+}
+
+fn gauge(what: &str, cx: &Cx) -> Option<Gauge> {
+    let f = cx.feeds;
+    let past = |span: &str| crate::modules::passed(span).clamp(0.0, 1.0);
+    let (glyph, level, name) = match what {
+        "CPU" => ("\u{E950}", f.cpu.now, "Processor"),
+        "Memory" => ("", f.memory.load, "Memory"),
+        "Disk" => ("\u{EDA2}", f.disk.0, "Disk"),
+        "Network" => ("\u{E8CB}", f.down.now / f.down.peak().max(262_144.0), "Network"),
+        "Battery" => {
+            let b = f.battery;
+            (if b.is_some_and(|b| b.charging) { "\u{EA93}" } else { "\u{E83F}" }, b.map_or(1.0, |b| b.level), if b.is_some() || cx.preview { "Battery" } else { "Plugged in" })
+        }
+        "Volume" => (if f.volume.muted { "\u{E74F}" } else { "\u{E995}" }, f.volume.level, "Volume"),
+        "Day" => ("\u{E706}", past("Day"), "Today"),
+        "Week" => ("\u{E8BF}", past("Week"), "This week"),
+        "Month" => ("\u{E787}", past("Month"), "This month"),
+        "Year" => ("\u{E774}", past("Year"), "This year"),
+        _ => return None,
+    };
+    let value = if what == "Network" { crate::modules::rate(f.down.now) } else { percent(level) };
+    Some(Gauge { glyph, level: level.clamp(0.0, 1.0), value, name })
+}
+
+fn stick(g: &mut Canvas, b: Rect, c: Color) {
+    let (w, h) = (b.w, b.w * 0.5);
+    let r = Rect::new(b.x, b.cy() - h / 2.0 - w * 0.06, w, h);
+    let line = (w * 0.075).max(1.0);
+    g.stroke(r, w * 0.09, line, c);
+    for i in 0..3 {
+        g.fill(Rect::new(r.x + w * (0.19 + 0.24 * i as f32), r.y + h * 0.28, w * 0.14, h * 0.44), 0.0, c);
+    }
+    for i in 0..5 {
+        g.fill(Rect::new(r.x + w * (0.14 + 0.17 * i as f32), r.bottom(), line, w * 0.12), 0.0, c);
+    }
+}
+
+fn dial(g: &mut Canvas, r: Rect, a: &Gauge, t: &Look) {
+    let s = (r.w / 9.5).max(2.0);
+    let radius = (r.w - s) / 2.0;
+    g.arc(r.cx(), r.cy(), radius, 0.0, TAU, s, t.text.with_alpha(0.18));
+    g.arc(r.cx(), r.cy(), radius, -PI / 2.0, TAU * a.level.max(0.012), s, t.gradient(45.0));
+    let i = r.w * 0.31;
+    let b = Rect::new(r.cx() - i / 2.0, r.cy() - i / 2.0, i, i);
+    if a.glyph.is_empty() { stick(g, b, t.text) } else { g.text_center(a.glyph, &crate::gfx::Font::new(ICONS, i), b, t.text) }
+}
+
+pub fn rings(m: &Module, cx: &Cx) -> Option<Node> {
+    let all: Vec<Gauge> = ["first", "second", "third", "fourth"].iter().filter_map(|k| gauge(m.str(k), cx)).collect();
+    if all.is_empty() {
+        return None;
+    }
+    let t = cx.look.clone();
+    if !cx.widget {
+        let d = (cx.surface.thickness - 10.0).clamp(18.0, 60.0);
+        let kids = all.into_iter().map(|a| {
+            let t = t.clone();
+            fixed(d, d, move |g, r| dial(g, r, &a, &t))
+        });
+        return Some(stack(cx.vertical, 7.0, kids.collect()).pad(5.0, 4.0).press(key_of(&m.id), Act::TaskManager));
+    }
+    let n = all.len();
+    let words = m.on("words");
+    let foot = if words { t.size * 2.9 + 6.0 } else { 0.0 };
+    let d = m.num("size").min(cx.room / n as f32 - 10.0).max(24.0);
+    let k = cx.scale;
+    Some(spread(cx.room, d + foot, n, move |g, i, r| {
+        let a = &all[i];
+        dial(g, Rect::new(r.cx() - d / 2.0, r.y, d, d), a, &t);
+        if words {
+            let line = |y: f32, h: f32| Rect::new(r.x, r.y + d + y, r.w, h);
+            let (big, small) = (t.number(t.size + 1.5, Weight::Bold), t.font((t.size - 1.5).max(10.0), Weight::Regular));
+            let name = crate::gfx::text::fit(a.name, &small, k, r.w - 4.0);
+            g.text_center(&a.value, &big, line(7.0, t.size * 1.45), t.text);
+            g.text_center(&name, &small, line(6.0 + t.size * 1.45, t.size * 1.4), t.muted);
+        }
+    }))
+}
+
+fn level(what: Slide, glyph: &'static str, v: f32, (w, h): (f32, f32), quiet: bool, cx: &Cx) -> Node {
+    let t = cx.look.clone();
+    let round = (h / 2.0).min(t.radius * 0.7);
+    let ink = if t.accent == t.text { t.text.readable() } else { t.accent.readable() };
+    let bar = fixed(w, h, move |g, r| {
+        let done = if quiet { 0.0 } else { r.w * v.clamp(0.0, 1.0) };
+        let words = |g: &mut Canvas, c: Color| {
+            let i = h * 0.38;
+            g.text_center(glyph, &crate::gfx::Font::new(ICONS, i), Rect::new(r.x + h * 0.14, r.y, h * 0.7, r.h), c);
+            let f = t.number(t.size + 1.0, Weight::SemiBold);
+            let s = percent(v);
+            let (tw, th) = crate::gfx::text::measure(&s, &f, g.scale, None);
+            g.text(&s, &f, r.right() - tw - h * 0.3, r.cy() - th / 2.0, c);
+        };
+        g.fill(r, round, t.text.with_alpha(0.2));
+        g.clipped(Rect::new(r.x + done, r.y, r.w - done, r.h), |g| words(g, t.text));
+        if done > 0.5 {
+            g.clipped(Rect::new(r.x, r.y, done, r.h), |g| {
+                g.fill(r, round, t.gradient(0.0));
+                words(g, ink);
+            });
+        }
+    });
+    Node::Press { act: Act::Slide(what), alt: if what == Slide::Volume { Act::Mute(0.05) } else { Act::None }, key: key_of(&("level", what)), plain: true, kid: Box::new(bar) }
+}
+
+pub fn levels(m: &Module, cx: &Cx) -> Node {
+    let (show, f, size) = (m.str("show"), cx.feeds, (cx.room, m.num("size")));
+    let mut kids = Vec::new();
+    if show != "Brightness" {
+        kids.push(level(Slide::Volume, if f.volume.muted { "\u{E74F}" } else { "\u{E995}" }, f.volume.level, size, f.volume.muted, cx));
+    }
+    if show != "Volume" {
+        match f.brightness.1.or(cx.preview.then_some(0.7)) {
+            Some(b) => kids.push(level(Slide::Brightness, "\u{E706}", b, size, false, cx)),
+            None if show == "Brightness" => kids.push(text("This screen sets its own brightness", cx.look.font(cx.look.size, Weight::Regular), cx.look.muted).wrapped(cx.room)),
+            None => {}
+        }
+    }
+    column(m.num("gap"), Align::Center, kids)
+}
+
+pub fn search(m: &Module, cx: &Cx) -> Node {
+    let t = cx.look.clone();
+    let (w, h) = if cx.widget { (cx.room, high(cx)) } else { (m.num("width"), (cx.surface.thickness - 10.0).max(20.0)) };
+    if cx.vertical && !cx.widget {
+        return icon("\u{E721}", t.size + 2.0, t.text).pad(6.0, 6.0).press(key_of(&m.id), Act::Launcher);
+    }
+    let (words, inside) = (m.str("text").to_string(), cx.widget);
+    let key = key_of(&m.id);
+    let lit = cx.anim.get(key).clamp(0.0, 1.0);
+    let bar = fixed(w, h, move |g, r| {
+        let f = t.font(if inside { t.size + 1.5 } else { t.size }, Weight::Regular);
+        let th = crate::gfx::text::measure("Ag", &f, g.scale, None).1;
+        if inside {
+            let d = r.h.min(40.0);
+            let b = Rect::new(r.right() - d, r.cy() - d / 2.0, d, d);
+            g.text(&words, &f, r.x + 6.0, r.cy() - th / 2.0, t.text.fade(0.78));
+            g.fill(b, d / 2.0, t.text.with_alpha(0.16 + 0.16 * lit));
+            g.text_center("\u{E721}", &crate::gfx::Font::new(ICONS, d * 0.42), b, t.text);
+        } else {
+            g.fill(r, r.h / 2.0, t.text.with_alpha(0.09 + 0.07 * lit));
+            g.text_center("\u{E721}", &crate::gfx::Font::new(ICONS, t.size), Rect::new(r.x + 6.0, r.y, r.h, r.h), t.text);
+            g.text(&words, &f, r.x + r.h + 8.0, r.cy() - th / 2.0, t.muted);
+        }
+    });
+    Node::Press { act: Act::Launcher, alt: Act::None, key, plain: true, kid: Box::new(bar) }
+}
+
+fn time_of(minute: u32, hours24: bool) -> String {
+    let (h, m) = (minute / 60 % 24, minute % 60);
+    if hours24 { format!("{h:02}:{m:02}") } else { format!("{}:{m:02} {}", (h + 11) % 12 + 1, if h < 12 { "AM" } else { "PM" }) }
+}
+
+fn known<'a>(city: &str, cx: &Cx<'a>) -> Option<&'a Weather> {
+    let all = &cx.feeds.weather;
+    if city.is_empty() { all.get("").or_else(|| all.values().next()) } else { all.get(city) }
+}
+
+pub fn sun(m: &Module, cx: &Cx) -> Node {
+    let t = cx.look.clone();
+    let quiet = |s: &str| text(s, t.font(t.size, Weight::Regular), t.muted).wrapped(cx.room);
+    let Some(w) = known(m.str("city").trim(), cx) else {
+        return quiet(if m.str("city").trim().is_empty() && cx.feeds.weather.is_empty() { "Set a city" } else { "Waiting for the sky" });
+    };
+    let Some((rise, set)) = w.sun else { return quiet("The sun stays where it is today") };
+    let now = if cx.preview { 16 * 60 + 10 } else { clock::minute_at(w.shift) };
+    let day = (rise..set).contains(&now);
+    let (first, second) = if day { (("Sunset", set), ("Sunrise", rise)) } else { (("Sunrise", rise), ("Sunset", set)) };
+    let hours24 = m.on("hours24");
+    let small = |s: String| text(s, t.font((t.size - 1.0).max(10.0), Weight::SemiBold), t.text.fade(0.85));
+    let big = (cx.room * 0.24).clamp(18.0, 54.0) * if hours24 { 1.0 } else { 0.8 };
+    let top = column(-2.0, Align::Start, vec![small(first.0.into()), text(time_of(first.1, hours24), t.number(big, Weight::Bold), t.text)]);
+    let foot = small(format!("{} {}", second.0, time_of(second.1, hours24)));
+    let k = cx.scale;
+    let rest = (high(cx) - top.size(k).1 - foot.size(k).1 - 10.0).clamp(20.0, 160.0);
+    let curve = fixed(cx.room, rest, move |g, r| {
+        let (noon, half) = ((rise + set) as f32 / 2.0, (set - rise) as f32 / 2.0);
+        let up = |v: f32| ((v - noon) / 1440.0 * TAU).cos();
+        let level = up(noon + half);
+        let at = |v: f32| (r.x + 4.0 + (r.w - 8.0) * v / 1440.0, r.cy() - up(v) * (r.h / 2.0 - 5.0));
+        let horizon = r.cy() - level * (r.h / 2.0 - 5.0);
+        let pts: Vec<_> = (0..=64).map(|i| at(i as f32 * 22.5)).collect();
+        g.fill(Rect::new(r.x, horizon - 0.5, r.w, 1.0), 0.0, t.text.with_alpha(0.22));
+        g.clipped(Rect::new(r.x, horizon, r.w, r.bottom() - horizon + 2.0), |g| g.curve(&pts, 2.0, t.text.with_alpha(0.35)));
+        g.clipped(Rect::new(r.x, r.y - 2.0, r.w, horizon - r.y + 2.0), |g| g.curve(&pts, 2.4, t.gradient(0.0)));
+        let (x, y) = at(now as f32);
+        g.fill(Rect::new(x - 8.0, y - 8.0, 16.0, 16.0), 8.0, t.text.with_alpha(0.22));
+        g.fill(Rect::new(x - 4.5, y - 4.5, 9.0, 9.0), 4.5, t.text);
+    });
+    column(5.0, Align::Start, vec![top, curve, foot])
+}
+
+pub fn hours(m: &Module, cx: &Cx, w: &Weather) -> Node {
+    let t = cx.look.clone();
+    let (tinted, bright, f) = (m.str("tone") == "Colour", t.text.luma() < 0.4, m.str("units") == "Fahrenheit");
+    let show = move |c: f32| format!("{:.0}\u{B0}", if f { c * 1.8 + 32.0 } else { c });
+    let (now, place, words, today) = (show(w.celsius), if m.on("place") { w.place.clone() } else { "Weather".into() }, w.text(), w.today);
+    let (code, list) = ((w.code, w.day), w.hours.iter().filter(|h| h.hour % 3 == 0).take(6).cloned().collect::<Vec<_>>());
+    let (wide, tall) = (cx.room, high(cx));
+    let paint = move |g: &mut Canvas, r: Rect, sky: (u32, bool), c: Color| if tinted { crate::modules::painted_sky(g, r, sky, bright) } else { crate::modules::sky(g, r, sky, c) };
+    fixed(wide, tall, move |g, r| {
+        let k = (tall / 128.0).clamp(0.8, 1.7);
+        g.text(&place, &t.font(13.0 * k, Weight::SemiBold), r.x, r.y - 3.0 * k, t.text);
+        let big = t.number(42.0 * k, Weight::Bold);
+        let (w, h) = g.text(&now, &big, r.x - k, r.y + 9.0 * k, t.text);
+        let x = r.x + w + 14.0 * k;
+        let low = r.y + 9.0 * k + h * 0.8;
+        g.text(words, &t.font(12.5 * k, Weight::SemiBold), x, low - 35.0 * k, t.text);
+        if let Some((up, down)) = today {
+            g.text(&format!("High {}  Low {}", show(up), show(down)), &t.font(11.0 * k, Weight::Regular), x, low - 18.0 * k, t.muted);
+        }
+        let i = 42.0 * k;
+        paint(g, Rect::new(r.right() - i - 2.0, r.y + 6.0 * k, i, i), code, t.text);
+        let y = r.y + 70.0 * k;
+        g.fill(Rect::new(r.x, y, r.w, 1.0), 0.0, t.text.with_alpha(0.2));
+        let step = r.w / list.len().max(1) as f32;
+        for (n, a) in list.iter().enumerate() {
+            let line = |dy: f32, h: f32| Rect::new(r.x + step * n as f32, y + dy * k, step, h * k);
+            g.text_center(&format!("{:02}:00", a.hour), &t.number(10.0 * k, Weight::Regular), line(7.0, 13.0), t.muted);
+            let s = 15.0 * k;
+            paint(g, Rect::new(line(0.0, 0.0).cx() - s / 2.0, y + 22.0 * k, s, s), (a.code, a.day), t.text);
+            g.text_center(&show(a.celsius), &t.number(11.5 * k, Weight::Bold), line(41.0, 15.0), t.text);
+        }
+    })
+}
+
+pub fn clocks(m: &Module, cx: &Cx) -> Node {
+    let t = cx.look.clone();
+    let here = clock::now();
+    let list: Vec<_> = ["first", "second", "third"].iter().map(|k| m.str(k)).filter_map(|c| Some((c.to_string(), clock::there(c)?))).collect();
+    let n = list.len();
+    if n == 0 {
+        return text("Choose a city", t.font(t.size, Weight::Regular), t.muted);
+    }
+    let foot = t.size * 2.8 + 6.0;
+    let d = (cx.room / n as f32 - 14.0).min(high(cx) - foot).clamp(30.0, 220.0);
+    let k = cx.scale;
+    spread(cx.room, d + foot, n, move |g, i, r| {
+        let (city, now) = &list[i];
+        let (cx, cy, half) = (r.cx(), r.y + d / 2.0, d / 2.0);
+        let day = (7..19).contains(&now.wHour);
+        let (face, ink) = if day { (t.text, t.text.readable()) } else { (t.surface.mix(Color::BLACK, 0.35).with_alpha(0.62), t.text) };
+        g.fill(Rect::new(cx - half, cy - half, d, d), half, face);
+        let ray = |a: f32, to: f32| {
+            let (s, c) = (a * TAU).sin_cos();
+            (cx + s * to, cy - c * to)
+        };
+        let f = t.number((d * 0.115).max(7.0), Weight::SemiBold);
+        for h in 1..=12 {
+            let (x, y) = ray(h as f32 / 12.0, half * 0.8);
+            if d >= 64.0 {
+                g.text_center(&h.to_string(), &f, Rect::new(x - 10.0, y - 10.0, 20.0, 20.0), ink.fade(if h % 3 == 0 { 1.0 } else { 0.72 }));
+            } else {
+                g.fill(Rect::new(x - 0.9, y - 0.9, 1.8, 1.8), 0.9, ink);
+            }
+        }
+        let (h, mi) = (now.wHour as f32, now.wMinute as f32);
+        g.polyline(&[(cx, cy), ray((h % 12.0 + mi / 60.0) / 12.0, half * 0.42)], false, (d / 28.0).max(1.8), ink);
+        g.polyline(&[(cx, cy), ray(mi / 60.0, half * 0.66)], false, (d / 40.0).max(1.4), ink);
+        g.fill(Rect::new(cx - d * 0.035, cy - d * 0.035, d * 0.07, d * 0.07), d * 0.035, ink);
+        let at = |s: &windows::Win32::Foundation::SYSTEMTIME| clock::days(s.wYear as i32, s.wMonth as i32, s.wDay as i32) * 1440 + s.wHour as i32 * 60 + s.wMinute as i32;
+        let apart = ((at(now) - at(&here)) as f32 / 15.0).round() as i32 * 15;
+        let (sign, h, m) = (if apart < 0 { "\u{2212}" } else { "+" }, apart.abs() / 60, apart.abs() % 60);
+        let apart = match (h, m) {
+            (0, 0) => "Same time".into(),
+            (h, 0) => format!("{sign}{h} h"),
+            (h, m) => format!("{sign}{h}:{m:02} h"),
+        };
+        let turned = clock::days(now.wYear as i32, now.wMonth as i32, now.wDay as i32) - clock::days(here.wYear as i32, here.wMonth as i32, here.wDay as i32);
+        let line = match turned {
+            1 => format!("Tomorrow, {apart}"),
+            -1 => format!("Yesterday, {apart}"),
+            _ => apart,
+        };
+        let row = |y: f32, h: f32| Rect::new(r.x, r.y + d + y, r.w, h);
+        let small = t.font((t.size - 1.5).max(10.0), Weight::Regular);
+        g.text_center(city, &t.font(t.size + 0.5, Weight::Bold), row(7.0, t.size * 1.4), t.text);
+        g.text_center(&crate::gfx::text::fit(&line, &small, k, r.w), &small, row(6.0 + t.size * 1.4, t.size * 1.4), t.muted);
+    })
+}
+
+pub fn day(cx: &Cx, sunday: bool) -> Node {
+    let t = cx.look.clone();
+    let (w, h, today) = (cx.room, high(cx), clock::today());
+    fixed(w, h, move |g, r| {
+        let k = (h / 128.0).clamp(0.8, 2.0);
+        let now = clock::system(today);
+        let left = (r.w * 0.4).min(130.0 * k);
+        let big = t.number(58.0 * k, Weight::Bold);
+        g.text(&clock::date(&now, "dddd"), &t.font(13.5 * k, Weight::SemiBold), r.x, r.y + 2.0 * k, t.text);
+        g.text(&now.wDay.to_string(), &big, r.x - 2.0 * k, r.y + 18.0 * k, t.gradient(45.0));
+        g.text(&clock::date(&now, "MMMM"), &t.font(13.0 * k, Weight::SemiBold), r.x, r.y + 95.0 * k, t.text.fade(0.85));
+        let (y, mo, _) = clock::civil(today);
+        let first = clock::days(y, mo, 1);
+        let next = if mo == 12 { clock::days(y + 1, 1, 1) } else { clock::days(y, mo + 1, 1) };
+        let lead = (clock::weekday(first) - if sunday { 0 } else { 1 }).rem_euclid(7);
+        let weeks = (lead + next - first + 6) / 7;
+        let (wide, tall) = ((r.w - left) / 7.0, r.h / (weeks + 1) as f32);
+        let fs = (wide.min(tall) * 0.56).clamp(9.0, 22.0);
+        let rest = |i: i32| if sunday { i % 6 == 0 } else { i > 4 };
+        let at = |i: i32, row: i32| Rect::new(r.x + left + wide * i as f32, r.y + tall * row as f32, wide, tall);
+        for i in 0..7 {
+            let name: String = clock::date(&clock::system(first - lead + i), "ddd").chars().take(1).collect();
+            g.text_center(&name, &t.font(fs - 1.0, Weight::SemiBold), at(i, 0), t.muted);
+        }
+        for d in 0..next - first {
+            let (i, b) = ((lead + d) % 7, at((lead + d) % 7, 1 + (lead + d) / 7));
+            let on = first + d == today;
+            if on {
+                let s = tall.min(wide) + 1.0;
+                g.fill(Rect::new(b.cx() - s / 2.0, b.cy() - s / 2.0, s, s), (t.radius * 0.5).min(s / 2.0), t.gradient(45.0));
+            }
+            let ink = if on { t.accent.readable() } else { t.text.fade(if rest(i) { 0.6 } else { 1.0 }) };
+            g.text_center(&(d + 1).to_string(), &t.number(fs, Weight::SemiBold), b, ink);
+        }
+    })
+}
+
+pub fn song(m: &Module, cx: &Cx, track: &Track, idle: bool) -> Node {
+    let t = cx.look;
+    let side = high(cx).min(cx.room * 0.45);
+    let wide = cx.room - side - 16.0;
+    let round = (t.radius * 0.62).min(side / 2.0);
+    let cover = cx.feeds.cover.clone().filter(|_| m.on("art"));
+    let (blank, dim) = (t.text.with_alpha(0.12), t.text.with_alpha(0.5));
+    let picture = fixed(side, side, move |g, r| match &cover {
+        Some(i) => g.image(i, r, round, 1.0, true),
+        None => {
+            g.fill(r, round, blank);
+            g.text_center("\u{E8D6}", &crate::gfx::Font::new(ICONS, side * 0.28), r, dim);
+        }
+    });
+    let artist = if track.artist.is_empty() { " " } else { &track.artist };
+    let words = column(0.0, Align::Start, vec![
+        text(&track.title, t.font(t.size + 2.0, Weight::Bold), t.text).capped(cx.scale, wide),
+        text(artist, t.font(t.size - 0.5, Weight::Regular), t.muted).capped(cx.scale, wide),
+    ]);
+    let stamp = |s: f32| format!("{}:{:02}", s as u32 / 60, s as u32 % 60);
+    let length = track.span.length;
+    let (from, to) = if length > 0.0 { (stamp(track.at()), stamp(length)) } else { (" ".into(), " ".into()) };
+    let small = t.number((t.size - 2.5).max(9.0), Weight::SemiBold);
+    let (done, back, fill) = (track.progress(), t.text.with_alpha(0.24), t.gradient(0.0));
+    let bar = fixed(wide, 4.0, move |g, r| {
+        g.fill(r, 2.0, back);
+        if done > 0.0 {
+            g.fill(Rect::new(r.x, r.y, (r.w * done).max(4.0), r.h), 2.0, fill);
+        }
+    });
+    let times = Node::Split { w: wide, left: Box::new(text(from, small.clone(), t.muted)), right: Box::new(text(to, small, t.muted)) };
+    let mut rows = vec![words, column(4.0, Align::Start, vec![bar, times])];
+    if m.on("controls") {
+        let ink = if idle { t.text.fade(0.5) } else { t.text };
+        let glyph = if track.playing { "\u{F8AE}" } else { "\u{F5B0}" };
+        let (disc, mark, d) = (if idle { t.accent.fade(0.5) } else { t.accent }, t.accent.readable(), 34.0);
+        let play = fixed(d, d, move |g, r| {
+            g.fill(r, d / 2.0, disc);
+            g.text_center(glyph, &crate::gfx::Font::new(ICONS, 14.0), r, mark);
+        });
+        let skip = |g: &str, act: Act, name: &str| icon(g, 14.0, ink).pad(9.0, 8.0).press(key_of(&(name, &m.id)), act);
+        let list = row(10.0, vec![skip("\u{F8AC}", Act::Previous, "prev"), play.press(key_of(&("play", &m.id)), Act::PlayPause), skip("\u{F8AD}", Act::Next, "next")]);
+        let lead = ((wide - list.size(cx.scale).0) / 2.0).max(0.0);
+        rows.push(list.pad(lead, 0.0));
+    }
+    let used: f32 = rows.iter().map(|n| n.size(cx.scale).1).sum();
+    let gap = ((side - used) / (rows.len() - 1) as f32).clamp(2.0, 26.0);
+    row(16.0, vec![picture, column(gap, Align::Start, rows)])
+}
+
+pub fn speeds(cx: &Cx) -> Node {
+    let (t, f) = (cx.look, cx.feeds);
+    let s = if cx.vertical && !cx.widget { 9.5 } else { t.size };
+    let one = |glyph: &str, v: f32| {
+        let value = text(crate::modules::rate(v), t.number(s, Weight::SemiBold), t.text);
+        let value = if cx.vertical && !cx.widget { value } else { Node::Split { w: s * 4.7, left: Box::new(value), right: Box::new(fixed(0.0, 1.0, |_, _| {})) } };
+        stack(cx.vertical && !cx.widget, 3.0, vec![icon(glyph, s * 0.82, t.muted), value])
+    };
+    stack(cx.vertical && !cx.widget, 8.0, vec![one("\u{E74B}", f.down.now), one("\u{E74A}", f.up.now)]).pad(6.0, 3.0)
+}
+
+pub fn blocks(h: f32, t: &Look) -> Node {
+    const ROWS: [&str; 8] = ["###.....", "###.....", "###.....", "###.....", "###.....", "########", "########", "########"];
+    let (cell, a, b) = (h / 8.0, t.accent, t.accent_end);
+    fixed(h, h, move |g, r| {
+        for (y, line) in ROWS.iter().enumerate() {
+            for (x, _) in line.char_indices().filter(|c| c.1 == '#') {
+                let box_ = Rect::new(r.x + cell * x as f32, r.y + cell * y as f32, cell, cell).inset(cell * 0.09);
+                g.fill(box_, 0.0, a.mix(b, (x + y) as f32 / 14.0));
+            }
+        }
+    })
+}

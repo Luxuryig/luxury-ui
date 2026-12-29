@@ -1,0 +1,13 @@
+Luxury UI
+
+1. Put this folder somewhere it can stay, for example Documents.
+2. Open luxury.exe. A short guide shows you around, or skip it. Pick a setup. Nothing changes until you press Turn on.
+3. Press Turn on. Your bars, docks and widgets appear.
+
+To stop: open luxury.exe and press On at the bottom left, or press Ctrl+Alt+Shift+R any time.
+If something ever looks wrong, open "Restore Windows.cmd". It puts the taskbar,
+wallpaper, colours and window borders back to how they were.
+
+Everything you make is saved in %LOCALAPPDATA%\LuxuryUI.
+To remove Luxury UI: turn it off, switch off "Start with Windows" on the This PC page,
+then delete this folder and that one.

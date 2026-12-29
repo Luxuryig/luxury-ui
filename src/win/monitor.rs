@@ -1,0 +1,77 @@
+use super::from_wide;
+use crate::model::Rect;
+use windows::Win32::Foundation::{LPARAM, POINT, RECT};
+use windows::Win32::Graphics::Gdi::*;
+use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+use windows::core::BOOL;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Monitor {
+    pub handle: isize,
+    pub device: String,
+    pub primary: bool,
+    pub bounds: RECT,
+    pub work: RECT,
+    pub scale: f32,
+}
+
+unsafe extern "system" fn each(m: HMONITOR, _: HDC, _: *mut RECT, out: LPARAM) -> BOOL {
+    unsafe {
+        let list = &mut *(out.0 as *mut Vec<Monitor>);
+        let mut info = MONITORINFOEXW::default();
+        info.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+        if GetMonitorInfoW(m, &mut info as *mut _ as *mut MONITORINFO).as_bool() {
+            let (mut x, mut y) = (96, 96);
+            let _ = GetDpiForMonitor(m, MDT_EFFECTIVE_DPI, &mut x, &mut y);
+            list.push(Monitor {
+                handle: m.0 as isize,
+                device: from_wide(&info.szDevice),
+                primary: info.monitorInfo.dwFlags & 1 != 0,
+                bounds: info.monitorInfo.rcMonitor,
+                work: info.monitorInfo.rcWork,
+                scale: x as f32 / 96.0,
+            });
+        }
+        true.into()
+    }
+}
+
+pub fn all() -> Vec<Monitor> {
+    let mut list: Vec<Monitor> = Vec::new();
+    unsafe {
+        let _ = EnumDisplayMonitors(None, None, Some(each), LPARAM(&mut list as *mut _ as isize));
+    }
+    list.sort_by_key(|m| (!m.primary, m.bounds.left));
+    list
+}
+
+pub fn at(x: i32, y: i32) -> Option<Monitor> {
+    let h = unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST) }.0 as isize;
+    let list = all();
+    list.iter().find(|m| m.handle == h).or(list.first()).cloned()
+}
+
+impl Monitor {
+    pub fn matches(&self, target: &str) -> bool {
+        match target {
+            "all" => true,
+            "primary" => self.primary,
+            name => self.device == name,
+        }
+    }
+    pub fn size(&self) -> (i32, i32) {
+        (self.bounds.right - self.bounds.left, self.bounds.bottom - self.bounds.top)
+    }
+    pub fn to_dips(&self, r: RECT) -> Rect {
+        let k = self.scale;
+        Rect::new((r.left - self.bounds.left) as f32 / k, (r.top - self.bounds.top) as f32 / k, (r.right - r.left) as f32 / k, (r.bottom - r.top) as f32 / k)
+    }
+    pub fn dips(&self) -> Rect {
+        let (w, h) = self.size();
+        Rect::new(0.0, 0.0, w as f32 / self.scale, h as f32 / self.scale)
+    }
+    pub fn name(&self) -> String {
+        let n = self.device.trim_start_matches(r"\\.\DISPLAY");
+        format!("Display {n}")
+    }
+}

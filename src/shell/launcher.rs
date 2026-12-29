@@ -1,0 +1,666 @@
+use super::page::{ICON, Page};
+use super::seen::Seen;
+use super::{asks, calc, emoji, units};
+use crate::events::Mods;
+use crate::feeds::Feeds;
+use crate::gfx::text::{Weight, fit, measure};
+use crate::gfx::glass::Behind;
+use crate::gfx::{Canvas, Color, Font, Image};
+use crate::model::*;
+use crate::store;
+use crate::view::{ICONS, Look};
+use crate::win::clipboard;
+use crate::win::monitor::Monitor;
+use crate::win::power::Power;
+use crate::win::surface::Bitmap;
+use crate::window;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::Instant;
+use windows::Win32::Foundation::{COLORREF, HWND};
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+#[derive(Clone, PartialEq)]
+pub enum Pick {
+    App(String),
+    Window(isize),
+    Copy(String),
+    Web(String),
+    Power(Power),
+    Tile,
+    Studio,
+    Settings,
+    Setup(String),
+    File(PathBuf),
+    NextPaper,
+}
+
+enum Face {
+    Swatch(Color),
+    Glyph(&'static str),
+    Emoji(&'static str),
+    Icon(String),
+}
+
+struct Row {
+    face: Face,
+    title: String,
+    note: String,
+    pick: Pick,
+}
+
+pub struct Launcher {
+    pub hwnd: HWND,
+    pub dirty: bool,
+    shade: Option<HWND>,
+    look: Look,
+    cfg: crate::model::Launcher,
+    monitor: Monitor,
+    query: String,
+    rows: Vec<Row>,
+    chosen: usize,
+    top: usize,
+    bitmap: Option<Bitmap>,
+    usage: HashMap<String, u32>,
+    setups: Vec<(String, String)>,
+    files: Option<Vec<(String, PathBuf)>>,
+    folder: bool,
+    hours24: bool,
+    opened: Instant,
+    origin: (i32, i32),
+    pad: f32,
+    pointer: (i32, i32),
+    settled: bool,
+    seen: Seen,
+    page: Option<Page>,
+    soft: Option<Image>,
+    base: Option<Image>,
+}
+
+const HEAD: f32 = 62.0;
+const ROW: f32 = 46.0;
+const CELL: f32 = 98.0;
+const SHOWN: usize = 8;
+
+fn usage_file() -> std::path::PathBuf {
+    store::root().join("usage.json")
+}
+
+fn recent() -> Vec<(String, PathBuf)> {
+    let Some(dir) = std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join(r"Microsoft\Windows\Recent")) else { return Vec::new() };
+    let mut list: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .filter(|(_, p)| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")))
+        .collect();
+    list.sort_by_key(|f| std::cmp::Reverse(f.0));
+    list.into_iter().take(200).filter_map(|(_, p)| Some((p.file_stem()?.to_string_lossy().into_owned(), p))).collect()
+}
+
+pub fn score(name: &str, query: &str) -> Option<i32> {
+    let name = name.to_lowercase();
+    if let Some(at) = name.find(query) {
+        let word = at == 0 || !name[..at].ends_with(char::is_alphanumeric);
+        return Some(1000 + if at == 0 { 400 } else { 0 } + if word { 200 } else { 0 } - name.chars().count() as i32);
+    }
+    let (mut total, mut last_hit, mut fresh) = (0, false, true);
+    let mut want = query.chars().filter(|c| !c.is_whitespace()).peekable();
+    for c in name.chars() {
+        let Some(w) = want.peek() else { break };
+        if c == *w {
+            total += if fresh { 40 } else if last_hit { 14 } else { 2 };
+            last_hit = true;
+            want.next();
+        } else {
+            last_hit = false;
+        }
+        fresh = !c.is_alphanumeric();
+    }
+    (want.peek().is_none() && total >= query.chars().count() as i32 * 8).then_some(total)
+}
+
+impl Launcher {
+    pub fn open(p: &Profile, monitor: Monitor, feeds: &Feeds, full: bool) -> Option<Self> {
+        let hwnd = window::create_layered("Luxury launcher", true, 0).inspect_err(|e| store::log("launcher", e)).ok()?;
+        let setups = store::load_profiles().into_iter().filter(|q| q.id != p.id).map(|q| (q.id, q.name)).collect();
+        let mut l = Self::with(hwnd, p, monitor, store::read_json(&usage_file()).unwrap_or_default(), setups);
+        if full || l.page.is_some() {
+            l.fill_screen(Bitmap::seen(l.monitor.bounds).map(|i| i.blurred()));
+        }
+        l.shade = (p.launcher.dim && l.page.is_none()).then(|| shade(&l.monitor)).flatten();
+        l.search(feeds);
+        Some(l)
+    }
+
+    pub fn picture(p: &Profile, monitor: Monitor, feeds: &Feeds, setups: Vec<(String, String)>, query: &str, behind: Option<Rc<Behind>>, soft: Option<Image>) -> Option<Image> {
+        let mut l = Self::with(HWND::default(), p, monitor, HashMap::new(), setups);
+        l.seen.behind = behind;
+        if soft.is_some() || l.page.is_some() {
+            l.fill_screen(soft);
+        }
+        l.query = query.into();
+        l.search(feeds);
+        l.draw(feeds);
+        l.bitmap.as_mut().map(Bitmap::copy)
+    }
+
+    fn with(hwnd: HWND, p: &Profile, monitor: Monitor, usage: HashMap<String, u32>, setups: Vec<(String, String)>) -> Self {
+        let mut look = Look::new(&p.theme);
+        look.thicken();
+        look.shadow = look.shadow.max(0.5);
+        look.radius = look.radius.min(24.0);
+        look.border_width = look.border_width.max(1.0);
+        Self {
+            hwnd,
+            dirty: true,
+            shade: None,
+            pad: look.margin(),
+            look,
+            cfg: p.launcher.clone(),
+            monitor,
+            query: String::new(),
+            rows: Vec::new(),
+            chosen: 0,
+            top: 0,
+            bitmap: None,
+            usage,
+            setups,
+            files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
+            folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
+            hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
+            opened: Instant::now(),
+            origin: (0, 0),
+            pointer: window::cursor_pos(),
+            settled: false,
+            seen: Seen::default(),
+            page: (p.launcher.layout == LauncherLayout::Full).then_some(Page::on(1.0, 1.0)),
+            soft: None,
+            base: None,
+        }
+    }
+
+    fn fill_screen(&mut self, soft: Option<Image>) {
+        let (b, k) = (self.monitor.bounds, self.monitor.scale);
+        self.page = Some(Page::on((b.right - b.left) as f32 / k, (b.bottom - b.top) as f32 / k));
+        self.soft = soft;
+        self.pad = 0.0;
+    }
+
+    pub fn leaves(&self, x: i32, y: i32) -> bool {
+        let k = self.monitor.scale;
+        self.page.is_some_and(|p| !p.field.contains(x as f32 / k, y as f32 / k))
+    }
+
+    pub fn show(&self) {
+        unsafe {
+            let _ = ShowWindow(self.hwnd, SW_SHOW);
+        }
+        crate::win::windows::take_focus(self.hwnd);
+    }
+
+    pub fn owns(&self, h: isize) -> bool {
+        self.hwnd.0 as isize == h || self.shade.is_some_and(|s| s.0 as isize == h)
+    }
+
+    fn grid(&self) -> bool {
+        self.page.is_some() || self.cfg.layout == LauncherLayout::Grid && self.query.trim().is_empty()
+    }
+
+    fn across(&self) -> usize {
+        match self.page {
+            Some(p) => p.cols,
+            None if self.grid() => self.cfg.columns as usize,
+            None => 1,
+        }
+    }
+
+    pub fn search(&mut self, feeds: &Feeds) {
+        self.rows.clear();
+        self.chosen = 0;
+        self.top = 0;
+        self.dirty = true;
+        let q = self.query.trim().to_lowercase();
+        if q.is_empty() {
+            let mut apps: Vec<_> = feeds.apps.iter().collect();
+            apps.sort_by_key(|a| std::cmp::Reverse(self.usage.get(&a.id).copied().unwrap_or(0)));
+            self.rows = apps.into_iter().map(|a| app_row(&a.id, &a.name)).collect();
+            return;
+        }
+        if let Some(list) = emoji::find(&q).filter(|l| !l.is_empty()) {
+            self.rows = list.into_iter().map(|(face, names)| Row { face: Face::Emoji(face), title: capital(names), note: "Copy".into(), pick: Pick::Copy(face.into()) }).collect();
+            return;
+        }
+        if let Some(v) = calc::eval(&q).or_else(|| units::convert(&q)) {
+            self.rows.push(Row { face: Face::Glyph("\u{E8EF}"), title: v.clone(), note: "Copy result".into(), pick: Pick::Copy(v) });
+        }
+        if let Some((c, names)) = asks::color(&q) {
+            self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));
+        }
+        let mut found: Vec<(i32, Row)> = Vec::new();
+        for (i, (line, time)) in asks::times(&q, self.hours24).into_iter().enumerate() {
+            let first = if q == "time" { 900 } else { 2000 };
+            found.push((first - i as i32, Row { face: Face::Glyph("\u{E774}"), title: line, note: "Copy".into(), pick: Pick::Copy(time) }));
+        }
+        let (first, rest) = q.split_once(' ').unwrap_or((&q, ""));
+        if first.len() > 3 && ("clipboard".starts_with(first) || first == "clips") {
+            for (i, c) in feeds.clips.iter().enumerate().filter(|(_, c)| c.to_lowercase().contains(rest.trim())) {
+                let title = c.split_whitespace().take(40).collect::<Vec<_>>().join(" ").chars().take(120).collect();
+                found.push((3000 - i as i32, Row { face: Face::Glyph("\u{E77F}"), title, note: "Copy again".into(), pick: Pick::Copy(c.clone()) }));
+            }
+        }
+        for a in &feeds.apps {
+            if let Some(s) = score(&a.name, &q) {
+                found.push((s + self.usage.get(&a.id).copied().unwrap_or(0).min(40) as i32 * 12, app_row(&a.id, &a.name)));
+            }
+        }
+        for w in &feeds.windows {
+            if let Some(s) = score(&w.title, &q).filter(|s| *s > 900) {
+                let icon = feeds.owner(w).map_or(w.exe.clone(), |a| a.id.clone());
+                found.push((s - 60, Row { face: Face::Icon(icon), title: w.title.clone(), note: "Open window".into(), pick: Pick::Window(w.hwnd) }));
+            }
+        }
+        for (name, path) in self.files.get_or_insert_with(recent) {
+            if let Some(s) = score(name, &q).filter(|s| *s > 900) {
+                found.push((s - 120, Row { face: Face::Glyph("\u{E8A5}"), title: name.clone(), note: "Recent".into(), pick: Pick::File(path.clone()) }));
+            }
+        }
+        if self.folder
+            && let Some(s) = score("Next wallpaper", &q).filter(|s| *s > 900)
+        {
+            found.push((s - 150, Row { face: Face::Glyph("\u{E8B9}"), title: "Next wallpaper".into(), note: "Command".into(), pick: Pick::NextPaper }));
+        }
+        let commands = [
+            ("\u{E72E}", "Lock", Pick::Power(Power::Lock)),
+            ("\u{E708}", "Sleep", Pick::Power(Power::Sleep)),
+            ("\u{E777}", "Restart", Pick::Power(Power::Restart)),
+            ("\u{E7E8}", "Shut down", Pick::Power(Power::ShutDown)),
+            ("\u{F3B1}", "Sign out", Pick::Power(Power::SignOut)),
+            ("\u{E8A9}", "Arrange windows", Pick::Tile),
+            ("\u{E790}", "Customize Luxury UI", Pick::Studio),
+            ("\u{E713}", "Windows settings", Pick::Settings),
+        ];
+        for (g, name, pick) in commands {
+            if let Some(s) = score(name, &q).filter(|s| *s > 900) {
+                found.push((s - 150, Row { face: Face::Glyph(g), title: name.into(), note: "Command".into(), pick }));
+            }
+        }
+        for (id, name) in &self.setups {
+            let every = q.len() > 3 && "setups".starts_with(q.as_str());
+            if let Some(s) = every.then_some(1000).or_else(|| score(name, &q)).filter(|s| *s > 900) {
+                found.push((s - 100, Row { face: Face::Glyph("\u{E790}"), title: name.clone(), note: "Switch setup".into(), pick: Pick::Setup(id.clone()) }));
+            }
+        }
+        found.sort_by_key(|f| std::cmp::Reverse(f.0));
+        self.rows.extend(found.into_iter().take(40).map(|f| f.1));
+        self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Search the web for \u{201C}{}\u{201D}", self.query.trim()), note: String::new(), pick: Pick::Web(self.query.trim().into()) });
+    }
+
+    pub fn typed(&mut self, c: char, feeds: &Feeds) {
+        if self.query.chars().count() < 120 {
+            self.query.push(c);
+            self.search(feeds);
+        }
+    }
+
+    pub fn key(&mut self, vk: u16, mods: Mods, feeds: &Feeds) -> Option<Pick> {
+        let step = self.across();
+        let last = self.rows.len().saturating_sub(1);
+        let ctrl = mods.ctrl;
+        match VIRTUAL_KEY(vk) {
+            VK_RETURN => return self.rows.get(self.chosen).map(|r| r.pick.clone()),
+            VK_BACK => {
+                if ctrl {
+                    let t = self.query.trim_end();
+                    self.query.truncate(t.rfind(' ').map_or(0, |i| i + 1));
+                } else {
+                    self.query.pop();
+                }
+                self.search(feeds);
+            }
+            VK_V if ctrl => {
+                let t: String = clipboard::read().unwrap_or_default().chars().filter(|c| !c.is_control()).take(120).collect();
+                self.query.push_str(&t);
+                self.search(feeds);
+            }
+            VK_DOWN => self.choose((self.chosen + step).min(last)),
+            VK_UP => self.choose(self.chosen.saturating_sub(step)),
+            VK_TAB if mods.shift => self.choose(self.chosen.saturating_sub(1)),
+            VK_TAB => self.choose((self.chosen + 1).min(last)),
+            VK_RIGHT if self.grid() => self.choose((self.chosen + 1).min(last)),
+            VK_LEFT if self.grid() => self.choose(self.chosen.saturating_sub(1)),
+            VK_HOME => self.choose(0),
+            VK_END => self.choose(last),
+            VK_NEXT => self.choose((self.chosen + self.jump()).min(last)),
+            VK_PRIOR => self.choose(self.chosen.saturating_sub(self.jump())),
+            _ => {}
+        }
+        None
+    }
+
+    fn jump(&self) -> usize {
+        self.page.map_or(self.across() * 5, |p| p.holds())
+    }
+
+    fn visible(&self) -> usize {
+        if let Some(p) = self.page {
+            return p.holds();
+        }
+        if self.grid() { 4 * self.cfg.columns as usize } else { SHOWN }
+    }
+
+    fn choose(&mut self, i: usize) {
+        self.chosen = i;
+        let (cols, shown) = (self.across(), self.visible());
+        if self.page.is_some() {
+            self.top = i / shown * shown;
+        }
+        if i < self.top {
+            self.top = i / cols * cols;
+        }
+        if i >= self.top + shown {
+            self.top = (i / cols + 1) * cols - shown;
+        }
+        self.dirty = true;
+    }
+
+    pub fn wheel(&mut self, d: f32) {
+        if self.page.is_some() {
+            let (per, last) = (self.visible(), self.rows.len().saturating_sub(1));
+            self.top = if d > 0.0 { self.top.saturating_sub(per) } else { (self.top + per).min(last / per * per) };
+            self.chosen = self.chosen.clamp(self.top, (self.top + per - 1).min(last));
+            self.dirty = true;
+            return;
+        }
+        let cols = self.across();
+        let max = self.rows.len().saturating_sub(self.visible()).div_ceil(cols) * cols;
+        self.top = if d > 0.0 { self.top.saturating_sub(cols) } else { (self.top + cols).min(max) };
+        self.dirty = true;
+    }
+
+    fn at(&self, x: i32, y: i32) -> Option<usize> {
+        let k = self.monitor.scale;
+        if let Some(p) = self.page {
+            return p.at(x as f32 / k, y as f32 / k).map(|i| i + self.top).filter(|i| *i < self.rows.len());
+        }
+        let (x, y) = (x as f32 / k - self.pad, y as f32 / k - self.pad - HEAD);
+        if y < 0.0 || x < 8.0 || x > self.cfg.width - 8.0 {
+            return None;
+        }
+        let i = if self.grid() {
+            let cols = self.cfg.columns as usize;
+            let w = (self.cfg.width - 16.0) / cols as f32;
+            self.top + (y / CELL) as usize * cols + (((x - 8.0) / w) as usize).min(cols - 1)
+        } else {
+            self.top + (y / ROW) as usize
+        };
+        (i < self.rows.len() && i < self.top + self.visible()).then_some(i)
+    }
+
+    pub fn hover(&mut self, x: i32, y: i32) {
+        let p = window::cursor_pos();
+        if std::mem::replace(&mut self.pointer, p) != p
+            && let Some(i) = self.at(x, y).filter(|i| *i != self.chosen)
+        {
+            self.chosen = i;
+            self.dirty = true;
+        }
+    }
+
+    pub fn click(&self, x: i32, y: i32) -> Option<Pick> {
+        self.at(x, y).map(|i| self.rows[i].pick.clone())
+    }
+
+    pub fn count(&mut self, id: &str) {
+        *self.usage.entry(id.into()).or_default() += 1;
+        if let Err(e) = store::write_json(&usage_file(), &self.usage) {
+            store::log("launcher", e);
+        }
+    }
+
+    pub fn empty(&self) -> bool {
+        self.rows.len() < 2
+    }
+
+    pub fn settle(&mut self, now: Instant) {
+        if !self.settled {
+            self.settled = !self.opening(now);
+            self.present(now);
+        }
+    }
+
+    pub fn just_opened(&self) -> bool {
+        self.opened.elapsed().as_millis() < 350
+    }
+
+    pub fn opening(&self, now: Instant) -> bool {
+        self.look.motion != Motion::None && now.duration_since(self.opened).as_millis() < 120
+    }
+
+    fn draw_page(&mut self, feeds: &Feeds, page: Page) {
+        let (k, b) = (self.monitor.scale, self.monitor.bounds);
+        let (bw, bh) = (b.right - b.left, b.bottom - b.top);
+        self.origin = (b.left, b.top);
+        if self.bitmap.as_ref().is_none_or(|m| m.w != bw || m.h != bh) {
+            self.bitmap = Bitmap::new(bw, bh);
+            self.base = None;
+        }
+        let l = &self.look;
+        let whole = Rect::new(0.0, 0.0, bw as f32 / k, bh as f32 / k);
+        let (query, list, top, chosen, soft) = (&self.query, &self.rows, self.top, self.chosen, &self.soft);
+        let Some(bmp) = self.bitmap.as_mut() else { return };
+        let base = self.base.get_or_insert_with(|| {
+            bmp.draw(bw, bh, k, |c| match soft {
+                Some(i) => {
+                    c.image(i, whole, 0.0, 1.0, true);
+                    c.fill(whole, 0.0, l.surface.with_alpha(0.46));
+                }
+                None => c.fill(whole, 0.0, l.surface.with_alpha(0.97)),
+            });
+            bmp.copy()
+        });
+        bmp.draw_over(base, k, |c| {
+            let f = page.field;
+            let mut pill = l.clone();
+            pill.radius = f.h / 2.0;
+            pill.opacity = pill.opacity.min(0.4);
+            pill.paint_panel(c, f);
+            c.text_center("\u{E721}", &Font::new(ICONS, 15.0), Rect::new(f.x + 10.0, f.y, 30.0, f.h), l.muted);
+            let font = l.font(16.0, Weight::Regular);
+            let (_, th) = measure("Ag", &font, k, None);
+            let (x, y) = (f.x + 44.0, f.y + (f.h - th) / 2.0);
+            let mut end = x;
+            if query.is_empty() {
+                c.text("Search", &font, x, y, l.muted);
+            } else {
+                let mut show = query.as_str();
+                while measure(show, &font, k, None).0 > f.w - 64.0 {
+                    show = &show[show.chars().next().map_or(1, char::len_utf8)..];
+                }
+                end = x + c.text(show, &font, x, y, l.text).0 + 1.0;
+            }
+            c.fill(Rect::new(end, y + 1.0, 2.0, th - 2.0), 1.0, l.accent);
+            let name = l.font(13.0, Weight::Regular);
+            for (n, row) in list.iter().enumerate().skip(top).take(page.holds()) {
+                let s = page.spot(n - top);
+                if n == chosen {
+                    c.fill(s, 22.0, l.text.with_alpha(0.12));
+                }
+                let ib = Rect::new(s.cx() - ICON / 2.0, s.y + 12.0, ICON, ICON);
+                paint_face(c, &row.face, ib, ICON * 0.52, l, feeds, k);
+                c.text_center(&fit(&row.title, &name, k, s.w + 14.0), &name, Rect::new(s.x - 10.0, s.bottom() - 32.0, s.w + 20.0, 24.0), l.text);
+            }
+            let pages = list.len().div_ceil(page.holds());
+            if pages > 1 {
+                let (gap, d) = (18.0, 7.0);
+                let left = whole.cx() - (pages as f32 * gap) / 2.0;
+                for i in 0..pages {
+                    let on = i == top / page.holds();
+                    c.fill(Rect::new(left + i as f32 * gap + (gap - d) / 2.0, page.dots - d / 2.0, d, d), d / 2.0, l.text.with_alpha(if on { 0.9 } else { 0.3 }));
+                }
+            }
+        });
+    }
+
+    fn draw(&mut self, feeds: &Feeds) {
+        self.dirty = false;
+        if let Some(p) = self.page {
+            return self.draw_page(feeds, p);
+        }
+        let (k, pad, w, grid, cols) = (self.monitor.scale, self.pad, self.cfg.width, self.grid(), self.cfg.columns as usize);
+        let shown = self.visible();
+        let rows = self.rows.len().saturating_sub(self.top).min(shown);
+        let fixed = if grid { 4.0 * CELL } else { SHOWN as f32 * ROW };
+        let tall = HEAD + fixed + 10.0;
+        let body = if grid { rows.div_ceil(cols) as f32 * CELL } else { rows as f32 * ROW };
+        let h = HEAD + body + if rows > 0 { 10.0 } else { 0.0 };
+        let (bw, bh) = (((w + 2.0 * pad) * k).ceil() as i32, ((tall + 2.0 * pad) * k).ceil() as i32);
+        if self.bitmap.as_ref().is_none_or(|b| b.w != bw || b.h != bh) {
+            self.bitmap = Bitmap::new(bw, bh);
+        }
+        let m = self.monitor.bounds;
+        self.origin = ((m.left + m.right - bw) / 2, m.top + ((m.bottom - m.top) - bh) * 2 / 5);
+        if !self.hwnd.is_invalid() {
+            self.seen.show(&mut self.look, self.origin, (bw, bh), &self.monitor);
+        }
+        let l = &self.look;
+        let (query, list, top, chosen) = (&self.query, &self.rows, self.top, self.chosen);
+        let Some(bmp) = self.bitmap.as_mut() else { return };
+        let behind = self.seen.behind.clone();
+        bmp.draw(bw, bh, k, |c| {
+            c.behind = behind;
+            let r = Rect::new(pad, pad, w, h);
+            l.paint_panel(c, r);
+            c.text_center("\u{E721}", &Font::new(ICONS, 18.0), Rect::new(r.x + 14.0, r.y, 34.0, HEAD), l.gradient(45.0));
+            let font = l.font(19.0, Weight::Regular);
+            let x = r.x + 58.0;
+            let (_, th) = measure("Ag", &font, k, None);
+            let ty = r.y + (HEAD - th) / 2.0;
+            let mut end = x;
+            if query.is_empty() {
+                c.text("Search apps, windows or type a sum", &font, x, ty, l.muted.fade(0.75));
+            } else {
+                let room = w - 90.0;
+                let mut show = query.as_str();
+                while measure(show, &font, k, None).0 > room {
+                    show = &show[show.chars().next().map_or(1, char::len_utf8)..];
+                }
+                end = x + c.text(show, &font, x, ty, l.text).0 + 1.0;
+            }
+            c.fill(Rect::new(end, ty + 1.0, 2.0, th - 2.0), 1.0, l.accent);
+            if rows > 0 {
+                c.fill(Rect::new(r.x + 14.0, r.y + HEAD - 6.0, w - 28.0, 1.0), 0.0, l.text.with_alpha(0.08));
+            }
+            let round = (l.radius * 0.6).min(12.0);
+            for (n, row) in list.iter().enumerate().skip(top).take(rows) {
+                let i = n - top;
+                let b = if grid {
+                    let cw = (w - 16.0) / cols as f32;
+                    Rect::new(r.x + 8.0 + (i % cols) as f32 * cw, r.y + HEAD + (i / cols) as f32 * CELL, cw, CELL)
+                } else {
+                    Rect::new(r.x + 8.0, r.y + HEAD + i as f32 * ROW, w - 16.0, ROW)
+                };
+                if n == chosen {
+                    c.fill(b.inset(1.0), round, l.text.with_alpha(0.09));
+                }
+                let size = if grid { 40.0 } else { 26.0 };
+                let ib = if grid { Rect::new(b.cx() - size / 2.0, b.y + 14.0, size, size) } else { Rect::new(b.x + 10.0, b.cy() - size / 2.0, size, size) };
+                paint_face(c, &row.face, ib, 17.0, l, feeds, k);
+                if grid {
+                    let f = l.font(12.0, Weight::Regular);
+                    let t = fit(&row.title, &f, k, b.w - 12.0);
+                    c.text_center(&t, &f, Rect::new(b.x, b.y + 58.0, b.w, 30.0), l.text);
+                } else {
+                    let (f, small) = (l.font(14.0, Weight::Regular), l.font(12.0, Weight::Regular));
+                    let nw = if row.note.is_empty() { 0.0 } else { measure(&row.note, &small, k, None).0 + 16.0 };
+                    let t = fit(&row.title, &f, k, b.w - 60.0 - nw);
+                    let (_, fh) = measure(&t, &f, k, None);
+                    c.text(&t, &f, b.x + 48.0, b.cy() - fh / 2.0, l.text);
+                    if nw > 0.0 {
+                        let sh = measure(&row.note, &small, k, None).1;
+                        c.text(&row.note, &small, b.right() - nw, b.cy() - sh / 2.0, l.muted);
+                    }
+                }
+            }
+            if list.len() > shown {
+                let track = Rect::new(r.right() - 5.0, r.y + HEAD, 2.5, body);
+                let size = (track.h * shown as f32 / list.len() as f32).max(24.0);
+                let y = track.y + (track.h - size) * top as f32 / (list.len() - shown).max(1) as f32;
+                c.fill(Rect::new(track.x, y.min(track.bottom() - size), 2.5, size), 1.2, Color::from(l.text).with_alpha(0.25));
+            }
+        });
+    }
+
+    pub fn render(&mut self, feeds: &Feeds, now: Instant) {
+        self.draw(feeds);
+        self.present(now);
+    }
+
+    pub fn present(&self, now: Instant) {
+        let Some(bmp) = &self.bitmap else { return };
+        let t = if self.look.motion == Motion::None { 1.0 } else { (now.duration_since(self.opened).as_secs_f32() / 0.12).min(1.0) };
+        let t = 1.0 - (1.0 - t).powi(3);
+        bmp.present(self.hwnd, self.origin.0, self.origin.1 + if self.page.is_some() { 0 } else { ((1.0 - t) * 10.0 * self.monitor.scale) as i32 }, bmp.w, bmp.h, (t * 255.0) as u8);
+    }
+}
+
+fn paint_face(c: &mut Canvas, face: &Face, at: Rect, glyph: f32, l: &Look, feeds: &Feeds, k: f32) {
+    let (inner, round) = (at.inset(2.0), at.w * 0.27);
+    match face {
+        Face::Swatch(s) => {
+            c.fill(inner, round, *s);
+            c.stroke(inner, round, 1.0, l.text.with_alpha(0.2));
+        }
+        Face::Glyph(g) => c.text_center(g, &Font::new(ICONS, glyph), at, l.text),
+        Face::Emoji(e) => c.text_center(e, &Font::new("Segoe UI Emoji", at.w * 0.72), at, l.text),
+        Face::Icon(id) => match feeds.app_icon(id, (at.w * k * if at.w < 50.0 { 1.5 } else { 1.0 }).ceil() as i32) {
+            Some(img) => c.image(&img, at, 0.0, 1.0, false),
+            None => c.fill(inner, round, l.text.with_alpha(0.1)),
+        },
+    }
+}
+
+fn app_row(id: &str, name: &str) -> Row {
+    Row { face: Face::Icon(id.into()), title: name.into(), note: String::new(), pick: Pick::App(id.into()) }
+}
+
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+}
+
+fn shade(m: &Monitor) -> Option<HWND> {
+    let h = window::create_sheet(WS_EX_TOPMOST, m.bounds).ok()?;
+    unsafe {
+        let _ = SetLayeredWindowAttributes(h, COLORREF(0), 90, LWA_ALPHA);
+        let _ = ShowWindow(h, SW_SHOWNOACTIVATE);
+    }
+    Some(h)
+}
+
+impl Drop for Launcher {
+    fn drop(&mut self) {
+        window::destroy(self.hwnd);
+        if let Some(h) = self.shade {
+            window::destroy(h);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::score;
+
+    #[test]
+    fn prefers_starts_and_words() {
+        let start = score("Firefox", "fire").unwrap();
+        let word = score("Mozilla Firefox", "fire").unwrap();
+        let inside = score("Campfire", "fire").unwrap();
+        assert!(start > word && word > inside);
+        assert!(score("Visual Studio Code", "vsc").is_some());
+        assert!(score("Notepad", "xyz").is_none());
+    }
+}

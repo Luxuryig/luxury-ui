@@ -1,0 +1,1047 @@
+use crate::gfx::art::{self, Palette};
+use crate::gfx::{Canvas, Color, Font, Image, Paint};
+use crate::model::{ArtStyle, Module, Profile, Rect, Wallpaper};
+use crate::script::{Ask, Deed, News, Runner};
+use crate::win::apps::{self, App};
+use crate::win::audio::{self, Volume};
+use crate::win::media::{self, Control, Pressed, Span, Track};
+use crate::win::sensors::{self, Battery, Memory, Network};
+use crate::win::update::{self, Status};
+use crate::win::specs::{self, Specs};
+use crate::win::weather::{self, Weather};
+use crate::win::windows::{self as wins, Win};
+use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, thread};
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::rc::Rc;
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::{LPARAM, WPARAM};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, PostMessageW, WM_APP};
+
+pub mod bit {
+    pub const CLOCK: u32 = 1;
+    pub const SECONDS: u32 = 1 << 1;
+    pub const CPU: u32 = 1 << 2;
+    pub const MEMORY: u32 = 1 << 3;
+    pub const DISK: u32 = 1 << 4;
+    pub const NET: u32 = 1 << 5;
+    pub const BATTERY: u32 = 1 << 6;
+    pub const VOLUME: u32 = 1 << 7;
+    pub const MEDIA: u32 = 1 << 8;
+    pub const WEATHER: u32 = 1 << 9;
+    pub const WINDOWS: u32 = 1 << 10;
+    pub const TITLE: u32 = 1 << 11;
+    pub const APPS: u32 = 1 << 12;
+    pub const SPECTRUM: u32 = 1 << 13;
+    pub const TIMER: u32 = 1 << 14;
+    pub const PICTURE: u32 = 1 << 15;
+    pub const DESKTOPS: u32 = 1 << 16;
+    pub const KEYBOARD: u32 = 1 << 17;
+    pub const BIN: u32 = 1 << 18;
+    pub const AWAKE: u32 = 1 << 19;
+    pub const SPECS: u32 = 1 << 20;
+    pub const TRACK: u32 = 1 << 21;
+    pub const ICONS: u32 = 1 << 22;
+    pub const FILES: u32 = 1 << 23;
+    pub const UPDATE: u32 = 1 << 24;
+    pub const WIDGET: u32 = 1 << 25;
+    pub const ALL: u32 = u32::MAX;
+}
+
+#[derive(Clone, Default)]
+pub struct Person {
+    pub name: String,
+    pub picture: String,
+}
+
+impl Person {
+    fn read() -> Self {
+        let var = |k: &str| std::env::var(k).unwrap_or_default();
+        let home = var("USERPROFILE");
+        let shared = std::path::PathBuf::from(var("PUBLIC")).join("AccountPictures");
+        let own = std::fs::read_dir(shared).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).find_map(|id| {
+            let machine = |key: String, name: &str| registry::get_str(registry::MACHINE, &key, name);
+            let folder = machine(format!(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{id}"), "ProfileImagePath")?;
+            folder.eq_ignore_ascii_case(&home).then(|| machine(format!(r"SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\{id}"), "Image96")).flatten()
+        });
+        let plain = std::path::PathBuf::from(var("ProgramData")).join(r"Microsoft\User Account Pictures\user-48.png");
+        Self { name: var("USERNAME"), picture: own.filter(|f| std::path::Path::new(f).is_file()).unwrap_or_else(|| plain.to_string_lossy().into_owned()) }
+    }
+}
+
+pub enum Msg {
+    Media(Option<Track>),
+    Song(Track),
+    Pressed,
+    Timeline(Span),
+    Weather(String, weather::Answer),
+    Apps(Vec<App>),
+    Icon(String, Option<Image>),
+    Picture(String, (u32, u32), Option<Image>),
+    Bin(usize),
+    Brightness(isize, Option<f32>),
+    Colors(Palette),
+    Painted,
+    Behind(Image, Vec<((i32, i32), Image)>),
+    Text(String, Option<(Option<(u64, u64)>, String)>),
+    Files(String, Vec<(String, std::path::PathBuf)>),
+    Wall(Option<Image>),
+    Update(Status),
+    Widget(String, u64, News),
+}
+
+
+pub struct Post {
+    tx: Sender<Msg>,
+    hwnd: isize,
+}
+
+impl Clone for Post {
+    fn clone(&self) -> Self {
+        Self { tx: self.tx.clone(), hwnd: self.hwnd }
+    }
+}
+
+impl Post {
+    pub fn send(&self, m: Msg) -> bool {
+        let ok = self.tx.send(m).is_ok();
+        unsafe {
+            let _ = PostMessageW(Some(wins::hwnd(self.hwnd)), WM_APP, WPARAM(0), LPARAM(0));
+        }
+        ok
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Timer {
+    Idle,
+    Running(Instant),
+    Paused(Duration),
+    Done,
+}
+
+pub const HISTORY: usize = 48;
+
+#[derive(Default)]
+pub struct Series {
+    pub now: f32,
+    pub past: VecDeque<f32>,
+}
+
+impl Series {
+    fn push(&mut self, v: f32) {
+        self.now = v;
+        self.past.push_back(v);
+        if self.past.len() > HISTORY {
+            self.past.pop_front();
+        }
+    }
+    pub fn peak(&self) -> f32 {
+        self.past.iter().copied().fold(0.0, f32::max)
+    }
+}
+
+pub struct Feeds {
+    pub cpu: Series,
+    pub mem: Series,
+    pub down: Series,
+    pub up: Series,
+    pub memory: Memory,
+    pub disk: (f32, f32),
+    pub network: Network,
+    pub battery: Option<Battery>,
+    pub volume: Volume,
+    pub media: Option<Track>,
+    pub cover: Option<Rc<Image>>,
+    pub weather: HashMap<String, Weather>,
+    pub unknown: HashSet<String>,
+    pub apps: Vec<App>,
+    pub windows: Vec<Win>,
+    pub active: isize,
+    pub desktops: (usize, usize),
+    pub language: [String; 2],
+    pub person: Person,
+    pub bin: usize,
+    pub brightness: (isize, Option<f32>),
+    pub mixer: Vec<audio::Source>,
+    pub searching: bool,
+    pub clips: Vec<String>,
+    pub specs: Specs,
+    pub uptime: u64,
+    pub awake: bool,
+    pub palette: Option<Palette>,
+    pub painted: bool,
+    pub behind: Option<(Image, Vec<((i32, i32), Image)>)>,
+    pub title: String,
+    pub timers: HashMap<String, Timer>,
+    pub months: HashMap<String, i32>,
+    icons: RefCell<HashMap<String, (i32, Option<Rc<Image>>)>>,
+    pictures: RefCell<HashMap<String, ((u32, u32), Option<Rc<Image>>)>>,
+    failed: HashMap<String, u8>,
+    toned: RefCell<HashMap<(String, u64), (Rc<Image>, Rc<Image>)>>,
+    wanted_icons: RefCell<Vec<(String, i32)>>,
+    wanted_pictures: RefCell<Vec<(String, (u32, u32))>>,
+    needs: u32,
+    cities: HashSet<String>,
+    post: Post,
+    rx: Receiver<Msg>,
+    remote: Option<Sender<Control>>,
+    pressed: Pressed,
+    apps_asked: Option<Instant>,
+    fast: Instant,
+    slow: Instant,
+    weather_at: Instant,
+    bin_at: Instant,
+    pub texts: HashMap<String, (Option<(u64, u64)>, Rc<str>)>,
+    reading: HashSet<String>,
+    pub wall: Option<Option<Image>>,
+    pub update: Option<Status>,
+    pub plates: bool,
+    pub listed: Option<(String, Vec<(String, std::path::PathBuf)>)>,
+    minute: u32,
+    second: u16,
+    pub paused: bool,
+    pub widgets: HashMap<String, Runner>,
+    pub wanted_widgets: Vec<Module>,
+    pub allowed: Vec<String>,
+    pub fonts: (String, String),
+    pub still: bool,
+    pub studio: bool,
+    pub fresh_needs: bool,
+    pub deeds: Vec<Deed>,
+    pub count: u64,
+    kept: Vec<Module>,
+    pub read_once: HashSet<String>,
+    asleep: HashSet<String>,
+    loud: bool,
+}
+
+const FRAME: Duration = Duration::from_millis(33);
+
+impl Feeds {
+    pub fn new(hwnd: isize) -> Self {
+        let (tx, rx) = channel();
+        let now = Instant::now();
+        Self {
+            cpu: Series::default(),
+            mem: Series::default(),
+            down: Series::default(),
+            up: Series::default(),
+            memory: Memory::default(),
+            disk: (0.0, 0.0),
+            network: Network::default(),
+            battery: None,
+            volume: Volume::default(),
+            media: None,
+            cover: None,
+            weather: HashMap::new(),
+            unknown: HashSet::new(),
+            apps: Vec::new(),
+            windows: Vec::new(),
+            active: 0,
+            desktops: (1, 0),
+            language: Default::default(),
+            person: Person::default(),
+            bin: 0,
+            brightness: (0, None),
+            mixer: Vec::new(),
+            searching: false,
+            clips: Vec::new(),
+            specs: Vec::new(),
+            uptime: specs::uptime(),
+            awake: false,
+            palette: None,
+            painted: false,
+            behind: None,
+            title: String::new(),
+            timers: HashMap::new(),
+            months: HashMap::new(),
+            icons: RefCell::default(),
+            pictures: RefCell::default(),
+            failed: HashMap::new(),
+            toned: RefCell::default(),
+            wanted_icons: RefCell::default(),
+            wanted_pictures: RefCell::default(),
+            needs: 0,
+            cities: HashSet::new(),
+            post: Post { tx, hwnd },
+            rx,
+            remote: None,
+            pressed: Pressed::default(),
+            apps_asked: None,
+            fast: now,
+            slow: now,
+            weather_at: now,
+            bin_at: now,
+            texts: HashMap::new(),
+            reading: HashSet::new(),
+            wall: None,
+            update: None,
+            plates: false,
+            listed: None,
+            minute: u32::MAX,
+            second: u16::MAX,
+            paused: false,
+            widgets: HashMap::new(),
+            wanted_widgets: Vec::new(),
+            allowed: Vec::new(),
+            fonts: Default::default(),
+            still: false,
+            studio: false,
+            fresh_needs: false,
+            deeds: Vec::new(),
+            count: 0,
+            kept: Vec::new(),
+            read_once: HashSet::new(),
+            asleep: HashSet::new(),
+            loud: false,
+        }
+    }
+
+    pub fn sample() -> Self {
+        let mut f = Self::new(0);
+        f.paused = true;
+        f.still = true;
+        f.fonts = ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into());
+        for i in 0..HISTORY {
+            let t = i as f32 * 0.31;
+            f.cpu.push(0.24 + 0.16 * (t.sin() * (t * 0.37).cos()).abs() + 0.1 * (t * 1.9).sin().max(0.0));
+            f.mem.push(0.46 + 0.03 * (t * 0.4).sin());
+            f.down.push(2.4e6 * (0.3 + (t * 0.8).sin().abs()));
+            f.up.push(3.0e5 * (0.4 + (t * 0.5).cos().abs()));
+        }
+        f.memory = Memory { load: 0.46, used: 14.7, total: 32.0 };
+        f.disk = (0.58, 412.0);
+        f.network = Network { online: true, wifi: true, name: "Wi-Fi".into(), down: 0.0, up: 0.0 };
+        f.volume = Volume { level: 0.62, muted: false };
+        f.media = Some(Track { title: "Slow Dancing in the Dark Hours".into(), artist: "The Lanterns".into(), playing: true, art: None, span: Span { at: 74.0, length: 203.0, read: None } });
+        let sleeve = Wallpaper { art: ArtStyle::Horizon, a: "#1B1030".into(), b: "#C2456B".into(), c: "#FFC38A".into(), ..Default::default() };
+        f.cover = Some(Rc::new(art::render(&sleeve, 320, 320)));
+        let marks = [("Files", "\u{E8B7}", 0x3E7BFA), ("Browser", "\u{E774}", 0xF2643D), ("Music", "\u{E8D6}", 0x1DB97A), ("Chat", "\u{E8BD}", 0x6C5CE7), ("Code", "\u{E943}", 0x2B2B33), ("Photos", "\u{E8B9}", 0xE0518D)];
+        for (i, (name, glyph, color)) in marks.into_iter().enumerate() {
+            f.apps.push(App { id: name.into(), name: name.into(), target: String::new() });
+            let mut img = Image::blank(128, 128);
+            if let Some(mut c) = Canvas::new(&mut img.data, 128, 128, 1.0) {
+                let (r, base) = (Rect::new(6.0, 6.0, 116.0, 116.0), Color::rgb(color));
+                c.fill(r, 30.0, Paint::Linear(base.mix(Color::WHITE, 0.25), base, 90.0));
+                c.text_center(glyph, &Font::new(crate::view::ICONS, 56.0), r, Color::WHITE);
+            }
+            f.icons.borrow_mut().insert(name.into(), (i32::MAX, Some(Rc::new(img))));
+            if i < 3 {
+                f.windows.push(Win { hwnd: i as isize + 1, title: name.into(), app_id: name.into(), exe: String::new() });
+            }
+        }
+        f.active = 2;
+        f.desktops = (4, 1);
+        f.language = ["EN".into(), "ENG".into()];
+        f.person.name = "Alex".into();
+        f.bin = 3;
+        f.brightness = (0, Some(0.8));
+        f.clips = ["Meet at the north entrance, 18:30", "#F08CA6", "https://example.org/setups"].map(String::from).into();
+        f.mixer = [("Music", 0.7), ("Browser", 0.45), ("Chat", 1.0)].map(|(id, v)| audio::Source::sample(id, v)).into();
+        let ahead = [("Mon", 1, 7.0, 1.0), ("Tue", 61, 5.0, 2.0), ("Wed", 71, 1.0, -3.0), ("Thu", 0, 3.0, -4.0), ("Fri", 3, 6.0, 0.0)].map(|(name, code, high, low)| weather::Day { name, code, high, low }).to_vec();
+        let hours = [(18, 1, 4.0), (21, 61, 3.0), (0, 61, 2.0), (3, 3, 2.0), (6, 71, 1.0), (9, 1, 2.0)].map(|(hour, code, celsius)| weather::Hour { hour, code, celsius, day: hour == 9 }).to_vec();
+        f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600 });
+        f.uptime = 134;
+        f.specs = [("Processor", "Ryzen 7 9800X3D"), ("Graphics", "GeForce RTX 5080"), ("Memory", "32 GB"), ("Display", "2560 \u{D7} 1440")].map(|(k, v)| (k, v.to_string())).to_vec();
+        f.title = "Weekend plans".into();
+        f
+    }
+
+    pub fn own_desk<'a>(&mut self, modules: impl Iterator<Item = &'a Module>) {
+        self.apps = apps::list().unwrap_or_default();
+        self.windows = wins::snapshot();
+        (self.icons, self.media, self.battery, self.active, self.person) = (RefCell::default(), None, None, 0, Person::read());
+        self.title = String::new();
+        self.network = sensors::network();
+        self.volume = audio::volume();
+        self.bin = bin::count();
+        for city in modules.filter(|m| matches!(m.kind.as_str(), "weather" | "sun")).map(|m| m.str("city").trim().to_string()) {
+            self.weather.insert(city, Weather { place: "Here".into(), celsius: 7.0, code: 51, day: true, ..Default::default() });
+        }
+    }
+
+    pub fn show_as(&mut self, id: &str, img: Image) {
+        self.icons.borrow_mut().insert(id.into(), (i32::MAX, Some(Rc::new(img))));
+    }
+
+    pub fn fetch_now(&mut self) {
+        for (id, size) in std::mem::take(&mut *self.wanted_icons.borrow_mut()) {
+            let img = apps::icon(&id, size).map(Rc::new);
+            self.icons.borrow_mut().insert(id, (size, img));
+        }
+        for (path, size) in std::mem::take(&mut *self.wanted_pictures.borrow_mut()) {
+            let img = Image::load_to_cover(std::path::Path::new(&path), size).map(Rc::new);
+            self.pictures.borrow_mut().insert(path, (size, img));
+        }
+    }
+
+    pub fn want<'a>(&mut self, modules: impl Iterator<Item = &'a Module>) {
+        let all: Vec<Module> = modules.cloned().collect();
+        self.want_all(&all);
+        self.kept = if all.iter().any(|m| m.kind == "script") { all } else { Vec::new() };
+    }
+
+    fn want_all(&mut self, modules: &[Module]) {
+        let (mut cities, mut texts) = (HashSet::new(), HashSet::new());
+        self.needs = 0;
+        self.plates = false;
+        self.wanted_widgets.clear();
+        for m in modules.iter().filter(|m| m.enabled) {
+            self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
+            self.needs |= crate::modules::needs(m);
+            if m.kind == "user" && self.person.name.is_empty() {
+                self.person = Person::read();
+            }
+            if m.kind == "script" {
+                self.wanted_widgets.push(m.clone());
+            }
+            if matches!(m.kind.as_str(), "custom" | "script") && !m.str("path").is_empty() {
+                texts.insert(m.str("path").to_string());
+            }
+            let city = m.str("city").trim();
+            if matches!(m.kind.as_str(), "weather" | "sun") && !city.is_empty() {
+                cities.insert(city.to_string());
+            }
+        }
+        self.texts.retain(|f, _| texts.contains(f));
+        for f in texts {
+            self.texts.entry(f).or_insert_with(|| (None, "".into()));
+        }
+        self.read_once.retain(|f| self.texts.contains_key(f));
+        self.read_texts();
+        self.run_widgets();
+        self.loud = false;
+        for i in self.widgets.values().map(|r| &r.info) {
+            self.needs |= i.needs() & !bit::SPECTRUM;
+            self.loud |= i.needs() & bit::SPECTRUM != 0 && !self.studio;
+            if i.needs() & bit::WEATHER != 0 {
+                cities.insert(i.city.trim().to_string());
+            }
+        }
+        if cities != self.cities {
+            self.weather.retain(|c, _| cities.contains(c));
+            self.unknown.retain(|c| cities.contains(c));
+            self.cities = cities;
+            self.weather_at = Instant::now() + Duration::from_millis(1200);
+        }
+        if self.needs & bit::MEDIA != 0 {
+            self.want_media();
+        }
+        if self.needs & bit::SPECS != 0 && self.specs.is_empty() {
+            self.specs = specs::read();
+        }
+        if self.needs & bit::APPS != 0 {
+            self.load_apps();
+        }
+        if self.needs & (bit::WINDOWS | bit::TITLE | bit::DESKTOPS | bit::KEYBOARD) != 0 {
+            self.scan_windows();
+        }
+        audio::listen(self.listens() && !self.paused);
+        self.fast = Instant::now();
+        self.slow = self.fast;
+    }
+
+    fn listens(&self) -> bool {
+        self.needs & bit::SPECTRUM != 0 || self.loud
+    }
+
+    pub fn rest_widgets(&mut self, asleep: Option<HashSet<String>>) {
+        self.asleep = asleep.unwrap_or_else(|| std::mem::take(&mut self.asleep));
+        for (id, r) in &mut self.widgets {
+            let rest = self.paused || self.asleep.contains(id);
+            if std::mem::replace(&mut r.resting, rest) != rest {
+                r.tell(Ask::Rest(rest));
+            }
+        }
+    }
+
+    fn settle_widgets(&mut self) {
+        if std::mem::take(&mut self.fresh_needs) {
+            let all = std::mem::take(&mut self.kept);
+            self.want_all(&all);
+            self.kept = all;
+            self.inform(bit::ALL);
+        }
+    }
+
+    pub fn read_battery(&mut self) -> u32 {
+        let b = sensors::battery();
+        if b == self.battery {
+            return 0;
+        }
+        self.battery = b;
+        bit::BATTERY
+    }
+
+    pub fn look_for_update(&self, only_kept: bool) {
+        let post = self.post();
+        thread("update", move || {
+            let found = if only_kept { update::ready().map(Status::Ready) } else { Some(update::look()) };
+            if let Some(s) = found {
+                post.send(Msg::Update(s));
+            }
+        });
+    }
+
+    pub fn timing(&self) -> bool {
+        self.timers.values().any(|t| matches!(t, Timer::Running(_)))
+    }
+
+    pub fn copied(&mut self, text: String) {
+        self.clips.retain(|c| *c != text);
+        self.clips.insert(0, text);
+        self.clips.truncate(30);
+    }
+
+    pub fn want_media(&mut self) {
+        self.needs |= bit::MEDIA;
+        if self.remote.is_none() {
+            self.remote = Some(media::start(self.post.clone()));
+        }
+    }
+
+    pub fn pause(&mut self, on: bool) {
+        self.paused = on;
+        audio::listen(self.listens() && !on);
+        self.rest_widgets(None);
+        if !on {
+            self.fast = Instant::now();
+            self.slow = self.fast;
+        }
+    }
+
+    pub fn load_apps(&mut self) {
+        if self.apps_asked.is_none_or(|t| t.elapsed() > Duration::from_secs(300)) {
+            self.apps_asked = Some(Instant::now());
+            self.reload_apps();
+        }
+    }
+
+    pub fn reload_apps(&self) {
+        let post = self.post.clone();
+        thread("apps", move || match apps::list() {
+            Ok(list) => drop(post.send(Msg::Apps(list))),
+            Err(e) => {
+                crate::store::log("apps", e);
+                post.send(Msg::Apps(Vec::new()));
+            }
+        });
+    }
+
+    pub fn empty_bin(&self) {
+        let post = self.post.clone();
+        bin::empty(move |left| {
+            post.send(Msg::Bin(left));
+        });
+    }
+
+    pub fn scan_windows(&mut self) -> u32 {
+        let list = if self.needs & bit::WINDOWS != 0 || self.searching { wins::snapshot() } else { Vec::new() };
+        let mut order: Vec<Win> = Vec::with_capacity(list.len());
+        for old in &self.windows {
+            if let Some(w) = list.iter().find(|w| w.hwnd == old.hwnd) {
+                order.push(w.clone());
+            }
+        }
+        order.extend(list.iter().filter(|w| !self.windows.iter().any(|o| o.hwnd == w.hwnd)).cloned());
+        let changed = if order != self.windows { bit::WINDOWS } else { 0 };
+        self.windows = order;
+        changed | self.scan_front()
+    }
+
+    fn read_desktops(&mut self) -> u32 {
+        if self.needs & bit::DESKTOPS == 0 {
+            return 0;
+        }
+        let now = desktops::read();
+        if std::mem::replace(&mut self.desktops, now) == now { 0 } else { bit::DESKTOPS }
+    }
+
+    fn read_language(&mut self) -> u32 {
+        if self.needs & bit::KEYBOARD == 0 {
+            return 0;
+        }
+        let now = keyboard::language();
+        if now[0].is_empty() || now == self.language {
+            return 0;
+        }
+        self.language = now;
+        bit::KEYBOARD
+    }
+
+    pub fn scan_front(&mut self) -> u32 {
+        let front = unsafe { GetForegroundWindow() };
+        let mut changed = self.read_desktops();
+        let ours = wins::class(front) == "LuxurySurface";
+        if ours {
+            return changed;
+        }
+        changed |= self.read_language();
+        let real = wins::is_app(front);
+        let (active, title) = if real { (front.0 as isize, wins::title(front)) } else { (0, String::new()) };
+        if active != self.active {
+            self.active = active;
+            changed |= bit::WINDOWS | bit::TITLE;
+        }
+        if title != self.title {
+            self.title = title;
+            changed |= bit::TITLE;
+        }
+        changed
+    }
+
+    fn ring(&mut self, now: Instant) -> u32 {
+        let mut changed = 0;
+        for t in self.timers.values_mut() {
+            if matches!(t, Timer::Running(end) if *end <= now) {
+                *t = Timer::Done;
+                changed = bit::TIMER;
+                unsafe {
+                    let _ = windows::Win32::System::Diagnostics::Debug::MessageBeep(windows::Win32::UI::WindowsAndMessaging::MB_ICONASTERISK);
+                }
+            }
+        }
+        changed
+    }
+
+    pub fn tick(&mut self, now: Instant) -> u32 {
+        let mut changed = self.ring(now);
+        if self.paused {
+            return changed;
+        }
+        let t = clock::now();
+        let minute = t.wHour as u32 * 60 + t.wMinute as u32;
+        if minute != self.minute {
+            self.minute = minute;
+            self.uptime = specs::uptime();
+            changed |= bit::CLOCK;
+        }
+        if t.wSecond != self.second {
+            self.second = t.wSecond;
+            changed |= bit::SECONDS;
+            if self.follows_track() {
+                changed |= bit::TRACK;
+            }
+            if self.timers.values().any(|t| matches!(t, Timer::Running(_))) {
+                changed |= bit::TIMER;
+            }
+        }
+        if now >= self.fast {
+            self.fast = now + Duration::from_millis(2000);
+            if self.needs & bit::CPU != 0 {
+                self.cpu.push(sensors::cpu());
+                changed |= bit::CPU;
+            }
+            if self.needs & bit::NET != 0 {
+                let n = sensors::network();
+                self.down.push(n.down);
+                self.up.push(n.up);
+                self.network = n;
+                changed |= bit::NET;
+            }
+            changed |= self.read_desktops() | self.read_language();
+            self.read_texts();
+            if self.needs & bit::VOLUME != 0 {
+                changed |= self.read_volume();
+            }
+        }
+        if now >= self.slow {
+            self.slow = now + Duration::from_secs(10);
+            if self.needs & bit::MEMORY != 0 {
+                self.memory = sensors::memory();
+                self.mem.push(self.memory.load);
+                changed |= bit::MEMORY;
+            }
+            if self.needs & bit::DISK != 0 {
+                self.disk = sensors::disk();
+                changed |= bit::DISK;
+            }
+            if self.needs & bit::BATTERY != 0 {
+                changed |= self.read_battery();
+            }
+        }
+        if self.needs & bit::BIN != 0 && now >= self.bin_at {
+            self.bin_at = now + Duration::from_secs(60);
+            let post = self.post.clone();
+            thread("bin", move || {
+                post.send(Msg::Bin(bin::count()));
+            });
+        }
+        if now >= self.weather_at && !self.cities.is_empty() {
+            self.weather_at = now + Duration::from_secs(20 * 60);
+            for city in self.cities.iter().cloned() {
+                let post = self.post.clone();
+                thread("weather", move || {
+                    let w = weather::fetch(&city);
+                    post.send(Msg::Weather(city, w));
+                });
+            }
+        }
+        if self.needs & bit::SPECTRUM != 0 && audio::playing() {
+            changed |= bit::SPECTRUM;
+        }
+        self.inform(changed);
+        changed
+    }
+
+    fn follows_track(&self) -> bool {
+        self.needs & bit::TRACK != 0 && self.media.as_ref().is_some_and(Track::moves)
+    }
+
+    pub fn next(&self, now: Instant) -> Option<Instant> {
+        if self.paused {
+            return self.timers.values().filter_map(|t| if let Timer::Running(end) = t { Some(*end) } else { None }).min();
+        }
+        let t = clock::now();
+        let to_second = Duration::from_millis(1005 - t.wMilliseconds.min(999) as u64);
+        let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || self.timers.values().any(|t| matches!(t, Timer::Running(_)));
+        let mut at = now + if ticking { to_second } else { to_second + Duration::from_secs(59 - t.wSecond.min(59) as u64) };
+        if self.needs & (bit::CPU | bit::NET | bit::VOLUME | bit::DESKTOPS | bit::KEYBOARD | bit::FILES) != 0 {
+            at = at.min(self.fast);
+        }
+        if self.needs & (bit::MEMORY | bit::DISK | bit::BATTERY) != 0 {
+            at = at.min(self.slow);
+        }
+        if self.needs & bit::BIN != 0 {
+            at = at.min(self.bin_at);
+        }
+        if !self.cities.is_empty() {
+            at = at.min(self.weather_at);
+        }
+        if self.needs & bit::SPECTRUM != 0 {
+            at = at.min(now + if audio::playing() { FRAME } else { Duration::from_millis(400) });
+        }
+        Some(at)
+    }
+
+    pub fn read_brightness(&mut self, monitor: isize) {
+        if self.brightness.0 != monitor {
+            self.brightness = (monitor, None);
+        }
+        let post = self.post.clone();
+        thread("brightness", move || {
+            post.send(Msg::Brightness(monitor, brightness::read(monitor)));
+        });
+    }
+
+    fn read_texts(&mut self) {
+        for (f, seen) in self.texts.iter().map(|(f, t)| (f.clone(), t.0)) {
+            if !self.reading.insert(f.clone()) {
+                continue;
+            }
+            let post = self.post.clone();
+            thread("texts", move || {
+                let now = files::stamp(&f);
+                let new = (now != seen).then(|| (now, files::read(&f).unwrap_or_default()));
+                post.send(Msg::Text(f, new));
+            });
+        }
+    }
+
+    pub fn list_folder(&self, dir: String) {
+        let post = self.post.clone();
+        thread("folder", move || {
+            let list = files::newest(std::path::Path::new(&dir), 12);
+            post.send(Msg::Files(dir, list));
+        });
+    }
+
+    pub fn read_volume(&mut self) -> u32 {
+        let v = audio::volume();
+        if v == self.volume {
+            return 0;
+        }
+        self.volume = v;
+        bit::VOLUME
+    }
+
+    pub fn drain(&mut self) -> u32 {
+        let mut changed = 0;
+        while let Ok(m) = self.rx.try_recv() {
+            changed |= match m {
+                Msg::Media(mut t) => {
+                    self.cover = t.as_mut().and_then(|t| t.art.take()).map(Rc::new);
+                    t.iter_mut().for_each(|t| self.pressed.hold(t, self.media.as_ref()));
+                    self.media = t;
+                    bit::MEDIA
+                }
+                Msg::Song(mut t) => {
+                    self.cover.take_if(|_| !self.media.as_ref().is_some_and(|m| m.same(&t)));
+                    self.pressed.hold(&mut t, self.media.as_ref());
+                    self.media = Some(t);
+                    bit::MEDIA
+                }
+                Msg::Pressed => {
+                    self.media.iter_mut().for_each(|t| self.pressed.press(t));
+                    bit::MEDIA
+                }
+                Msg::Timeline(span) => {
+                    self.media.iter_mut().for_each(|t| t.span = span);
+                    bit::TRACK
+                }
+                Msg::Weather(city, w) => {
+                    match w {
+                        _ if !self.cities.contains(&city) => {}
+                        weather::Answer::Found(w) => {
+                            self.unknown.remove(&city);
+                            self.weather.insert(city, w);
+                        }
+                        weather::Answer::Unknown => drop(self.unknown.insert(city)),
+                        weather::Answer::Offline => self.weather_at = self.weather_at.min(Instant::now() + Duration::from_secs(90)),
+                    }
+                    bit::WEATHER
+                }
+                Msg::Apps(list) if list.is_empty() => {
+                    self.apps_asked = None;
+                    0
+                }
+                Msg::Apps(list) => {
+                    self.apps = list;
+                    bit::APPS
+                }
+                Msg::Icon(id, img) => {
+                    self.note(&id, img.is_some());
+                    if let (Some(img), Some(slot)) = (img, self.icons.borrow_mut().get_mut(&id)) {
+                        slot.1 = Some(Rc::new(img));
+                    }
+                    bit::APPS | bit::WINDOWS | bit::ICONS
+                }
+                Msg::Colors(c) => {
+                    self.palette = Some(c);
+                    0
+                }
+                Msg::Painted => {
+                    self.painted = true;
+                    0
+                }
+                Msg::Text(f, new) => {
+                    self.reading.remove(&f);
+                    let first = self.read_once.insert(f.clone());
+                    let fresh = match (self.texts.get_mut(&f), new) {
+                        (Some(t), Some((stamp, words))) => {
+                            *t = (stamp, words.into());
+                            true
+                        }
+                        _ => first,
+                    };
+                    if fresh && self.wanted_widgets.iter().any(|m| m.str("path") == f) {
+                        self.run_widgets();
+                    }
+                    if fresh { bit::FILES } else { 0 }
+                }
+                Msg::Widget(id, number, news) => self.hear(id, number, news),
+                Msg::Update(s) => {
+                    self.update = Some(s);
+                    bit::UPDATE
+                }
+                Msg::Wall(img) => {
+                    self.wall = Some(img);
+                    0
+                }
+                Msg::Files(dir, list) => {
+                    self.listed = Some((dir, list));
+                    0
+                }
+                Msg::Behind(img, others) => {
+                    self.behind = Some((img, others));
+                    0
+                }
+                Msg::Brightness(m, v) => {
+                    self.brightness = (m, v);
+                    bit::VOLUME
+                }
+                Msg::Bin(n) => {
+                    if std::mem::replace(&mut self.bin, n) == n { 0 } else { bit::BIN }
+                }
+                Msg::Picture(path, size, img) => {
+                    self.note(&path, img.is_some());
+                    if let (Some(img), Some(slot)) = (img, self.pictures.borrow_mut().get_mut(&path))
+                        && slot.0 == size
+                    {
+                        slot.1 = Some(Rc::new(img));
+                    }
+                    bit::PICTURE
+                }
+            };
+        }
+        self.settle_widgets();
+        self.inform(changed);
+        changed
+    }
+
+    fn note(&mut self, key: &str, worked: bool) {
+        if worked {
+            self.failed.remove(key);
+        } else {
+            *self.failed.entry(key.into()).or_default() += 1;
+        }
+    }
+
+    pub fn retry(&mut self) -> u32 {
+        let (mut icons, mut pictures, mut changed) = (self.icons.borrow_mut(), self.pictures.borrow_mut(), 0);
+        for (key, _) in self.failed.iter().filter(|f| *f.1 < 6) {
+            let waiting = match icons.get_mut(key) {
+                Some(i) if i.1.is_some() => std::mem::take(&mut i.0) != 0,
+                _ => icons.remove(key).is_some(),
+            };
+            let missing = match pictures.get_mut(key) {
+                Some(p) if p.1.is_some() => std::mem::take(&mut p.0) != (0, 0),
+                _ => pictures.remove(key).is_some(),
+            };
+            changed |= if waiting { bit::APPS | bit::WINDOWS } else { 0 } | if missing { bit::PICTURE } else { 0 };
+        }
+        changed
+    }
+
+    pub fn control(&mut self, c: Control) {
+        if c == Control::Toggle {
+            self.post.send(Msg::Pressed);
+        }
+        if self.remote.as_ref().is_none_or(|r| r.send(c).is_err()) {
+            let r = media::start(self.post.clone());
+            let _ = r.send(c);
+            self.remote = Some(r);
+        }
+    }
+
+    pub fn icon(&self, id: &str, size: i32) -> Option<Rc<Image>> {
+        let size = [32, 48, 64, 96, 128, 160, 192].into_iter().find(|s| *s >= size).unwrap_or(256);
+        let known = self.icons.borrow().get(id).cloned();
+        if id.is_empty() || known.as_ref().is_some_and(|(had, img)| *had >= size || img.is_none()) {
+            return known.and_then(|k| k.1);
+        }
+        let mut w = self.wanted_icons.borrow_mut();
+        match w.iter_mut().find(|(k, _)| k == id) {
+            Some(w) => w.1 = w.1.max(size),
+            None => w.push((id.into(), size)),
+        }
+        known.and_then(|k| k.1)
+    }
+
+    pub fn toned(&self, id: &str, size: i32, tones: [Color; 3]) -> Option<Rc<Image>> {
+        self.made(id, size, crate::view::key_of(&tones.map(Color::to_hex)), |i| i.toned(tones))
+    }
+
+    pub fn app_icon(&self, id: &str, size: i32) -> Option<Rc<Image>> {
+        if self.plates { self.plated(id, size) } else { self.icon(id, size) }
+    }
+
+    pub fn plated(&self, id: &str, size: i32) -> Option<Rc<Image>> {
+        let step = (size.max(32) as u32).next_multiple_of(32);
+        self.made(id, size, step as u64, |i| crate::gfx::plate::plate(i, i.w.max(i.h).min(step * 2)))
+    }
+
+    fn made(&self, id: &str, size: i32, how: u64, make: impl FnOnce(&Image) -> Image) -> Option<Rc<Image>> {
+        let source = self.icon(id, size)?;
+        let key = (id.to_string(), how);
+        let mut all = self.toned.borrow_mut();
+        if let Some((_, img)) = all.get(&key).filter(|(from, _)| Rc::ptr_eq(from, &source)) {
+            return Some(img.clone());
+        }
+        if all.keys().filter(|k| k.0 == id).count() > 2 {
+            all.retain(|k, _| k.0 != id);
+        }
+        if all.len() > 64 {
+            all.clear();
+        }
+        let img = Rc::new(make(&source));
+        all.insert(key, (source, img.clone()));
+        Some(img)
+    }
+
+    pub fn post(&self) -> Post {
+        self.post.clone()
+    }
+
+    pub fn forget_icons(&self) {
+        let mut icons = self.icons.borrow_mut();
+        icons.retain(|_, (_, img)| img.is_some());
+        icons.values_mut().for_each(|i| i.0 = 0);
+    }
+
+    pub fn tidy(&self, p: &Profile) {
+        let parts = || p.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled);
+        let mut icons: HashSet<String> = parts().filter(|m| m.kind == "apps").flat_map(|m| m.list("pinned")).collect();
+        icons.extend(self.windows.iter().map(|w| self.owner(w).map_or(&w.exe, |a| &a.id).clone()));
+        icons.extend(self.mixer.iter().map(|s| s.exe.clone()));
+        icons.extend(parts().filter_map(crate::modules::own_picture));
+        icons.extend(parts().filter(|m| m.kind == "title").map(|_| apps::DESKTOP.to_string()));
+        icons.extend([apps::BIN_FULL, apps::BIN_EMPTY].map(String::from).into_iter().filter(|_| parts().any(|m| m.kind == "bin")));
+        self.icons.borrow_mut().retain(|id, _| icons.contains(id));
+        self.toned.borrow_mut().retain(|(id, _), _| icons.contains(id));
+        let mut photos: HashSet<&str> = parts().filter(|m| m.kind == "photo").map(|m| m.str("path")).collect();
+        photos.extend(self.widgets.values().flat_map(|r| r.pictures()));
+        let me = parts().any(|m| m.kind == "user");
+        self.pictures.borrow_mut().retain(|path, _| photos.contains(path.as_str()) || (me && *path == self.person.picture));
+        self.icons.borrow_mut().shrink_to_fit();
+    }
+
+    pub fn picture(&self, path: &str, (w, h): (u32, u32)) -> Option<Rc<Image>> {
+        if path.is_empty() {
+            return None;
+        }
+        let size = (w.next_multiple_of(32).min(3840), h.next_multiple_of(32).min(3840));
+        let known = self.pictures.borrow().get(path).cloned();
+        if known.as_ref().is_some_and(|(had, img)| (had.0 >= size.0 && had.1 >= size.1 && (had.0 <= size.0 * 2 || had.1 <= size.1 * 2)) || img.is_none()) {
+            return known.and_then(|k| k.1);
+        }
+        let mut w = self.wanted_pictures.borrow_mut();
+        match w.iter_mut().find(|(k, _)| k == path) {
+            Some(w) => w.1 = (w.1.0.max(size.0), w.1.1.max(size.1)),
+            None => {
+                let had = known.as_ref().map_or((0, 0), |k| k.0);
+                let far = had.0 > size.0 * 2 && had.1 > size.1 * 2;
+                w.push((path.into(), if far { size } else { (had.0.max(size.0), had.1.max(size.1)) }));
+            }
+        }
+        known.and_then(|k| k.1)
+    }
+
+    pub fn load_wanted(&self) {
+        let icons = std::mem::take(&mut *self.wanted_icons.borrow_mut());
+        let pictures = std::mem::take(&mut *self.wanted_pictures.borrow_mut());
+        if icons.is_empty() && pictures.is_empty() {
+            return;
+        }
+        {
+            let (mut a, mut b) = (self.icons.borrow_mut(), self.pictures.borrow_mut());
+            icons.iter().for_each(|(k, size)| a.entry(k.clone()).or_default().0 = *size);
+            pictures.iter().for_each(|(k, size)| b.entry(k.clone()).or_default().0 = *size);
+        }
+        let post = self.post.clone();
+        let own: HashMap<String, std::path::PathBuf> = icons.iter().filter_map(|(id, _)| Some((id.clone(), apps::chosen_icon(&self.app(id)?.name)?))).collect();
+        thread("images", move || {
+            for (id, size) in icons {
+                let img = own.get(&id).and_then(|f| Image::load(f, size as u32)).or_else(|| apps::icon(&id, size));
+                post.send(Msg::Icon(id, img));
+            }
+            for (path, size) in pictures {
+                let img = Image::load_to_cover(std::path::Path::new(&path), size);
+                post.send(Msg::Picture(path, size, img));
+            }
+        });
+    }
+
+    pub fn app(&self, id: &str) -> Option<&App> {
+        self.apps.iter().find(|a| a.id == id)
+    }
+
+    pub fn owner(&self, w: &Win) -> Option<&App> {
+        self.apps.iter().find(|a| a.named(w)).or_else(|| self.apps.iter().find(|a| a.runs(w)))
+    }
+
+    pub fn click_timer(&mut self, id: &str, minutes: f32, reset: bool) {
+        let now = Instant::now();
+        let full = Duration::from_secs_f32(minutes * 60.0);
+        let next = match self.timers.get(id).copied().unwrap_or(Timer::Idle) {
+            _ if reset => Timer::Idle,
+            Timer::Idle => Timer::Running(now + full),
+            Timer::Running(end) => Timer::Paused(end.saturating_duration_since(now)),
+            Timer::Paused(left) => Timer::Running(now + left),
+            Timer::Done => Timer::Idle,
+        };
+        self.timers.insert(id.into(), next);
+    }
+}

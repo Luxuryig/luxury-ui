@@ -1,0 +1,478 @@
+use super::*;
+use crate::catalog;
+use std::path::Path;
+
+fn write(dir: &Path, name: &str, img: &Image) {
+    if let Err(e) = img.save_png(&dir.join(format!("{name}.png"))) {
+        log("shots", e);
+    }
+}
+
+fn icon(size: u32) -> Image {
+    let mut img = Image::blank(size, size);
+    let k = size as f32 / 256.0;
+    if let Some(mut c) = Canvas::new(&mut img.data, size, size, k) {
+        let r = Rect::new(8.0, 8.0, 240.0, 240.0);
+        c.fill(r, 56.0, Paint::Linear(Color::rgb(0x4A1F33), Color::rgb(0x170C11), 60.0));
+        c.stroke(r, 56.0, 4.0, Color::WHITE.with_alpha(0.14));
+        let theme = Theme::default();
+        let (look, anim) = (view::Look::new(&theme), view::Anim::default());
+        let mut p = view::Painter { look: &look, anim: &anim, hits: Vec::new(), module: String::new() };
+        let mark = if size < 40 { 168.0 } else { 144.0 };
+        let at = Rect::new(128.0 - mark / 2.0, 128.0 - mark / 2.0, mark, mark);
+        crate::modules::logo(mark, Color::rgb(0xF6ECEE).into()).paint(&mut c, at, &mut p);
+    }
+    img
+}
+
+fn every(base: &Profile, parts: &[catalog::Def]) -> Profile {
+    let mut p = Profile { surfaces: Vec::new(), ..base.clone() };
+    let mut bar = Surface { id: new_id(), edge: Edge::Bottom, ..Default::default() };
+    for (i, d) in parts.iter().enumerate() {
+        if d.in_widgets {
+            let mut m = Module::new(d.kind);
+            roomy(&mut m);
+            let (x, y) = ((i % 5) as f32 * 314.0 + 20.0, (i / 5) as f32 * 268.0 + 20.0);
+            p.surfaces.push(Surface {
+                id: new_id(),
+                kind: Kind::Widget,
+                anchor_x: Align::Start,
+                offset_x: x,
+                offset_y: y,
+                width: d.size.0.min(300.0),
+                height: d.size.1.min(250.0),
+                modules: vec![m],
+                ..Default::default()
+            });
+        }
+        if d.in_bars {
+            bar.modules.push(Module::new(d.kind));
+        }
+    }
+    p.surfaces.push(bar);
+    p
+}
+
+fn samples() -> Vec<Profile> {
+    let mut all = presets::all();
+    let paper = Wallpaper { mode: PaperMode::Art, art: ArtStyle::City, a: "#2B1B3D".into(), b: "#C4617A".into(), c: "#FFD2A1".into(), seed: 9, ..Default::default() };
+    all.iter_mut().filter(|p| p.wallpaper.mode == PaperMode::Keep).for_each(|p| p.wallpaper = paper.clone());
+    all
+}
+
+fn borrowed_icons(dir: &Path, feeds: &mut Feeds) -> String {
+    let list = std::fs::read_to_string(dir.join("apps.txt")).unwrap_or_default();
+    let apps: Vec<(&str, &str)> = list.lines().filter_map(|l| l.trim().split_once('=')).collect();
+    for (name, source) in &apps {
+        if let Some(img) = apps::icon(source, 128) {
+            let _ = img.save_icon(&dir.join(format!("app-{}.png", name.to_lowercase())));
+            feeds.show_as(name, img);
+        }
+    }
+    apps.iter().map(|a| a.0).collect::<Vec<_>>().join("|")
+}
+
+fn pin(p: &mut Profile, pinned: &str) {
+    let mut rows: Vec<&mut Module> = p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "apps").collect();
+    match (rows.as_mut_slice(), pinned.split_once('|')) {
+        ([first, others @ ..], Some((one, rest))) if !others.is_empty() => {
+            first.set("pinned", one);
+            others.iter_mut().for_each(|m| m.set("pinned", rest));
+        }
+        (all, _) => all.iter_mut().for_each(|m| m.set("pinned", pinned)),
+    }
+}
+
+fn codes(dir: &Path, feeds: &mut Feeds) -> i32 {
+    let pinned = borrowed_icons(dir, feeds);
+    let files = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.path()).filter(|f| f.extension().is_some_and(|e| e == "txt"));
+    let mut bad = 0;
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let name = file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        let mut lines = text.lines();
+        let found = lines.next().filter(|l| share::looks_like_code(l)).map(share::open);
+        let base = lines.next().and_then(|l| share::decode(l).ok()).unwrap_or_else(presets::velvet);
+        let (mut p, room) = match found {
+            Some(Ok(share::Shared::Setup(p))) => (*p, (1600.0, 900.0)),
+            Some(Ok(share::Shared::Piece(mut s))) => {
+                let room = if s.is_edge() { if s.kind == Kind::Dock { (560.0, 315.0) } else { (860.0, 483.75) } } else { ((s.width + 120.0).max((s.height + 90.0) / 0.5625), (s.height + 90.0).max((s.width + 120.0) * 0.5625)) };
+                if !s.is_edge() {
+                    (s.anchor_x, s.anchor_y, s.offset_x, s.offset_y) = (Align::Center, Align::Center, 0.0, 0.0);
+                }
+                let mut p = Profile { surfaces: vec![*s], ..base };
+                p.system.screen_corners = 0.0;
+                (p, room)
+            }
+            Some(Err(e)) => {
+                bad = 1;
+                let _ = std::fs::write(dir.join(format!("{name}.error")), e);
+                continue;
+            }
+            None => continue,
+        };
+        pin(&mut p, &pinned);
+        let screen = Rect::new(0.0, 0.0, room.0, room.1);
+        let wall = crate::gfx::art::preview(&p.wallpaper, 1920, 1080);
+        let blur = wall.as_ref().map(Image::blurred);
+        feeds.want(p.surfaces.iter().flat_map(|s| &s.modules).filter(|m| m.kind == "script"));
+        stage::compose(&p, 1920, 1080, screen, feeds, None, None, None, screen);
+        feeds.fetch_now();
+        let (img, _) = stage::compose(&p, 1920, 1080, screen, feeds, wall.as_ref(), blur.as_ref(), None, screen);
+        write(dir, &name, &img);
+    }
+    bad
+}
+
+fn site(dir: &Path, only: &str, s: &mut Studio, snap: &dyn Fn(&mut Studio, &str)) {
+    let pinned = borrowed_icons(dir, &mut s.feeds);
+    let screen = Rect::new(0.0, 0.0, 1600.0, 900.0);
+    let mut list = samples();
+    let mut day = presets::mac(true, true);
+    presets::mac_tone(&mut day, false);
+    day.name += " Light";
+    list.push(day);
+    for mut p in list.into_iter().filter(|p| !p.name.starts_with("Owner") && p.name.starts_with(only)) {
+        let slug = p.name.to_lowercase().replace(' ', "-").replace('&', "and");
+        pin(&mut p, &pinned);
+        let _ = std::fs::write(dir.join(format!("site-{slug}.txt")), share::encode(&p));
+        let wall = crate::gfx::art::preview(&p.wallpaper, 1920, 1080);
+        let blur = wall.as_ref().map(Image::blurred);
+        let draw = |s: &Studio| stage::compose(&p, 1920, 1080, screen, &s.feeds, wall.as_ref(), blur.as_ref(), None, screen).0;
+        draw(s);
+        s.feeds.fetch_now();
+        write(dir, &format!("site-{slug}"), &draw(s));
+        if let Some(wall) = &wall {
+            write(dir, &format!("site-{slug}-wall"), wall);
+        }
+        if p.id.starts_with("preset-mac") {
+            s.state.mac.insert(p.id.clone(), String::new());
+        }
+        s.profile = p;
+        s.stage.stale = true;
+        for (page, name) in [(Page::Look, "look"), (Page::Layout, "layout"), (Page::Wallpaper, "wallpaper")] {
+            s.page = page;
+            s.sel = Selection { surface: s.profile.surfaces.first().filter(|_| page == Page::Layout).map(|x| x.id.clone()), module: None };
+            snap(s, &format!("site-{slug}-{name}"));
+        }
+    }
+}
+
+fn motion(dir: &Path, feeds: &mut Feeds) {
+    use crate::shell::order::{self, Held, Row};
+    let pinned = borrowed_icons(dir, feeds);
+    let mut p = presets::mac(true, true);
+    pin(&mut p, &pinned);
+    let wall = crate::gfx::art::preview(&p.wallpaper, 1920, 1080);
+    let screen = Rect::new(0.0, 0.0, 1600.0, 900.0);
+    let Some(mut dock) = p.surfaces.iter().find(|s| s.kind == Kind::Dock).cloned() else { return };
+    let look = view::Look::of(&dock, &p.theme);
+    let mut anim = view::Anim::new(Motion::Spring, 1.0);
+    let Some(part) = dock.modules.iter().find(|m| m.kind == "apps" && m.list("pinned").len() > 3).map(|m| m.id.clone()) else { return };
+    let start = Instant::now();
+    let mut held: Option<Held> = None;
+    let mut seen: Option<(Vec<view::Hit>, Vec<(String, Rect)>)> = None;
+    let (mut from, mut to) = (0.0, 0.0);
+    let bounce = |a: &mut view::Anim, hits: &[view::Hit], id: &str| {
+        if let Some(h) = hits.iter().find(|h| matches!(&h.act, view::Act::App { id: i, .. } if i == id)) {
+            a.hop(h.key);
+        }
+    };
+    for n in 0..150u32 {
+        let now = start + Duration::from_millis(n as u64 * 25);
+        let list = dock.modules.iter().find(|m| m.id == part).map(|m| m.list("pinned")).unwrap_or_default();
+        if let Some((hits, boxes)) = &seen {
+            let centre = |id: &str| hits.iter().find(|h| matches!(&h.act, view::Act::App { id: i, .. } if i == id)).map_or(0.0, |h| h.rect.cx());
+            match n {
+                10 => bounce(&mut anim, hits, &list[2]),
+                62 => {
+                    (from, to) = (centre(&list[1]), centre(&list[list.len() - 1]) + 20.0);
+                    held = Some(Held { panel: 0, part: part.clone(), id: list[1].clone(), from: (0, 0), moving: true, changed: false });
+                    anim.aim(order::lift_key(&part, &list[1]), 1.0);
+                }
+                115 => {
+                    if let Some(h) = held.take() {
+                        anim.aim(order::carry_key(&part, &h.id), 0.0);
+                        anim.aim(order::lift_key(&part, &h.id), 0.0);
+                    }
+                }
+                _ => {}
+            }
+            if let Some(h) = &held {
+                let t = ((n - 62) as f32 / 44.0).min(1.0);
+                let x = from + (to - from) * t * t * (3.0 - 2.0 * t);
+                if let Some(l) = order::drag(Row { vertical: false, boxes, hits, anim: &mut anim }, h, &list, (x, 850.0)) {
+                    dock.modules.iter_mut().filter(|m| m.id == part).for_each(|m| m.set("pinned", l.join("|")));
+                }
+            }
+        }
+        anim.step(now);
+        let mut img = Image::blank(1200, 270);
+        if let Some(mut c) = Canvas::new(&mut img.data, 1200, 270, 1.5) {
+            let frame = Rect::new(-400.0, -720.0, 1600.0, 900.0);
+            if let Some(i) = &wall {
+                c.image(i, frame, 0.0, 1.0, true);
+            }
+            let view = view::View::build(&dock, &look, feeds, &anim, 1.5, true);
+            let rect = crate::layout::place(&dock, screen, view.natural).shift(-400.0, -720.0);
+            look.paint_panel(&mut c, rect);
+            let done = view.paint(&mut c, rect, &look, &anim);
+            seen = Some((done.hits, done.modules));
+        }
+        write(dir, &format!("motion-{n:03}"), &img);
+        feeds.fetch_now();
+    }
+}
+
+pub fn export(dir: &Path, only: &str) -> i32 {
+    crate::win::hotkey::pretend_plain_keyboard();
+    let (only, name) = only.split_once(':').unwrap_or((only, ""));
+    let want = |group: &str| only.is_empty() || only == group;
+    if std::fs::create_dir_all(dir).is_err() {
+        return 2;
+    }
+    for size in [16, 24, 32, 48, 64, 256] {
+        let _ = std::fs::write(dir.join(format!("icon-{size}.bgra")), &icon(size).data);
+    }
+    let (scale, tall) = if only == "site" { (24.0 / 17.0, 765.0) } else { (1.25, 860.0) };
+    let (w, h) = ((1360.0f32 * scale).round() as i32, (tall * scale).round() as i32);
+    let mut feeds = Feeds::sample();
+    if only == "codes" {
+        return codes(dir, &mut feeds);
+    }
+    if only == "mac" {
+        let pinned = borrowed_icons(dir, &mut feeds);
+        let screen = Rect::new(0.0, 0.0, 1920.0, 1080.0);
+        for (dark, glass) in [(true, true), (false, true), (true, false), (false, false)] {
+            let mut p = presets::mac(dark, glass);
+            pin(&mut p, &pinned);
+            let wall = crate::gfx::art::preview(&p.wallpaper, 1920, 1080);
+            let blur = wall.as_ref().map(Image::blurred);
+            stage::compose(&p, 1920, 1080, screen, &feeds, None, None, None, screen);
+            feeds.fetch_now();
+            let (img, _) = stage::compose(&p, 1920, 1080, screen, &feeds, wall.as_ref(), blur.as_ref(), None, screen);
+            let mut img = img;
+            if let Some(w) = wall.map(std::rc::Rc::new) {
+                let m = crate::win::monitor::Monitor { handle: 0, device: String::new(), primary: true, bounds: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, work: RECT { left: 0, top: 30, right: 1920, bottom: 1080 }, scale: 1.0 };
+                let at = (1604, 30);
+                if let Some(panel) = crate::shell::control_panel(&p, &feeds, &m, &w, at)
+                    && let Some(mut c) = Canvas::new(&mut img.data, 1920, 1080, 1.0)
+                {
+                    c.stamp(&panel, at.0 as f32, at.1 as f32);
+                }
+            }
+            write(dir, &format!("mac-{}-{}", if glass { "glass" } else { "plain" }, if dark { "dark" } else { "light" }), &img);
+        }
+        for (dark, name) in [(true, "bright"), (false, "night")] {
+            let mut p = presets::mac(dark, true);
+            p.wallpaper = presets::mac(!dark, true).wallpaper;
+            let wall = Image { w: 16, h: 9, data: if dark { [235, 238, 240, 255] } else { [40, 24, 18, 255] }.repeat(16 * 9) };
+            let (img, _) = stage::compose(&p, 1920, 1080, screen, &feeds, Some(&wall), None, None, screen);
+            write(dir, &format!("mac-text-{name}"), &img);
+        }
+        return 0;
+    }
+    if only == "motion" {
+        motion(dir, &mut feeds);
+        return 0;
+    }
+    let screen = Rect::new(0.0, 0.0, 1600.0, 900.0);
+    for mut p in samples().into_iter().filter(|p| (want("setups") || only == "liquid") && p.name.starts_with(name)) {
+        if only == "liquid" {
+            (p.theme.blur, p.theme.opacity) = (Blur::Liquid, 0.18);
+        }
+        for m in p.surfaces.iter_mut().flat_map(|s| s.modules.iter_mut()).filter(|m| m.kind == "apps" && !m.on("running")) {
+            m.set("pinned", "Files");
+        }
+        let wall = crate::gfx::art::preview(&p.wallpaper, 1600, 900);
+        let blur = wall.as_ref().map(Image::blurred);
+        stage::compose(&p, 1600, 900, screen, &feeds, None, None, None, screen);
+        feeds.fetch_now();
+        let (img, _) = stage::compose(&p, 1600, 900, screen, &feeds, wall.as_ref(), blur.as_ref(), None, screen);
+        write(dir, &format!("setup-{}", p.name.to_lowercase().replace(' ', "-").replace('&', "and").replace('#', "")), &img);
+    }
+    for (w, h, k) in [(1366.0, 768.0, 0.5), (2560.0, 1080.0, 0.375), (1080.0, 1920.0, 0.375)].into_iter().filter(|_| only == "sizes") {
+        for p in samples().into_iter().filter(|p| p.name.starts_with(name)) {
+            let (pw, ph) = ((w * k) as u32, (h * k) as u32);
+            let wall = crate::gfx::art::preview(&p.wallpaper, pw, ph);
+            let screen = Rect::new(0.0, 0.0, w, h);
+            let (img, _) = stage::compose(&p, pw, ph, screen, &feeds, wall.as_ref(), None, None, screen);
+            write(dir, &format!("size-{w}-{}", p.name.to_lowercase().replace(' ', "-").replace('&', "and")), &img);
+        }
+    }
+    let sea = samples()[17].wallpaper.clone();
+    let first = presets::velvet();
+    let wall = crate::gfx::art::preview(&first.wallpaper, 1600, 900);
+    for (n, parts) in catalog::ALL.chunks(15).enumerate().filter(|_| want("parts")) {
+        let (img, _) = stage::compose(&every(&first, parts), 1600, 900, screen, &feeds, wall.as_ref(), None, None, screen);
+        write(dir, &format!("parts-{}", n + 1), &img);
+    }
+    for art in ArtStyle::ALL.iter().filter(|a| only == "art" && format!("{a:?}").starts_with(name)) {
+        let other = Wallpaper { seed: 3, ..presets::mac(true, true).wallpaper };
+        for (n, base) in [&first.wallpaper, &sea, &presets::mac(true, true).wallpaper, &other].into_iter().enumerate() {
+            write(dir, &format!("art-{art:?}-{n}").to_lowercase(), &crate::gfx::art::render(&Wallpaper { art: *art, ..base.clone() }, 960, 540));
+        }
+    }
+    for art in ArtStyle::ALL.iter().filter(|_| only == "depth") {
+        let low = match art {
+            ArtStyle::Aurora => 380.0,
+            ArtStyle::Peaks | ArtStyle::Horizon => 210.0,
+            _ => 90.0,
+        };
+        for (n, face) in ["Digital", "Glass", "Poster", "Analog"].into_iter().enumerate() {
+            let mut p = Profile { theme: first.theme.clone(), wallpaper: Wallpaper { art: *art, seed: 2 + n as u32 * 3, ..presets::mac(true, true).wallpaper }, ..Default::default() };
+            if !crate::gfx::depth::has_front(&p.wallpaper) {
+                continue;
+            }
+            let mut clock = Module::new("clock");
+            [("face", face), ("date", "Long"), ("stack", "Stacked"), ("size", if face == "Analog" { "150" } else { "200" }), ("depth", "true")].iter().for_each(|(k, v)| clock.set(k, v));
+            clock.zone = Align::Center;
+            let style = Style { opacity: Some(0.0), border_width: Some(0.0), shadow: Some(0.0), ..Default::default() };
+            p.surfaces = vec![Surface { kind: Kind::Widget, anchor_x: Align::Center, anchor_y: Align::Start, offset_y: low + n as f32 * 50.0, width: 900.0, height: 380.0, style, modules: vec![clock], ..Default::default() }];
+            let wall = crate::gfx::art::preview(&p.wallpaper, 1600, 900);
+            let (img, _) = stage::compose(&p, 1600, 900, Rect::new(0.0, 0.0, 1600.0, 900.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1600.0, 900.0));
+            write(dir, &format!("depth-{art:?}-{n}").to_lowercase(), &img);
+        }
+    }
+    for hour in [7, 12, 18, 23].into_iter().filter(|_| only == "art") {
+        write(dir, &format!("art-hour-{hour}"), &crate::gfx::art::render(&crate::gfx::art::at_hour(&sea, hour), 960, 540));
+    }
+    write(dir, "card", &card::render(&first, &feeds, &card::Options { specs: false, author: true }));
+
+    let all = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+    let sample = Monitor { handle: 0, device: "sample".into(), primary: true, bounds: all, work: all, scale: 1.0 };
+    let crisp = Monitor { scale: 1.5, ..sample.clone() };
+    if want("shell") {
+        feeds.plates = name.starts_with("Mac");
+        for (name, img) in crate::shell::pictures(samples().iter().find(|p| !name.is_empty() && p.name == name).unwrap_or(&first), &feeds, &crisp, &samples(), Image::load(&dir.join("page.png"), 1920)) {
+            write(dir, name, &img);
+        }
+    }
+    if want("studio") || only == "setup" {
+        for (name, img) in setup::Setup::pictures(scale) {
+            write(dir, name, &img);
+        }
+    }
+    if !want("studio") && only != "seelen" && only != "site" {
+        return 0;
+    }
+
+    let mut mine = first;
+    mine.id = new_id();
+    let mut s = Studio::bare(feeds, scale, mine);
+    s.size = (w, h);
+    s.presets = samples();
+    s.monitors = vec![sample];
+    let snap = |s: &mut Studio, name: &str| {
+        let mut img = Image::blank(w as u32, h as u32);
+        for _ in 0..10 {
+            while let Some(p) = s.thumb_todo.pop() {
+                s.make_thumb(p);
+            }
+            for _ in 0..40 {
+                s.kit.anim.step(Instant::now() + Duration::from_millis(50));
+            }
+            if let Some(mut c) = Canvas::new(&mut img.data, w as u32, h as u32, scale) {
+                s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
+            }
+        }
+        write(dir, name, &img);
+    };
+    if only == "seelen" {
+        let Some(monitor) = crate::win::monitor::all().into_iter().find(|m| m.primary) else { return 1 };
+        let Some(b) = seelen::folder().and_then(|d| seelen::bring(&d, &apps::list().unwrap_or_default()).ok()) else { return 1 };
+        let (w, h) = ((monitor.bounds.right - monitor.bounds.left) as u32, (monitor.bounds.bottom - monitor.bounds.top) as u32);
+        let screen = Rect::new(0.0, 0.0, w as f32 / monitor.scale, h as f32 / monitor.scale);
+        s.feeds.own_desk(b.profile.surfaces.iter().flat_map(|s| &s.modules));
+        let wall = crate::gfx::art::preview(&b.profile.wallpaper, w, h);
+        for _ in 0..2 {
+            let (img, _) = stage::compose(&b.profile, w, h, screen, &s.feeds, wall.as_ref(), None, None, screen);
+            s.feeds.fetch_now();
+            write(dir, "seelen-setup", &img);
+        }
+        let (img, _) = stage::compose(&b.profile, w, h, screen, &s.feeds, wall.as_ref(), None, None, screen);
+        write(dir, "seelen-setup", &img);
+        let mut open = b.profile.clone();
+        open.wallpaper = samples().into_iter().find(|p| p.name == "Summit").map(|p| p.wallpaper).unwrap_or_default();
+        let mut feeds = Feeds::sample();
+        feeds.weather.insert("auto".into(), crate::win::weather::Weather { place: "Oslo".into(), celsius: 4.0, code: 61, day: true, ahead: Vec::new(), ..Default::default() });
+        for m in open.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "apps") {
+            m.set("pinned", if m.on("running") { "" } else { "Files" });
+        }
+        let wall = crate::gfx::art::preview(&open.wallpaper, w, h);
+        for name in ["seelen-sample", "seelen-sample"] {
+            let (img, _) = stage::compose(&open, w, h, screen, &feeds, wall.as_ref(), None, None, screen);
+            feeds.fetch_now();
+            write(dir, name, &img);
+        }
+        write(dir, "seelen-card", &card::render(&open, &feeds, &card::Options { specs: false, author: true }));
+        s.dialog = Some(Dialog::Brought(Box::new(b)));
+        snap(&mut s, "seelen-dialog");
+        return 0;
+    }
+    s.seelen = Some(Default::default());
+    if only == "site" {
+        site(dir, name, &mut s, &snap);
+        return 0;
+    }
+    for (page, name, _) in PAGES {
+        s.page = page;
+        if page == Page::Layout {
+            s.sel.surface = s.profile.surfaces.get(1).map(|x| x.id.clone());
+        }
+        snap(&mut s, &format!("studio-{}", name.to_lowercase().replace(' ', "-")));
+    }
+    s.page = Page::Setups;
+    for step in 0..4 {
+        let pick = (step == 1).then(|| "preset-owner-1".to_string());
+        s.dialog = Some(Dialog::Guide(guide::Guide { step, pick, ..Default::default() }));
+        snap(&mut s, &format!("studio-guide-{}", step + 1));
+    }
+    s.dialog = None;
+    s.page = Page::Layout;
+    let pinned = s.feeds.apps.iter().take(3).map(|a| a.id.clone()).collect::<Vec<_>>().join("|");
+    if let Some(m) = s.profile.surfaces.get_mut(1).and_then(|x| x.modules.first_mut()) {
+        m.set("pinned", pinned);
+        m.set("tone", "Accent");
+        s.sel.module = Some(m.id.clone());
+    }
+    s.stage.stale = true;
+    snap(&mut s, "studio-apps");
+    let mut own = Module::new("script");
+    own.set("code", crate::script::START);
+    let card = Surface { id: "own-code".into(), kind: Kind::Widget, name: "My widget".into(), width: 300.0, height: 160.0, modules: vec![own.clone()], ..Default::default() };
+    s.sel = Selection { surface: Some(card.id.clone()), module: Some(own.id.clone()) };
+    s.profile.surfaces.push(card);
+    s.feeds.want([own].iter());
+    s.stage.stale = true;
+    snap(&mut s, "studio-code");
+    s.profile.surfaces.pop();
+    s.sel = Selection { surface: None, module: None };
+    s.page = Page::Wallpaper;
+    s.profile.wallpaper.mode = PaperMode::Folder;
+    snap(&mut s, "studio-folder");
+    s.page = Page::Launcher;
+    s.profile.launcher.enabled = false;
+    let app = s.feeds.apps.get(1).map(|a| a.id.clone()).unwrap_or_default();
+    s.state.shortcuts = [("Ctrl+Alt+M", ShortcutJob::App, app), ("Ctrl+Alt+N", ShortcutJob::Next, String::new())].map(|(keys, job, target)| Shortcut { keys: keys.into(), job, target }).to_vec();
+    snap(&mut s, "studio-shortcuts");
+    s.page = Page::Look;
+    s.dialog = Some(Dialog::Welcome);
+    snap(&mut s, "studio-welcome");
+    s.dialog = Some(Dialog::News);
+    snap(&mut s, "studio-news");
+    s.page = Page::Setups;
+    s.dialog = Some(Dialog::Trust(Box::new(Trust { what: "Rainy evening".into(), uses: "music, weather".into(), sites: vec!["api.example.com".into()], code: String::new(), passes: Vec::new(), next: Some(Todo::CopyCode) })));
+    snap(&mut s, "studio-trust");
+    s.dialog = Some(Dialog::Clash);
+    snap(&mut s, "studio-clash");
+    let say = |list: &[&str]| list.iter().map(|t| t.to_string()).collect();
+    let b = seelen::Brought {
+        profile: presets::velvet(),
+        copied: say(&["The colours of Windows", "The bar with 12 parts, in bubbles", "The dock with 5 pinned apps", "Your wallpaper"]),
+        missed: say(&["A custom item in the bar"]),
+    };
+    s.dialog = Some(Dialog::Brought(Box::new(b)));
+    snap(&mut s, "studio-seelen");
+    0
+}

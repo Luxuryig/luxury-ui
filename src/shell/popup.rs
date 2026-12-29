@@ -1,0 +1,329 @@
+use crate::feeds::Feeds;
+use super::controls::{self, Links};
+use super::seen::Seen;
+use crate::gfx::glass::Behind;
+use crate::gfx::Image;
+use crate::gfx::text::Weight;
+use crate::model::*;
+use crate::modules;
+use crate::view::*;
+use crate::win::monitor::Monitor;
+use crate::win::power::Power;
+use crate::win::surface::Bitmap;
+use crate::window;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct MenuItem {
+    pub icon: &'static str,
+    pub label: String,
+    pub act: Act,
+}
+
+impl MenuItem {
+    pub fn new(icon: &'static str, label: impl Into<String>, act: Act) -> Self {
+        Self { icon, label: label.into(), act }
+    }
+    pub fn line() -> Self {
+        Self::new("", "", Act::None)
+    }
+}
+
+#[derive(Clone, PartialEq, Debug)]
+pub enum PopKind {
+    Calendar,
+    Quick,
+    Power,
+    Menu(Vec<MenuItem>),
+    Files(String, Vec<(String, std::path::PathBuf)>),
+}
+
+pub struct Popup {
+    pub hwnd: HWND,
+    pub kind: PopKind,
+    pub key: u64,
+    pub anim: Anim,
+    pub dirty: bool,
+    pub dragging: Option<(Slide, Rect)>,
+    look: Look,
+    pub hits: Vec<Hit>,
+    month: i32,
+    pub hours24: bool,
+    pub sunday: bool,
+    pub monitor: Monitor,
+    source: RECT,
+    edge: Edge,
+    origin: (i32, i32),
+    opened: Instant,
+    settled: bool,
+    bitmap: Option<Bitmap>,
+    seen: Seen,
+    pub links: Links,
+}
+
+const IN: Duration = Duration::from_millis(130);
+
+pub fn floating(look: &Look) -> Look {
+    let mut look = look.clone();
+    look.thicken();
+    look.lift = false;
+    look.shadow = look.shadow.max(0.35);
+    look.radius = look.radius.min(20.0);
+    look.border_width = look.border_width.max(1.0);
+    look.size = look.size.clamp(12.0, 16.0);
+    if look.blur == Blur::None && look.surface.a * look.opacity < 0.9 {
+        look.surface = look.surface.with_alpha(1.0);
+    }
+    look
+}
+
+fn menu_row(look: &Look, item: &MenuItem, w: f32, scale: f32) -> Node {
+    let mut kids = Vec::new();
+    if !item.icon.is_empty() {
+        kids.push(icon(item.icon, look.size + 1.0, look.muted));
+    }
+    let label = text(&item.label, look.font(look.size, Weight::Regular), look.text).capped(scale, w - 56.0);
+    kids.push(label);
+    let body = Node::Split { w: w - 20.0, left: Box::new(row(12.0, kids)), right: Box::new(fixed(0.0, 22.0, |_, _| {})) };
+    body.pad(10.0, 5.0).press(key_of(&(&item.label, item.icon)), item.act.clone())
+}
+
+impl Popup {
+    pub fn open(kind: PopKind, key: u64, look: &Look, monitor: &Monitor, source: RECT, edge: Edge) -> Option<Self> {
+        let hwnd = window::create_layered("Luxury UI", true, 0).inspect_err(|e| crate::store::log("popup", e)).ok()?;
+        Some(Self::with(hwnd, kind, key, look, monitor, source, edge))
+    }
+
+    pub fn picture(kind: PopKind, look: &Look, monitor: &Monitor, feeds: &Feeds, behind: Option<Rc<Behind>>) -> Option<Image> {
+        let mut p = Self::with(HWND::default(), kind, 0, look, monitor, RECT::default(), Edge::Top);
+        p.seen.behind = behind;
+        p.links = Links { network: feeds.network.clone(), bluetooth: true, dark: Some(self::floating(look).surface.luma() < 0.1) };
+        p.draw(feeds);
+        p.bitmap.as_mut().map(Bitmap::copy)
+    }
+
+    fn with(hwnd: HWND, kind: PopKind, key: u64, look: &Look, monitor: &Monitor, source: RECT, edge: Edge) -> Self {
+        let look = if kind == PopKind::Quick { controls::clear(look) } else { floating(look) };
+        let anim = Anim::new(look.motion, look.speed);
+        Self {
+            hwnd,
+            kind,
+            key,
+            anim,
+            dirty: true,
+            dragging: None,
+            look,
+            hits: Vec::new(),
+            month: 0,
+            hours24: true,
+            sunday: false,
+            monitor: monitor.clone(),
+            source,
+            edge,
+            origin: (0, 0),
+            opened: Instant::now(),
+            settled: false,
+            bitmap: None,
+            seen: Seen::default(),
+            links: Links::default(),
+        }
+    }
+
+
+    pub fn turn(&mut self, by: i32) {
+        self.month = (self.month + by).clamp(-1200, 1200);
+        self.dirty = true;
+    }
+
+    pub fn unsettled(&self) -> bool {
+        !self.settled
+    }
+
+    pub fn settle(&mut self, now: Instant) {
+        if !self.settled {
+            self.settled = !self.opening(now);
+            self.present(now);
+        }
+    }
+
+    fn opening(&self, now: Instant) -> bool {
+        self.look.motion != Motion::None && now.duration_since(self.opened) < IN
+    }
+
+    fn content(&self, feeds: &Feeds) -> Node {
+        let (l, k) = (&self.look, self.monitor.scale);
+        match &self.kind {
+            PopKind::Calendar => {
+                let t = crate::win::clock::now();
+                let head = column(
+                    0.0,
+                    Align::Center,
+                    vec![
+                        text(crate::win::clock::time(&t, self.hours24, false), l.number(38.0, Weight::Light), l.text),
+                        text(crate::win::clock::date(&t, "dddd, d MMMM"), l.font(l.size, Weight::Regular), l.muted),
+                    ],
+                );
+                column(14.0, Align::Center, vec![head, modules::calendar(l, self.month, self.sunday, 36.0)]).pad(16.0, 16.0)
+            }
+            PopKind::Power => {
+                let one = |g: &'static str, name: &str, p: Power| {
+                    let face = column(8.0, Align::Center, vec![icon(g, 20.0, l.text), text(name, l.font(l.size - 1.0, Weight::Regular), l.muted)]);
+                    let (w, h) = face.size(k);
+                    face.pad((78.0 - w).max(0.0) / 2.0, (74.0 - h).max(0.0) / 2.0).press(key_of(name), Act::Power(p))
+                };
+                row(
+                    4.0,
+                    vec![
+                        one("\u{E72E}", "Lock", Power::Lock),
+                        one("\u{E708}", "Sleep", Power::Sleep),
+                        one("\u{F3B1}", "Sign out", Power::SignOut),
+                        one("\u{E777}", "Restart", Power::Restart),
+                        one("\u{E7E8}", "Shut down", Power::ShutDown),
+                    ],
+                )
+                .pad(8.0, 8.0)
+            }
+            PopKind::Quick => {
+                let room = if l.blur == Blur::Liquid { 0.0 } else { 14.0 };
+                controls::grid(l, feeds, &self.links, k).pad(room, room)
+            }
+            PopKind::Files(dir, files) => {
+                let (cell, side) = (96.0, 46.0);
+                let small = l.font((l.size - 1.0).max(11.0), Weight::Regular);
+                let one = |(name, path): &(String, std::path::PathBuf)| {
+                    let id = path.to_string_lossy().into_owned();
+                    let img = feeds.icon(&id, (side * k).ceil() as i32);
+                    let blank = l.text.with_alpha(0.12);
+                    let face = fixed(side, side, move |g, r| match &img {
+                        Some(i) => {
+                            let fit = r.w / i.w.max(i.h).max(1) as f32;
+                            let (w, h) = (i.w as f32 * fit, i.h as f32 * fit);
+                            let round = if i.w == i.h { 0.0 } else { r.w * 0.08 };
+                            g.image(i, Rect::new(r.cx() - w / 2.0, r.cy() - h / 2.0, w, h), round, 1.0, false);
+                        }
+                        None => g.fill(r.inset(4.0), 8.0, blank),
+                    });
+                    let body = column(6.0, Align::Center, vec![face, text(name, small.clone(), l.text).capped(k, cell - 14.0)]);
+                    let w = body.size(k).0;
+                    body.pad((cell - w) / 2.0, 9.0).press(key_of(&id), Act::Open(id.clone()))
+                };
+                let title = std::path::Path::new(dir).file_name().map_or(dir.clone(), |n| n.to_string_lossy().into_owned());
+                let mut rows = vec![text(title, l.font(l.size + 1.0, Weight::SemiBold), l.text).pad(12.0, 6.0)];
+                if files.is_empty() {
+                    rows.push(text("Nothing in here yet", small.clone(), l.muted).pad(12.0, 10.0));
+                }
+                rows.extend(files.chunks(4).map(|line| row(0.0, line.iter().map(one).collect())));
+                rows.push(menu_row(l, &MenuItem::new("\u{E838}", "Open in File Explorer", Act::Open(dir.clone())), 4.0 * cell + 12.0, k));
+                column(2.0, Align::Start, rows).pad(6.0, 6.0)
+            }
+            PopKind::Menu(items) => {
+                let font = l.font(l.size, Weight::Regular);
+                let widest = items.iter().map(|i| crate::gfx::text::measure(&i.label, &font, k, None).0).fold(0.0, f32::max);
+                let w = (widest + 64.0).clamp(200.0, 360.0);
+                let c = l.text.with_alpha(0.1);
+                let rows = items
+                    .iter()
+                    .map(|i| if i.label.is_empty() { fixed(w - 12.0, 9.0, move |g, r| g.fill(Rect::new(r.x, r.y + 4.0, r.w, 1.0), 0.0, c)) } else { menu_row(l, i, w, k) })
+                    .collect();
+                column(0.0, Align::Start, rows).pad(6.0, 6.0)
+            }
+        }
+    }
+
+    fn draw(&mut self, feeds: &Feeds) {
+        self.dirty = false;
+        let k = self.monitor.scale;
+        let node = self.content(feeds);
+        let (w, h) = node.size(k);
+        let pad = self.look.margin();
+        let (bw, bh) = (((w + 2.0 * pad) * k).ceil() as i32, ((h + 2.0 * pad) * k).ceil() as i32);
+        if self.bitmap.as_ref().is_none_or(|b| b.w != bw || b.h != bh) {
+            self.bitmap = Bitmap::new(bw, bh);
+        }
+        self.place(bw, bh);
+        if !self.hwnd.is_invalid() {
+            self.seen.show(&mut self.look, self.origin, (bw, bh), &self.monitor);
+        }
+        let Some(bmp) = self.bitmap.as_mut() else { return };
+        let r = Rect::new(pad, pad, w, h);
+        let (look, anim) = (&self.look, &self.anim);
+        let mut p = Painter { look, anim, hits: Vec::new(), module: String::new() };
+        let behind = self.seen.behind.clone();
+        let bubbles = self.kind == PopKind::Quick && look.blur == Blur::Liquid;
+        bmp.draw(bw, bh, k, |c| {
+            c.behind = behind;
+            if !bubbles {
+                look.paint_panel(c, r);
+            }
+            node.paint(c, r, &mut p);
+        });
+        self.hits = p.hits;
+    }
+
+    pub fn render(&mut self, feeds: &Feeds, now: Instant) {
+        let first = self.bitmap.is_none();
+        self.draw(feeds);
+        if first {
+            self.opened = Instant::now();
+        }
+        self.present(now);
+    }
+
+    fn place(&mut self, bw: i32, bh: i32) {
+        let k = self.monitor.scale;
+        let (s, b, pp) = (self.source, self.monitor.bounds, (self.look.margin() * k) as i32);
+        let (cx, cy) = ((s.left + s.right) / 2, (s.top + s.bottom) / 2);
+        let gap = (10.0 * k) as i32;
+        let point = s.left == s.right;
+        let (x, y) = match self.edge {
+            _ if point => (s.left - pp, s.top - pp),
+            Edge::Top => (cx - bw / 2, s.bottom + gap - pp),
+            Edge::Bottom => (cx - bw / 2, s.top - gap - bh + pp),
+            Edge::Left => (s.right + gap - pp, cy - bh / 2),
+            Edge::Right => (s.left - gap - bw + pp, cy - bh / 2),
+        };
+        let margin = (8.0 * k) as i32;
+        let x = x.min(b.right - margin - bw + pp).max(b.left + margin - pp);
+        let y = y.min(b.bottom - margin - bh + pp).max(b.top + margin - pp);
+        self.origin = (x, y);
+    }
+
+    pub fn present(&self, now: Instant) {
+        let Some(bmp) = &self.bitmap else { return };
+        let t = if self.look.motion == Motion::None { 1.0 } else { (now.duration_since(self.opened).as_secs_f32() / IN.as_secs_f32()).min(1.0) };
+        let t = 1.0 - (1.0 - t).powi(3);
+        let shift = ((1.0 - t) * 8.0 * self.monitor.scale) as i32;
+        let (dx, dy) = match self.edge {
+            Edge::Top => (0, -shift),
+            Edge::Bottom => (0, shift),
+            Edge::Left => (-shift, 0),
+            Edge::Right => (shift, 0),
+        };
+        bmp.present(self.hwnd, self.origin.0 + dx, self.origin.1 + dy, bmp.w, bmp.h, (t * 255.0) as u8);
+    }
+
+    pub fn show(&self) {
+        unsafe {
+            let _ = ShowWindow(self.hwnd, SW_SHOW);
+        }
+        crate::win::windows::take_focus(self.hwnd);
+    }
+
+    pub fn hit(&self, x: i32, y: i32) -> Option<&Hit> {
+        let k = self.monitor.scale;
+        self.hits.iter().rev().find(|h| h.rect.contains(x as f32 / k, y as f32 / k))
+    }
+
+    pub fn ratio(&self, r: Rect, x: i32) -> f32 {
+        ((x as f32 / self.monitor.scale - r.x) / r.w).clamp(0.0, 1.0)
+    }
+}
+
+impl Drop for Popup {
+    fn drop(&mut self) {
+        window::destroy(self.hwnd);
+    }
+}

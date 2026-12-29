@@ -1,0 +1,27 @@
+# The first run
+
+A list for trying Luxury UI on a real machine. Save your work first.
+
+**Before Turn on**
+1. Open `luxury.exe`. Only Studio opens. The taskbar and wallpaper stay as they are.
+2. Click through every page and drag a widget in the preview.
+3. Find `Restore Windows.cmd` in the folder, so you know where it is.
+
+**After Turn on**
+1. The bars appear, and the Windows taskbar hides if the setup asks for it.
+2. Press Ctrl+Alt+Shift+R. Everything should go back to how it was. Turn it on again.
+3. Open the launcher, the quick panel and the tray arrow.
+4. Maximise a window. It should stop at the bar.
+5. Press Win+D, then switch virtual desktops.
+6. Play a video full screen. The bars should step aside and come back.
+7. Unplug a screen or change its scaling, if you can.
+8. Let the PC sleep and wake it.
+9. In Task Manager, open Details. With Studio closed there are two `luxury.exe`: the desktop, which uses more memory, and its guard. End only the bigger one. Windows should go back to normal and the desktop should return after a few seconds. If you end both, nothing is left to put Windows back, so open `Restore Windows.cmd`.
+
+**Memory**
+
+Leave the desktop alone for five minutes. In Task Manager, open Details and add up every `luxury.exe` (use the same memory column each time). Do it once with Studio open and once with it closed, and write both numbers down with the name of the setup.
+
+**If something is wrong**
+
+Open `Restore Windows.cmd`. The log is `%LOCALAPPDATA%\LuxuryUI\log.txt`.
