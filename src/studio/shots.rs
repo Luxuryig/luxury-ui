@@ -535,6 +535,10 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.page = Page::Windows;
     s.profile.glance.place = GlancePlace::Bottom;
     snap(&mut s, "studio-popups");
+    s.page = Page::Scenes;
+    s.state.scenes = vec![Scene { profile: s.profile.id.clone(), days: Days::Weekend, ..Default::default() }];
+    snap(&mut s, "studio-scene-days");
+    s.state.scenes.clear();
     s.page = Page::Computer;
     (s.facing, s.state.standby.face) = (true, Face::Flip);
     snap(&mut s, "studio-standby");

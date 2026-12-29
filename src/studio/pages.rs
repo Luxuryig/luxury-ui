@@ -992,10 +992,13 @@ impl Studio {
             }
             match s.kind {
                 SceneKind::Time => {
+                    choose!(ui, &sp("Days"), Days, s.days);
                     ui.field(&sp("From"), &mut s.from, "20:00", 5);
                     ui.field(&sp("Until"), &mut s.to, "07:00", 5);
                     if parse_clock(&s.from).is_none() || parse_clock(&s.to).is_none() {
                         ui.wrapped("Write times like 20:00", &body(12.0), Color::rgb(0xF2B27A));
+                    } else if parse_clock(&s.from) == parse_clock(&s.to) {
+                        ui.wrapped("The same time twice means all day.", &body(12.0), FAINT);
                     }
                 }
                 SceneKind::App => {

@@ -551,8 +551,8 @@ impl Host {
 
     fn scene_now(&self) -> String {
         let on_battery = self.state.scenes.iter().any(|s| s.kind == SceneKind::Battery) && sensors::on_battery();
-        let minute = win::clock::minute();
-        self.state.scenes.iter().find(|s| s.matches(minute, &self.exe, on_battery)).map(|s| s.profile.clone()).unwrap_or_default()
+        let (minute, day) = (win::clock::minute(), win::clock::weekday(win::clock::today()));
+        self.state.scenes.iter().find(|s| s.matches(minute, day, &self.exe, on_battery)).map(|s| s.profile.clone()).unwrap_or_default()
     }
 
     fn pick(&mut self) -> Profile {

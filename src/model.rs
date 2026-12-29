@@ -36,6 +36,7 @@ choices! {
     ShortcutJob { App = "Open an app", Open = "Open a file or website", Setup = "Switch to a setup", Next = "Next setup", Quick = "Quick settings", Theme = "Light or dark", Desktop = "Show desktop", Paper = "Next wallpaper", Play = "Play or pause", Skip = "Next song", Back = "Previous song", Mute = "Mute", Hears = "Microphone on or off", Shot = "Screenshot", Awake = "Stay awake", Power = "Power menu", Standby = "Standby clock" }
     GlancePlace { Off = "Off", Top = "Top", Bottom = "Bottom" }
     Face { Digits = "Digits", Glass = "Glass", Analog = "Analog", Words = "Words", Poster = "Poster", Flip = "Flip", Ring = "Ring" }
+    Days { Every = "Every day", Week = "Weekdays", Weekend = "Weekend" }
     SceneKind { Time = "Time", App = "App", Battery = "Battery" }
 }
 
@@ -604,6 +605,7 @@ impl Default for State {
 pub struct Scene {
     pub enabled: bool,
     pub kind: SceneKind,
+    pub days: Days,
     pub from: String,
     pub to: String,
     pub app: String,
@@ -615,6 +617,7 @@ impl Default for Scene {
         Self {
             enabled: true,
             kind: SceneKind::Time,
+            days: Days::Every,
             from: "20:00".into(),
             to: "07:00".into(),
             app: String::new(),
@@ -630,7 +633,16 @@ pub fn parse_clock(s: &str) -> Option<u32> {
 }
 
 impl Scene {
-    pub fn matches(&self, minute: u32, exe: &str, on_battery: bool) -> bool {
+    fn on_day(&self, weekday: i32) -> bool {
+        let free = matches!(weekday.rem_euclid(7), 0 | 6);
+        match self.days {
+            Days::Every => true,
+            Days::Week => !free,
+            Days::Weekend => free,
+        }
+    }
+
+    pub fn matches(&self, minute: u32, weekday: i32, exe: &str, on_battery: bool) -> bool {
         if !self.enabled || self.profile.is_empty() {
             return false;
         }
@@ -638,8 +650,9 @@ impl Scene {
             SceneKind::Battery => on_battery,
             SceneKind::App => !self.app.is_empty() && self.app.trim_end_matches(".exe").eq_ignore_ascii_case(exe),
             SceneKind::Time => match (parse_clock(&self.from), parse_clock(&self.to)) {
-                (Some(a), Some(b)) if a < b => minute >= a && minute < b,
-                (Some(a), Some(b)) if a > b => minute >= a || minute < b,
+                (Some(a), Some(b)) if a < b => minute >= a && minute < b && self.on_day(weekday),
+                (Some(a), Some(b)) if a > b => minute >= a && self.on_day(weekday) || minute < b && self.on_day(weekday - 1),
+                (Some(_), Some(_)) => self.on_day(weekday),
                 _ => false,
             },
         }
@@ -682,5 +695,20 @@ impl Rect {
     pub fn intersect(&self, o: &Rect) -> Rect {
         let (x, y) = (self.x.max(o.x), self.y.max(o.y));
         Rect::new(x, y, (self.right().min(o.right()) - x).max(0.0), (self.bottom().min(o.bottom()) - y).max(0.0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_night_belongs_to_the_day_it_starts() {
+        let s = Scene { profile: "a".into(), days: Days::Weekend, ..Default::default() };
+        let at = |hour: u32, weekday: i32| s.matches(hour * 60, weekday, "", false);
+        assert!(at(21, 6) && at(3, 0) && at(21, 0) && at(3, 1));
+        assert!(!at(21, 5) && !at(3, 6) && !at(3, 2) && !at(12, 6));
+        let day = Scene { from: "00:00".into(), to: "00:00".into(), ..s.clone() };
+        assert!(day.matches(720, 6, "", false) && !day.matches(720, 3, "", false));
     }
 }
