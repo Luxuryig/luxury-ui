@@ -49,6 +49,14 @@ pub fn newest(dir: &Path, count: usize) -> Vec<(String, PathBuf)> {
     list.into_iter().take(count).filter_map(|(_, p)| Some((p.file_name()?.to_string_lossy().into_owned(), p))).collect()
 }
 
+pub fn beside(picture: &Path, turn: u64) -> Option<PathBuf> {
+    let kinds = ["jpg", "jpeg", "jfif", "png", "bmp", "webp"];
+    let mut list: Vec<PathBuf> = std::fs::read_dir(picture.parent()?).ok()?.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| kinds.iter().any(|k| e.eq_ignore_ascii_case(k)))).collect();
+    list.sort();
+    let n = list.len() as u64;
+    (n > 0).then(|| list.swap_remove((turn % n) as usize))
+}
+
 pub fn stamp(file: &str) -> Option<(u64, u64)> {
     let m = std::fs::metadata(file).ok().filter(|m| m.is_file())?;
     Some((m.last_write_time(), m.len()))
@@ -83,7 +91,21 @@ fn words(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::words;
+    use super::{beside, words};
+
+    #[test]
+    fn pictures_in_a_folder_take_turns() {
+        let dir = std::env::temp_dir().join(format!("luxury-turns-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for f in ["b.PNG", "a.jpg", "notes.txt", "c.webp"] {
+            std::fs::write(dir.join(f), "x").unwrap();
+        }
+        let name = |n| beside(&dir.join("a.jpg"), n).and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()));
+        let seen: Vec<_> = (0..4).filter_map(name).collect();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(seen, ["a.jpg", "b.PNG", "c.webp", "a.jpg"]);
+        assert_eq!(beside(&dir.join("a.jpg"), 0), None);
+    }
 
     #[test]
     fn files_from_powershell_are_readable() {

@@ -1169,7 +1169,7 @@ fn photo(m: &Module, cx: &Cx) -> Node {
     let t = cx.look;
     let (w, h) = (m.num("width").min(cx.room), m.num("height"));
     let round = m.num("round").min(w.min(h) / 2.0);
-    let img = cx.feeds.picture(m.str("path"), ((w * cx.scale).ceil() as u32, (h * cx.scale).ceil() as u32));
+    let img = cx.feeds.photo(m, ((w * cx.scale).ceil() as u32, (h * cx.scale).ceil() as u32));
     let (base, muted) = (t.text.with_alpha(0.08), t.muted);
     fixed(w, h, move |g, r| match &img {
         Some(i) => g.image(i, r, round, 1.0, true),

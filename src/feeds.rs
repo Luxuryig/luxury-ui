@@ -92,6 +92,15 @@ pub enum Msg {
     Wall(Option<Image>),
     Update(Status),
     Widget(String, u64, News),
+    Turned(String, String),
+}
+
+struct Turn {
+    chosen: String,
+    every: u64,
+    slot: u64,
+    now: String,
+    next: String,
 }
 
 
@@ -207,6 +216,7 @@ pub struct Feeds {
     toned: RefCell<HashMap<(String, u64), (Rc<Image>, Rc<Image>)>>,
     wanted_icons: RefCell<Vec<(String, i32)>>,
     wanted_pictures: RefCell<Vec<(String, (u32, u32))>>,
+    turns: HashMap<String, Turn>,
     needs: u32,
     cities: HashSet<String>,
     post: Post,
@@ -302,6 +312,7 @@ impl Feeds {
             toned: RefCell::default(),
             wanted_icons: RefCell::default(),
             wanted_pictures: RefCell::default(),
+            turns: HashMap::new(),
             needs: 0,
             cities: HashSet::new(),
             post: Post { tx, hwnd },
@@ -433,6 +444,7 @@ impl Feeds {
 
     fn want_all(&mut self, modules: &[Module]) {
         let (mut cities, mut texts) = (HashSet::new(), HashSet::new());
+        let mut turning = HashSet::new();
         self.needs = 0;
         self.plates = false;
         self.wanted_widgets.clear();
@@ -442,6 +454,14 @@ impl Feeds {
             self.needs |= crate::modules::needs(m);
             if m.kind == "user" && self.person.name.is_empty() {
                 self.person = Person::read();
+            }
+            let every = if m.kind == "photo" && !m.str("path").is_empty() { ["Every 5 minutes", "Every hour", "Every day"].iter().position(|k| *k == m.str("turns")).map(|i| [300, 3600, 86_400][i]) } else { None };
+            if let Some(every) = every {
+                let path = m.str("path").to_string();
+                turning.insert(m.id.clone());
+                if self.turns.get(&m.id).is_none_or(|t| t.chosen != path || t.every != every) {
+                    self.turns.insert(m.id.clone(), Turn { chosen: path.clone(), every, slot: u64::MAX, now: path.clone(), next: path });
+                }
             }
             if m.kind == "dates" && m.on("mark") {
                 self.dates.push_str(m.str("items"));
@@ -458,6 +478,7 @@ impl Feeds {
                 cities.insert(city.to_string());
             }
         }
+        self.turns.retain(|id, _| turning.contains(id));
         self.texts.retain(|f, _| texts.contains(f));
         for f in texts {
             self.texts.entry(f).or_insert_with(|| (None, "".into()));
@@ -660,6 +681,28 @@ impl Feeds {
         changed
     }
 
+    fn turn_photos(&mut self) {
+        for (id, t) in &mut self.turns {
+            let slot = if t.every == 86_400 { clock::today() as u64 } else { unix() / t.every };
+            if std::mem::replace(&mut t.slot, slot) == slot {
+                continue;
+            }
+            let (post, id, chosen) = (self.post.clone(), id.clone(), t.chosen.clone());
+            thread("photo", move || {
+                if let Some(p) = files::beside(std::path::Path::new(&chosen), slot) {
+                    post.send(Msg::Turned(id, p.to_string_lossy().into_owned()));
+                }
+            });
+        }
+    }
+
+    pub fn photo(&self, m: &Module, size: (u32, u32)) -> Option<Rc<Image>> {
+        match self.turns.get(&m.id) {
+            Some(t) => self.picture(&t.next, size).or_else(|| self.picture(&t.now, size)),
+            None => self.picture(m.str("path"), size),
+        }
+    }
+
     pub fn tick(&mut self, now: Instant) -> u32 {
         let mut changed = self.ring(now);
         if self.paused {
@@ -672,6 +715,7 @@ impl Feeds {
             self.uptime = specs::uptime();
             changed |= bit::CLOCK;
         }
+        self.turn_photos();
         if t.wSecond != self.second {
             self.second = t.wSecond;
             changed |= bit::SECONDS;
@@ -928,8 +972,20 @@ impl Feeds {
                 Msg::Bin(n) => {
                     if std::mem::replace(&mut self.bin, n) == n { 0 } else { bit::BIN }
                 }
+                Msg::Turned(id, path) => {
+                    self.turns.get_mut(&id).map_or(0, |t| {
+                        t.next = path;
+                        bit::PICTURE
+                    })
+                }
                 Msg::Picture(path, size, img) => {
                     self.note(&path, img.is_some());
+                    if img.is_some() {
+                        for t in self.turns.values_mut().filter(|t| t.next == path && t.now != path) {
+                            self.pictures.borrow_mut().remove(&t.now);
+                            t.now = path.clone();
+                        }
+                    }
                     if let (Some(img), Some(slot)) = (img, self.pictures.borrow_mut().get_mut(&path))
                         && slot.0 == size
                     {
@@ -1058,6 +1114,7 @@ impl Feeds {
         self.icons.borrow_mut().retain(|id, _| icons.contains(id));
         self.toned.borrow_mut().retain(|(id, _), _| icons.contains(id));
         let mut photos: HashSet<&str> = parts().filter(|m| m.kind == "photo").map(|m| m.str("path")).collect();
+        photos.extend(self.turns.values().flat_map(|t| [t.now.as_str(), t.next.as_str()]));
         photos.extend(self.widgets.values().flat_map(|r| r.pictures()));
         let me = parts().any(|m| m.kind == "user");
         self.pictures.borrow_mut().retain(|path, _| photos.contains(path.as_str()) || (me && *path == self.person.picture));

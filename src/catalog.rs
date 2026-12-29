@@ -156,6 +156,7 @@ pub static ALL: &[Def] = &[
     def("power", "Power", "Lock, sleep, restart or shut down", "\u{E7E8}", (90.0, 90.0), &[]),
     widget_only(def("photo", "Photo", "A picture from this PC", "\u{E8B9}", (260.0, 180.0), &[
         of("path", "Picture", Input::Picture, ""),
+        choice("turns", "Take turns with the pictures next to it", &["Never", "Every 5 minutes", "Every hour", "Every day"]),
         slider("width", "Width", "240", 40.0, 1600.0, 10.0, "px"),
         slider("height", "Height", "160", 40.0, 1200.0, 10.0, "px"),
         slider("round", "Corner radius", "12", 0.0, 400.0, 1.0, "px"),
