@@ -1,6 +1,6 @@
 use super::page::{ICON, Page};
 use super::seen::Seen;
-use super::{asks, calc, emoji, units};
+use super::{asks, calc, emoji, finds, units};
 use crate::events::Mods;
 use crate::feeds::Feeds;
 use crate::gfx::text::{Weight, fit, measure};
@@ -35,6 +35,21 @@ pub enum Pick {
     Setup(String),
     File(PathBuf),
     NextPaper,
+    Link(String),
+    Page(&'static str),
+    Timer(u32, String),
+    StopTimer(String),
+}
+
+impl Pick {
+    fn other(&self) -> Option<&'static str> {
+        match self {
+            Pick::App(_) => Some("Ctrl+Enter as administrator"),
+            Pick::File(_) => Some("Ctrl+Enter shows its folder"),
+            Pick::Window(_) => Some("Open window, Ctrl+Enter closes it"),
+            _ => None,
+        }
+    }
 }
 
 enum Face {
@@ -237,6 +252,22 @@ impl Launcher {
         if let Some(v) = calc::eval(&q).or_else(|| units::convert(&q)) {
             self.rows.push(Row { face: Face::Glyph("\u{E8EF}"), title: v.clone(), note: "Copy result".into(), pick: Pick::Copy(v) });
         }
+        if let Some((seconds, name)) = finds::timer(self.query.trim()) {
+            let what = if name.is_empty() { String::new() } else { format!(" for {name}") };
+            self.rows.push(Row { face: Face::Glyph("\u{E916}"), title: format!("Start a timer{what}"), note: finds::spell(seconds), pick: Pick::Timer(seconds, name) });
+        }
+        if q.len() > 3 && "timers".starts_with(q.split(' ').next().unwrap_or_default()) {
+            for (key, name, left) in feeds.own_timers() {
+                let name = if name.is_empty() { "timer".to_string() } else { name };
+                self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: format!("Stop {name}"), note: format!("{} left", finds::spell(left)), pick: Pick::StopTimer(key) });
+            }
+        }
+        if let Some((title, url)) = finds::site(&self.query) {
+            self.rows.push(Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) });
+        }
+        if let Some(url) = finds::address(&self.query) {
+            self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Open {}", self.query.trim()), note: "Website".into(), pick: Pick::Link(url) });
+        }
         if let Some((c, names)) = asks::color(&q) {
             self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));
         }
@@ -288,6 +319,9 @@ impl Launcher {
                 found.push((s - 150, Row { face: Face::Glyph(g), title: name.into(), note: "Command".into(), pick }));
             }
         }
+        for (s, glyph, name, page) in finds::pages(&q) {
+            found.push((s - 180, Row { face: Face::Glyph(glyph), title: name.into(), note: "Windows settings".into(), pick: Pick::Page(page) }));
+        }
         for (id, name) in &self.setups {
             let every = q.len() > 3 && "setups".starts_with(q.as_str());
             if let Some(s) = every.then_some(1000).or_else(|| score(name, &q)).filter(|s| *s > 900) {
@@ -311,6 +345,10 @@ impl Launcher {
         let last = self.rows.len().saturating_sub(1);
         let ctrl = mods.ctrl;
         match VIRTUAL_KEY(vk) {
+            VIRTUAL_KEY(d @ 0x31..=0x39) if ctrl && !mods.alt => {
+                let n = self.top + (d - 0x31) as usize;
+                return self.rows.get(n).filter(|_| n < self.top + self.visible()).map(|r| r.pick.clone());
+            }
             VK_RETURN => return self.rows.get(self.chosen).map(|r| r.pick.clone()),
             VK_BACK => {
                 if ctrl {
@@ -541,7 +579,7 @@ impl Launcher {
             let ty = r.y + (HEAD - th) / 2.0;
             let mut end = x;
             if query.is_empty() {
-                c.text("Search apps, windows or type a sum", &font, x, ty, l.muted.fade(0.75));
+                c.text("Search apps, settings, files or type a sum", &font, x, ty, l.muted.fade(0.75));
             } else {
                 let room = w - 90.0;
                 let mut show = query.as_str();
@@ -575,13 +613,14 @@ impl Launcher {
                     c.text_center(&t, &f, Rect::new(b.x, b.y + 58.0, b.w, 30.0), l.text);
                 } else {
                     let (f, small) = (l.font(14.0, Weight::Regular), l.font(12.0, Weight::Regular));
-                    let nw = if row.note.is_empty() { 0.0 } else { measure(&row.note, &small, k, None).0 + 16.0 };
+                    let note = if n == chosen { row.pick.other().unwrap_or(&row.note) } else { &row.note };
+                    let nw = if note.is_empty() { 0.0 } else { measure(note, &small, k, None).0 + 16.0 };
                     let t = fit(&row.title, &f, k, b.w - 60.0 - nw);
                     let (_, fh) = measure(&t, &f, k, None);
                     c.text(&t, &f, b.x + 48.0, b.cy() - fh / 2.0, l.text);
                     if nw > 0.0 {
-                        let sh = measure(&row.note, &small, k, None).1;
-                        c.text(&row.note, &small, b.right() - nw, b.cy() - sh / 2.0, l.muted);
+                        let sh = measure(note, &small, k, None).1;
+                        c.text(note, &small, b.right() - nw, b.cy() - sh / 2.0, l.muted);
                     }
                 }
             }

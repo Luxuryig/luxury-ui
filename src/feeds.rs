@@ -121,6 +121,7 @@ pub enum Timer {
     Done,
 }
 
+pub const OWN_TIMER: &str = "own:";
 pub const HISTORY: usize = 48;
 
 #[derive(Default)]
@@ -175,6 +176,8 @@ pub struct Feeds {
     pub behind: Option<(Image, Vec<((i32, i32), Image)>)>,
     pub title: String,
     pub timers: HashMap<String, Timer>,
+    pub rung: Vec<String>,
+    pub rang: String,
     pub months: HashMap<String, i32>,
     icons: RefCell<HashMap<String, (i32, Option<Rc<Image>>)>>,
     pictures: RefCell<HashMap<String, ((u32, u32), Option<Rc<Image>>)>>,
@@ -256,6 +259,8 @@ impl Feeds {
             behind: None,
             title: String::new(),
             timers: HashMap::new(),
+            rung: Vec::new(),
+            rang: String::new(),
             months: HashMap::new(),
             icons: RefCell::default(),
             pictures: RefCell::default(),
@@ -345,6 +350,7 @@ impl Feeds {
         f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600 });
         f.uptime = 134;
         f.specs = [("Processor", "Ryzen 7 9800X3D"), ("Graphics", "GeForce RTX 5080"), ("Memory", "32 GB"), ("Display", "2560 \u{D7} 1440")].map(|(k, v)| (k, v.to_string())).to_vec();
+        f.rang = "Tea".into();
         f.title = "Weekend plans".into();
         f
     }
@@ -594,9 +600,10 @@ impl Feeds {
 
     fn ring(&mut self, now: Instant) -> u32 {
         let mut changed = 0;
-        for t in self.timers.values_mut() {
+        for (id, t) in &mut self.timers {
             if matches!(t, Timer::Running(end) if *end <= now) {
                 *t = Timer::Done;
+                self.rung.push(id.clone());
                 changed = bit::TIMER;
                 unsafe {
                     let _ = windows::Win32::System::Diagnostics::Debug::MessageBeep(windows::Win32::UI::WindowsAndMessaging::MB_ICONASTERISK);
@@ -691,13 +698,15 @@ impl Feeds {
     }
 
     pub fn next(&self, now: Instant) -> Option<Instant> {
+        let rings = self.timers.values().filter_map(|t| if let Timer::Running(end) = t { Some(*end) } else { None }).min();
         if self.paused {
-            return self.timers.values().filter_map(|t| if let Timer::Running(end) = t { Some(*end) } else { None }).min();
+            return rings;
         }
         let t = clock::now();
         let to_second = Duration::from_millis(1005 - t.wMilliseconds.min(999) as u64);
-        let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || self.timers.values().any(|t| matches!(t, Timer::Running(_)));
-        let mut at = now + if ticking { to_second } else { to_second + Duration::from_secs(59 - t.wSecond.min(59) as u64) };
+        let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || (rings.is_some() && self.needs & bit::TIMER != 0);
+        let at = now + if ticking { to_second } else { to_second + Duration::from_secs(59 - t.wSecond.min(59) as u64) };
+        let mut at = rings.map_or(at, |r| r.min(at));
         if self.needs & (bit::CPU | bit::NET | bit::VOLUME | bit::DESKTOPS | bit::KEYBOARD | bit::FILES) != 0 {
             at = at.min(self.fast);
         }
@@ -1030,6 +1039,22 @@ impl Feeds {
 
     pub fn owner(&self, w: &Win) -> Option<&App> {
         self.apps.iter().find(|a| a.named(w)).or_else(|| self.apps.iter().find(|a| a.runs(w)))
+    }
+
+    pub fn start_timer(&mut self, seconds: u32, name: &str) {
+        let mut key = format!("{OWN_TIMER}{name}");
+        while self.timers.contains_key(&key) {
+            key.push('\u{200B}');
+        }
+        self.timers.insert(key, Timer::Running(Instant::now() + Duration::from_secs(seconds as u64)));
+    }
+
+    pub fn own_timers(&self) -> Vec<(String, String, u32)> {
+        let now = Instant::now();
+        let left = |t: &Timer| if let Timer::Running(end) = t { Some(end.saturating_duration_since(now).as_secs_f32().ceil() as u32) } else { None };
+        let mut list: Vec<_> = self.timers.iter().filter_map(|(k, t)| Some((k.clone(), k.strip_prefix(OWN_TIMER)?.trim_end_matches('\u{200B}').to_string(), left(t)?))).collect();
+        list.sort_by_key(|t| t.2);
+        list
     }
 
     pub fn click_timer(&mut self, id: &str, minutes: f32, reset: bool) {

@@ -63,6 +63,12 @@ pub fn launch(id: &str) {
     super::shell_open(&format!(r"shell:AppsFolder\{id}"));
 }
 
+pub fn launch_as_admin(id: &str) {
+    if !super::shell_do(w!("runas"), &format!(r"shell:AppsFolder\{id}")) {
+        launch(id);
+    }
+}
+
 pub fn icon_file(name: &str, ext: &str) -> std::path::PathBuf {
     let clean: String = name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '-' } else { c }).collect();
     crate::store::icons_dir().join(format!("{clean}.{ext}"))

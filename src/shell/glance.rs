@@ -26,11 +26,18 @@ pub enum News {
     Volume,
     Song,
     Power,
+    Low,
+    Timer,
 }
 
 impl News {
     fn lasts(self) -> Duration {
-        Duration::from_millis(if self == News::Volume { 1500 } else { 3500 })
+        Duration::from_millis(match self {
+            News::Volume => 1500,
+            News::Low => 6000,
+            News::Timer => 12_000,
+            _ => 3500,
+        })
     }
 }
 
@@ -198,10 +205,23 @@ impl Glance {
                 }
                 row(12.0, vec![face, column(1.0, Align::Start, words), fixed(8.0, 1.0, |_, _| {})]).pad(8.0, 0.0)
             }
-            News::Power => {
+            News::Timer => {
+                let (disc, ink) = (l.gradient(45.0), l.accent.readable());
+                let bell = fixed(34.0, 34.0, move |g, r| {
+                    g.fill(r, 17.0, disc);
+                    g.text_center("\u{EA8F}", &crate::gfx::Font::new(ICONS, 16.0), r, ink);
+                });
+                let name = if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
+                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text("Time is up", l.font(size - 1.5, Weight::Regular), l.muted)];
+                row(12.0, vec![bell, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
+            }
+            News::Power | News::Low => {
                 let Some(b) = feeds.battery else { return row(0.0, Vec::new()) };
-                let green = if l.text.luma() > 0.5 { Color::rgb(0x5BE08A) } else { Color::rgb(0x1E9E4A) };
-                let (level, edge, fill) = (b.level.clamp(0.0, 1.0), l.text.with_alpha(0.5), if b.charging { green } else { l.text });
+                let light = l.text.luma() > 0.5;
+                let green = if light { Color::rgb(0x5BE08A) } else { Color::rgb(0x1E9E4A) };
+                let red = if light { Color::rgb(0xFF7A6B) } else { Color::rgb(0xC9352B) };
+                let low = !b.charging && b.level <= 0.2;
+                let (level, edge, fill) = (b.level.clamp(0.0, 1.0), l.text.with_alpha(0.5), if b.charging { green } else if low { red } else { l.text });
                 let cell = fixed(30.0, 16.0, move |g, r| {
                     let body = Rect::new(r.x, r.y + 1.0, 26.0, 14.0);
                     g.stroke(body, 4.5, 1.2, edge);
@@ -209,8 +229,13 @@ impl Glance {
                     let inner = body.inset(2.6);
                     g.fill(Rect { w: (inner.w * level).max(2.0), ..inner }, 2.4, fill);
                 });
-                let name = if b.charging { "Charging" } else { "On battery" };
-                row(14.0, vec![cell, text(name, l.font(size, Weight::SemiBold), l.text), text(format!("{:.0} %", b.level * 100.0), l.number(size, Weight::SemiBold), l.muted)]).pad(20.0, 0.0)
+                let name = match b.charging {
+                    true => "Charging",
+                    false if self.news == News::Low => "Battery is low",
+                    false => "On battery",
+                };
+                let left = b.minutes.filter(|m| self.news == News::Low && *m > 0).map_or(String::new(), |m| if m < 60 { format!(", {m} min left") } else { format!(", {} h {} min left", m / 60, m % 60) });
+                row(14.0, vec![cell, text(name, l.font(size, Weight::SemiBold), l.text), text(format!("{:.0}%{left}", b.level * 100.0), l.number(size, Weight::SemiBold), l.muted)]).pad(20.0, 0.0)
             }
         }
     }

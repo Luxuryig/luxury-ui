@@ -1,7 +1,7 @@
 use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::UI::Shell::{FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Pictures, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
+use windows::Win32::UI::Shell::{FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Pictures, ILCreateFromPathW, ILFree, KF_FLAG_DEFAULT, SHGetKnownFolderPath, SHOpenFolderAndSelectItems};
 
 const HIDDEN_OR_SYSTEM: u32 = 0x2 | 0x4;
 const LONGEST: u64 = 32 * 1024;
@@ -19,6 +19,19 @@ pub fn place(name: &str, own: &str) -> Option<PathBuf> {
         let path = p.to_string().ok().map(PathBuf::from);
         CoTaskMemFree(Some(p.0 as _));
         path
+    }
+}
+
+pub fn reveal(file: &Path) {
+    unsafe {
+        let item = ILCreateFromPathW(&windows::core::HSTRING::from(file.as_os_str()));
+        if item.is_null() {
+            return;
+        }
+        if let Err(e) = SHOpenFolderAndSelectItems(item, None, 0) {
+            crate::store::log("reveal", e);
+        }
+        ILFree(Some(item));
     }
 }
 

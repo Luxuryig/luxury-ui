@@ -81,11 +81,13 @@ pub struct Glance {
     pub volume: bool,
     pub songs: bool,
     pub charging: bool,
+    pub battery: bool,
+    pub timers: bool,
 }
 
 impl Default for Glance {
     fn default() -> Self {
-        Self { place: GlancePlace::Off, volume: true, songs: true, charging: true }
+        Self { place: GlancePlace::Off, volume: true, songs: true, charging: true, battery: true, timers: true }
     }
 }
 

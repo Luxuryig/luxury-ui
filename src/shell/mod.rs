@@ -1,5 +1,6 @@
 mod asks;
 mod emoji;
+mod finds;
 mod calc;
 mod controls;
 mod launcher;
@@ -16,7 +17,7 @@ mod glance;
 mod units;
 
 use crate::events::{self, Button, Event, Mods, WinChange};
-use crate::feeds::{Feeds, Msg, bit};
+use crate::feeds::{self, Feeds, Msg, bit};
 use crate::gfx::art::Palette;
 use crate::gfx::glass::Behind;
 use crate::gfx::{self, Color, Image, art};
@@ -33,7 +34,7 @@ use crate::win::monitor::{self, Monitor};
 use crate::win::surface::Bitmap;
 use crate::win::tiler::{Snap, Tiler};
 use crate::win::windows::{self as wins, Tracker};
-use crate::win::{self, apps, audio, bin, borders, clipboard, desktops, hotkey, power, registry, safety, sensors, taskbar, update, wallpaper};
+use crate::win::{self, apps, audio, bin, borders, clipboard, desktops, files, hotkey, power, registry, safety, sensors, taskbar, update, wallpaper};
 use crate::window;
 use launcher::{Launcher, Pick};
 use order::Held;
@@ -92,6 +93,15 @@ pub const TILE_KEYS: [(i32, &str); 7] = [
     (15, "Ctrl+Alt+T"),
     (16, "Ctrl+Alt+Z"),
 ];
+
+fn low_step(level: f32, charging: bool) -> u8 {
+    match level {
+        _ if charging => 0,
+        l if l <= 0.1 => 2,
+        l if l <= 0.2 => 1,
+        _ => 0,
+    }
+}
 
 fn notch(sum: &mut f32, d: f32) -> Option<bool> {
     if *sum * d < 0.0 {
@@ -176,6 +186,7 @@ struct Host {
     volume_keys: bool,
     song: String,
     plugged: Option<bool>,
+    low: u8,
     born: Instant,
     editing: bool,
     front: isize,
@@ -248,6 +259,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     let mut many = Feeds::sample();
     many.apps = apps::list().unwrap_or_default().into_iter().filter(|a| a.id.contains("Microsoft.") && COMMON.contains(&a.name.as_str())).collect();
     many.battery = Some(sensors::Battery { level: 0.82, charging: true, minutes: None });
+    let mut weak = Feeds::sample();
+    weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
     let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, None, paper.as_deref().map(Image::blurred));
     whole("", &many);
     many.fetch_now();
@@ -257,6 +270,10 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher", launcher("")),
         ("launcher-search", launcher("se")),
         ("launcher-units", launcher("10 km to mi")),
+        ("launcher-timer", launcher("timer 10 min tea")),
+        ("launcher-page", launcher("blue")),
+        ("launcher-site", launcher("yt lofi beats")),
+        ("launcher-files", launcher("fi")),
         ("launcher-clips", launcher("clip")),
         ("launcher-time", launcher("time")),
         ("launcher-colour", launcher("#f48fb1")),
@@ -272,6 +289,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-volume", glance(News::Volume, feeds)),
         ("glance-song", glance(News::Song, feeds)),
         ("glance-power", glance(News::Power, &many)),
+        ("glance-low", glance(News::Low, &weak)),
+        ("glance-timer", glance(News::Timer, feeds)),
         ("popup-calendar", pop(PopKind::Calendar)),
         ("popup-quick", pop(PopKind::Quick)),
         ("popup-power", pop(PopKind::Power)),
@@ -369,6 +388,7 @@ impl Host {
             volume_keys: false,
             song: String::new(),
             plugged: sensors::battery().map(|b| b.charging),
+            low: 0,
             born: Instant::now(),
             editing: false,
             front: 0,
@@ -686,7 +706,10 @@ impl Host {
     }
 
     fn tell(&mut self, news: News) {
-        let place = self.profile.glance.place;
+        let place = match self.profile.glance.place {
+            GlancePlace::Off if news == News::Timer => GlancePlace::Top,
+            place => place,
+        };
         let (x, y) = window::cursor_pos();
         let Some(m) = monitor::at(x, y).filter(|_| place != GlancePlace::Off && !self.filled) else { return };
         match self.glance.as_mut().filter(|g| g.fits(&m)) {
@@ -706,6 +729,33 @@ impl Host {
         }
     }
 
+    fn check_timers(&mut self) {
+        let part = |id: &String| self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == *id);
+        let Some(done) = self.feeds.rung.pop() else { return };
+        self.feeds.rung.clear();
+        let own = done.starts_with(feeds::OWN_TIMER);
+        if own || (part(&done) && self.profile.glance.place != GlancePlace::Off && self.profile.glance.timers) {
+            self.feeds.rang = done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().trim_end_matches('\u{200B}').into();
+            self.tell(News::Timer);
+        }
+        if own {
+            self.feeds.timers.retain(|k, t| !k.starts_with(feeds::OWN_TIMER) || !matches!(t, feeds::Timer::Done));
+        }
+    }
+
+    fn check_charge(&mut self) {
+        if self.feeds.battery.is_none() && self.plugged.is_none() {
+            return;
+        }
+        let changed = self.feeds.read_battery();
+        self.touch(changed);
+        let Some(b) = self.feeds.battery else { return };
+        let step = low_step(b.level, b.charging);
+        if step > std::mem::replace(&mut self.low, step) && self.profile.glance.battery {
+            self.tell(News::Low);
+        }
+    }
+
     fn check_power(&mut self) {
         let changed = self.feeds.read_battery();
         self.touch(changed);
@@ -716,6 +766,7 @@ impl Host {
                 self.tell(News::Power);
             }
         }
+        self.check_charge();
     }
 
     fn apply_wallpaper(&mut self) {
@@ -1291,7 +1342,7 @@ impl Host {
             if escape {
                 self.close_launcher();
             } else if let Some(pick) = l.key(vk, mods, &self.feeds) {
-                self.choose(pick);
+                if mods.ctrl && vk == VK_RETURN.0 { self.choose_other(pick) } else { self.choose(pick) }
             }
         } else if self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h) && escape {
             self.close_popup();
@@ -1776,6 +1827,36 @@ impl Host {
             Pick::Setup(id) => self.wear(&id),
             Pick::File(f) => win::shell_open(&f.to_string_lossy()),
             Pick::NextPaper => self.next_paper(),
+            Pick::Link(url) => win::shell_open(&url),
+            Pick::Page(page) => win::open_settings(page),
+            Pick::Timer(seconds, name) => self.feeds.start_timer(seconds, &name),
+            Pick::StopTimer(key) => {
+                self.feeds.timers.remove(&key);
+            }
+        }
+    }
+
+    fn choose_other(&mut self, pick: Pick) {
+        match &pick {
+            Pick::App(id) => {
+                let id = id.clone();
+                if let Some(l) = &mut self.launcher {
+                    l.count(&id);
+                }
+                self.close_launcher();
+                apps::launch_as_admin(&id);
+            }
+            Pick::File(f) => {
+                let f = f.clone();
+                self.close_launcher();
+                win::thread("reveal", move || files::reveal(&f));
+            }
+            Pick::Window(h) => {
+                wins::close(wins::hwnd(*h));
+                self.list_changed();
+                self.close_launcher();
+            }
+            _ => self.choose(pick),
         }
     }
 
@@ -2102,6 +2183,9 @@ impl Host {
         if changed & bit::MEDIA != 0 {
             self.check_song();
         }
+        if !self.feeds.rung.is_empty() {
+            self.check_timers();
+        }
         if changed & bit::MEDIA != 0 && self.profile.theme.music {
             self.later(Job::Tune, if self.playing() && self.feeds.cover.is_some() { 200 } else { 4000 });
         }
@@ -2114,6 +2198,7 @@ impl Host {
             }
             self.check_scenes();
             self.check_fullscreen();
+            self.check_charge();
             if minute % 60 == 7 && self.launcher.is_none() && self.popup.is_none() {
                 self.feeds.tidy(&self.profile);
             }
@@ -2214,6 +2299,13 @@ mod tests {
         let wanted: Vec<_> = bars.iter().map(|b| (b, &m)).collect();
         let follows: Vec<bool> = (0..4).map(|i| second_on_edge(&wanted, i)).collect();
         assert_eq!(follows, [true, false, true, false]);
+    }
+
+    #[test]
+    fn a_low_battery_is_told_twice_at_most() {
+        let steps: Vec<u8> = [0.5, 0.21, 0.2, 0.15, 0.1, 0.04].map(|l| low_step(l, false)).into();
+        assert_eq!(steps, [0, 0, 1, 1, 2, 2]);
+        assert_eq!(low_step(0.05, true), 0);
     }
 
     #[test]

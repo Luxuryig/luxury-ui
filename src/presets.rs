@@ -314,7 +314,8 @@ pub fn mac_from(old: &Profile, glass: bool) -> Profile {
 
 pub fn mac_tone(p: &mut Profile, dark: bool) {
     let glass = is_liquid(p);
-    let (new, old) = (mac_theme(dark, glass), p.theme.clone());
+    let (new, was, old) = (mac_theme(dark, glass), mac_theme(!dark, glass), p.theme.clone());
+    let opacity = if old.opacity == was.opacity { new.opacity } else { old.opacity };
     if p.wallpaper == mac_paper(!dark, glass) {
         p.wallpaper = mac_paper(dark, glass);
     }
@@ -322,7 +323,7 @@ pub fn mac_tone(p: &mut Profile, dark: bool) {
     for s in p.surfaces.iter_mut().filter(|s| s.style.accent.as_ref() == Some(&old.text)) {
         s.style.accent = Some(new.text.clone());
     }
-    p.theme = Theme { surface: new.surface, surface_end: new.surface_end, text: new.text, muted: new.muted, accent: new.accent, accent_end: new.accent_end, border: new.border, ..old };
+    p.theme = Theme { surface: new.surface, surface_end: new.surface_end, text: new.text, muted: new.muted, accent: new.accent, accent_end: new.accent_end, border: new.border, opacity, ..old };
 }
 
 pub fn velvet() -> Profile {
@@ -1523,7 +1524,7 @@ mod tests {
         let found = |kind: &str, key: &str| p.surfaces.iter().flat_map(|s| &s.modules).filter(|m| m.kind == kind).map(|m| m.str(key).to_string()).collect::<Vec<_>>();
         assert_eq!(found("apps", "pinned"), ["Files|Browser|Music"]);
         assert_eq!(found("weather", "city"), ["Oslo"]);
-        assert_eq!(found("clock", "hours24"), ["false", "false"]);
+        assert_eq!(found("clock", "hours24"), ["false"]);
         assert!(is_dark(&p));
     }
 

@@ -787,8 +787,10 @@ impl Studio {
         if p.glance.place != GlancePlace::Off {
             ui.toggle("Volume keys", &mut p.glance.volume);
             ui.toggle("A new song", &mut p.glance.songs);
+            ui.toggle("A finished timer", &mut p.glance.timers);
             if win::sensors::battery().is_some() {
                 ui.toggle("Plugging in the charger", &mut p.glance.charging);
+                ui.toggle("A low battery", &mut p.glance.battery);
             }
         }
         let s = &mut p.system;

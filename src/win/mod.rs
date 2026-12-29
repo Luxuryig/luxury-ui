@@ -74,10 +74,15 @@ pub fn open_settings(page: &str) {
 }
 
 pub fn shell_open(target: &str) {
-    let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(target), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
+    shell_do(w!("open"), target);
+}
+
+pub fn shell_do(verb: PCWSTR, target: &str) -> bool {
+    let r = unsafe { ShellExecuteW(None, verb, &HSTRING::from(target), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
     if r.0 as isize <= 32 {
         crate::store::log("open", format!("{target}: code {}", r.0 as isize));
     }
+    r.0 as isize > 32 || r.0 as isize == 5
 }
 
 pub fn show_code(file: &str) {
