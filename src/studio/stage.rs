@@ -4,6 +4,7 @@ use crate::gfx::depth::Front;
 use crate::gfx::{Canvas, Color, Image, art};
 use crate::layout;
 use crate::model::*;
+use crate::shell::{self, Extra};
 use crate::view::{Anim, Look, View};
 use crate::win::monitor::Monitor;
 use windows::Win32::UI::WindowsAndMessaging::{IDC_SIZEALL, IDC_SIZENESW, IDC_SIZENS, IDC_SIZENWSE, IDC_SIZEWE};
@@ -33,7 +34,7 @@ pub struct Stage {
     pub guides: Vec<(bool, f32)>,
     wall: Option<Image>,
     wall_of: Option<(Wallpaper, u32, u32, u16)>,
-    seen: Option<(Profile, u32, u32, String, Rect)>,
+    seen: Option<(Profile, u32, u32, String, Rect, Option<Extra>)>,
     pub stale: bool,
 }
 
@@ -131,8 +132,22 @@ fn grips(s: &Surface, b: Rect) -> Vec<(&'static str, f32, f32)> {
     ]
 }
 
+fn free(list: &[&Surface], area: Rect) -> Rect {
+    let (mut l, mut t, mut r, mut b) = (area.x, area.y, area.right(), area.bottom());
+    for s in list.iter().filter(|s| s.keeps_clear()) {
+        let took = s.strip(area);
+        match s.edge {
+            Edge::Top => t = t.max(took.bottom()),
+            Edge::Bottom => b = b.min(took.y),
+            Edge::Left => l = l.max(took.right()),
+            Edge::Right => r = r.min(took.x),
+        }
+    }
+    Rect::new(l, t, r - l, b - t)
+}
+
 impl Stage {
-    pub fn refresh(&mut self, p: &Profile, m: &Monitor, all: &[Monitor], feeds: &Feeds, w: u32, h: u32, area: Rect) -> bool {
+    pub fn refresh(&mut self, p: &Profile, m: &Monitor, all: &[Monitor], feeds: &Feeds, w: u32, h: u32, area: Rect, extra: Option<Extra>) -> bool {
         let hour = if p.wallpaper.daylight { crate::win::clock::now().wHour } else { 0 };
         let paper = (p.wallpaper.clone(), w, h, hour);
         let mut new_wall = false;
@@ -143,12 +158,15 @@ impl Stage {
             self.stale = true;
             new_wall = true;
         }
-        let same = self.seen.as_ref().is_some_and(|s| s.0 == *p && s.1 == w && s.2 == h && s.3 == m.device && s.4 == area);
+        let same = self.seen.as_ref().is_some_and(|s| s.0 == *p && s.1 == w && s.2 == h && s.3 == m.device && s.4 == area && s.5 == extra);
         if !same || self.stale {
-            let (img, placed) = compose(p, w, h, m.dips(), feeds, self.wall.as_ref(), self.blur.as_ref(), Some((m, all)), area);
+            let (mut img, placed) = compose(p, w, h, m.dips(), feeds, self.wall.as_ref(), self.blur.as_ref(), Some((m, all)), area);
+            if let Some(e) = extra {
+                shell::draw_extra(&mut img, e, p, feeds, self.wall.as_ref(), w as f32 / m.dips().w, free(&visible(p, Some((m, all))), area));
+            }
             self.image = Some(img);
             self.placed = placed;
-            self.seen = Some((p.clone(), w, h, m.device.clone(), area));
+            self.seen = Some((p.clone(), w, h, m.device.clone(), area, extra));
             self.stale = false;
         }
         new_wall

@@ -526,6 +526,18 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.page = Page::Wallpaper;
     s.profile.wallpaper.mode = PaperMode::Folder;
     snap(&mut s, "studio-folder");
+    s.profile.wallpaper.mode = PaperMode::Art;
+    s.page = Page::Launcher;
+    for (layout, name) in [(LauncherLayout::Grid, "studio-launcher-grid"), (LauncherLayout::Full, "studio-launcher-full")] {
+        s.profile.launcher.layout = layout;
+        snap(&mut s, name);
+    }
+    s.page = Page::Windows;
+    s.profile.glance.place = GlancePlace::Bottom;
+    snap(&mut s, "studio-popups");
+    s.page = Page::Computer;
+    (s.facing, s.state.standby.face) = (true, Face::Flip);
+    snap(&mut s, "studio-standby");
     s.page = Page::Launcher;
     s.profile.launcher.enabled = false;
     let app = s.feeds.apps.get(1).map(|a| a.id.clone()).unwrap_or_default();

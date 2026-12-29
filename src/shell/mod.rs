@@ -250,13 +250,51 @@ pub fn control_panel(p: &Profile, feeds: &Feeds, monitor: &Monitor, wall: &Rc<Im
     Popup::picture(PopKind::Quick, 0, &Look::new(&p.theme), monitor, feeds, Some(Rc::new(Behind::new(wall.clone(), monitor.size(), at))))
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Extra {
+    Launcher,
+    Volume,
+    Standby(Face),
+}
+
+pub fn draw_extra(img: &mut Image, what: Extra, p: &Profile, feeds: &Feeds, wall: Option<&Image>, k: f32, area: crate::model::Rect) {
+    let (w, h) = (img.w as i32, img.h as i32);
+    if let Extra::Standby(face) = what {
+        let Some(mut b) = Bitmap::new(w, h) else { return };
+        let base = standby::backdrop(&mut b, wall, k);
+        b.draw_over(&base, k, |c| standby::paint(c, &base, p, face, feeds, 0));
+        *img = b.copy();
+        return;
+    }
+    let px = |v: f32| (v * k).round() as i32;
+    let work = RECT { left: px(area.x), top: px(area.y), right: px(area.right()), bottom: px(area.bottom()) };
+    let monitor = Monitor { handle: 0, device: String::new(), primary: true, bounds: RECT { left: 0, top: 0, right: w, bottom: h }, work, scale: k };
+    let whole = crate::model::Rect::new(0.0, 0.0, w as f32 / k, h as f32 / k);
+    let full = p.launcher.layout == LauncherLayout::Full;
+    if what == Extra::Launcher && p.launcher.dim && !full
+        && let Some(mut c) = gfx::Canvas::new(&mut img.data, w as u32, h as u32, k)
+    {
+        c.fill(whole, 0.0, Color::BLACK.with_alpha(90.0 / 255.0));
+    }
+    let glass = p.theme.blur == Blur::Liquid;
+    let under = glass.then(|| Rc::new(img.clone()));
+    let behind = |at: (i32, i32)| Some(Rc::new(Behind::new(under.clone()?, (w, h), at)));
+    let made = match what {
+        Extra::Launcher => Launcher::picture(p, monitor, feeds, Vec::new(), "", behind, full.then(|| img.blurred())),
+        _ => Glance::picture(News::Volume, &p.theme, &monitor, feeds, p.glance.place, |_, at| behind(at)),
+    };
+    if let (Some((top, at)), Some(mut c)) = (made, gfx::Canvas::new(&mut img.data, w as u32, h as u32, k)) {
+        c.image(&top, crate::model::Rect::new(at.0 as f32 / k, at.1 as f32 / k, top.w as f32 / k, top.h as f32 / k), 0.0, 1.0, false);
+    }
+}
+
 pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile], page: Option<Image>) -> Vec<(&'static str, Image)> {
     let look = Look::new(&p.theme);
     let names: Vec<_> = setups.iter().map(|s| (s.id.clone(), s.name.clone())).collect();
     let size = monitor.size();
     let paper = page.or_else(|| art::preview(&p.wallpaper, 1280, 720)).map(Rc::new);
     let behind = |x: i32, y: i32| Some(Rc::new(Behind::new(paper.clone()?, size, (x, y))));
-    let launcher = |query: &str| Launcher::picture(p, monitor.clone(), feeds, names.clone(), query, behind(size.0 / 4, size.1 / 4), None);
+    let launcher = |query: &str| Launcher::picture(p, monitor.clone(), feeds, names.clone(), query, |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0);
     let doze = |face: Face| {
         let mut b = Bitmap::new(size.0, size.1)?;
         let base = standby::backdrop(&mut b, art::preview(&p.wallpaper, size.0 as u32, size.1 as u32).as_ref(), monitor.scale);
@@ -269,10 +307,10 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     let mut weak = Feeds::sample();
     weak.plan = Some((power::Power::ShutDown, Instant::now()));
     weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
-    let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, None, paper.as_deref().map(Image::blurred));
+    let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, |_| None, paper.as_deref().map(Image::blurred)).map(|l| l.0);
     whole("", &many);
     many.fetch_now();
-    let glance = |news: News, feeds: &Feeds| Glance::picture(news, &p.theme, monitor, feeds, |_, at| behind(at.0 - monitor.bounds.left, at.1 - monitor.bounds.top));
+    let glance = |news: News, feeds: &Feeds| Glance::picture(news, &p.theme, monitor, feeds, GlancePlace::Top, |_, at| behind(at.0 - monitor.bounds.left, at.1 - monitor.bounds.top)).map(|g| g.0);
     let opened = |kind: PopKind, key: u64| Popup::picture(kind, key, &look, monitor, feeds, behind(size.0 * 2 / 3, 40));
     let pop = |kind: PopKind| opened(kind, 0);
     [

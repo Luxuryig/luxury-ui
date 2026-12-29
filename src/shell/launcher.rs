@@ -177,16 +177,20 @@ impl Launcher {
         Some(l)
     }
 
-    pub fn picture(p: &Profile, monitor: Monitor, feeds: &Feeds, setups: Vec<(String, String)>, query: &str, behind: Option<Rc<Behind>>, soft: Option<Image>) -> Option<Image> {
-        let mut l = Self::with(HWND::default(), p, monitor, HashMap::new(), setups);
-        l.seen.behind = behind;
+    pub fn picture(p: &Profile, monitor: Monitor, feeds: &Feeds, setups: Vec<(String, String)>, query: &str, behind: impl Fn((i32, i32)) -> Option<Rc<Behind>>, soft: Option<Image>) -> Option<(Image, (i32, i32))> {
+        let usage = if feeds.still { HashMap::new() } else { store::read_json(&usage_file()).unwrap_or_default() };
+        let mut l = Self::with(HWND::default(), p, monitor, usage, setups);
         if soft.is_some() || l.page.is_some() {
             l.fill_screen(soft);
         }
         l.query = query.into();
         l.search(feeds);
         l.draw(feeds);
-        l.bitmap.as_mut().map(Bitmap::copy)
+        l.seen.behind = behind(l.origin);
+        if l.seen.behind.is_some() {
+            l.draw(feeds);
+        }
+        Some((l.bitmap.as_mut()?.copy(), l.origin))
     }
 
     fn with(hwnd: HWND, p: &Profile, monitor: Monitor, usage: HashMap<String, u32>, setups: Vec<(String, String)>) -> Self {

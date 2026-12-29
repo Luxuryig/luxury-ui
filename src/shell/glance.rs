@@ -84,11 +84,11 @@ impl Glance {
         Some(Self { dirty: true, news, hwnd, until: Instant::now() + news.lasts(), anim, look, monitor: monitor.clone(), bottom, origin, bitmap: Bitmap::new(w, h)?, seen: Seen::default() })
     }
 
-    pub fn picture(news: News, theme: &Theme, monitor: &Monitor, feeds: &Feeds, behind: impl Fn((i32, i32), (i32, i32)) -> Option<Rc<Behind>>) -> Option<Image> {
-        let mut g = Self::with(HWND::default(), news, theme, monitor, GlancePlace::Top)?;
+    pub fn picture(news: News, theme: &Theme, monitor: &Monitor, feeds: &Feeds, place: GlancePlace, behind: impl Fn((i32, i32), (i32, i32)) -> Option<Rc<Behind>>) -> Option<(Image, (i32, i32))> {
+        let mut g = Self::with(HWND::default(), news, theme, monitor, place)?;
         g.seen.behind = behind((g.bitmap.w, g.bitmap.h), g.origin);
         g.paint(feeds, true);
-        Some(g.bitmap.copy())
+        Some((g.bitmap.copy(), g.origin))
     }
 
     pub fn tell(&mut self, news: News) {

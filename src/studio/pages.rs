@@ -886,7 +886,7 @@ impl Studio {
         if !self.running {
             ui.wrapped("Works while your setup is on. Press Turn on at the bottom left first.", &body(12.0), Color::rgb(0xF2B27A));
         }
-        ui.wrapped("If another app already uses these keys, Ctrl+Alt+Space opens it instead.", &body(12.0), MUTED);
+        ui.wrapped("Ctrl+Alt+Space opens it instead if another app already uses these keys.", &body(12.0), MUTED);
         if win::hotkey::types_a_letter(&l.hotkey) {
             ui.wrapped("These keys type a letter on your keyboard, so they are left alone. Pick others.", &body(12.0), Color::rgb(0xF2B27A));
         }
@@ -1087,6 +1087,7 @@ impl Studio {
         }
         choose!(ui, "Clock face", Face, self.state.standby.face);
         if self.state.standby != before {
+            self.facing = true;
             self.todo.push(Todo::Standby(false));
         }
         if self.running && ui.button("\u{E823}", "Show it now", Tone::Plain) {

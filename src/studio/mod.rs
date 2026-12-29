@@ -21,6 +21,7 @@ use crate::win::ipc::{self, Verb};
 use crate::win::monitor::{self, Monitor};
 use crate::win::surface::Bitmap;
 use crate::win::{apps, self, clipboard, safety, sensors, update::{self, Status}, windows as wins};
+use crate::shell::Extra;
 use crate::{presets, script, seelen, share, window};
 use kit::*;
 use stage::{Selection, Stage};
@@ -206,6 +207,7 @@ pub struct Studio {
     stepped: bool,
     recoloring: bool,
     stage_rect: Rect,
+    facing: bool,
 }
 
 const REMOVED: &str = "Removed. Ctrl+Z brings it back";
@@ -382,6 +384,7 @@ impl Studio {
             stepped: false,
             recoloring: false,
             stage_rect: Rect::default(),
+            facing: false,
             profile,
             state: State::default(),
             trusting: None,
@@ -563,6 +566,7 @@ impl Studio {
         self.kit.stop_typing();
         window::take_alt_space(false);
         self.open_apps.clear();
+        self.facing = false;
         self.page = page;
     }
 
@@ -1604,6 +1608,7 @@ impl Studio {
             let r = Rect::new(12.0, y, NAV - 28.0, 36.0);
             if ui.press(id, r) && self.page != page {
                 self.page = page;
+                self.facing = false;
                 self.open_apps.clear();
                 ui.k.again = true;
             }
@@ -1700,6 +1705,15 @@ impl Studio {
         }
     }
 
+    fn extra(&self) -> Option<Extra> {
+        match self.page {
+            Page::Launcher if self.profile.launcher.enabled => Some(Extra::Launcher),
+            Page::Windows if self.profile.glance.place != GlancePlace::Off => Some(Extra::Volume),
+            Page::Computer if self.facing => Some(Extra::Standby(self.state.standby.face)),
+            _ => None,
+        }
+    }
+
     fn stage_view(&mut self, ui: &mut Ui, room: Rect, p: &mut Profile) {
         let Some(m) = self.monitors.get(self.monitor).cloned() else { return };
         let mut room = room;
@@ -1724,7 +1738,7 @@ impl Studio {
         let r = Rect::new(room.x + (room.w - screen.w * k) / 2.0, room.y + (room.h - screen.h * k) / 2.0, w as f32 / self.scale, h as f32 / self.scale);
         let r = Rect::new((r.x * self.scale).round() / self.scale, (r.y * self.scale).round() / self.scale, r.w, r.h);
         let area = self.area();
-        if self.stage.refresh(&self.profile, &m, &self.monitors, &self.feeds, w, h, area) {
+        if self.stage.refresh(&self.profile, &m, &self.monitors, &self.feeds, w, h, area, self.extra()) {
             self.backdrop = None;
             ui.k.again = true;
             if p.wallpaper.follow {
