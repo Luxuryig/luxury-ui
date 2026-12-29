@@ -455,7 +455,7 @@ impl Studio {
                 }
             }
             Event::Char(_, c) => i.ch = Some(c),
-            Event::Drop(_, files) => {
+            Event::Drop(_, files, _) => {
                 let setups = |f: &&String| f.to_lowercase().ends_with(".luxe");
                 if files.iter().filter(setups).count() > 1 {
                     files.iter().filter(setups).take(40).for_each(|f| self.dropped(f));

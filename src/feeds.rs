@@ -610,6 +610,14 @@ impl Feeds {
         });
     }
 
+    pub fn throw_away(&self, list: Vec<String>) {
+        let post = self.post.clone();
+        thread("bin", move || {
+            files::throw_away(&list);
+            post.send(Msg::Bin(bin::count()));
+        });
+    }
+
     pub fn empty_bin(&self) {
         let post = self.post.clone();
         bin::empty(move |left| {

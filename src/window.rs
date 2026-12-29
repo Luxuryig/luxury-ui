@@ -11,7 +11,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Controls::WM_MOUSELEAVE;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
-use windows::Win32::UI::Shell::{DragFinish, DragQueryFileW, HDROP};
+use windows::Win32::UI::Shell::{DragFinish, DragQueryFileW, DragQueryPoint, HDROP};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -163,11 +163,13 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
         }
         WM_DROPFILES => {
             let drop = HDROP(w.0 as _);
+            let mut at = POINT::default();
             let files = unsafe {
+                let _ = DragQueryPoint(drop, &mut at);
                 let n = DragQueryFileW(drop, u32::MAX, None);
-                let list = (0..n.min(8))
+                let list = (0..n)
                     .map(|i| {
-                        let mut b = [0u16; 1024];
+                        let mut b = vec![0u16; DragQueryFileW(drop, i, None) as usize + 1];
                         DragQueryFileW(drop, i, Some(&mut b));
                         from_wide(&b)
                     })
@@ -175,7 +177,7 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
                 DragFinish(drop);
                 list
             };
-            events::push(Event::Drop(id, files));
+            events::push(Event::Drop(id, files, (at.x, at.y)));
             return LRESULT(0);
         }
         WM_SETCURSOR if l.0 & 0xFFFF == HTCLIENT as isize => unsafe {

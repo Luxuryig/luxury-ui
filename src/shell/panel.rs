@@ -148,6 +148,8 @@ impl Panel {
             self.anim.set(slide_key(), 0.0);
         }
         self.reserve();
+        let takes = self.surface.modules.iter().any(|m| m.enabled && matches!(m.kind.as_str(), "apps" | "bin" | "folder"));
+        unsafe { DragAcceptFiles(self.hwnd, takes) };
         self.dirty = true;
     }
 

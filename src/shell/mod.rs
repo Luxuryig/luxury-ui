@@ -939,6 +939,23 @@ impl Host {
         }
     }
 
+    fn dropped(&mut self, h: isize, mut files: Vec<String>, x: i32, y: i32) {
+        files.retain(|f| std::path::Path::new(f).file_name().is_some());
+        let act = self.panel(h).and_then(|p| p.hit(x, y)).map(|t| t.act.clone());
+        if files.is_empty() {
+            return;
+        }
+        match act {
+            Some(Act::App { id, .. }) => {
+                let target = self.feeds.apps.iter().find(|a| a.id == id).map(|a| a.target.clone()).unwrap_or_default();
+                win::thread("open with", move || apps::open_with(&id, &target, &files));
+            }
+            Some(Act::Bin) => self.feeds.throw_away(files),
+            Some(Act::Files(dir)) if !dir.is_empty() => win::thread("copy", move || files::copy_into(&files, &dir)),
+            _ => {}
+        }
+    }
+
     fn panel(&mut self, h: isize) -> Option<&mut Panel> {
         self.panels.iter_mut().map(|p| &mut p.1).find(|p| p.hwnd.0 as isize == h)
     }
@@ -1046,6 +1063,7 @@ impl Host {
                     p.paint();
                 }
             }
+            Event::Drop(h, files, (x, y)) => self.dropped(h, files, x, y),
             Event::Hotkey(id) => self.shortcut(id),
             Event::Command(verb, body) => self.command(verb, &body),
             Event::Window(c, h) => self.window_changed(c, h),

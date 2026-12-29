@@ -36,7 +36,7 @@ pub enum Event {
     Wheel(isize, f32),
     Key(isize, u16, Mods),
     Char(isize, char),
-    Drop(isize, Vec<String>),
+    Drop(isize, Vec<String>, (i32, i32)),
     Active(isize, bool),
     Size(isize, i32, i32),
     Dpi(isize),

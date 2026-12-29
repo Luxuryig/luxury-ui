@@ -77,7 +77,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Wallpaper | Your own picture, a folder that takes turns, or generated art that follows your colours and, if you like, the time of day |
 | Screen | Rounded corners on the screen itself, and hot corners that open the launcher, clear the desktop or lock the PC |
 | Windows | Coloured borders, corner shape, four tiling layouts, snap shortcuts, light or dark mode |
-| Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order |
+| Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order. Drop a file on an app to open it there, on the recycle bin to throw it away, or on a folder to copy it in |
 | Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, colour codes, emoji and signs (type `:heart`), the time in other cities, recent files, what you copied (if you switch it on), setups, web search and power, ranked by what you use. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, makes passwords, sets the volume, closes apps and plans a shutdown. Type `?` to see it all |
 | Depth effect | A clock can stand behind the hills or the skyline of a drawn wallpaper, and stays readable |
 | Pop-ups | The volume keys, a new song and the charger show a small note in the style of your setup instead of the grey Windows one |

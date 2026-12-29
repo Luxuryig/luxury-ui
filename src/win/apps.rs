@@ -2,9 +2,9 @@ use super::windows::Win;
 use crate::gfx::Image;
 use windows::Win32::Foundation::{PROPERTYKEY, SIZE};
 use windows::Win32::Graphics::Gdi::*;
-use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::UI::Shell::*;
-use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO, PrivateExtractIconsW};
+use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO, PrivateExtractIconsW, SW_SHOWNORMAL};
 use windows::core::{GUID, HSTRING, Interface, PWSTR, Result, w};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -61,6 +61,28 @@ pub fn list() -> Result<Vec<App>> {
 
 pub fn launch(id: &str) {
     super::shell_open(&format!(r"shell:AppsFolder\{id}"));
+}
+
+pub fn open_with(id: &str, target: &str, files: &[String]) {
+    if target.to_lowercase().ends_with(".exe") {
+        let list = files.iter().map(|f| if f.ends_with('\\') { format!("\"{f}\\\"") } else { format!("\"{f}\"") }).collect::<Vec<_>>().join(" ");
+        let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(target), &HSTRING::from(list), None, SW_SHOWNORMAL) };
+        if r.0 as isize <= 32 {
+            crate::store::log("open with", format!("{target}: code {}", r.0 as isize));
+        }
+        return;
+    }
+    let give = |f: &String| unsafe {
+        let item: IShellItem = SHCreateItemFromParsingName(&HSTRING::from(f), None)?;
+        let list: IShellItemArray = SHCreateShellItemArrayFromShellItem(&item)?;
+        let starter: IApplicationActivationManager = CoCreateInstance(&ApplicationActivationManager, None, CLSCTX_ALL)?;
+        starter.ActivateForFile(&HSTRING::from(id), &list, w!("open"))
+    };
+    for f in files {
+        if let Err(e) = give(f) {
+            crate::store::log("open with", e);
+        }
+    }
 }
 
 pub fn launch_as_admin(id: &str) {

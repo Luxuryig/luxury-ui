@@ -1,7 +1,8 @@
 use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use windows::Win32::System::Com::CoTaskMemFree;
-use windows::Win32::UI::Shell::{FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Pictures, ILCreateFromPathW, ILFree, KF_FLAG_DEFAULT, SHGetKnownFolderPath, SHOpenFolderAndSelectItems};
+use windows::core::PCWSTR;
+use windows::Win32::UI::Shell::{FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Pictures, ILCreateFromPathW, ILFree, KF_FLAG_DEFAULT, SHGetKnownFolderPath, SHOpenFolderAndSelectItems, FO_COPY, FO_DELETE, FOF_ALLOWUNDO, FOF_RENAMEONCOLLISION, FOF_WANTNUKEWARNING, SHFILEOPSTRUCTW, SHFileOperationW};
 
 const HIDDEN_OR_SYSTEM: u32 = 0x2 | 0x4;
 const LONGEST: u64 = 32 * 1024;
@@ -20,6 +21,24 @@ pub fn place(name: &str, own: &str) -> Option<PathBuf> {
         CoTaskMemFree(Some(p.0 as _));
         path
     }
+}
+
+fn work(what: u32, list: &[String], to: Option<&str>, flags: u32) {
+    let ended = |all: &[String]| all.iter().flat_map(|f| f.encode_utf16().chain([0])).chain([0]).collect::<Vec<u16>>();
+    let (from, to) = (ended(list), to.map(|t| ended(&[t.to_string()])));
+    let mut job = SHFILEOPSTRUCTW { wFunc: what, pFrom: PCWSTR(from.as_ptr()), pTo: PCWSTR(to.as_ref().map_or(std::ptr::null(), |t| t.as_ptr())), fFlags: flags as u16, ..Default::default() };
+    let done = unsafe { SHFileOperationW(&mut job) };
+    if done != 0 {
+        crate::store::log("files", format!("code {done}"));
+    }
+}
+
+pub fn copy_into(list: &[String], dir: &str) {
+    work(FO_COPY, list, Some(dir), FOF_RENAMEONCOLLISION.0 | FOF_ALLOWUNDO.0);
+}
+
+pub fn throw_away(list: &[String]) {
+    work(FO_DELETE, list, None, FOF_ALLOWUNDO.0 | FOF_WANTNUKEWARNING.0);
 }
 
 pub fn reveal(file: &Path) {
@@ -91,7 +110,23 @@ fn words(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{beside, words};
+    use super::{beside, copy_into, words};
+
+    #[test]
+    fn dropped_files_are_copied_and_never_replaced() {
+        let dir = std::env::temp_dir().join(format!("luxury-drop-{}", std::process::id()));
+        let (from, to) = (dir.join("from"), dir.join("to"));
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::create_dir_all(&to).unwrap();
+        let list: Vec<String> = ["a one.txt", "b.txt"].iter().map(|n| from.join(n)).map(|f| std::fs::write(&f, "new").map(|_| f.to_string_lossy().into_owned()).unwrap()).collect();
+        std::fs::write(to.join("b.txt"), "old").unwrap();
+        copy_into(&list, &to.to_string_lossy());
+        let count = std::fs::read_dir(&to).unwrap().count();
+        let kept = std::fs::read_to_string(to.join("b.txt")).unwrap();
+        let there = to.join("a one.txt").is_file() && from.join("b.txt").is_file();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!((count, kept.as_str(), there), (3, "old", true));
+    }
 
     #[test]
     fn pictures_in_a_folder_take_turns() {
