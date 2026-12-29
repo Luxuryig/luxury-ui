@@ -77,6 +77,8 @@ fn quietly(job: Job, dir: PathBuf) -> i32 {
 }
 
 pub fn run(job: Job) -> i32 {
+    crate::lang::whole();
+    crate::lang::choose(&crate::store::load_state().language);
     let found = install::installed();
     let dir = found.clone().unwrap_or_else(install::usual_place);
     if std::env::args().any(|a| a == "--quiet" || a == "/S") {
@@ -459,7 +461,7 @@ impl Setup {
         ui.c.fill(r, 10.0, INK.with_alpha(0.05));
         ui.glyph("\u{E8B7}", 16.0, Rect::new(r.x + 10.0, r.y, 26.0, r.h), MUTED);
         let room = if self.update { r.w - 60.0 } else { r.w - 148.0 };
-        ui.line(&self.dir.to_string_lossy(), &body(13.0), Rect::new(r.x + 46.0, r.y, room, r.h), INK);
+        ui.name(&self.dir.to_string_lossy(), &body(13.0), Rect::new(r.x + 46.0, r.y, room, r.h), INK);
         if !self.update && ui.button_at(key_of("setup-pick"), Rect::new(r.right() - 90.0, r.y + 6.0, 84.0, 32.0), "", "Change", Tone::Plain) {
             self.act = Some(Act::Pick);
         }

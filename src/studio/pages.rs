@@ -3,7 +3,7 @@ use crate::agenda;
 use crate::catalog::{self, Def};
 use crate::gfx::art;
 use crate::guard::PANIC_KEYS;
-use crate::lang;
+use crate::lang::{self, tr};
 use crate::script;
 use crate::store::Parts;
 
@@ -52,7 +52,7 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
     ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
-    ("\u{F2B7}", "Nine languages on the desktop", "German, Spanish, French and more. Pick one on the This PC page"),
+    ("\u{F2B7}", "Nine languages", "The desktop and this window, in German, Spanish, French and more"),
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
@@ -69,7 +69,7 @@ const KEYS: [(&str, &str); 14] = [
     ("Ctrl+Z, Ctrl+Y", "Undo, redo"),
     ("Ctrl+C, Ctrl+V", "Copy and paste a widget, bar or part"),
     ("Ctrl+D", "Duplicate what is picked"),
-    ("Delete", "Remove what is picked"),
+    ("Del", "Remove what is picked"),
     ("Arrows", "Move a widget by 1 px, with Shift by 10"),
     ("Alt while dragging", "Move freely, without snapping"),
     ("Alt and drag, on the desktop", "Move a widget without this window"),
@@ -158,7 +158,7 @@ impl Studio {
         ui.rule();
         ui.heading("Mix in parts of another setup");
         let others: Vec<Profile> = self.all.iter().filter(|q| q.id != p.id).chain(&self.presets).cloned().collect();
-        let names: Vec<String> = others.iter().map(|q| q.name.clone()).collect();
+        let names: Vec<String> = others.iter().map(|q| plain(&q.name)).collect();
         self.mix.0 = self.mix.0.min(names.len().saturating_sub(1));
         ui.combo_as("mix", "", &names, &mut self.mix.0, false);
         for (i, l) in ["Colours and style", "Bars, docks and widgets", "Wallpaper", "Window settings"].iter().enumerate() {
@@ -169,7 +169,7 @@ impl Studio {
         {
             let [look, layout, wallpaper, windows] = self.mix.1;
             store::take(p, from, Parts { look, layout, wallpaper, windows });
-            self.toast = Some((format!("Mixed in {}. Undo brings the old one back", from.name), Instant::now() + Duration::from_secs(4)));
+            self.toast = Some((fill("Mixed in {}. Undo brings the old one back", &[&from.name]), Instant::now() + Duration::from_secs(4)));
         }
     }
 
@@ -362,7 +362,7 @@ impl Studio {
 
     fn back(&mut self, ui: &mut Ui, label: &str) -> bool {
         let r = Rect::new(ui.x - 8.0, ui.y, 0.0, 28.0);
-        let w = text::measure(label, &body(12.5), self.scale, None).0 + 40.0;
+        let w = text::measure(tr(label), &body(12.5), self.scale, None).0 + 40.0;
         let r = Rect::new(r.x, r.y, w, r.h);
         let id = key_of(&("back", label));
         let hit = ui.press(id, r);
@@ -384,7 +384,7 @@ impl Studio {
         let edge = p.surfaces[i].is_edge();
         let all: Vec<(String, String)> = [("primary".to_string(), "Main screen".to_string()), ("all".into(), "Every screen".into())]
             .into_iter()
-            .chain(self.monitors.iter().map(|m| (m.device.clone(), m.name())))
+            .chain(self.monitors.iter().map(|m| (m.device.clone(), plain(&m.name()))))
             .collect();
         {
             let s = &mut p.surfaces[i];
@@ -594,7 +594,10 @@ impl Studio {
                 }
                 catalog::Input::Choice(options) => {
                     let mut v = options.iter().position(|o| *o == m.str(s.key)).unwrap_or(0);
-                    let changed = if options.len() > 4 { ui.combo(s.label, &labels(options), &mut v, false) } else { ui.segmented(s.label, options, &mut v) };
+                    let changed = if options.len() > 4 { ui.combo(s.label, &labels(options), &mut v, false) } else {
+                        let plain: Vec<String> = options.iter().map(|o| if s.key == "weight" || *o == "Windows" { plain(o) } else { o.to_string() }).collect();
+                        ui.segmented(s.label, &plain.iter().map(String::as_str).collect::<Vec<_>>(), &mut v)
+                    };
                     if changed {
                         m.set(s.key, options[v]);
                     }
@@ -643,8 +646,8 @@ impl Studio {
         if d.kind == "agenda" {
             for link in agenda::links(m) {
                 let words = match self.feeds.agendas.get(&link) {
-                    Some(a) if a.known => format!("Connected. {} in the next six weeks.", if a.events.len() == 1 { "1 event".into() } else { format!("{} events", a.events.len()) }),
-                    Some(a) if a.lost => "No calendar was found there. Check the link.".into(),
+                    Some(a) if a.known => fill("Connected. Events in the next six weeks: {}.", &[&a.events.len().to_string()]),
+                    Some(a) if a.lost > 0 => "No calendar was found there. Check the link.".into(),
                     _ => "Looking for the calendar\u{2026}".to_string(),
                 };
                 ui.wrapped(&words, &body(12.5), MUTED);
@@ -678,11 +681,11 @@ impl Studio {
             match &r.state {
                 script::Life::Broken(e) => ui.wrapped(e, &body(12.5), Color::rgb(0xF2B27A)),
                 script::Life::Asks(i) => {
-                    let words = if i.sites.is_empty() { "Somebody else wrote this code, so it waits until you allow it.".to_string() } else { format!("It wants to go online to {}.", i.sites.join(", ")) };
+                    let words = if i.sites.is_empty() { "Somebody else wrote this code, so it waits until you allow it.".to_string() } else { fill("It wants to go online to {}.", &[&i.sites.join(", ")]) };
                     ui.wrapped(&words, &body(12.5), Color::rgb(0xF2B27A));
                     if ui.button("\u{E73E}", if i.sites.is_empty() { "Look at it first" } else { "Allow it" }, Tone::Primary) {
                         if shared {
-                            self.trusting = self.trust_for("This widget", std::iter::once(m));
+                            self.trusting = self.trust_for(tr("This widget"), std::iter::once(m));
                         } else {
                             let t = Trust { what: String::new(), uses: String::new(), sites: Vec::new(), code: String::new(), passes: vec![script::pass(m, i)], next: None };
                             self.todo.push(Todo::Allow(Box::new(t)));
@@ -731,7 +734,7 @@ impl Studio {
             if let Some(img) = self.feeds.icon(id, (32.0 * self.scale) as i32) {
                 ui.c.image(&img, Rect::new(r.x + 8.0, r.y + 7.0, 20.0, 20.0), 0.0, 1.0, false);
             }
-            ui.line(&name, &body(13.0), Rect::new(r.x + 38.0, r.y, r.w - 166.0, r.h), INK);
+            ui.name(&name, &body(13.0), Rect::new(r.x + 38.0, r.y, r.w - 166.0, r.h), INK);
             let spot = |k: f32| Rect::new(r.right() - 4.0 - 30.0 * k, r.y + 2.0, 28.0, 30.0);
             if let Some(app) = self.feeds.app(id) {
                 let own = win::apps::own_icon(&app.name).is_some();
@@ -756,7 +759,7 @@ impl Studio {
             None => {}
         }
         let free: Vec<_> = self.feeds.apps.iter().filter(|a| !list.contains(&a.id)).collect();
-        let names: Vec<String> = std::iter::once("Add an app\u{2026}".to_string()).chain(free.iter().map(|a| a.name.clone())).collect();
+        let names: Vec<String> = std::iter::once("Add an app\u{2026}".to_string()).chain(free.iter().map(|a| plain(&a.name))).collect();
         let mut pick = 0;
         if ui.combo_as(key, "", &names, &mut pick, false) && pick > 0 {
             list.push(free[pick - 1].id.clone());
@@ -1002,14 +1005,14 @@ impl Studio {
             }
             match s.job {
                 ShortcutJob::App => {
-                    let names: Vec<String> = self.feeds.apps.iter().map(|a| a.name.clone()).collect();
+                    let names: Vec<String> = self.feeds.apps.iter().map(|a| plain(&a.name)).collect();
                     let mut at = self.feeds.apps.iter().position(|a| a.id == s.target).unwrap_or(usize::MAX);
                     if ui.combo(&sp("App"), &names, &mut at, false) {
                         s.target = self.feeds.apps[at].id.clone();
                     }
                 }
                 ShortcutJob::Setup => {
-                    let names: Vec<String> = self.all.iter().map(|p| p.name.clone()).collect();
+                    let names: Vec<String> = self.all.iter().map(|p| plain(&p.name)).collect();
                     let mut at = self.all.iter().position(|p| p.id == s.target).unwrap_or(usize::MAX);
                     if ui.combo(&sp("Setup"), &names, &mut at, false) {
                         s.target = self.all[at].id.clone();
@@ -1046,10 +1049,10 @@ impl Studio {
         self.head(ui, "Scenes", "Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery, another when a second screen is there. The first match wins.");
         let before = self.state.scenes.clone();
         let ids: Vec<String> = self.all.iter().map(|p| p.id.clone()).collect();
-        let names: Vec<String> = self.all.iter().map(|p| p.name.clone()).collect();
+        let names: Vec<String> = self.all.iter().map(|p| plain(&p.name)).collect();
         let mut gone = None;
         for (n, s) in self.state.scenes.iter_mut().enumerate() {
-            let tag = format!("Scene {}", n + 1);
+            let tag = fill("Scene {}", &[&(n + 1).to_string()]);
             ui.heading(&tag);
             let sp = |t: &str| format!("{t}{}", "\u{200B}".repeat(n));
             ui.toggle(&sp("On"), &mut s.enabled);
@@ -1134,7 +1137,7 @@ impl Studio {
         ui.heading("Language");
         let names: Vec<String> = std::iter::once("Same as Windows").chain(lang::ALL.iter().map(|l| l.2)).map(String::from).collect();
         let mut at = lang::ALL.iter().position(|l| l.0 == self.state.language).map_or(0, |i| i + 1);
-        if ui.combo("On the desktop", &names, &mut at, false) {
+        if ui.combo("Luxury UI speaks", &names, &mut at, false) {
             self.state.language = if at == 0 { String::new() } else { lang::ALL[at - 1].0.into() };
             if lang::choose(&self.state.language) {
                 self.feeds.reread_specs();
@@ -1142,7 +1145,7 @@ impl Studio {
             }
             self.todo.push(Todo::Standby(false));
         }
-        ui.wrapped("For your bars, widgets, menus and the launcher. This window stays in English, and so do the words you type for a sum, a timer or a reminder.", &body(12.0), MUTED);
+        ui.wrapped("The words you type for a sum, a timer or a reminder stay in English.", &body(12.0), MUTED);
         if win::update::possible() {
             ui.rule();
             ui.heading("Updates");
@@ -1154,12 +1157,12 @@ impl Studio {
             ui.wrapped("Looks for a new version once a day. It goes in when Luxury UI starts, or while nobody uses the PC.", &body(12.0), MUTED);
             let words = match &self.feeds.update {
                 _ if self.looking => "Looking for a new version".to_string(),
-                Some(Status::Ready(v)) if win::update::failed() => format!("Version {v} could not be put in place. Try again, or download it from luxury-ui.com."),
-                Some(Status::Ready(v)) => format!("Version {v} is ready."),
+                Some(Status::Ready(v)) if win::update::failed() => fill("Version {} could not be put in place. Try again, or download it from luxury-ui.com.", &[v]),
+                Some(Status::Ready(v)) => fill("Version {} is ready.", &[v]),
                 Some(Status::Newest) => "You have the newest version.".into(),
                 Some(Status::Offline) => "luxury-ui.com could not be reached. Try again later.".into(),
                 Some(Status::Refused) => "The download was not right, so it was not used. Nothing changed.".into(),
-                None => concat!("You have version ", env!("CARGO_PKG_VERSION"), ".").into(),
+                None => fill("You have version {}.", &[env!("CARGO_PKG_VERSION")]),
             };
             ui.wrapped(&words, &body(12.5), INK);
             let ready = matches!(self.feeds.update, Some(Status::Ready(_)));
@@ -1175,7 +1178,7 @@ impl Studio {
         let before = self.state.standby.clone();
         let times = [0, 2, 5, 10, 20, 30];
         let mut at = times.iter().position(|t| *t == self.state.standby.after).unwrap_or(0);
-        let names: Vec<String> = times.iter().map(|t| if *t == 0 { "Only when I ask".into() } else { format!("After {t} minutes") }).collect();
+        let names: Vec<String> = times.iter().map(|t| if *t == 0 { "Only when I ask".into() } else { fill("After {} minutes", &[&t.to_string()]) }).collect();
         if ui.combo("Shows up", &names, &mut at, false) {
             self.state.standby.after = times[at];
         }
@@ -1201,12 +1204,12 @@ impl Studio {
         ui.rule();
         ui.heading("Memory");
         let r = ui.slot(44.0);
-        let big = self.memory.map_or("Off".to_string(), |m| format!("{m:.1} MB"));
+        let big = self.memory.map_or(tr("Off").to_string(), |m| format!("{m:.1} MB"));
         ui.write(&big, &digits(30.0), r.x, r.y, INK);
         ui.wrapped(if self.running { "Private memory of the desktop and its guard, measured now. This window uses its own while it is open." } else { "Turn your setup on to see what it uses." }, &body(12.0), MUTED);
         ui.rule();
         ui.heading("Safety");
-        ui.wrapped(&format!("{PANIC_KEYS} stops Luxury UI and puts Windows back if anything ever looks wrong. System files are never touched."), &body(12.5), MUTED);
+        ui.wrapped(&fill("{} stops Luxury UI and puts Windows back if anything ever looks wrong. System files are never touched.", &[PANIC_KEYS]), &body(12.5), MUTED);
         if ui.button("\u{E7A7}", "Restore Windows now", Tone::Danger) {
             self.dialog = Some(Dialog::Restore);
         }
@@ -1320,7 +1323,7 @@ impl Studio {
             let a = ui.k.accent;
             let edge = if on { a } else { INK.with_alpha(0.12 + 0.3 * ui.heat(id)) };
             ui.c.stroke(if on { pic.inset(-2.0) } else { pic }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, edge);
-            ui.line(&q.name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
+            ui.name(&q.name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
             let note = if on { "Open now" } else { q.tagline.as_str() };
             ui.line(note, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
             ui.ring(id, pic, 10.0);
@@ -1353,8 +1356,8 @@ impl Studio {
                     self.thumb(ui, &i.look, pic);
                 }
                 ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
-                let name = if i.by.is_empty() { i.look.name.clone() } else { format!("{} by {}", i.look.name, i.by) };
-                ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
+                let name = if i.by.is_empty() { i.look.name.clone() } else { fill("{} by {}", &[&i.look.name, &i.by]) };
+                ui.name(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
                 ui.line(&i.about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
                 ui.ring(id, pic, 10.0);
                 if hit {
@@ -1389,8 +1392,8 @@ impl Studio {
             }
             let a = ui.k.accent;
             ui.glyph(icon, 24.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), a);
-            ui.c.text_center(name, &strong(13.0), Rect::new(b.x, b.y + 74.0, b.w, 20.0), INK);
-            ui.c.text_center(note, &body(11.0), Rect::new(b.x, b.y + 94.0, b.w, 18.0), MUTED);
+            ui.middle(name, &strong(13.0), Rect::new(b.x, b.y + 74.0, b.w, 20.0), INK);
+            ui.middle(note, &body(11.0), Rect::new(b.x, b.y + 94.0, b.w, 18.0), MUTED);
         }
         for (n, (name, ..)) in palettes::CURATED.iter().enumerate() {
             let b = Rect::new(x, r.y + 14.0, 118.0, r.h - 32.0);
@@ -1406,7 +1409,7 @@ impl Studio {
             ui.c.text("Aa", &title(24.0), q.x + 10.0, q.y + 6.0, c.text);
             ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 30.0, 40.0, 4.0), 2.0, c.muted);
             ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 18.0, q.w - 20.0, 8.0), 4.0, Paint::Linear(c.accent, c.accent_end, 0.0));
-            ui.c.text_center(name, &body(12.5), Rect::new(b.x, q.bottom() + 8.0, b.w, 26.0), INK);
+            ui.middle(&plain(name), &body(12.5), Rect::new(b.x, q.bottom() + 8.0, b.w, 26.0), INK);
         }
         x
     }
@@ -1423,7 +1426,7 @@ impl Studio {
             None => true,
         };
         let words = self.finds[1].clone();
-        let list: Vec<&Def> = catalog::ALL.iter().filter(|d| fits(d) && inside(d) && matches_words(&format!("{} {} {}", d.name, d.about, d.kind), &words)).collect();
+        let list: Vec<&Def> = catalog::ALL.iter().filter(|d| fits(d) && inside(d) && matches_words(&format!("{} {} {} {} {}", d.name, d.about, d.kind, tr(d.name), tr(d.about)), &words)).collect();
         for d in list {
             let b = Rect::new(x, r.y + 14.0, 126.0, r.h - 32.0);
             x += 134.0;
@@ -1441,7 +1444,7 @@ impl Studio {
             let a = ui.k.accent;
             ui.glyph(d.icon, 21.0, Rect::new(b.x + 10.0, b.y + 10.0, 30.0, 34.0), a);
             ui.line(d.name, &strong(12.5), Rect::new(b.x + 12.0, b.y + 50.0, b.w - 20.0, 20.0), INK);
-            ui.c.text_in(d.about, &body(11.0), b.x + 12.0, b.y + 72.0, Some(b.w - 22.0), MUTED);
+            ui.c.text_in(tr(d.about), &body(11.0), b.x + 12.0, b.y + 72.0, Some(b.w - 22.0), MUTED);
         }
         x
     }
@@ -1495,7 +1498,7 @@ impl Studio {
             }
             let a = ui.k.accent;
             ui.c.stroke(if on { b.inset(-2.0) } else { b }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, if on { a } else { INK.with_alpha(0.14 + 0.3 * ui.heat(id)) });
-            ui.line(ArtStyle::LABELS[n], &strong(12.5), Rect::new(b.x + 2.0, b.bottom() + 7.0, 190.0, 20.0), INK);
+            ui.name(ArtStyle::LABELS[n], &strong(12.5), Rect::new(b.x + 2.0, b.bottom() + 7.0, 190.0, 20.0), INK);
             ui.ring(id, b, 10.0);
             if hit {
                 p.wallpaper = w;
@@ -1506,7 +1509,7 @@ impl Studio {
             self.todo.push(Todo::PickWallpaper);
         }
         ui.glyph("\u{E8B9}", 22.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), INK);
-        ui.c.text_center("Your picture", &strong(12.5), Rect::new(b.x, b.y + 66.0, b.w, 22.0), INK);
+        ui.middle("Your picture", &strong(12.5), Rect::new(b.x, b.y + 66.0, b.w, 22.0), INK);
         x + 160.0
     }
 
@@ -1526,7 +1529,7 @@ impl Studio {
                 let f = Rect::new(b.x + 18.0 + q.left as f32 / 10.0, b.y + 14.0 + q.top as f32 / 10.0, (q.right - q.left) as f32 / 10.0, (q.bottom - q.top) as f32 / 10.0).inset(gap / 2.0);
                 ui.c.fill(f, 4.0, if i == 0 { a.with_alpha(0.85) } else { INK.with_alpha(0.16) });
             }
-            ui.c.text_center(TileLayout::LABELS[n], &strong(12.5), Rect::new(b.x, b.bottom() - 32.0, b.w, 22.0), INK);
+            ui.middle(TileLayout::LABELS[n], &strong(12.5), Rect::new(b.x, b.bottom() - 32.0, b.w, 22.0), INK);
         }
         x
     }
@@ -1573,7 +1576,7 @@ impl Studio {
                 }
             }
             Dialog::News => {
-                self.head(ui, "What is new", concat!("You now have version ", env!("CARGO_PKG_VERSION"), ". Your setups are just as you left them."));
+                self.head(ui, "What is new", &fill("You now have version {}. Your setups are just as you left them.", &[env!("CARGO_PKG_VERSION")]));
                 let a = ui.k.accent;
                 for (icon, name, text) in NEWS {
                     let q = ui.slot(48.0);
@@ -1609,7 +1612,7 @@ impl Studio {
                     ui.line(t, &body(13.0), Rect::new(q.x + 34.0, q.y, q.w - 34.0, q.h), INK);
                 }
                 ui.gap(8.0);
-                ui.wrapped(&format!("Nothing is permanent. Turn it off here, or press {PANIC_KEYS} anywhere, and Windows goes back to how it was. If Luxury UI crashes, that happens by itself."), &body(12.5), MUTED);
+                ui.wrapped(&fill("Nothing is permanent. Turn it off here, or press {} anywhere, and Windows goes back to how it was. If Luxury UI crashes, that happens by itself.", &[PANIC_KEYS]), &body(12.5), MUTED);
                 if ui.button_at(key_of("go"), right, "\u{E7E8}", "Turn it on", Tone::Primary) || enter {
                     self.todo.push(Todo::TurnOn);
                     keep = false;
@@ -1652,7 +1655,7 @@ impl Studio {
             }
             Dialog::Delete(id) => {
                 let name = self.all.iter().find(|q| q.id == *id).map(|q| q.name.clone()).unwrap_or_default();
-                self.head(ui, &format!("Delete {name}?"), "This setup is removed for good. Copy its code first if you might want it back.");
+                self.head(ui, &fill("Delete {}?", &[&name]), "This setup is removed for good. Copy its code first if you might want it back.");
                 if ui.button_at(key_of("go"), right, "\u{E74D}", "Delete", Tone::Danger) {
                     self.all.retain(|q| q.id != *id);
                     store::delete_profile(id);
@@ -1670,12 +1673,12 @@ impl Studio {
                 }
             }
             Dialog::Trust(t) => {
-                self.head(ui, "This one has its own code", &format!("{} runs code that somebody else wrote. It can draw and react to your mouse. It can't open your files or start programs.", t.what));
-                ui.wrapped(&if t.uses.is_empty() { "It doesn't read anything from your PC.".to_string() } else { format!("It reads: {}.", t.uses) }, &body(13.0), INK);
+                self.head(ui, "This one has its own code", &fill("{} runs code that somebody else wrote. It can draw and react to your mouse. It can't open your files or start programs.", &[&t.what]));
+                ui.wrapped(&if t.uses.is_empty() { "It doesn't read anything from your PC.".to_string() } else { fill("It reads: {}.", &[&t.uses.split(", ").map(tr).collect::<Vec<_>>().join(", ")]) }, &body(13.0), INK);
                 if !t.sites.is_empty() {
                     ui.gap(4.0);
                     let list: String = t.sites.join(", ").chars().take(160).collect();
-                    ui.wrapped(&format!("It goes online to: {list}. What it reads could be sent there."), &body(13.0), Color::rgb(0xF2B27A));
+                    ui.wrapped(&fill("It goes online to: {}. What it reads could be sent there.", &[&list]), &body(13.0), Color::rgb(0xF2B27A));
                 }
                 let see = Rect::new(foot.x, foot.y, 128.0, foot.h);
                 if ui.button_at(key_of("see"), see, "\u{E943}", "See code", Tone::Quiet) {
@@ -1771,4 +1774,10 @@ mod tests {
         assert!(matches_words("Sunrise and sunset", "SUN set") && matches_words("Clock", ""));
         assert!(!matches_words("Clock", "clock red"));
     }
+}
+
+#[cfg(test)]
+pub(super) fn said() -> Vec<&'static str> {
+    let keys = KEYS.iter().filter(|k| k.0.contains(", in ") || k.0.contains(", on ")).map(|k| k.0);
+    NEWS.iter().flat_map(|n| [n.1, n.2]).chain(KEYS.iter().map(|k| k.1)).chain(keys).chain(GROUPS.iter().map(|g| g.0)).collect()
 }

@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use crate::gfx::Color;
 use crate::model::*;
 use crate::presets::{bare, m, widget};
@@ -278,7 +279,7 @@ fn dock_parts(list: &[Item], v: &Value, apps: &[App], missed: &mut Vec<String>) 
                     match app_of(i, apps) {
                         Some(id) if !pins.contains(&id) => pins.push(id),
                         Some(_) => {}
-                        None => missed.push(format!("{} pinned to the dock", if i.get("displayName").is_empty() { "An app" } else { i.get("displayName") })),
+                        None => missed.push(fill("{} pinned to the dock", &[if i.get("displayName").is_empty() { tr("An app") } else { i.get("displayName") }])),
                     }
                 }
             }
@@ -514,7 +515,7 @@ pub fn bring(dir: &Path, apps: &[App]) -> Result<Brought, String> {
     let active: Vec<&str> = s["activeThemes"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     let (mut copied, mut missed) = (Vec::new(), Vec::new());
     let (theme, named, theme_hides_covers) = theme(dir, &active);
-    copied.push(named.map_or("The colours of Windows".into(), |n| format!("The colours of {n}")));
+    copied.push(named.map_or("The colours of Windows".into(), |n| fill("The colours of {}", &[&n])));
     let mut p = Profile { id: new_id(), name: NAME.into(), tagline: TAGLINE.into(), theme, ..Default::default() };
     p.system = System { hide_taskbar: true, ..Default::default() };
     p.surfaces.clear();
@@ -555,7 +556,7 @@ pub fn bring(dir: &Path, apps: &[App]) -> Result<Brought, String> {
         }
         hiding(&mut bar, v);
         if !bar.modules.is_empty() {
-            copied.push(format!("The bar with {}{}", plural(bar.modules.len(), "part"), if bubbles { ", in bubbles" } else { "" }));
+            copied.push(fill("The bar and its parts: {}", &[&bar.modules.len().to_string()]));
             p.surfaces.push(bar);
         }
     }
@@ -579,7 +580,7 @@ pub fn bring(dir: &Path, apps: &[App]) -> Result<Brought, String> {
             ..Default::default()
         };
         hiding(&mut dock, v);
-        copied.push(format!("The dock with {}", plural(pins, "pinned app")));
+        copied.push(fill("The dock and its pinned apps: {}", &[&pins.to_string()]));
         p.surfaces.push(dock);
     }
 
@@ -593,12 +594,12 @@ pub fn bring(dir: &Path, apps: &[App]) -> Result<Brought, String> {
                 if theme_hides_covers && w.name == "Now playing" {
                     w.modules.iter_mut().for_each(|m| m.set("art", "false"));
                 }
-                copied.push(format!("The {} widget", w.name.to_lowercase()));
+                copied.push(fill("Widget: {}", &[tr(&w.name)]));
                 p.surfaces.push(w);
                 n += 1;
                 lost += at.is_none() as usize;
             }
-            None => missed.push(slug.map_or("A widget from the Seelen store".into(), |s| format!("The widget \"{}\"", s.replace('-', " ")))),
+            None => missed.push(slug.map_or("A widget from the Seelen store".into(), |s| fill("Widget: {}", &[&s.replace('-', " ")]))),
         }
     }
 

@@ -1,5 +1,6 @@
 use crate::gfx::text::{Weight, fit, has_rtl, measure, places, rtl};
 use crate::gfx::{Canvas, Color, Font, Paint};
+use crate::lang::{english, tr};
 use crate::model::{Motion, Rect};
 use crate::view::{Anim, ICONS, key_of};
 use crate::win::{clipboard, hotkey};
@@ -186,6 +187,14 @@ pub struct Ui<'u, 'c> {
     pub layer: u8,
 }
 
+pub fn plain(s: &str) -> String {
+    format!("\u{200B}{s}")
+}
+
+pub fn own(s: &str) -> &str {
+    tr(s.trim_end_matches('\u{200B}'))
+}
+
 pub fn body(size: f32) -> Font {
     Font::new(TEXT, size)
 }
@@ -285,14 +294,29 @@ impl<'u, 'c> Ui<'u, 'c> {
     }
 
     pub fn line(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+        let (s, k) = (own(s), self.c.scale);
+        let small = |by: f32| Font { size: f.size * by, ..f.clone() };
+        let tight = [1.0, 0.94, 0.88].iter().map(|by| small(*by)).find(|f| english() || measure(s, f, k, None).0 <= r.w);
+        self.name(s, &tight.unwrap_or_else(|| small(0.88)), r, p);
+    }
+
+    pub fn name(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
         let t = fit(s, f, self.c.scale, r.w);
         let h = measure(&t, f, self.c.scale, None).1;
         self.c.text(&t, f, r.x, r.cy() - h / 2.0, p);
     }
 
+    pub fn middle(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+        let s = own(s);
+        let wide = measure(s, f, self.c.scale, None).0;
+        let f = Font { size: f.size * (r.w / wide.max(1.0)).clamp(0.8, 1.0), ..f.clone() };
+        let t = fit(s, &f, self.c.scale, r.w);
+        self.c.text_center(&t, &f, r, p);
+    }
+
     pub fn wrapped(&mut self, s: &str, f: &Font, p: impl Into<Paint>) {
         let (x, y, w) = (self.x, self.y, self.w);
-        let h = self.c.text_in(s, f, x, y, Some(w), p).1;
+        let h = self.c.text_in(own(s), f, x, y, Some(w), p).1;
         self.y += h + 8.0;
     }
 
@@ -346,8 +370,10 @@ impl<'u, 'c> Ui<'u, 'c> {
                 Color::rgb(0xFF9EA0)
             }
         };
-        let font = strong(13.0);
-        let label = fit(label, &font, self.c.scale, r.w - if icon.is_empty() { 12.0 } else { 34.0 });
+        let (label, room) = (own(label), r.w - if icon.is_empty() { 12.0 } else { 34.0 });
+        let wide = measure(label, &strong(13.0), self.c.scale, None).0;
+        let font = strong(if english() { 13.0 } else { 13.0 * (room / wide.max(1.0)).clamp(0.84, 1.0) });
+        let label = fit(label, &font, self.c.scale, room);
         let tw = if label.is_empty() { 0.0 } else { measure(&label, &font, self.c.scale, None).0 };
         let iw = if icon.is_empty() { 0.0 } else { 16.0 };
         let gap = if tw > 0.0 && iw > 0.0 { 8.0 } else { 0.0 };
@@ -356,7 +382,7 @@ impl<'u, 'c> Ui<'u, 'c> {
             self.glyph(icon, 14.0, Rect::new(x, r2.y, iw, r2.h), ink);
         }
         if tw > 0.0 {
-            self.line(&label, &font, Rect::new(x + iw + gap, r2.y, tw + 1.0, r2.h), ink);
+            self.name(&label, &font, Rect::new(x + iw + gap, r2.y, tw + 1.0, r2.h), ink);
         }
         self.ring(id, r, 9.0);
         hit
@@ -383,7 +409,7 @@ impl<'u, 'c> Ui<'u, 'c> {
 
     pub fn tip(&mut self, id: u64, r: Rect, text: &str) {
         if self.k.hot == Some(id) {
-            self.k.tip = Some((text.into(), r));
+            self.k.tip = Some((own(text).into(), r));
         }
     }
 
@@ -479,9 +505,12 @@ impl<'u, 'c> Ui<'u, 'c> {
 
     pub fn segments_at(&mut self, id: u64, r: Rect, options: &[&str], v: &mut usize) -> bool {
         self.c.fill(r, 9.0, INK.with_alpha(0.07));
-        let font = body(12.5);
         let k = self.c.scale;
-        let widths: Vec<f32> = options.iter().map(|o| measure(o, &font, k, None).0).collect();
+        let options: Vec<&str> = options.iter().map(|o| own(o)).collect();
+        let widths = |size: f32| -> Vec<f32> { options.iter().map(|o| measure(o, &body(size), k, None).0).collect() };
+        let wide = widths(12.5).iter().sum::<f32>();
+        let size = 12.5 * ((r.w - 6.0 - options.len() as f32 * 6.0) / wide.max(1.0)).clamp(0.72, 1.0);
+        let (font, widths) = (body(size), widths(size));
         let spare = ((r.w - 6.0 - widths.iter().sum::<f32>()) / options.len() as f32).max(2.0);
         let mut changed = false;
         let mut x = r.x + 3.0;
@@ -527,8 +556,8 @@ impl<'u, 'c> Ui<'u, 'c> {
         let hit = self.press(id, r);
         self.c.fill(r, 9.0, INK.with_alpha(0.08 + 0.05 * self.heat(id)));
         let name = options.get(*v).map_or("Choose", String::as_str);
-        let font = if fonts { Font::new(name, 13.0) } else { body(13.0) };
-        self.line(name, &font, Rect::new(r.x + 11.0, r.y, r.w - 40.0, r.h), INK);
+        let room = Rect::new(r.x + 11.0, r.y, r.w - 40.0, r.h);
+        if fonts { self.name(name, &Font::new(name, 13.0), room, INK) } else { self.line(name, &body(13.0), room, INK) }
         self.glyph("\u{E70D}", 9.0, Rect::new(r.right() - 28.0, r.y, 20.0, r.h), MUTED);
         self.ring(id, r, 9.0);
         if hit {
@@ -782,7 +811,7 @@ impl<'u, 'c> Ui<'u, 'c> {
         let ghost = chars.is_empty() && !hint.is_empty();
         self.c.clipped(r.inset(2.0), |g| {
             if ghost {
-                g.text(hint, font, inner.x, top, faint);
+                g.text(own(hint), font, inner.x, top, faint);
             }
             for (n, (a, b)) in lines.iter().enumerate() {
                 let y = top + n as f32 * lh;
@@ -844,7 +873,7 @@ impl<'u, 'c> Ui<'u, 'c> {
             let a = self.k.accent;
             self.c.stroke(b, 9.0, 1.2, a);
         }
-        self.c.text_center(if on { "Press the keys" } else if v.is_empty() { "Choose keys" } else { v }, &body(13.0), b, if on { MUTED } else { INK });
+        self.middle(if on { "Press the keys" } else if v.is_empty() { "Choose keys" } else { v }, &body(13.0), b.inset(6.0), if on { MUTED } else { INK });
         self.ring(id, b, 9.0);
         if !on {
             return false;
@@ -947,7 +976,7 @@ impl<'u, 'c> Ui<'u, 'c> {
                     }
                 }
                 let q = filter.to_lowercase();
-                let shown: Vec<usize> = (0..options.len()).filter(|i| q.is_empty() || options[*i].to_lowercase().contains(&q)).collect();
+                let shown: Vec<usize> = (0..options.len()).filter(|i| q.is_empty() || options[*i].to_lowercase().contains(&q) || !*fonts && own(&options[*i]).to_lowercase().contains(&q)).collect();
                 let rows = shown.len().clamp(1, 9);
                 let head = if long { 36.0 } else { 0.0 };
                 let w = at.w.max(180.0);
@@ -957,8 +986,8 @@ impl<'u, 'c> Ui<'u, 'c> {
                 self.panel(r, 12.0);
                 if long {
                     self.glyph("\u{E721}", 12.0, Rect::new(r.x + 8.0, r.y + 6.0, 24.0, 28.0), MUTED);
-                    let (t, ink) = if filter.is_empty() { ("Type to filter", FAINT) } else { (filter.as_str(), INK) };
-                    self.line(t, &body(13.0), Rect::new(r.x + 36.0, r.y + 6.0, r.w - 48.0, 28.0), ink);
+                    let (t, ink) = if filter.is_empty() { (own("Type to filter"), FAINT) } else { (filter.as_str(), INK) };
+                    self.name(t, &body(13.0), Rect::new(r.x + 36.0, r.y + 6.0, r.w - 48.0, 28.0), ink);
                 }
                 if r.contains(self.i.x, self.i.y) && self.i.wheel != 0.0 {
                     *top -= self.i.wheel * 3.0;
@@ -976,8 +1005,8 @@ impl<'u, 'c> Ui<'u, 'c> {
                     if hot || i == current {
                         self.c.fill(b, 8.0, INK.with_alpha(if hot { 0.1 } else { 0.05 }));
                     }
-                    let f = if *fonts { Font::new(&options[*i], 13.0) } else { body(13.0) };
-                    self.line(&options[*i], &f, Rect::new(b.x + 10.0, b.y, b.w - 34.0, b.h), INK);
+                    let room = Rect::new(b.x + 10.0, b.y, b.w - 34.0, b.h);
+                    if *fonts { self.name(&options[*i], &Font::new(&options[*i], 13.0), room, INK) } else { self.line(&options[*i], &body(13.0), room, INK) }
                     if i == current {
                         let a = self.k.accent;
                         self.glyph("\u{E73E}", 11.0, Rect::new(b.right() - 26.0, b.y, 20.0, b.h), a);

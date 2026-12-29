@@ -1,0 +1,929 @@
+Claro
+Relógio
+Digital, analógico ou por extenso, com a data
+Mostrador
+Digital
+Analógico
+Palavras
+Pôster
+Vidro
+Flip
+Anel
+Formato de 24 horas
+Mostrar segundos
+Zero na frente de horas com um dígito
+Data
+Curta
+Longa
+Oculta
+Ordem
+Hora primeiro
+Data primeiro
+Organização
+Lado a lado
+Empilhado
+Tamanho
+Peso
+Efeito de profundidade
+Calendário
+Este mês em um relance
+A semana começa em
+Segunda-feira
+Domingo
+Números das semanas
+Layout
+Completo
+Compacto
+Tamanho do dia
+Agora e os próximos cinco dias, na cidade que você escolher
+Cidade (auto encontra pela sua conexão)
+Layout (widgets)
+Linha
+Quadrado
+Horas
+Mostrar o nome da cidade
+Próximos cinco dias (widgets)
+Ícone
+Destaque
+Cor
+Apps fixados e abertos
+Apps fixados
+Mostrar apps abertos
+Linha entre os fixados e os outros
+Tamanho dos ícones
+Forma dos ícones
+Como são
+Arredondado
+Cor dos ícones
+Original
+Cinza
+Ampliar ao passar o mouse
+Indicador de app aberto
+Ponto
+Nenhum
+Ponto pequeno
+Um por janela
+Espaçamento
+Botão do launcher
+Abre a busca de apps
+Logo
+Grade
+Casa
+Blocos
+Cores
+Abre
+Launcher
+Todos os apps, em tela cheia
+Rótulo
+Janela ativa
+Nome da janela que você está usando
+Largura máxima
+Texto quando nada está aberto
+Mostrar o ícone do app
+Mostrar o nome do app
+Omitir o título da própria janela
+Tocando agora
+Faixa, capa e controles
+Cartão
+Bloco
+Player
+Largo
+Mostrar a capa
+Mostrar os controles
+Largura do texto
+Ocultar quando nada toca
+Visualizador
+Se move com o que estiver tocando
+Forma
+Barras
+Espelho
+Onda
+Blocos
+Pontos
+Círculo
+Largura
+Altura
+Sensibilidade
+Role para mudar, clique para silenciar
+Mostrar porcentagem
+Passo da rolagem
+Monitor do sistema
+CPU, gráficos, memória, disco ou rede
+Medida
+Download
+Upload
+Texto
+Barra
+Gráfico
+Gráfico preenchido
+Mostrar rótulo
+Carga e estado do carregamento
+Ocultar em PCs de mesa
+Estado e nome da conexão
+Mostrar o nome da conexão
+Abre as configurações de Bluetooth
+Baterias Bluetooth
+Carga dos seus fones, mouse e controle
+Barras (widgets)
+Avisar quando uma estiver quase vazia
+Volume, Wi-Fi, Bluetooth e tela
+Engrenagem
+Controles
+Mostra a barra de tarefas do Windows por um momento
+Seta
+Põe as janelas abertas em mosaico. O botão direito desfaz
+Abre a central de notificações
+Bloquear, suspender, reiniciar ou desligar
+Foto
+Uma imagem deste PC
+Imagem
+Alternar com as imagens da mesma pasta
+Nunca
+A cada 5 minutos
+A cada hora
+Todo dia
+Raio dos cantos
+Nota
+Uma nota adesiva na área de trabalho
+Contagem regressiva
+Dias que faltam para algo
+O quê
+Ano novo
+Data (AAAA-MM-DD)
+Aniversários e outros dias, o próximo primeiro
+Mostrar a data
+Marcar no calendário
+O que vem na sua própria agenda
+Link da agenda ou arquivo .ics
+Outra agenda
+Me lembrar
+5 minutos antes
+10 minutos antes
+30 minutos antes
+Quando começar
+Mostrar o local
+Timer de foco
+Clique para iniciar ou pausar, botão direito para zerar
+Tipo
+Cronômetro
+Minutos
+Pausa depois dele (0 para nenhuma)
+Seu nome, uma frase, qualquer coisa
+Espaço entre letras
+Áreas de trabalho virtuais
+Uma marca para cada área de trabalho. Clique para trocar
+Pílulas
+Números
+Ocultar quando só há uma
+Clique em uma linha para marcar, botão direito para remover
+Mover as linhas concluídas para baixo
+Uma linha para adicionar mais
+Hábitos
+Marque cada dia e veja a sequência crescer
+Dias seguidos
+Letras da semana
+Relógio mundial
+A hora em outro lugar
+Cidade
+Relógios do mundo
+Até três cidades, claras de dia e escuras à noite
+Primeira cidade
+Segunda cidade
+Terceira cidade
+Nascer e pôr do sol
+Quando o sol nasce e se põe
+Cidade (vazio usa a do seu clima)
+Anéis
+Até quatro círculos que se enchem, para seu PC, sua bateria ou seu dia
+Primeiro
+Segundo
+Terceiro
+Quarto
+Nada
+Números e nomes (widgets)
+Tamanho (widgets)
+Arraste para ajustar o volume e o brilho
+Mostrar
+Ambos
+Espaço entre eles
+Barra de busca
+Clique para achar um app, um arquivo ou uma resposta
+Largura (barras)
+Tempo passado
+Quanto do dia, da semana, do mês ou do ano já passou
+Lua
+A lua desta noite e os dias até ficar cheia
+Nome da fase
+Dias até a lua cheia
+Vista do hemisfério sul
+Luar
+Apps mais ativos
+O que mais usa seu PC agora
+Quantos (widgets)
+Meu PC
+Processador, gráficos, memória e mais
+Tempo ligado
+Pontos coloridos
+Letra em blocos ao lado (widgets)
+Você
+Sua imagem e seu nome do Windows
+Nome (vazio usa o do Windows)
+Mostrar sua imagem
+Forma da imagem
+Saudação
+Bom dia, com seu nome
+Seu nome
+Mostra e troca para o próximo
+Letras
+Duas
+Três
+Tira as janelas da frente e traz de volta
+Janelas
+Mantém a tela ligada enquanto está aceso
+Lixeira
+Clique para abrir, botão direito para esvaziar
+Mostrar quantas coisas há nela
+Grupo de apps
+Alguns apps atrás de um ícone
+Nome
+Apps no grupo
+Pasta
+Abre mostrando os arquivos mais novos
+Downloads
+Documentos
+Imagens
+Outra pasta
+Personalizado
+Mostra um arquivo de texto que você ou um script escreve
+Arquivo de texto
+Código
+Seu próprio widget, escrito em Lua
+Arquivo de código
+Atalho
+Abre um arquivo, uma pasta ou um site
+Abre (um caminho ou um endereço web)
+Link
+Coração
+Estrela
+Play
+Jogo
+E-mail
+Separador
+Uma linha divisória fina
+Comprimento
+Espaço em volta
+Espaçador
+Espaço vazio
+Clique no clima, em uma música ou em um gráfico
+Os próximos dias, uma capa grande com barra de progresso ou como está seu PC
+Direto na área de trabalho
+Escreva em uma nota, mova um widget com Alt, mantenha acima das janelas
+O launcher faz mais
+Arquivos, dinheiro, lembretes, suas próprias palavras. Digite ? para ideias
+O dock faz mais
+Grupos de apps atrás de um ícone e os últimos arquivos no botão direito
+Sua agenda, datas e hábitos
+A agenda lê Google, Outlook ou Apple e lembra você
+Som, microfone, manter ativo
+Escolha um alto-falante e desligue o microfone nas configurações rápidas
+Novos relógios e gráficos
+Relógios Flip e Anel, carga e calor da placa de vídeo, apps mais ativos
+Um Studio melhor
+Setups e widgets compartilhados, outros prontos, busca e backup
+Hora
+Música
+Seus
+Ctrl+1 a 8
+Ir para uma página
+Achar uma peça ou um setup
+Desfazer, refazer
+Copiar e colar um widget, uma barra ou uma peça
+Duplicar o que está selecionado
+Excluir
+Remover o que está selecionado
+Setas
+Mover um widget em 1 px, com Shift em 10
+Alt ao arrastar
+Mover livremente, sem encaixar
+Alt e arrastar, na área de trabalho
+Mover um widget sem esta janela
+Tab, Enter
+Usar tudo sem mouse
+Um passo para trás
+Ctrl+Enter, no launcher
+Como administrador, ou mostrar a pasta
+Ctrl+1 a 9, no launcher
+Abrir esse resultado
+Desligar tudo, em qualquer lugar
+Este setup
+Feito por
+Em poucas palavras
+O que faz dele o seu
+Duplicar
+Este é seu único setup, então ele fica
+Compartilhar
+Criar um cartão com imagem
+Copiar código
+Colar código
+Salvar arquivo
+Abrir arquivo
+Códigos e arquivos nunca incluem seus apps, cidade, notas, listas ou widgets de foto. Um arquivo leva a imagem do seu papel de parede, sem o local e a data dela.
+Vindo do Seelen UI?
+Copia sua barra, dock, apps fixados, cores e papel de parede para um novo setup. O Seelen UI em si não muda.
+Copiar meu setup do Seelen
+Misturar partes de outro setup
+Cores e estilo
+Barras, docks e widgets
+Papel de parede
+Configurações de janelas
+Misturar
+{} entrou na mistura. Desfazer traz o anterior de volta
+Visual
+Vale para toda barra, dock e widget que não tem estilo próprio.
+Visual Mac
+Clássico
+Escuro
+Desligue para voltar ao seu próprio setup.
+Uma barra de menus, um dock de vidro e widgets redondos. Seu próprio setup fica guardado para quando você desligar.
+Sem fundo atrás das barras
+Fundo
+Se funde com
+Direção do degradê
+Texto discreto
+Fim do destaque
+Parte do texto fica difícil de ler neste fundo.
+Deixar legível
+O destaque segue a música
+Enquanto algo toca, a área de trabalho pega a cor de destaque da capa do álbum. Depois a sua volta.
+Opacidade
+Desfoque
+Sombra
+Cantos
+Contorno
+O contorno usa o destaque
+Cor do contorno
+Espaço interno
+Espaço entre itens
+Tipografia
+Fonte de texto
+Fonte de números
+Movimento
+Ao apontar para algo
+Animação
+Velocidade da animação
+Clique em qualquer coisa na tela para mudar. Arraste para mover, puxe as alças brancas para redimensionar.
+Ocultar
+Dock
+Widget
+Escolha uma peça na prateleira abaixo ou arraste para a tela.
+Tudo
+Tela principal
+Todas as telas
+Tela
+Lado da tela
+Altura total
+Ajustar ao conteúdo
+Alinhamento
+Espessura
+Distância da borda
+Distância nas pontas
+Sem fundo
+Uma bolha atrás de cada peça
+Uma cor para cada peça
+Um bloco atrás de cada ícone
+Ocultar até apontar para ela
+Ocultar quando uma janela cobrir
+Manter as janelas fora dela
+Centralizar na horizontal
+Centralizar na vertical
+O nome dela na borda
+Ficar acima das janelas
+Fixação horizontal
+Fixação vertical
+Distância horizontal
+Distância vertical
+Conteúdo
+Vazio. Escolha uma peça na prateleira abaixo.
+Mover para cima
+Mover para baixo
+Estilo próprio
+Voltar a seguir o visual geral
+Remover
+Esquerda
+Centro
+Direita
+Em cima
+Embaixo
+Posição
+Desça o relógio até o papel de parede cruzar com ele. Ele fica na frente onde seria difícil de ler.
+Por exemplo, Lisboa
+Escolher uma imagem
+Escolher uma pasta
+Escolher um arquivo de texto
+Criar um exemplo para editar
+O clima vem do Open-Meteo. Só a cidade que você digita é enviada.
+Conectado. Eventos nas próximas seis semanas: {}.
+Nenhuma agenda encontrada aí. Confira o link.
+Procurando a agenda…
+Google: Configurações, sua agenda, Endereço secreto no formato iCal. Outlook: Configurações, Calendários compartilhados, Publicar, ICS. Apple: compartilhe o calendário como público.
+Ela só é lida, direto do seu PC para a sua agenda. Guarde o link só para você. Ele fica de fora quando você compartilha um setup.
+A peça se atualiza sozinha quando o arquivo muda, então qualquer script pode alimentá-la. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.
+Ouve o que seus alto-falantes tocam. Nada é gravado.
+Este código veio com o widget.
+Outra pessoa escreveu este código, então ele espera até você permitir.
+Ele quer se conectar a {}.
+Ver antes
+Permitir
+Este widget
+Editar o código
+Criar minha própria cópia para editar
+Escolher um arquivo de código
+Partir de
+Começar um novo arquivo
+Como escrever um
+Salve o arquivo e o widget muda sozinho. O código não pode abrir seus arquivos nem iniciar programas.
+Não instalado aqui
+Adicionar um app…
+Pacote de ícones
+Remover pacote
+Um pacote de ícones é uma pasta de imagens com os nomes dos seus apps, como Spotify.png. Os ícones que você escolheu continuam.
+O atual fica guardado e volta quando você desliga o Luxury UI.
+O Windows mantém o papel de parede que você já tem.
+Escolher outra imagem
+Escolher outra pasta
+As imagens da pasta se alternam na sua área de trabalho.
+Trocar a cada
+Ordem aleatória
+Próxima imagem
+Base
+Corpo
+Muda com a hora do dia
+Nova forma
+Usar meu visual
+Mais escuro
+Mais suave
+Deixa os widgets mais fáceis de ler sobre uma foto cheia de detalhes. Seu arquivo fica como está.
+As cores seguem o papel de parede
+Pegar as cores dele uma vez
+Tudo isso é desfeito quando você desliga o Luxury UI.
+Ocultar a barra de tarefas do Windows
+Por enquanto ela fica: adicione antes “Aplicativos” ou “Botão do launcher” a uma barra, para você ainda poder abrir coisas.
+Sempre mostrar as barras
+As barras se ocultam quando uma janela as cobre. Aponte para a borda da tela para vê-las.
+Ocultar os ícones da área de trabalho
+Modo de cor do Windows
+Molduras das janelas
+Bordas coloridas
+Janela em uso
+Outras janelas
+Escurecer as outras janelas
+Avisos
+Pequenas notas no estilo do seu setup, no lugar da cinza que o Windows mostra para o volume.
+Teclas de volume
+Uma música nova
+Um timer concluído
+Conectar o carregador
+Bateria fraca
+Mosaico
+Mosaico automático
+Espaço entre janelas
+Tamanho da janela principal
+Sempre deixar de fora, um app por linha
+Atalhos de teclado
+Ctrl+Alt+Setas
+Metade, de novo para um terço
+Todas em mosaico
+Restaurar
+Desligado, aqui digita uma letra
+Duas setas seguidas, como esquerda e depois para cima, fazem um quarto.
+Arredondar a própria tela
+Leve o ponteiro a um canto para fazer algo.
+Superior esquerdo
+Superior direito
+Inferior esquerdo
+Inferior direito
+Digite para abrir apps, ir para janelas abertas, fazer uma conta rápida, bloquear ou reiniciar. Digite ? para ver o que mais ele faz.
+Launcher ligado
+Abre com
+Funciona enquanto seu setup está ligado. Antes, clique em “Ligar” no canto inferior esquerdo.
+Se outro app já usa estas teclas, ele abre com Ctrl+Alt+Espaço.
+Estas teclas digitam uma letra no seu teclado, então não são usadas. Escolha outras.
+Antes de digitar
+Colunas
+Todos os apps em uma página grande, sobre uma imagem suave da sua tela. Digitar filtra a lista.
+Escurecer a tela atrás dele
+Buscar arquivos
+Lembrar o que você copia
+Digite “clip” no launcher para ver os últimos 30 textos. Eles ficam só na memória, nunca são salvos e somem quando você desliga o Luxury UI. Tudo que um gerenciador de senhas marca como privado é ignorado.
+Suas próprias palavras
+Digite a palavra no launcher e pressione Enter. Um site, arquivo ou pasta abre, qualquer outro texto é copiado.
+Palavra
+Por exemplo, e-mail
+Abre ou copia
+Um site, um caminho ou um texto
+Remover a palavra
+Adicionar uma palavra
+Elas ficam como texto simples neste PC, então não coloque uma senha aqui.
+Seus próprios atalhos
+Teclas
+Faz
+App
+Setup
+O que abrir
+O Luxury UI já usa estas teclas. Escolha outras.
+Adicionar um atalho
+Funcionam em todos os setups, assim que você fechar esta janela.
+Cenas
+Trocam de setup sozinhas: um calmo à noite, um leve para um jogo, um simples na bateria, outro quando há uma segunda tela. Vale a primeira que combinar.
+Cena {}
+Usar este setup
+Quando
+De
+Até
+Escreva horários como 20:00
+O mesmo horário duas vezes significa o dia inteiro.
+Escolha um app aberto…
+Nome do arquivo do app
+Por exemplo, cs2
+Enquanto este PC está na bateria.
+Com
+Uma tela
+Duas ou mais
+Uma para a noite
+Uma para um jogo ou um app
+Uma para a bateria
+Uma para uma segunda tela
+Adicionar uma cena
+As cenas assumem assim que você fechar esta janela.
+Este PC
+Iniciar com o Windows
+Dar lugar a jogos e à tela cheia
+Menos movimento na economia de bateria
+Mostrar configurações avançadas
+Idioma
+O mesmo do Windows
+O Luxury UI fala
+As palavras que você digita para uma conta, um timer ou um lembrete continuam em inglês.
+Atualizações
+Atualizar automaticamente
+Procura uma nova versão uma vez por dia. Ela é instalada quando o Luxury UI inicia ou enquanto ninguém usa o PC.
+Procurando uma nova versão
+Não foi possível instalar a versão {}. Tente de novo ou baixe em luxury-ui.com.
+A versão {} está pronta.
+Você tem a versão mais nova.
+Não foi possível acessar luxury-ui.com. Tente mais tarde.
+O download não estava certo, então não foi usado. Nada mudou.
+Atualizar agora
+Procurar agora
+Preenche a tela com um relógio grande, sua música e o clima quando ninguém usa o PC. Mova o mouse ou pressione uma tecla para voltar.
+Só quando eu pedir
+Depois de {} minutos
+Aparece
+Mostrador do relógio
+Mostrar agora
+Ele espera enquanto um vídeo toca ou um app ocupa a tela inteira.
+Backup
+Um arquivo com todos os seus setups, apps, notas, cenas, atalhos e palavras próprias. Bom antes de trocar de PC. As imagens ficam onde estão.
+Salvar um backup
+Recuperar
+Memória privada da área de trabalho e do guardião dela, medida agora. Esta janela usa a própria enquanto está aberta.
+Ligue seu setup para ver quanto ele usa.
+Segurança
+{} encerra o Luxury UI e deixa o Windows como era se algo parecer errado. Arquivos do sistema nunca são tocados.
+Restaurar o Windows agora
+Corrigir o menu Iniciar
+Use quando a tecla Windows ou o botão Iniciar não fizer nada. Seus apps continuam abertos.
+Atualizar apps
+Mostrar o guia
+Novidades
+Nada encontrado. Tente outra palavra
+Perguntando a luxury-ui.com o que as pessoas compartilharam
+Não foi possível acessar luxury-ui.com. Abra esta aba de novo para tentar outra vez
+Nada compartilhado ainda. O seu pode ser o primeiro
+Abrir agora
+{} por {}
+Me surpreenda
+Um visual novo a cada vez
+Do papel de parede
+Combinar com o que está atrás
+Sua imagem
+Fechar
+Agora não
+Ver as peças
+Tudo pronto para ligar?
+Seu setup vai aparecer na área de trabalho real. Veja o que muda:
+Barras, docks e widgets aparecem na sua área de trabalho
+A barra de tarefas do Windows fica oculta
+As barras se ocultam sob as janelas, aponte para a borda para vê-las
+Seu papel de parede é trocado, o antigo fica guardado
+O Windows alterna entre o modo claro e o escuro
+As bordas ou os cantos das janelas mudam
+Os ícones da área de trabalho ficam ocultos, não são movidos
+As janelas abertas são organizadas lado a lado
+Nada é permanente. Desligue aqui, ou pressione {} em qualquer lugar, e o Windows volta a ser como era. Se o Luxury UI travar, isso acontece sozinho.
+Ligar agora
+Seu setup do Seelen
+Ele vira um novo setup ao lado dos outros. Nada muda na área de trabalho ainda.
+Não copiado
+Adicionar setup
+O Seelen UI ainda está aberto
+Os dois apps substituem a barra de tarefas e assumem atalhos, então um atrapalha o outro. Feche antes o Seelen UI, espere a barra de tarefas do Windows voltar e clique em “Ligar” de novo. Suas configurações do Seelen ficam guardadas.
+Ligar mesmo assim
+Restaurar o Windows?
+Seu setup é desligado e a barra de tarefas, o papel de parede, as cores, as bordas e os ícones voltam a ser como eram. Seus setups são mantidos.
+Restaurar o Windows
+Excluir {}?
+Este setup é removido para sempre. Copie o código antes se achar que vai querer de volta.
+Este tem código próprio
+{} executa código que outra pessoa escreveu. Ele pode desenhar e reagir ao seu mouse. Não pode abrir seus arquivos nem iniciar programas.
+Ele não lê nada do seu PC.
+Ele lê: {}.
+Ele se conecta a: {}. O que ele lê pode ser enviado para lá.
+Ver código
+Permitir e adicionar
+Colar um código
+Um setup é adicionado ao lado dos seus. Um widget, uma barra ou um dock entra no setup que você tem aberto.
+Adicionar
+Mostrar
+Uma imagem do seu setup, pronta para postar.
+Mostrar as especificações do meu PC
+Mostrar quem fez
+Salvar imagem
+Setups
+Mais de um setup
+Removido. Ctrl+Z traz de volta
+Salvo. Também salva sozinho depois de cada mudança
+Peça
+{}: copiado. Escolha uma barra ou um widget e pressione Ctrl+V
+Copie antes um widget, uma peça ou um código
+Escolha antes uma barra ou um widget onde {} caiba
+Este setup está cheio. Remova algo antes
+Agora é sua própria cor. Ela não segue mais o papel de parede
+Não foi possível salvar este setup. Repita para sair sem salvar
+Não foi possível salvar: {}
+De volta a {}
+Seu setup antigo não existe mais. Escolha outro na página “Setups”
+O Liquid Glass está ligado
+O visual Mac está ligado
+O visual Mac está ligado. Seu próprio setup fica guardado
+{} foi para os seus setups
+O Windows não consegue abrir este tipo de imagem. Salve antes como PNG ou JPG
+Solte um setup .luxe ou uma imagem
+Não foi possível criar o arquivo: {}
+Não foi possível mostrar o código: {}
+{} está aberto, você já tinha este
+{} agora é seu para editar
+Cópia criada
+Setup salvo. Qualquer pessoa com o Luxury UI pode abrir
+Backup salvo, setups nele: {}. Guarde o arquivo em um lugar seguro
+Este backup
+Você já tem tudo que há nesse backup
+Seus atalhos e palavras voltaram
+Setups recuperados: {}. Os seus não foram alterados
+Setups recuperados: {}, com seus atalhos e palavras. Os seus não foram alterados
+Setup de {}
+Cartão salvo
+Não foi possível usar essa imagem
+Nenhuma imagem dessa pasta tem o nome de um dos seus apps
+Ícones alterados: {}
+Seu setup do Seelen está aqui. Dê uma olhada e clique em “Ligar”
+Seu setup está ligado
+Não foi possível iniciar: {}
+A área de trabalho não responde. Pressione {} para restaurar o Windows
+Desligado. O Windows voltou a ser como era
+Algo ainda não pôde ser restaurado. Tente de novo em um momento
+Windows restaurado
+Código copiado. Cole onde quiser
+A área de transferência está ocupada, tente de novo
+Código de {} copiado. Cole onde quiser
+{}: adicionado. Desfazer remove de novo
+O menu Iniciar foi reiniciado. Pressione a tecla Windows
+O Windows não permitiu. Em vez disso, reinicie o PC
+Atualizando. O Luxury UI abre de novo em um momento
+Tudo
+Prontos
+Seus ({})
+Compartilhados
+Achar um widget
+Achar uma peça
+Achar um setup
+Ligar
+{} MB de memória
+Em execução
+Só prévia
+Dê um nome a este setup
+Criar uma imagem do seu setup para compartilhar
+Copiar um código que amigos podem colar
+Refazer (Ctrl+Y)
+Desfazer (Ctrl+Z)
+{} (principal)
+O Windows ainda tem algumas mudanças da última vez.
+O Luxury UI travou três vezes e ficou desligado. Seu setup está seguro.
+Ver o log
+A versão {} está pronta. Leva alguns segundos e mantém seus setups.
+{} precisa antes de uma barra ou um dock
+Começar
+Avançar
+Pular
+Role ou clique em “Avançar”
+Boas-vindas ao Luxury UI
+Dê à sua área de trabalho barras, docks, widgets e papel de parede próprios. Nada muda no seu PC até você clicar em “Ligar”.
+Escolha um setup para começar
+Clique em um de que você goste. Há mais na página “Setups”, e você pode mudar tudo neles.
+Deixe do seu jeito
+Use as páginas à esquerda. A prévia grande mostra cada mudança na hora, e Ctrl+Z desfaz.
+Pressione {} quando seu setup estiver ligado. Digite ? para ver o que ele faz
+Cores, cantos, fontes e animações
+Arraste barras, docks e widgets para onde quiser
+Um desenhado, sua própria imagem ou uma pasta inteira
+Ligue quando quiser
+Na primeira vez, ele mostra o que vai mudar antes de fazer qualquer coisa.
+Canto inferior esquerdo. Clique de novo para desligar tudo
+Funciona em qualquer lugar e deixa o Windows como era
+Canto superior direito. Cria uma imagem do seu setup para postar
+Este guia
+Abra de novo na página “Este PC”
+Atalho na área de trabalho
+Instalação do Luxury UI
+Desinstalar o Luxury UI
+O Windows não permitiu gravar nesta pasta. Escolha outra.
+Instalar o Luxury UI
+Sua área de trabalho fica como está até você escolher um setup e clicar em “Ligar”.
+Atualizar o Luxury UI
+Isso instala a nova versão. Seus setups e configurações continuam.
+Desinstalar o Luxury UI?
+A barra de tarefas, o papel de parede, as cores e as bordas das janelas voltam a ser como eram.
+Excluir também meus setups e configurações
+Tudo que você criou no Luxury UI vai sumir para sempre.
+Instalar
+Atualizar
+Manter
+Instalando
+Desinstalando
+Isso leva alguns segundos.
+Deixando o Windows como era.
+O Luxury UI está pronto
+Seu setup está ligado de novo. Você também encontra o Luxury UI no menu Iniciar.
+Você pode encontrá-lo no menu Iniciar quando quiser.
+O Luxury UI foi desinstalado
+O Windows voltou a ser como era, e seus setups foram excluídos.
+O Windows voltou a ser como era. Seus setups ficam guardados caso você volte.
+Abrir o Luxury UI
+O Luxury UI ainda está aqui
+Tentar de novo
+Alterar
+Escolher
+Pressione as teclas
+Escolher teclas
+Digite para filtrar
+Nada encontrado
+por {}
+Saudação, relógio e clima
+Planeje o dia
+Relógio e lista de tarefas
+Meu mês
+Calendário e suas datas
+Timer e quanto do dia já passou
+Checagem do PC
+Carga e os apps mais ativos
+Internet
+Download e upload
+A música e um visualizador
+Volta ao mundo
+Sua hora e três cidades
+Bons hábitos
+Hábitos e quanto da semana já passou
+Céu noturno
+Lua, nascer e pôr do sol
+Isso é longo demais para um código. Use imagens menores ou salve o setup como arquivo.
+Os dados estão danificados ou são grandes demais.
+Esse setup é grande demais para abrir.
+Não há nenhum widget nesse código.
+Isso não é um código do Luxury UI. Os códigos começam com LUXE1- ou LUXW1-.
+O código está incompleto. Copie tudo e tente de novo.
+O papel de parede tem mais de 40 MB.
+O papel de parede está danificado ou tem pixels demais para compartilhar. Deixe-o menor antes.
+Este tipo de imagem não pode ir junto com um setup. Salve antes como JPG ou PNG.
+Esse arquivo é grande demais para ser um setup.
+Esse arquivo não é um setup do Luxury UI.
+O papel de parede desse arquivo está danificado ou é grande demais.
+Este arquivo é grande demais para ser um backup
+Isto não é um backup do Luxury UI
+Este setup foi feito com uma versão mais nova do Luxury UI.
+Sem título
+Imagens e ícones
+Setup do Luxury UI
+Imagem PNG
+Largura total
+Início
+Fim
+Sólido
+Desfoque
+Fosco
+Líquido
+Preencher
+Elevar
+Brilhar
+Deslizar
+Mola
+O meu
+Gerado
+Bolhas
+Redondo
+Pequeno
+Lista
+Tela cheia
+Principal
+Espiral
+Abrir um app
+Abrir um arquivo ou site
+Trocar para um setup
+Próximo setup
+Claro ou escuro
+Manter a janela sempre visível
+Menu de energia
+Dígitos
+Dias úteis
+Fim de semana
+Telas
+Trazido do Seelen UI
+Um item personalizado na barra
+Fixado no dock: {}
+Um app
+Não foi possível abrir as configurações do Seelen UI.
+As configurações do Seelen UI estão em um formato que o Luxury UI não conhece.
+Esta versão do Seelen UI guarda as configurações de outro jeito.
+As cores do Windows
+As cores de {}
+A barra e as peças dela: {}
+O dock e os apps fixados: {}
+Widget: {}
+Um widget da loja do Seelen
+O lugar dos seus widgets, porque o Seelen UI não está aberto. Arraste-os para o lugar na prévia
+Seu papel de parede
+Mosaico de janelas
+Sua cidade para o clima. Escolha na página “Layout”
+Bolhas verde-floresta, um dock em blocos e um relógio grande
+O mesmo layout sob árvores antigas e luz suave
+Só seus ícones no seu próprio papel de parede
+Barra flutuante, dock com ampliação, luz rosada
+De borda a borda, cantos retos, telemetria ao vivo
+Claro, calmo e envidraçado, com um trilho lateral
+Verde de clube privado com um relógio analógico
+Uma pílula. Nada mais na tela
+Música em primeiro lugar: um visualizador de largura total ao pôr do sol
+Uma luminária, uma lista e um timer para trabalhar até tarde
+Um planeta escuro, um relógio grande e as especificações do seu PC
+Três ilhas sobre uma cidade que muda com a hora
+Aurora boreal, um relógio centralizado e um dock discreto
+Luzes da cidade por uma janela molhada, com sua música nela
+Um mapa de caminhada na parede, com a semana e o clima
+Tudo em um painel de vidro, sobre água verde e clara
+Janelas em mosaico, painéis pastel e colinas de pixels, como um desktop Linux em que alguém passou semanas
+Linux de novo, em musgo: janelas em mosaico, blocos de cor na lateral e um relógio por extenso
+Curvas de nível cor de cobre à noite, um dock lateral e seu PC em um relance
+Luar sobre a água e quase mais nada
+Barra superior fina e um dock, em aveia e sálvia
+Três cidades na parede e o mar embaixo
+Janelas em mosaico, áreas de trabalho numeradas, sem enfeites
+Um caminho ou https://...
+música
+som
+volume
+bateria
+pc
+gpu
+clima
+mouse
+Hora
+Esta noite
+Hora por extenso
+Telemetria
+Ilha esquerda
+Ilha central
+Ilha direita
+Previsão
+Coluna
+Faixa de comandos
+Barra de menus
+Pílula
+Trilho direito
+Prateleira
+Dock lateral
+Trilho lateral
+Barra de status
+Linha de status
+Barra superior
+Pílulas superiores
+Barra orbital
+Você tem a versão {}.
+Agora você tem a versão {}. Seus setups estão como você os deixou.
+Vidro claro que curva seu papel de parede
+Barra de menus fina, dock largo e widgets redondos
+Som e luz
+Sol
+Em outro lugar
+Nove idiomas
+A área de trabalho e esta janela, em alemão, espanhol, francês e mais
+Meu widget
+Normal

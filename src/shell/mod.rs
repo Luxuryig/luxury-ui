@@ -207,7 +207,8 @@ struct Host {
     plugged: Option<bool>,
     low: u8,
     late: Vec<News>,
-    told_at: i64,
+    told: HashSet<(i64, String)>,
+    soon: Vec<feeds::Due>,
     born: Instant,
     editing: bool,
     front: isize,
@@ -531,7 +532,8 @@ impl Host {
             plugged: sensors::battery().map(|b| b.charging),
             low: 0,
             late: Vec::new(),
-            told_at: agenda::now(),
+            told: HashSet::new(),
+            soon: Vec::new(),
             born: Instant::now(),
             editing: false,
             front: 0,
@@ -899,11 +901,28 @@ impl Host {
             }
             return;
         }
+        if news != News::Soon && self.glance.as_ref().is_some_and(Glance::reminds) {
+            self.soon.insert(0, self.feeds.due.clone());
+        } else if news == News::Soon && !self.soon.is_empty() {
+            self.feeds.due = self.soon.remove(0);
+        }
+        if !self.soon.is_empty() && !self.late.contains(&News::Soon) {
+            self.late.push(News::Soon);
+        }
         let (x, y) = window::cursor_pos();
         let Some(m) = monitor::at(x, y).filter(|_| place != GlancePlace::Off && (urgent || !self.filled)) else { return };
         match self.glance.as_mut().filter(|g| g.fits(&m)) {
             Some(g) => g.tell(news),
             None => self.glance = Glance::open(news, &self.profile.theme, &m, place),
+        }
+    }
+
+    fn remind(&mut self, due: feeds::Due) {
+        self.soon.push(due);
+        if !self.glance.as_ref().is_some_and(Glance::reminds) {
+            self.tell(News::Soon);
+        } else if !self.late.contains(&News::Soon) {
+            self.late.push(News::Soon);
         }
     }
 
@@ -949,17 +968,18 @@ impl Host {
 
     fn check_agenda(&mut self) {
         let now = agenda::now();
-        let before = std::mem::replace(&mut self.told_at, now).max(now - 30);
         let parts = self.profile.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled && m.kind == "agenda");
-        let due = parts.filter_map(|m| Some((agenda::links(m), agenda::lead(m)?))).find_map(|(links, lead)| {
+        let mut due: Vec<agenda::Event> = Vec::new();
+        for (links, lead) in parts.filter_map(|m| Some((agenda::links(m), agenda::lead(m)?))) {
             let events = links.iter().filter_map(|l| self.feeds.agendas.get(l)).flat_map(|a| &a.events);
-            let e = events.filter(|e| !e.whole && e.start + 5 >= now).find(|e| (before + 1..=now).contains(&(e.start - lead)))?;
-            let wait = agenda::wait(e.start - now);
-            Some((e.title().to_string(), if e.place.is_empty() { wait } else { format!("{wait} \u{B7} {}", e.place) }, "\u{E787}"))
-        });
-        if let Some(due) = due {
-            self.feeds.due = due;
-            self.tell(News::Soon);
+            due.extend(events.filter(|e| !e.whole && (e.start - lead..=e.start + 5).contains(&now) && !self.told.contains(&(e.start, e.name.clone()))).cloned());
+        }
+        self.told.retain(|t| t.0 + 5 >= now);
+        for e in due {
+            if self.told.insert((e.start, e.name.clone())) {
+                let wait = agenda::wait(e.start - now);
+                self.remind((e.title().to_string(), if e.place.is_empty() { wait } else { format!("{wait} \u{B7} {}", e.place) }, "\u{E787}"));
+            }
         }
     }
 
@@ -1559,8 +1579,15 @@ impl Host {
                 window::release_mouse();
                 return;
             }
-            if let Some(t) = p.hit(x, y).cloned().filter(|t| pressed == Some((h, t.key))) {
-                self.press_in_popup(t.act);
+            let Some(t) = p.hit(x, y).cloned().filter(|t| pressed == Some((h, t.key))) else { return };
+            match (b, t.act.clone()) {
+                (Button::Left, act) => self.press_in_popup(act),
+                (Button::Right, Act::App { id, windows, name }) => self.app_menu(h, &t, id, windows, name),
+                (Button::Middle, Act::App { id, .. }) if !id.is_empty() => {
+                    self.close_popup();
+                    apps::launch(&id);
+                }
+                _ => {}
             }
             return;
         }
@@ -2370,7 +2397,8 @@ impl Host {
             if let Some(file) = self.feeds.app(&id).map(|a| a.target.clone()).filter(|t| std::path::Path::new(t).is_file()) {
                 items.push(MenuItem::new("\u{E838}", tr("Open its folder"), Act::Reveal(file)));
             }
-            if !self.editing {
+            let dock = self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == hit.module && m.kind == "apps");
+            if dock && !self.editing {
                 let pinned = self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == hit.module && m.list("pinned").contains(&id));
                 items.push(MenuItem::new(if pinned { "\u{E77A}" } else { "\u{E718}" }, if pinned { tr("Unpin") } else { tr("Keep here") }, Act::Pin(id, hit.module.clone(), !pinned)));
             }
@@ -2982,8 +3010,7 @@ impl Host {
         }
         if let Some(d) = self.feeds.weak.take() {
             let glyph = d.glyph();
-            self.feeds.due = (d.name, format!("{}, {}%", tr("Battery is low"), d.level), glyph);
-            self.tell(News::Soon);
+            self.remind((d.name, format!("{}, {}%", tr("Battery is low"), d.level), glyph));
         }
         if changed & bit::MEDIA != 0 && self.profile.theme.music {
             self.later(Job::Tune, if self.playing() && self.feeds.cover.is_some() { 200 } else { 4000 });

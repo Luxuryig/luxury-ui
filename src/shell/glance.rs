@@ -124,7 +124,12 @@ impl Glance {
     }
 
     pub fn stays_over(&self, news: News) -> bool {
-        self.news.asks() && self.until > Instant::now() && news.weight() < self.news.weight()
+        let equal = news != self.news && matches!(self.news, News::Timer | News::Soon) && news.weight() == self.news.weight();
+        (self.news.asks() || self.news == News::Soon) && self.until > Instant::now() && (equal || news.weight() < self.news.weight())
+    }
+
+    pub fn reminds(&self) -> bool {
+        self.news == News::Soon && self.until > Instant::now()
     }
 
     pub fn hit(&self, x: i32, y: i32) -> Option<&Hit> {

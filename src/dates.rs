@@ -39,6 +39,7 @@ pub fn day_in(words: &str, today: i32) -> Option<i32> {
 pub struct Date {
     pub name: String,
     pub day: i32,
+    pub last: i32,
     pub years: i32,
     pub minute: Option<u32>,
     once: bool,
@@ -47,12 +48,12 @@ pub struct Date {
 impl Date {
     pub fn event(e: &crate::agenda::Event, today: i32) -> Self {
         let day = e.day();
-        Self { name: e.name.clone(), day: day.max(today), years: 0, minute: (!e.whole && day >= today).then(|| e.start.rem_euclid(crate::agenda::DAY) as u32), once: true }
+        Self { name: e.title().into(), day: day.max(today), last: ((e.end - 1).div_euclid(crate::agenda::DAY) as i32).max(day), years: 0, minute: (!e.whole && day >= today).then(|| e.start.rem_euclid(crate::agenda::DAY) as u32), once: true }
     }
 
     pub fn falls_on(&self, day: i32) -> bool {
         let same = || (clock::civil(day).1, clock::civil(day).2) == (clock::civil(self.day).1, clock::civil(self.day).2);
-        self.day == day || !self.once && same()
+        (self.day..=self.last).contains(&day) || !self.once && same()
     }
 
     pub fn wait(&self, today: i32) -> String {
@@ -98,7 +99,7 @@ fn read(line: &str, today: i32) -> Option<Date> {
             } else {
                 (day, 0)
             };
-            return Some(Date { name: name.into(), day: next, years, minute: None, once: once || dated && years == 0 });
+            return Some(Date { name: name.into(), day: next, last: next, years, minute: None, once: once || dated && years == 0 });
         }
     }
     None

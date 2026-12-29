@@ -14,6 +14,7 @@ use crate::feeds::Feeds;
 use crate::gallery::Gallery;
 use crate::gfx::text;
 use crate::gfx::{Canvas, Color, Image, Paint};
+use crate::lang::fill;
 use crate::model::*;
 use crate::store::{self, log};
 use crate::view::{self, key_of};
@@ -308,6 +309,7 @@ impl Studio {
         let mut s = Self::bare(feeds, scale, store::load_active());
         s.hwnd = hwnd;
         s.state = store::load_state();
+        crate::lang::whole();
         crate::lang::choose(&s.state.language);
         s.saved = s.state.clone();
         s.base = s.profile.clone();
@@ -580,7 +582,7 @@ impl Studio {
         if let Some(m) = self.part(&s, &m) {
             let name = crate::catalog::find(&m.kind).map_or("Part", |d| d.name);
             self.copied = Some(Copied::Part(Box::new(m.clone()), clipboard::count()));
-            self.say(format!("{name} copied. Pick a bar or widget and press Ctrl+V"));
+            self.say(fill("{} copied. Pick a bar or widget and press Ctrl+V", &[own(&name)]));
         } else if let Some(s) = self.profile.surfaces.iter().find(|x| x.id == s) {
             self.todo.push(Todo::CopyPiece(Box::new(s.clone())));
         }
@@ -614,7 +616,7 @@ impl Studio {
                         s.modules.push(*m);
                         self.change(0, p);
                     }
-                    None => self.say(format!("Pick a bar or widget that {} fits in first", d.name)),
+                    None => self.say(fill("Pick a bar or widget that {} fits in first", &[own(d.name)])),
                 }
             }
         }
@@ -743,7 +745,7 @@ impl Studio {
         }
         match store::save_state(&self.state) {
             Ok(()) => self.saved = self.state.clone(),
-            Err(e) => self.say(format!("Could not save: {e}")),
+            Err(e) => self.say(fill("Could not save: {}", &[&e.to_string()])),
         }
         self.seen = store::stamps(&self.profile.id);
         if self.state.active != self.profile.id {
@@ -794,7 +796,7 @@ impl Studio {
             Err(e) => {
                 self.save_at = Some(Instant::now() + Duration::from_secs(3));
                 if !std::mem::replace(&mut self.stuck, true) {
-                    self.say(format!("Could not save: {e}"));
+                    self.say(fill("Could not save: {}", &[&e.to_string()]));
                 }
             }
         }
@@ -860,7 +862,7 @@ impl Studio {
             p.name = (2..).map(|i| format!("{base} {i}")).find(|n| !same(n, &self.all)).unwrap_or(base);
         }
         if let Err(e) = store::save_profile(&p) {
-            self.say(format!("Could not save the setup: {e}"));
+            self.say(fill("Could not save: {}", &[&e.to_string()]));
             return;
         }
         self.all.push(p.clone());
@@ -908,7 +910,7 @@ impl Studio {
             match self.state.mac.get(&here).filter(|id| there(id)).cloned() {
                 Some(id) => {
                     if self.switch(&id) {
-                        self.say(format!("Back to {}", self.profile.name));
+                        self.say(fill("Back to {}", &[&self.profile.name]));
                     }
                 }
                 None => self.say("Your old setup is gone. Pick another one on the Setups page"),
@@ -955,7 +957,7 @@ impl Studio {
         match path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase().as_str() {
             "luxe" => match share::import(path) {
                 Ok(p) => {
-                    let note = format!("{} added to your setups", p.name);
+                    let note = fill("{} added to your setups", &[&p.name]);
                     let next = self.trust_for(&p.name, script::strangers(&p, &self.state.allowed));
                     self.adopt(p, &note);
                     let asking = self.dialog.take().filter(|d| matches!(d, Dialog::Trust(_)));
@@ -1028,7 +1030,7 @@ impl Studio {
         let file = own.join("widget.lua");
         let done = std::fs::create_dir_all(&own).and_then(|_| std::fs::write(&file, code)).and_then(|_| script::unpack(pictures, &own));
         if let Err(e) = done {
-            return self.say(format!("Could not make the file: {e}"));
+            return self.say(fill("Could not make the file: {}", &[&e.to_string()]));
         }
         let mut p = self.profile.clone();
         if let Some(m) = p.surfaces.iter_mut().filter(|s| s.id == surface).flat_map(|s| &mut s.modules).find(|m| m.id == module) {
@@ -1073,7 +1075,7 @@ impl Studio {
                 let file = std::env::temp_dir().join("Luxury UI widget code.txt");
                 match std::fs::write(&file, code) {
                     Ok(()) => crate::win::shell_open(&file.to_string_lossy()),
-                    Err(e) => self.say(format!("Could not show the code: {e}")),
+                    Err(e) => self.say(fill("Could not show the code: {}", &[&e.to_string()])),
                 }
             }
             Todo::Switch(id) => {
@@ -1089,7 +1091,7 @@ impl Studio {
                 let lent = self.stand_in(&p);
                 let same = |q: &Profile| untouched(q, &p) || (lent.is_some() && untouched(&Profile { wallpaper: p.wallpaper.clone(), ..q.clone() }, &p));
                 if let Some(q) = self.all.iter().map(|q| if q.id == self.profile.id { &self.profile } else { q }).find(|q| same(q)) {
-                    let (id, note) = (q.id.clone(), format!("Opened {}, you already have this one", q.name));
+                    let (id, note) = (q.id.clone(), fill("Opened {}, you already have this one", &[&q.name]));
                     if id == self.profile.id || self.switch(&id) {
                         if let Some(w) = lent.filter(|_| self.profile.wallpaper.mode == PaperMode::Keep) {
                             let p = Profile { wallpaper: w, ..self.profile.clone() };
@@ -1103,7 +1105,7 @@ impl Studio {
                 if let Some(w) = lent {
                     p.wallpaper = w;
                 }
-                let note = format!("{} is now yours to edit", p.name);
+                let note = fill("{} is now yours to edit", &[&p.name]);
                 let mac = p.id.starts_with("preset-mac");
                 let before = self.profile.id.clone();
                 self.adopt(*p, &note);
@@ -1139,8 +1141,8 @@ impl Studio {
                     let all = store::load_profiles();
                     let n = all.len();
                     match store::write_backup(&f, &all, &self.state) {
-                        Ok(()) => self.say(format!("{n} {} saved. Keep the file somewhere safe", if n == 1 { "setup" } else { "setups" })),
-                        Err(e) => self.say(format!("Could not save the backup: {e}")),
+                        Ok(()) => self.say(fill("Backup saved, setups in it: {}. Keep the file somewhere safe", &[&n.to_string()])),
+                        Err(e) => self.say(fill("Could not save: {}", &[&e.to_string()])),
                     }
                 }
             }
@@ -1152,10 +1154,10 @@ impl Studio {
                 match store::read_backup(&f, &self.all) {
                     Ok((list, scenes, shortcuts, words)) => {
                         let mut n = 0;
-                        let ask = self.trust_for("This backup", list.iter().flat_map(|p| script::strangers(p, &self.state.allowed)));
+                        let ask = self.trust_for(crate::lang::tr("This backup"), list.iter().flat_map(|p| script::strangers(p, &self.state.allowed)));
                         for p in list {
                             if let Err(e) = store::save_profile(&p) {
-                                return self.say(format!("Could not save a setup: {e}"));
+                                return self.say(fill("Could not save: {}", &[&e.to_string()]));
                             }
                             self.all.push(p);
                             n += 1;
@@ -1179,7 +1181,8 @@ impl Studio {
                         self.say(match (n, keys) {
                             (0, 0) => "You already have everything in that backup".into(),
                             (0, _) => "Your shortcuts and words are back".into(),
-                            (n, k) => format!("{n} {}{}. Yours are untouched", if n == 1 { "setup is back" } else { "setups are back" }, if k > 0 { ", with your shortcuts and words" } else { "" }),
+                            (n, 0) => fill("Setups brought back: {}. Yours are untouched", &[&n.to_string()]),
+                            (n, _) => fill("Setups brought back: {}, with your shortcuts and words. Yours are untouched", &[&n.to_string()]),
                         });
                         if let Some(t) = ask {
                             self.dialog = Some(Dialog::Trust(Box::new(t)));
@@ -1193,7 +1196,7 @@ impl Studio {
                     let img = card::render(&self.profile, &self.feeds, &self.card);
                     match img.save_png(&f) {
                         Ok(()) => self.say("Card saved"),
-                        Err(e) => self.say(format!("Could not save the card: {e}")),
+                        Err(e) => self.say(fill("Could not save: {}", &[&e.to_string()])),
                     }
                 }
             }
@@ -1224,7 +1227,7 @@ impl Studio {
                             self.set_path(&surface, &module, &f);
                             crate::win::shell_open(&f.to_string_lossy());
                         }
-                        Err(e) => self.say(format!("Could not make the file: {e}")),
+                        Err(e) => self.say(fill("Could not make the file: {}", &[&e.to_string()])),
                     }
                 }
             }
@@ -1267,12 +1270,12 @@ impl Studio {
                         let _ = std::fs::rename(&pack, &old);
                         if let Err(e) = std::fs::rename(&fresh, &pack) {
                             let _ = std::fs::rename(&old, &pack);
-                            self.say(format!("Could not save the icons: {e}"));
+                            self.say(fill("Could not save: {}", &[&e.to_string()]));
                             return;
                         }
                         let _ = std::fs::remove_dir_all(&old);
                         self.new_icons();
-                        self.say(&format!("{n} {} changed", if n == 1 { "icon" } else { "icons" }));
+                        self.say(fill("Icons changed: {}", &[&n.to_string()]));
                     }
                 }
             }
@@ -1314,12 +1317,12 @@ impl Studio {
                         self.check_at = Instant::now() + Duration::from_secs(3);
                         self.say("Your setup is on");
                     }
-                    Err(e) => self.say(format!("Could not start: {e}")),
+                    Err(e) => self.say(fill("Could not start: {}", &[&e.to_string()])),
                 }
             }
             Todo::TurnOff => {
                 if !ipc::stop() && ipc::host().is_some() {
-                    self.say(format!("The desktop is not answering. Press {} to restore Windows", crate::guard::PANIC_KEYS));
+                    self.say(fill("The desktop is not answering. Press {} to restore Windows", &[crate::guard::PANIC_KEYS]));
                     return;
                 }
                 self.running = false;
@@ -1347,7 +1350,7 @@ impl Studio {
                     Ok(code) => {
                         let done = clipboard::write(self.hwnd, &code);
                         self.copied = Some(Copied::Surface(s.clone(), code));
-                        self.say(if done { format!("Code for {} copied. Paste it anywhere", s.name) } else { "The clipboard is busy, try again".into() });
+                        self.say(if done { fill("Code for {} copied. Paste it anywhere", &[own(&s.name)]) } else { "The clipboard is busy, try again".into() });
                     }
                     Err(e) => self.say(e),
                 }
@@ -1357,7 +1360,7 @@ impl Studio {
                 s.monitor = self.target();
                 s.id = new_id();
                 s.modules.iter_mut().for_each(|m| m.id = new_id());
-                let (id, note) = (s.id.clone(), format!("{} added. Undo takes it away again", s.name));
+                let (id, note) = (s.id.clone(), fill("{} added. Undo takes it away again", &[own(&s.name)]));
                 let mut p = self.profile.clone();
                 p.surfaces.push(*s);
                 store::keep_pins(&mut p, &self.profile);
@@ -1570,7 +1573,7 @@ impl Studio {
                     let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made"]).collect();
                     ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
                 } else {
-                    let yours = format!("Yours ({})", self.all.len());
+                    let yours = fill("Yours ({})", &[&self.all.len().to_string()]);
                     ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours, "Shared"], &mut self.tab);
                 }
                 let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
@@ -1692,7 +1695,7 @@ impl Studio {
         ui.glyph("\u{E7E8}", 17.0, Rect::new(r.x + 10.0, r.y, 30.0, r.h), ink);
         ui.line(if self.running { "On" } else { "Turn on" }, &strong(14.0), Rect::new(r.x + 48.0, r.y + 9.0, r.w - 54.0, 22.0), ink);
         let note = match (self.running, self.memory) {
-            (true, Some(m)) => format!("{m:.0} MB of memory"),
+            (true, Some(m)) => fill("{} MB of memory", &[&format!("{m:.0}")]),
             (true, None) => "Running".into(),
             _ => "Preview only".into(),
         };
@@ -1736,7 +1739,7 @@ impl Studio {
             *p = self.profile.clone();
         }
         if self.monitors.len() > 1 {
-            let names: Vec<String> = self.monitors.iter().map(|m| if m.primary { format!("{} (main)", m.name()) } else { m.name() }).collect();
+            let names: Vec<String> = self.monitors.iter().map(|m| if m.primary { fill("{} (main)", &[&m.name()]) } else { m.name() }).collect();
             let old = (ui.x, ui.y, ui.w);
             (ui.x, ui.y, ui.w) = (x - 160.0, 15.0, 156.0);
             let mut v = self.monitor;
@@ -1764,7 +1767,7 @@ impl Studio {
         let notice = match (self.pending, self.crashed, &self.feeds.update) {
             (true, ..) => Some(("Windows still has a few changes from last time.".to_string(), "Restore Windows", Todo::RestoreNow)),
             (_, true, _) => Some(("Luxury UI crashed three times and stayed off. Your setup is safe.".into(), "See the log", Todo::OpenLogs)),
-            (_, _, Some(Status::Ready(v))) => Some((format!("Version {v} is ready. It takes a few seconds and keeps your setups."), "Update now", Todo::Update)),
+            (_, _, Some(Status::Ready(v))) => Some((fill("Version {} is ready. It takes a few seconds and keeps your setups.", &[v]), "Update now", Todo::Update)),
             _ => None,
         };
         if let Some((words, button, act)) = notice {
@@ -1878,7 +1881,7 @@ impl Studio {
         if slot.is_none() && !d.in_widgets {
             slot = p.surfaces.iter().position(|s| s.is_edge() && s.enabled);
             if slot.is_none() {
-                self.say(format!("{} needs a bar or dock first", d.name));
+                self.say(fill("{} needs a bar or dock first", &[own(d.name)]));
                 return;
             }
         }
@@ -1906,7 +1909,7 @@ impl Studio {
 
     fn toasts(&mut self, ui: &mut Ui, room: Rect) {
         let Some((s, _)) = &self.toast else { return };
-        let f = body(13.0);
+        let (s, f) = (own(s), body(13.0));
         let w = text::measure(s, &f, self.scale, None).0 + 36.0;
         let r = Rect::new(NAV + (room.w - SIDE - NAV - w) / 2.0, room.h - 64.0, w, 38.0);
         ui.c.shadow(r, 19.0, 18.0, 6.0, Color::BLACK.with_alpha(0.5));
@@ -1957,4 +1960,29 @@ fn roomy(m: &mut Module) {
     if !reads.contains(&m.kind.as_str()) {
         m.zone = Align::Center;
     }
+}
+
+#[cfg(test)]
+pub fn said() -> Vec<String> {
+    use crate::catalog::{ALL, Input};
+    let cities: Vec<&str> = crate::win::clock::cities().collect();
+    let labels = [
+        Kind::LABELS, Edge::LABELS, Length::LABELS, Align::LABELS, Blur::LABELS, Hover::LABELS, Motion::LABELS, PaperMode::LABELS, Paints::LABELS, Corners::LABELS, ColorMode::LABELS,
+        LauncherLayout::LABELS, TileLayout::LABELS, HotCorner::LABELS, ShortcutJob::LABELS, GlancePlace::LABELS, Face::LABELS, Days::LABELS, SceneKind::LABELS,
+    ];
+    let mut out: Vec<&str> = labels.concat();
+    for d in ALL {
+        out.extend([d.name, d.about]);
+        out.extend(d.settings.iter().map(|s| s.label));
+        out.extend(d.settings.iter().filter(|s| s.key != "weight").flat_map(|s| if let Input::Choice(o) = s.input { o } else { &[] }));
+    }
+    out.extend(PAGES.iter().map(|p| p.1));
+    out.extend(pages::said());
+    out.retain(|w| !cities.contains(w) && !["CPU", "GPU", "Celsius", "Fahrenheit"].contains(w));
+    let ready = crate::ready::all();
+    let made = ready.iter().flat_map(|(s, about)| [s.name.clone(), about.to_string()]);
+    let setups = presets::all().into_iter().filter(|p| !p.id.contains("owner")).flat_map(|p| std::iter::once(p.tagline).chain(p.surfaces.into_iter().map(|s| s.name)).collect::<Vec<_>>());
+    let same = ["PC", "Mantel", "Quay", "Legend"];
+    let more = made.chain(setups).filter(|w| w.starts_with(char::is_uppercase) && !cities.contains(&w.as_str()) && !same.contains(&w.as_str()));
+    out.into_iter().filter(|w| !same.contains(w)).map(String::from).chain(more).chain(script::USES.iter().map(|u| u.0.to_string())).collect()
 }

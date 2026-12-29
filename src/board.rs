@@ -90,6 +90,8 @@ pub fn agenda(m: &Module, cx: &Cx) -> Node {
     let (t, s, now, hours24) = (cx.look, m.num("size"), agenda::now(), m.on("hours24"));
     let links = agenda::links(m);
     let mut found: Vec<_> = links.iter().filter_map(|l| cx.feeds.agendas.get(l)).collect();
+    let example = links.iter().any(|l| l == agenda::EXAMPLE).then(|| agenda::Agenda { events: agenda::sample(), known: true, lost: 0 });
+    found.extend(&example);
     if found.is_empty() {
         found.extend(cx.feeds.agendas.get(""));
     }
@@ -101,7 +103,7 @@ pub fn agenda(m: &Module, cx: &Cx) -> Node {
     let (font, bold) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold));
     let clock_of = |at: i64| time_of(at.rem_euclid(agenda::DAY) as u32, hours24);
     let Some(first) = list.first() else {
-        let words = if found.iter().any(|a| a.known) { "Nothing planned" } else if found.iter().any(|a| a.lost) { "Your calendar did not answer" } else { "Looking at your calendar" };
+        let words = if found.iter().any(|a| a.known) { "Nothing planned" } else if found.iter().any(|a| a.lost > 0) { "Your calendar did not answer" } else { "Looking at your calendar" };
         return text(tr(words), font, t.muted).capped(cx.scale, if cx.widget { cx.room } else { 260.0 }).press(key_of(&m.id), Act::Calendar);
     };
     if !cx.widget {

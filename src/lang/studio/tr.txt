@@ -1,0 +1,929 @@
+Açık
+Saat
+Dijital, analog ya da yazıyla, tarihle birlikte
+Kadran
+Dijital
+Analog
+Kelimeler
+Afiş
+Cam
+Yapraklı
+Halka
+24 saat biçimi
+Saniyeleri göster
+Tek haneli saatlerin önünde sıfır
+Tarih
+Kısa
+Uzun
+Gizli
+Sıra
+Önce saat
+Önce tarih
+Yerleşim
+Yan yana
+Alt alta
+Boyut
+Kalınlık
+Derinlik efekti
+Takvim
+Bir bakışta bu ay
+Hafta başlangıcı
+Pazartesi
+Pazar
+Hafta numaraları
+Düzen
+Tam
+Kompakt
+Gün boyutu
+Seçtiğin şehir için şimdi ve sonraki beş gün
+Şehir (auto, bağlantından bulur)
+Düzen (widget'lar)
+Çizgi
+Kare
+Saatlik
+Şehir adını göster
+Sonraki beş gün (widget'lar)
+Simge
+Vurgu
+Renk
+Sabitlenmiş ve çalışan uygulamalar
+Sabitlenenler
+Çalışan uygulamaları göster
+Sabitlenmişlerle diğerleri arasında çizgi
+Simge boyutu
+Simge şekli
+Olduğu gibi
+Yuvarlatılmış
+Simge rengi
+Özgün
+Gri
+Üzerine gelince büyüt
+Çalışıyor işareti
+Nokta
+Yok
+Küçük nokta
+Her pencere için bir tane
+Aralık
+Başlatıcı düğmesi
+Uygulama aramasını açar
+Logo
+Izgara
+Ev
+Kutucuklar
+Renkler
+Açtığı
+Başlatıcı
+Tüm uygulamalar, tam ekran
+Etiket
+Etkin pencere
+Kullandığın pencerenin adı
+En fazla genişlik
+Hiçbir şey açık değilken metin
+Uygulamanın simgesini göster
+Uygulamanın adını göster
+Pencerenin kendi başlığını gösterme
+Şimdi çalan
+Parça, kapak ve düğmeler
+Kart
+Kutucuk
+Oynatıcı
+Geniş
+Kapağı göster
+Düğmeleri göster
+Metin genişliği
+Bir şey çalmıyorken gizle
+Görselleştirici
+Çalan şeyle birlikte hareket eder
+Şekil
+Çubuklar
+Ayna
+Dalga
+Bloklar
+Noktalar
+Daire
+Genişlik
+Yükseklik
+Hassasiyet
+Değiştirmek için kaydır, sesi kapatmak için tıkla
+Yüzdeyi göster
+Kaydırma adımı
+Sistem izleyici
+İşlemci, grafik, bellek, disk veya ağ
+Ölçü
+İndirme
+Yükleme
+Metin
+Çubuk
+Grafik
+Dolu grafik
+Etiketi göster
+Pil düzeyi ve şarj durumu
+Masaüstü bilgisayarlarda gizle
+Bağlantı durumu ve adı
+Bağlantı adını göster
+Bluetooth ayarlarını açar
+Bluetooth pilleri
+Kulaklığının, farenin ve oyun kolunun şarjı
+Çubuklar (widget'lar)
+Biri bitmek üzereyken bana haber ver
+Ses düzeyi, Wi-Fi, Bluetooth ve ekran
+Dişli
+Sürgüler
+Windows görev çubuğunu kısa süre gösterir
+Ok
+Açık pencereleri döşer. Sağ tık onları geri koyar
+Bildirim merkezini açar
+Kilitle, uyut, yeniden başlat veya kapat
+Fotoğraf
+Bu bilgisayardan bir resim
+Resim
+Yanındaki resimlerle dönüşümlü göster
+Hiçbir zaman
+Her 5 dakikada
+Her saat
+Her gün
+Köşe yarıçapı
+Not
+Masaüstünde yapışkan not
+Geri sayım
+Bir şeye kalan günler
+Ne için
+Yeni yıl
+Tarih (YYYY-AA-GG)
+Doğum günleri ve diğer günler, en yakını önce
+Tarihi göster
+Takvimde işaretle
+Kendi takviminde sırada ne var
+Takvim bağlantısı veya .ics dosyası
+Başka bir takvim
+Bana hatırlat
+5 dakika önce
+10 dakika önce
+30 dakika önce
+Başladığında
+Yeri göster
+Odak zamanlayıcısı
+Tıkla: başlat veya duraklat, sağ tıkla: sıfırla
+Tür
+Kronometre
+Dakika
+Sonrasında mola (yoksa 0)
+Adın, bir alıntı, ne istersen
+Harf aralığı
+Sanal masaüstleri
+Her masaüstü için bir işaret. Geçmek için tıkla
+Kapsüller
+Sayılar
+Yalnızca bir tane varsa gizle
+İşaretlemek için satıra tıkla, kaldırmak için sağ tıkla
+Bitenleri aşağı taşı
+Yeni eklemek için bir satır
+Alışkanlıklar
+Her gün işaretle ve serinin büyümesini izle
+Üst üste günler
+Haftanın harfleri
+Dünya saati
+Başka bir yerde saat
+Şehir
+Dünya saatleri
+En fazla üç şehir, gündüz açık, gece koyu
+Birinci şehir
+İkinci şehir
+Üçüncü şehir
+Gün doğumu ve batımı
+Güneş ne zaman doğar, ne zaman batar
+Şehir (boşsa hava durumundaki kullanılır)
+Halkalar
+Bilgisayarın, pilin veya günün için dolan en fazla dört daire
+Birinci
+İkinci
+Üçüncü
+Dördüncü
+Hiçbiri
+Sayılar ve adlar (widget'lar)
+Boyut (widget'lar)
+Ses düzeyini ve parlaklığı ayarlamak için sürükle
+Göster
+İkisi de
+Aradaki boşluk
+Arama çubuğu
+Uygulama, dosya veya yanıt bulmak için tıkla
+Genişlik (çubuklar)
+Geçen süre
+Günün, haftanın, ayın veya yılın ne kadarı geçti
+Ay
+Bu gecenin ayı ve dolunaya kalan günler
+Evrenin adı
+Dolunaya kalan gün
+Güney yarımküreden görünüm
+Ay ışığı
+Yoğun uygulamalar
+Şu anda bilgisayarını en çok ne kullanıyor
+Kaç tane (widget'lar)
+Bilgisayarım
+İşlemci, grafik, bellek ve daha fazlası
+Açık kalma süresi
+Renkli noktalar
+Yanında blok harf (widget'lar)
+Sen
+Windows resmin ve adın
+Ad (boşsa Windows adın)
+Resmini göster
+Resim şekli
+Selamlama
+Adınla günaydın
+Adın
+Dili gösterir ve sonrakine geçer
+Harf sayısı
+İki
+Üç
+Pencereleri kaldırır ve geri getirir
+Pencereler
+Yandığı sürece ekranı açık tutar
+Geri dönüşüm kutusu
+Açmak için tıkla, boşaltmak için sağ tıkla
+İçinde kaç öğe olduğunu göster
+Uygulama grubu
+Tek simgenin arkasında birkaç uygulama
+Ad
+İçindekiler
+Klasör
+Açılınca en yeni dosyalarını gösterir
+İndirilenler
+Belgeler
+Resimler
+Başka bir klasör
+Özel
+Senin veya bir betiğin yazdığı metin dosyasını gösterir
+Metin dosyası
+Kod
+Lua ile yazılmış kendi widget'ın
+Kod dosyası
+Kısayol
+Bir dosya, klasör veya web sitesi açar
+Açtığı (bir yol veya web adresi)
+Bağlantı
+Kalp
+Yıldız
+Oynat
+Oyun
+Posta
+Ayırıcı
+İnce bir bölme çizgisi
+Uzunluk
+Çevresindeki boşluk
+Boşluk
+Boş alan
+Hava durumuna, bir şarkıya veya grafiğe tıkla
+Sonraki günler, ileri geri sarabildiğin büyük kapak ya da bilgisayarının durumu
+Doğrudan masaüstünde
+Bir nota yaz, widget'ı Alt ile taşı, pencerelerin üstünde tut
+Başlatıcı daha çok şey yapıyor
+Dosyalar, para, hatırlatıcılar, kendi kelimelerin. Fikirler için ? yaz
+Dock daha çok şey yapıyor
+Tek simgenin arkasında uygulama grupları, sağ tıkta son dosyalar
+Takvimin, tarihlerin ve alışkanlıkların
+Ajanda; Google, Outlook veya Apple takvimini okur ve sana hatırlatır
+Ses, mikrofon, uyanık kalma
+Hızlı ayarlardan hoparlör seç ve mikrofonu kapat
+Yeni saatler ve grafikler
+Yapraklı ve Halka saatler, ekran kartı yükü ve ısısı, en yoğun uygulamalar
+Daha iyi bir Stüdyo
+Paylaşılan kurulumlar ve widget'lar, hazır olanlar, arama ve yedek
+Zaman
+Müzik
+Kişisel
+Ctrl+1 … 8
+Bir sayfaya git
+Bir öğe veya kurulum bul
+Geri al, yinele
+Widget, çubuk veya öğe kopyala ve yapıştır
+Seçileni çoğalt
+Sil
+Seçileni kaldır
+Ok tuşları
+Widget'ı 1 px, Shift ile 10 px taşı
+Sürüklerken Alt
+Yapışmadan serbestçe taşı
+Alt ile sürükleme, masaüstünde
+Bu pencere olmadan widget taşı
+Tab, Enter
+Her şeyi faresiz kullan
+Bir adım geri
+Ctrl+Enter, başlatıcıda
+Yönetici olarak aç ya da klasörü göster
+Ctrl+1 … 9, başlatıcıda
+O sonucu aç
+Her yerden her şeyi kapat
+Bu kurulum
+Hazırlayan
+Birkaç kelimeyle
+Onu sana özgü yapan ne
+Çoğalt
+Bu tek kurulumun, o yüzden kalıyor
+Paylaş
+Resimli kart yap
+Kodu kopyala
+Kod yapıştır
+Dosyayı kaydet
+Dosya aç
+Kodlar ve dosyalar uygulamalarını, şehrini, notlarını, listelerini veya fotoğraf widget'larını asla içermez. Dosyada duvar kâğıdı resmin bulunur, ama çekildiği yer ve tarih bulunmaz.
+Seelen UI'den mi geliyorsun?
+Çubuğunu, dock'unu, sabitlenmiş uygulamalarını, renklerini ve duvar kâğıdını yeni bir kuruluma kopyalar. Seelen UI'nin kendisi değişmez.
+Seelen kurulumumu kopyala
+Başka bir kurulumdan bir şeyler al
+Renkler ve stil
+Çubuklar, dock'lar ve widget'lar
+Duvar kâğıdı
+Pencere ayarları
+Al
+Alındı: {}. “Geri al” eskisini getirir
+Görünüm
+Kendi stili olmayan her çubuk, dock ve widget için geçerlidir.
+Mac görünümü
+Klasik
+Koyu
+Kendi kurulumuna dönmek için bunu kapat.
+Bir menü çubuğu, cam bir dock ve yuvarlak widget'lar. Bunu kapatana kadar kendi kurulumun saklanır.
+Çubukların arkasında arka plan yok
+Arka plan
+Geçiş rengi
+Geçiş yönü
+Soluk metin
+Vurgu bitişi
+Bazı metinler bu arka planda zor okunuyor.
+Okunur yap
+Vurgu müziği izlesin
+Bir şey çalarken masaüstü vurgu rengini albüm kapağından alır. Sonra kendi vurgun geri gelir.
+Opaklık
+Bulanıklık
+Gölge
+Köşeler
+Kenar çizgisi
+Kenar çizgisi vurgu renginde
+Kenar çizgisi rengi
+İç boşluk
+Öğeler arası boşluk
+Yazı
+Metin yazı tipi
+Sayı yazı tipi
+Hareket
+Bir şeyin üzerine gelince
+Animasyon
+Animasyon hızı
+Değiştirmek için ekranda bir şeye tıkla. Taşımak için sürükle, boyutlandırmak için beyaz tutamaçları çek.
+Gizle
+Dock
+Widget
+Aşağıdaki raftan bir öğe seç ya da ekrana sürükle.
+Her şey
+Ana ekran
+Tüm ekranlar
+Ekran
+Ekranın kenarı
+Tam yükseklik
+İçeriğe sığdır
+Kenardaki yeri
+Kalınlık
+Kenara uzaklık
+Uçlardaki boşluk
+Arka plan yok
+Her öğenin arkasında balon
+Her öğeye ayrı renk
+Her simgenin arkasında kutucuk
+Üzerine gelinene kadar gizle
+Bir pencere üstünü örtünce gizle
+Pencereler üstüne gelmesin
+Yatayda ortala
+Dikeyde ortala
+Adı kenarlıkta
+Pencerelerin üstünde kalsın
+Yatayda bağlı olduğu yer
+Dikeyde bağlı olduğu yer
+Yatay uzaklık
+Dikey uzaklık
+İçindekiler
+Boş. Aşağıdaki raftan bir öğe seç.
+Yukarı taşı
+Aşağı taşı
+Kendi stili
+Yeniden ana görünümü izle
+Kaldır
+Sol
+Orta
+Sağ
+Üst
+Alt
+Konum
+Duvar kâğıdı saatin önüne geçene kadar saati aşağı taşı. Okunması zorlaşacaksa önde kalır.
+Örneğin Lizbon
+Resim seç
+Klasör seç
+Metin dosyası seç
+Düzenlenecek bir örnek oluştur
+Hava durumu Open-Meteo'dan gelir. Yalnızca yazdığın şehir gönderilir.
+Bağlandı. Önümüzdeki altı haftadaki etkinlikler: {}.
+Orada takvim bulunamadı. Bağlantıyı kontrol et.
+Takvim aranıyor…
+Google: Ayarlar, takvimin, iCal biçiminde gizli adres. Outlook: Ayarlar, Paylaşılan takvimler, Yayımla, ICS. Apple: takvimi herkese açık olarak paylaş.
+Yalnızca okunur ve bilgisayarından doğrudan takvimine gider. Bağlantıyı kimseyle paylaşma. Bir kurulumu paylaştığında içine eklenmez.
+Dosya değişince öğe kendiliğinden güncellenir, yani herhangi bir betik onu besleyebilir. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.
+Hoparlörlerinde çalanı dinler. Hiçbir şey kaydedilmez.
+Bu kod widget'la birlikte geldi.
+Bu kodu başkası yazdı, bu yüzden sen izin verene kadar bekliyor.
+Şu adrese bağlanmak istiyor: {}.
+Önce koda bak
+İzin ver
+Bu widget
+Kodu düzenle
+Düzenlemek için kendi kopyamı oluştur
+Kod dosyası seç
+Başlangıç noktası
+Yeni dosya oluştur
+Nasıl yazılır
+Dosyayı kaydet, widget kendiliğinden değişsin. Kod, dosyalarını açamaz ve program başlatamaz.
+Burada yüklü değil
+Uygulama ekle…
+Simge paketi
+Paketi kaldır
+Simge paketi, uygulamalarının adını taşıyan resimlerden oluşan bir klasördür, örneğin Spotify.png. Kendi seçtiğin simgeler kalır.
+Şu anki güvenle saklanır ve Luxury UI'yi kapattığında geri gelir.
+Windows, zaten kullandığın duvar kâğıdını korur.
+Başka bir resim seç
+Başka bir klasör seç
+Klasördeki resimler masaüstünde sırayla görünür.
+Değiştirme aralığı
+Rastgele sıra
+Sonraki resim
+Zemin
+Gövde
+Günün saatine göre değişir
+Yeni şekil
+Görünümümü kullan
+Daha koyu
+Daha yumuşak
+Kalabalık bir fotoğrafta widget'ların okunmasını kolaylaştırır. Dosyan olduğu gibi kalır.
+Renkler duvar kâğıdını izlesin
+Renklerini bir kez al
+Luxury UI'yi kapattığında bunların hepsi geri alınır.
+Windows görev çubuğunu gizle
+Şimdilik kalıyor: bir şeyleri açabilmek için önce bir çubuğa Uygulamalar ya da Başlatıcı düğmesi ekle.
+Çubukları her zaman göster
+Bir pencere üstlerini örtünce çubuklar gizlenir. Görmek için ekranın kenarına git.
+Masaüstü simgelerini gizle
+Windows renk modu
+Pencere çerçeveleri
+Renkli kenarlıklar
+Kullanılan pencere
+Diğer pencereler
+Diğer pencereleri karart
+Açılır notlar
+Windows'un ses düzeyi için gösterdiği gri kutunun yerine, kurulumunun stilinde küçük notlar.
+Ses düzeyi tuşları
+Yeni şarkı
+Biten zamanlayıcı
+Şarj aletini takma
+Azalan pil
+Döşeme
+Pencereleri kendiliğinden döşe
+Pencereler arası boşluk
+Ana pencere boyutu
+Bunları asla döşeme, her satıra bir uygulama
+Klavye kısayolları
+Ctrl+Alt+ok tuşları
+Yarım, üçte bir için yeniden bas
+Tümünü döşe
+Geri koy
+Kapalı, burada harf yazıyor
+Art arda iki ok, örneğin sol sonra yukarı, çeyrek ekran yapar.
+Ekranın köşelerini yuvarlat
+Bir şey yapmak için imleci bir köşeye götür.
+Sol üst
+Sağ üst
+Sol alt
+Sağ alt
+Yazarak uygulama aç, açık pencerelere geç, hızlı hesap yap, kilitle veya yeniden başlat. Başka neler yapabildiğini görmek için ? yaz.
+Başlatıcı açık
+Açma kısayolu
+Kurulumun etkinken çalışır. Önce sol alttaki “Etkinleştir” düğmesine bas.
+Bu tuşları zaten başka bir uygulama kullanıyorsa Ctrl+Alt+Space açar.
+Bu tuşlar klavyende bir harf yazıyor, bu yüzden onlara dokunulmadı. Başkalarını seç.
+Yazmaya başlamadan önce
+Sütunlar
+Tüm uygulamalar tek büyük sayfada, ekranının bulanık görüntüsünün üstünde. Yazdıkça liste daralır.
+Arkadaki ekranı karart
+Dosyaları bul
+Kopyaladıklarını hatırla
+Son 30 metni görmek için başlatıcıya “clip” yaz. Yalnızca bellekte tutulurlar, asla kaydedilmezler ve Luxury UI'yi kapattığında silinirler. Parola yöneticisinin gizli olarak işaretlediği her şey atlanır.
+Kendi kelimelerin
+Kelimeyi başlatıcıya yaz ve Enter'a bas. Web sitesi, dosya veya klasör açılır, diğer metinler kopyalanır.
+Kelime
+Örneğin posta
+Açar veya kopyalar
+Web sitesi, yol veya bir metin
+Kelimeyi kaldır
+Kelime ekle
+Bu bilgisayarda düz metin olarak saklanırlar, bu yüzden buraya parola yazma.
+Kendi kısayolların
+Tuşlar
+Ne yapar
+Uygulama
+Kurulum
+Açılacak şey
+Luxury UI bu tuşları zaten kullanıyor. Başkalarını seç.
+Kısayol ekle
+Bu pencereyi kapattığında her kurulumda çalışırlar.
+Sahneler
+Kurulumlar kendiliğinden değişsin: gece sakin, oyunda hafif, pilde sade, ikinci ekran varken bir başkası. İlk eşleşen geçerli olur.
+Sahne {}
+Bu kurulumu kullan
+Ne zaman
+Başlangıç
+Bitiş
+Saatleri 20:00 gibi yaz
+Aynı saat iki kez yazılırsa tüm gün demektir.
+Açık bir uygulama seç…
+Uygulama dosya adı
+Örneğin cs2
+Bu bilgisayar pille çalışırken.
+Varsa
+Tek ekran
+İki veya fazlası
+Akşam için bir tane
+Oyun veya uygulama için bir tane
+Pil için bir tane
+İkinci ekran için bir tane
+Sahne ekle
+Sahneler bu pencereyi kapattığında devreye girer.
+Bu bilgisayar
+Windows ile başlat
+Oyunlarda ve tam ekranda kenara çekil
+Pil tasarrufunda daha az hareket
+Gelişmiş ayarları göster
+Dil
+Windows ile aynı
+Luxury UI'nin dili
+Hesap, zamanlayıcı veya hatırlatıcı için yazdığın kelimeler İngilizce kalır.
+Güncellemeler
+Kendiliğinden güncelle
+Günde bir kez yeni sürüm arar. Luxury UI başlarken ya da kimse bilgisayarı kullanmıyorken yüklenir.
+Yeni sürüm aranıyor
+{} sürümü yüklenemedi. Yeniden dene ya da luxury-ui.com adresinden indir.
+{} sürümü hazır.
+En yeni sürümü kullanıyorsun.
+luxury-ui.com adresine ulaşılamadı. Daha sonra yeniden dene.
+İndirilen dosya doğru değildi, bu yüzden kullanılmadı. Hiçbir şey değişmedi.
+Şimdi güncelle
+Şimdi denetle
+Kimse bilgisayarı kullanmazken ekranı büyük bir saat, müziğin ve hava durumuyla doldurur. Geri dönmek için fareyi oynat veya bir tuşa bas.
+Yalnızca ben isteyince
+{} dakika sonra
+Ne zaman çıkar
+Saat kadranı
+Şimdi göster
+Video oynarken veya bir uygulama ekranı doldururken bekler.
+Yedek
+Kurulumların, uygulamaların, notların, sahnelerin, kısayolların ve kelimelerin tek dosyada. Yeni bilgisayardan önce iyi olur. Resimler yerinde kalır.
+Yedek kaydet
+Geri yükle
+Masaüstünün ve koruyucusunun özel belleği, şu anda ölçüldü. Bu pencere açıkken kendi belleğini kullanır.
+Ne kadar kullandığını görmek için kurulumunu etkinleştir.
+Güvenlik
+{}, bir şey ters görünürse Luxury UI'yi durdurur ve Windows'u eski hâline getirir. Sistem dosyalarına asla dokunulmaz.
+Windows'u şimdi geri yükle
+Başlat menüsünü onar
+Windows tuşu veya Başlat düğmesi hiçbir şey yapmıyorsa bunu kullan. Uygulamaların açık kalır.
+Uygulamaları yenile
+Rehberi göster
+Yenilikler
+Eşleşen yok. Başka bir kelime dene
+Paylaşılanlar luxury-ui.com adresinden alınıyor
+luxury-ui.com adresine ulaşılamadı. Bir daha denemek için bu sekmeyi yeniden aç
+Henüz paylaşılan yok. İlk seninki olabilir
+Şu anda açık
+{}, {}
+Şaşırt beni
+Her seferinde yeni bir görünüm
+Duvar kâğıdından
+Arkadakine uydur
+Kendi resmin
+Kapat
+Şimdi değil
+Öğeleri gör
+Etkinleştirmeye hazır mısın?
+Kurulumun gerçek masaüstünde görünecek. Değişecek olanlar:
+Çubuklar, dock'lar ve widget'lar masaüstünde görünür
+Windows görev çubuğu gizlenir
+Çubuklar pencerelerin altında gizlenir, görmek için kenara git
+Duvar kâğıdın değişir, eskisi saklanır
+Windows açık ve koyu mod arasında geçiş yapar
+Pencere kenarlıkları veya köşeleri değişir
+Masaüstü simgeleri gizlenir, yerleri değişmez
+Açık pencereler yan yana dizilir
+Hiçbir şey kalıcı değil. Buradan kapat ya da istediğin yerde {} tuşlarına bas, Windows eski hâline döner. Luxury UI çökerse bu kendiliğinden olur.
+Etkinleştir
+Seelen kurulumun
+Bu, diğerlerinin yanında yeni bir kurulum olur. Masaüstünde henüz bir şey değişmez.
+Kopyalanmayanlar
+Kurulumu ekle
+Seelen UI hâlâ çalışıyor
+İki uygulama da görev çubuğunun yerine geçer ve kısayolları devralır, bu yüzden birbirini engeller. Önce Seelen UI'den çık, Windows görev çubuğu geri gelene kadar bekle, sonra yeniden “Etkinleştir” düğmesine bas. Seelen ayarların saklanır.
+Yine de etkinleştir
+Windows geri yüklensin mi?
+Kurulumun kapatılır; görev çubuğu, duvar kâğıdı, renkler, kenarlıklar ve simgeler eski hâline döner. Kurulumların saklanır.
+Windows'u geri yükle
+Silinsin mi: {}?
+Bu kurulum kalıcı olarak silinir. Geri isteyebilirsen önce kodunu kopyala.
+Bunun kendi kodu var
+{}, başkasının yazdığı bir kodu çalıştırıyor. Çizim yapabilir ve farene tepki verebilir. Dosyalarını açamaz ve program başlatamaz.
+Bilgisayarından hiçbir şey okumaz.
+Okudukları: {}.
+Bağlandığı adresler: {}. Okudukları oraya gönderilebilir.
+Kodu gör
+İzin ver ve ekle
+Kod yapıştır
+Bir kurulum, seninkilerin yanına eklenir. Widget, çubuk veya dock ise açık olan kuruluma eklenir.
+Ekle
+Göster
+Kurulumunun paylaşıma hazır bir resmi.
+Bilgisayar özellikleri
+Kimin yaptığını göster
+Resmi kaydet
+Kurulumlar
+Birden fazla kurulum
+Kaldırıldı. Ctrl+Z geri getirir
+Kaydedildi. Her değişiklikten sonra kendiliğinden de kaydeder
+Öğe
+Kopyalandı: {}. Bir çubuk veya widget seç ve Ctrl+V'ye bas
+Önce bir widget, öğe veya kod kopyala
+Önce şunun sığacağı bir çubuk veya widget seç: {}
+Bu kurulum dolu. Önce bir şey kaldır
+Artık kendi rengin. Duvar kâğıdını izlemiyor
+Bu kurulum kaydedilemedi. Kaydetmeden çıkmak için yinele
+Kaydedilemedi: {}
+Geri dönüldü: {}
+Eski kurulumun artık yok. “Kurulumlar” sayfasından başka birini seç
+Liquid Glass açık
+Mac görünümü açık
+Mac görünümü açık. Kendi kurulumun saklandı
+Kurulumlarına eklendi: {}
+Windows bu tür resimleri açamıyor. Önce PNG veya JPG olarak kaydet
+Bir .luxe kurulumu veya resim bırak
+Dosya oluşturulamadı: {}
+Kod gösterilemedi: {}
+Açıldı: {}, bu sende zaten var
+Artık düzenleyebilirsin: {}
+Kopya hazır
+Kurulum kaydedildi. Luxury UI'si olan herkes açabilir
+Yedek kaydedildi, içindeki kurulumlar: {}. Dosyayı güvenli bir yerde sakla
+Bu yedek
+O yedekteki her şey sende zaten var
+Kısayolların ve kelimelerin geri geldi
+Geri getirilen kurulumlar: {}. Seninkilere dokunulmadı
+Geri getirilen kurulumlar: {}, kısayolların ve kelimelerinle birlikte. Seninkilere dokunulmadı
+{} kurulumu
+Kart kaydedildi
+O resim kullanılamadı
+O klasörde uygulamalarından birinin adını taşıyan resim yok
+Değişen simgeler: {}
+Seelen kurulumun burada. Etrafına bak, sonra “Etkinleştir” düğmesine bas
+Kurulumun etkin
+Başlatılamadı: {}
+Masaüstü yanıt vermiyor. Windows'u geri yüklemek için {} tuşlarına bas
+Kapalı. Windows eski hâline döndü
+Bir şey henüz geri konamadı. Birazdan yeniden dene
+Windows geri yüklendi
+Kod kopyalandı. İstediğin yere yapıştır
+Pano meşgul, yeniden dene
+Kod kopyalandı: {}. İstediğin yere yapıştır
+Eklendi: {}. “Geri al” kaldırır
+Başlat menüsü yeniden başlatıldı. Windows tuşuna bas
+Windows izin vermedi. Bilgisayarı yeniden başlat
+Güncelleniyor. Luxury UI birazdan yeniden açılır
+Tümü
+Hazır
+Seninkiler ({})
+Paylaşılan
+Widget bul
+Öğe bul
+Kurulum bul
+Etkinleştir
+{} MB bellek
+Çalışıyor
+Yalnızca önizleme
+Bu kuruluma ad ver
+Paylaşmak için kurulumunun resmini yap
+Arkadaşlarının yapıştırabileceği bir kod kopyala
+Yinele (Ctrl+Y)
+Geri al (Ctrl+Z)
+{} (ana)
+Windows'ta geçen seferden kalan birkaç değişiklik var.
+Luxury UI üç kez çöktü ve kapalı kaldı. Kurulumun güvende.
+Günlüğü gör
+{} sürümü hazır. Birkaç saniye sürer ve kurulumların kalır.
+{}: önce bir çubuk veya dock gerekli
+Başla
+İleri
+Atla
+Kaydır ya da “İleri”ye bas
+Luxury UI'ye hoş geldin
+Masaüstüne kendi çubuklarını, dock'larını, widget'larını ve duvar kâğıdını ver. “Etkinleştir”e basana kadar hiçbir şey değişmez.
+Başlamak için bir kurulum seç
+Beğendiğine tıkla. “Kurulumlar” sayfasında daha fazlası var ve onlarla ilgili her şeyi değiştirebilirsin.
+Kendine göre yap
+Soldaki sayfaları kullan. Büyük önizleme her değişikliği hemen gösterir, Ctrl+Z geri alır.
+Kurulumun etkinken {} tuşlarına bas. Neler yapabildiğini görmek için ? yaz
+Renkler, köşeler, yazı tipleri ve animasyonlar
+Çubukları, dock'ları ve widget'ları istediğin yere sürükle
+Çizilmiş bir tane, kendi resmin ya da koca bir klasör
+Hazır olduğunda etkinleştir
+İlk seferde, bir şey olmadan önce nelerin değişeceğini gösterir.
+Sol altta. Her şeyi kapatmak için yeniden bas
+Her yerde çalışır ve Windows'u eski hâline getirir
+Sağ üstte. Paylaşman için kurulumunun resmini yapar
+Bu rehber
+“Bu bilgisayar” sayfasından yeniden aç
+Masaüstünde kısayol
+Luxury UI Yükleyicisi
+Luxury UI'yi kaldır
+Windows bu klasöre yazmaya izin vermedi. Başka bir tane seç.
+Luxury UI'yi yükle
+Bir kurulum seçip “Etkinleştir” düğmesine basana kadar masaüstün olduğu gibi kalır.
+Luxury UI'yi güncelle
+Yeni sürümü yerine koyar. Kurulumların ve ayarların kalır.
+Luxury UI kaldırılsın mı?
+Görev çubuğun, duvar kâğıdın, renklerin ve pencere kenarlıkların eski hâline döner.
+Kurulumlarımı ve ayarlarımı da sil
+Luxury UI'de yaptığın her şey kalıcı olarak silinir.
+Yükle
+Güncelle
+Kalsın
+Yükleniyor
+Kaldırılıyor
+Bu birkaç saniye sürer.
+Windows eski hâline getiriliyor.
+Luxury UI hazır
+Kurulumun yeniden etkin. Luxury UI'yi Başlat menüsünde de bulabilirsin.
+Onu istediğin zaman Başlat menüsünde bulabilirsin.
+Luxury UI kaldırıldı
+Windows eski hâline döndü ve kurulumların silindi.
+Windows eski hâline döndü. Geri gelirsen diye kurulumların saklandı.
+Luxury UI'yi aç
+Luxury UI hâlâ burada
+Yeniden dene
+Değiştir
+Seç
+Tuşlara bas
+Tuşları seç
+Süzmek için yaz
+Eşleşen yok
+hazırlayan: {}
+Selamlama, saat ve hava durumu
+Günü planla
+Saat ve yapılacaklar listesi
+Benim ayım
+Takvim ve tarihlerin
+Zamanlayıcı ve günün geçen kısmı
+PC kontrolü
+Yük ve en yoğun uygulamalar
+İnternet
+İndirme ve yükleme
+Şarkı ve bir görselleştirici
+Dünya turu
+Senin saatin ve üç şehir
+İyi alışkanlıklar
+Alışkanlıklar ve haftanın geçen kısmı
+Gece göğü
+Ay, gün doğumu ve gün batımı
+Bu bir kod için çok uzun. Daha küçük resimler kullan ya da kurulumu dosya olarak kaydet.
+Veriler hasarlı veya çok büyük.
+O kurulum açılamayacak kadar büyük.
+O kodda widget yok.
+Bu bir Luxury UI kodu değil. Kodlar LUXE1- veya LUXW1- ile başlar.
+Kod eksik. Tamamını kopyala ve yeniden dene.
+Duvar kâğıdı 40 MB'den büyük.
+Duvar kâğıdı hasarlı veya paylaşmak için çok fazla piksel içeriyor. Önce küçült.
+Bu tür resimler bir kurulumla taşınamaz. Önce JPG veya PNG olarak kaydet.
+O dosya bir kurulum için çok büyük.
+O dosya bir Luxury UI kurulumu değil.
+O dosyadaki duvar kâğıdı hasarlı veya çok büyük.
+Bu dosya bir yedek için çok büyük
+Bu bir Luxury UI yedeği değil
+Bu kurulum Luxury UI'nin daha yeni bir sürümüyle yapıldı.
+Adsız
+Resimler ve simgeler
+Luxury UI kurulumu
+PNG resmi
+Tam genişlik
+Baş
+Son
+Düz
+Bulanık
+Buzlu
+Sıvı
+Dolgu
+Yükselme
+Parıltı
+Süzülme
+Yay
+Benimki
+Çizim
+Balonlar
+Yuvarlak
+Küçük
+Liste
+Tam ekran
+Ana
+Sarmal
+Uygulama aç
+Dosya veya web sitesi aç
+Bir kuruluma geç
+Sonraki kurulum
+Açık veya koyu
+Pencereyi üstte tut
+Güç menüsü
+Rakamlar
+Hafta içi
+Hafta sonu
+Ekranlar
+Seelen UI'den getirildi
+Çubukta özel bir öğe
+Dock'a sabitlenmiş: {}
+Bir uygulama
+Seelen UI ayarları açılamadı.
+Seelen UI ayarları, Luxury UI'nin tanımadığı bir biçimde.
+Bu Seelen UI sürümü ayarlarını farklı bir şekilde saklıyor.
+Windows renkleri
+Renkler: {}
+Çubuk ve öğeleri: {}
+Dock ve sabitlenmiş uygulamaları: {}
+Widget: {}
+Seelen mağazasından bir widget
+Widget'larının yerleri, çünkü Seelen UI çalışmıyor. Önizlemede yerlerine sürükle
+Duvar kâğıdın
+Pencere döşeme
+Hava durumu için şehrin. “Düzen” sayfasından seç
+Orman yeşili balonlar, kutucuklu bir dock ve büyük bir saat
+Aynı düzen, yaşlı ağaçların altında ve yumuşak ışıkta
+Kendi duvar kâğıdında yalnızca simgelerin
+Yüzen çubuk, büyüten dock, gül rengi ışık
+Kenardan kenara, keskin köşeler, canlı telemetri
+Aydınlık, sakin ve camsı, yanında bir şeritle
+Üye kulübü yeşili ve analog bir saat
+Tek bir kapsül. Ekranda başka hiçbir şey yok
+Önce müzik: gün batımında tam genişlikte görselleştirici
+Geç saatte çalışmak için bir lamba, bir liste ve bir zamanlayıcı
+Karanlık bir gezegen, büyük bir saat ve bilgisayar özellikleri
+Saate göre değişen bir şehrin üstünde üç ada
+Kuzey ışıkları, ortada bir saat ve sessiz bir dock
+Islak bir camın ardında şehir ışıkları, üstünde müziğin
+Duvarda bir yürüyüş haritası, yanında hafta ve hava durumu
+Her şey tek bir cam panoda, berrak yeşil suyun üstünde
+Döşenmiş pencereler, pastel bölmeler ve piksel tepeler, birinin haftalarını verdiği bir Linux masaüstü gibi
+Yine Linux, yosun renginde: döşenmiş pencereler, yanda renk blokları ve yazıyla saat
+Gecede bakır eş yükselti çizgileri, yanda bir dock ve bilgisayarının özeti
+Suyun üstünde ay ışığı ve neredeyse başka hiçbir şey
+Yulaf ve adaçayı tonlarında ince bir üst çubuk ve bir dock
+Duvarda üç şehir, aşağıda deniz
+Döşenmiş pencereler, numaralı masaüstleri, süs yok
+Bir yol veya https://...
+müzik
+ses
+ses düzeyi
+pil
+pc
+gpu
+hava durumu
+fare
+Saat
+Bu akşam
+Yazıyla saat
+Telemetri
+Sol ada
+Orta ada
+Sağ ada
+Tahmin
+Sütun
+Komut şeridi
+Menü çubuğu
+Kapsül
+Sağ şerit
+Raf
+Yan dock
+Yan şerit
+Durum çubuğu
+Durum satırı
+Üst çubuk
+Üst kapsüller
+Yörünge çubuğu
+Sürümün: {}.
+Artık {} sürümü yüklü. Setupların bıraktığın gibi.
+Duvar kâğıdını büken berrak cam
+İnce menü çubuğu, geniş dock ve yuvarlak widget'lar
+Ses ve ışık
+Güneş
+Başka yerler
+Dokuz dil
+Masaüstü ve bu pencere Almanca, İspanyolca, Fransızca ve daha fazlasıyla
+Widget'ım
+Normal

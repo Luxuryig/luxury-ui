@@ -28,7 +28,7 @@ choices! {
     PaperMode { Keep = "Mine", Art = "Generated", Image = "Picture", Folder = "Folder" }
     ArtStyle { Silk = "Silk", Glow = "Glow", Horizon = "Horizon", Dunes = "Dunes", Peaks = "Peaks", Orbit = "Orbit", City = "City", Aurora = "Aurora", Rain = "Rain", Contours = "Contours", Tide = "Tide", Forest = "Forest", Petals = "Petals", Ribbons = "Ribbons", Bubbles = "Bubbles", Swell = "Swell", Reef = "Reef", Pixels = "Pixels" }
     Paints { Off = "Off", Words = "Words", Bubbles = "Bubbles" }
-    Corners { Default = "Windows", Square = "Square", Round = "Round", Small = "Small" }
+    Corners { Default = "Normal", Square = "Square", Round = "Round", Small = "Small" }
     ColorMode { Keep = "Mine", Dark = "Dark", Light = "Light" }
     LauncherLayout { List = "List", Grid = "Grid", Full = "Full screen" }
     TileLayout { Main = "Main", Columns = "Columns", Grid = "Grid", Spiral = "Spiral" }
@@ -320,7 +320,7 @@ impl Default for Surface {
 
 impl Profile {
     pub fn replaces_taskbar(&self) -> bool {
-        self.surfaces.iter().any(|s| s.enabled && s.is_edge() && s.modules.iter().any(|m| m.enabled && matches!(m.kind.as_str(), "apps" | "launcher")))
+        self.surfaces.iter().any(|s| s.enabled && s.is_edge() && s.modules.iter().any(|m| m.enabled && matches!(m.kind.as_str(), "apps" | "launcher" | "group")))
     }
 }
 

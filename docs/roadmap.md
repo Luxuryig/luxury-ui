@@ -9,7 +9,7 @@
 **Then**
 - Screen reader support
 - Icon packs that travel with a setup
-- The settings window in more languages, and languages that read from right to left
+- Languages that read from right to left
 
 **Maybe**
 - Apps that always open on the same screen

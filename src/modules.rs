@@ -24,7 +24,6 @@ pub fn needs(m: &Module) -> u32 {
         "language" => bit::KEYBOARD,
         "bin" => bit::BIN | bit::ICONS,
         "folder" => bit::ICONS,
-        "group" => bit::APPS,
         "custom" => bit::FILES,
         "script" if m.str("path").is_empty() => bit::WIDGET,
         "script" => bit::WIDGET | bit::FILES,
@@ -49,7 +48,7 @@ pub fn needs(m: &Module) -> u32 {
                 _ => bit::CLOCK,
             }
         }),
-        "apps" => bit::APPS | bit::WINDOWS,
+        "apps" | "group" => bit::APPS | bit::WINDOWS,
         "title" if m.on("icon") || m.on("app") => bit::TITLE | bit::APPS | bit::WINDOWS,
         "title" => bit::TITLE,
         "media" if matches!(m.str("layout"), "Card" | "Player" | "Wide") => bit::MEDIA | bit::TRACK,

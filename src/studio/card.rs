@@ -25,6 +25,10 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
         shown.surfaces.iter_mut().for_each(|s| s.modules.retain(|m| m.kind != "specs"));
         shown.surfaces.retain(|s| !s.modules.is_empty());
     }
+    for m in shown.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "agenda") {
+        m.set("link", crate::agenda::EXAMPLE);
+        m.set("second", "");
+    }
     let (shot, _) = stage::compose(&shown, sw, sh, screen, feeds, wall.as_ref(), blur.as_ref(), None, screen);
     let mut img = Image::blank(w, h);
     let t = &p.theme;
@@ -48,7 +52,7 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
     let shown = fit(title(p), &name, 1.0, 860.0);
     let (nw, nh) = c.text(&shown, &name, at.x, 966.0, ink);
     if o.author && !p.author.is_empty() {
-        c.text(&format!("by {}", p.author), &small, at.x + nw + 18.0, 966.0 + nh - 42.0, ink.with_alpha(0.6));
+        c.text(&crate::lang::fill("by {}", &[&p.author]), &small, at.x + nw + 18.0, 966.0 + nh - 42.0, ink.with_alpha(0.6));
     }
     let about = if p.tagline == crate::seelen::TAGLINE { "" } else { &p.tagline };
     c.text(&fit(about, &small, 1.0, 860.0), &small, at.x + 2.0, 966.0 + nh + 2.0, ink.with_alpha(0.72));
@@ -70,7 +74,7 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
         let column = at.w / list.len().max(1) as f32;
         for (i, (k, v)) in list.iter().enumerate() {
             let x = at.x + i as f32 * column;
-            c.text(k, &label, x, 1098.0, ink.with_alpha(0.5));
+            c.text(crate::lang::tr(k), &label, x, 1098.0, ink.with_alpha(0.5));
             c.text(&fit(v, &value, 1.0, column - 24.0), &value, x, 1122.0, ink);
         }
     }

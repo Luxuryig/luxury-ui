@@ -639,7 +639,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     let card = Surface { id: "own-days".into(), kind: Kind::Widget, name: "Agenda".into(), width: 320.0, height: 270.0, modules: vec![own.clone()], ..Default::default() };
     s.sel = Selection { surface: Some(card.id.clone()), module: Some(own.id.clone()) };
     s.profile.surfaces.push(card);
-    s.feeds.agendas.insert(own.str("link").into(), crate::agenda::Agenda { events: crate::agenda::sample(), known: true, lost: false });
+    s.feeds.agendas.insert(own.str("link").into(), crate::agenda::Agenda { events: crate::agenda::sample(), known: true, lost: 0 });
     s.stage.stale = true;
     snap(&mut s, "studio-agenda");
     s.profile.surfaces.pop();
@@ -703,7 +703,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     let say = |list: &[&str]| list.iter().map(|t| t.to_string()).collect();
     let b = seelen::Brought {
         profile: presets::velvet(),
-        copied: say(&["The colours of Windows", "The bar with 12 parts, in bubbles", "The dock with 5 pinned apps", "Your wallpaper"]),
+        copied: say(&["The colours of Windows", "The bar and its parts: 12", "The dock and its pinned apps: 5", "Your wallpaper"]),
         missed: say(&["A custom item in the bar"]),
     };
     s.dialog = Some(Dialog::Brought(Box::new(b)));

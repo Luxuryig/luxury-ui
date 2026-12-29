@@ -5,9 +5,10 @@ use std::collections::{HashMap, HashSet};
 use windows::Win32::System::Time::{DYNAMIC_TIME_ZONE_INFORMATION, SystemTimeToTzSpecificLocalTimeEx, TzSpecificLocalTimeToSystemTimeEx};
 
 const LARGEST: usize = 12 << 20;
-const MOST: usize = 60;
+const MOST: usize = 300;
 const AHEAD: i64 = 45;
 pub const DAY: i64 = 1440;
+pub const EXAMPLE: &str = "example";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Event {
@@ -25,7 +26,7 @@ impl Event {
 
     pub fn when(&self, now: i64, hours24: bool) -> String {
         let (today, day) = (now.div_euclid(DAY) as i32, self.day());
-        let named = |d: i32| if d == today { tr("Today").to_string() } else { clock::date(&clock::system(d), "ddd") };
+        let named = |d: i32| if d == today { tr("Today").to_string() } else { clock::date(&clock::system(d), if d < today + 7 { "ddd" } else { "d MMM" }) };
         let time = crate::board::time_of(self.start.rem_euclid(DAY) as u32, hours24);
         match self.start - now {
             _ if self.whole => named(day.max(today)),
@@ -66,7 +67,7 @@ pub fn wait(minutes: i64) -> String {
 pub struct Agenda {
     pub events: Vec<Event>,
     pub known: bool,
-    pub lost: bool,
+    pub lost: u8,
 }
 
 impl Agenda {
@@ -446,7 +447,22 @@ pub fn fetch(link: &str) -> Option<Vec<Event>> {
             fits.then(|| std::fs::read(file).ok()).flatten()?
         }
     };
-    read(&String::from_utf8_lossy(&data), now())
+    read(&String::from_utf8_lossy(&unfold(data)), now())
+}
+
+fn unfold(mut data: Vec<u8>) -> Vec<u8> {
+    let (mut to, mut at) = (0, 0);
+    while at < data.len() {
+        let end = if data[at..].starts_with(b"\r\n") { 2 } else { usize::from(data[at] == b'\n') };
+        if end > 0 && matches!(data.get(at + end), Some(b' ' | b'\t')) {
+            at += end + 1;
+            continue;
+        }
+        data[to] = data[at];
+        (to, at) = (to + 1, at + 1);
+    }
+    data.truncate(to);
+    data
 }
 
 pub fn sample() -> Vec<Event> {
@@ -464,6 +480,22 @@ pub fn sample() -> Vec<Event> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn letters_cut_by_a_fold_come_back() {
+        let whole = "SUMMARY:Caf\u{E9} Zo\u{EB}\r\nEND:VEVENT\r\n";
+        let at = whole.find('\u{E9}').unwrap() + 1;
+        let cut = [&whole.as_bytes()[..at], b"\r\n ", &whole.as_bytes()[at..]].concat();
+        assert_eq!(unfold(cut), whole.as_bytes());
+        assert_eq!(unfold(b"a\n\tb\nc\r\n".to_vec()), b"ab\nc\r\n");
+    }
+
+    #[test]
+    fn far_events_show_their_date() {
+        let now = at(2026, 3, 2, 8, 0);
+        let on = |start: i64| Event { start, end: start + 30, whole: false, name: String::new(), place: String::new() }.when(now, true);
+        assert!(!on(now + 3 * DAY).contains('5') && on(now + 14 * DAY).contains("16"));
+    }
 
     fn at(y: i32, m: i32, d: i32, h: i64, min: i64) -> i64 {
         clock::days(y, m, d) as i64 * DAY + h * 60 + min

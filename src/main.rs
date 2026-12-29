@@ -61,6 +61,7 @@ fn main() {
         }
         Some("--recover") => guard::recover(),
         Some("--shots") => {
+            lang::whole();
             lang::choose(&std::env::args().nth(4).unwrap_or("en".into()));
             studio::export_shots(std::env::args_os().nth(2).unwrap_or_default().as_ref(), &std::env::args().nth(3).unwrap_or_default())
         }

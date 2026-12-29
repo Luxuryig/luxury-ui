@@ -178,6 +178,8 @@ impl Series {
     }
 }
 
+pub type Due = (String, String, &'static str);
+
 pub struct Feeds {
     pub cpu: Series,
     pub mem: Series,
@@ -244,7 +246,7 @@ pub struct Feeds {
     pub agendas: HashMap<String, Agenda>,
     agenda_at: Instant,
     marks: Vec<String>,
-    pub due: (String, String, &'static str),
+    pub due: Due,
     pub devices: Vec<Device>,
     devices_at: Instant,
     warns: bool,
@@ -459,7 +461,7 @@ impl Feeds {
             [("Chrome", 1840.0), ("Discord", 612.0), ("Spotify", 388.0), ("VS Code", 356.0), ("File Explorer", 214.0), ("Steam", 180.0)].map(|(n, v)| (n.to_string(), v)).to_vec(),
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
-        f.agendas.insert(String::new(), Agenda { events: agenda::sample(), known: true, lost: false });
+        f.agendas.insert(String::new(), Agenda { events: agenda::sample(), known: true, lost: 0 });
         f.due = ("Call with Mia".into(), agenda::wait(10), "\u{E787}");
         f.devices = devices::sample();
         f.rang = "Tea".into();
@@ -542,7 +544,8 @@ impl Feeds {
             if m.kind == "agenda" {
                 let own = agenda::links(m);
                 if m.on("mark") {
-                    self.marks.extend(own.iter().cloned());
+                    let new: Vec<_> = own.iter().filter(|l| !self.marks.contains(l)).cloned().collect();
+                    self.marks.extend(new);
                 }
                 links.extend(own);
             }
@@ -1126,12 +1129,14 @@ impl Feeds {
                 }
                 Msg::Agenda(link, events) => match (self.agendas.get_mut(&link), events) {
                     (Some(a), Some(events)) => {
-                        *a = Agenda { events, known: true, lost: false };
+                        *a = Agenda { events, known: true, lost: 0 };
                         bit::CLOCK | bit::SHARED
                     }
                     (Some(a), None) => {
-                        a.lost = true;
-                        self.agenda_at = self.agenda_at.min(Instant::now() + Duration::from_secs(180));
+                        a.lost = a.lost.saturating_add(1);
+                        if a.lost < 4 {
+                            self.agenda_at = self.agenda_at.min(Instant::now() + Duration::from_secs(90 << a.lost));
+                        }
                         bit::CLOCK | bit::SHARED
                     }
                     _ => 0,

@@ -21,7 +21,7 @@ pub const CODE: Kind = Kind { name: "Lua code", pattern: "*.lua;*.luau", ext: "l
 pub const PNG: Kind = Kind { name: "PNG picture", pattern: "*.png", ext: "png" };
 
 unsafe fn finish(d: &IFileDialog, owner: HWND, kind: &Kind) -> Result<PathBuf> {
-    let (n, p, e) = (wide(kind.name), wide(kind.pattern), wide(kind.ext));
+    let (n, p, e) = (wide(crate::lang::tr(kind.name)), wide(kind.pattern), wide(kind.ext));
     unsafe {
         d.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: PCWSTR(n.as_ptr()), pszSpec: PCWSTR(p.as_ptr()) }])?;
         d.SetDefaultExtension(PCWSTR(e.as_ptr()))?;

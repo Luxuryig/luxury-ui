@@ -1,0 +1,929 @@
+Light
+Clock
+Digital, analog or in words, with the date
+Face
+Digital
+Analog
+Words
+Poster
+Glass
+Flip
+Ring
+24-hour time
+Show seconds
+Zero in front of single hours
+Date
+Short
+Long
+Hidden
+Order
+Time first
+Date first
+Arrangement
+Side by side
+Stacked
+Size
+Weight
+Depth effect
+Calendar
+This month at a glance
+Week starts on
+Monday
+Sunday
+Week numbers
+Layout
+Full
+Compact
+Day size
+Now and the next five days, for a city you choose
+City (auto finds it from your connection)
+Layout (widgets)
+Line
+Square
+Hours
+Show city name
+Next five days (widgets)
+Icon
+Accent
+Colour
+Pinned and running apps
+Pinned apps
+Show running apps
+Line between pinned and other apps
+Icon size
+Icon shape
+As they are
+Rounded
+Icon colour
+Original
+Grey
+Magnify on hover
+Running indicator
+Dot
+None
+Small dot
+One for each window
+Spacing
+Launcher button
+Opens app search
+Logo
+Grid
+Home
+Tiles
+Colours
+Opens
+Launcher
+All apps, full screen
+Label
+Active window
+Name of the window you are using
+Maximum width
+Text when nothing is open
+Show the app's icon
+Show the app's name
+Leave out the window's own title
+Now playing
+Track, artwork and controls
+Card
+Tile
+Player
+Wide
+Show artwork
+Show controls
+Text width
+Hide when nothing plays
+Visualizer
+Moves with whatever is playing
+Shape
+Bars
+Mirror
+Wave
+Blocks
+Dots
+Circle
+Width
+Height
+Sensitivity
+Scroll to change, click to mute
+Show percentage
+Scroll step
+System monitor
+CPU, graphics, memory, disk or network
+Measure
+Download
+Upload
+Text
+Bar
+Graph
+Filled graph
+Show label
+Charge and charging state
+Hide on desktop PCs
+Connection state and name
+Show connection name
+Opens the Bluetooth settings
+Bluetooth batteries
+Charge of your headphones, mouse and controller
+Bars (widgets)
+Tell me when one is nearly empty
+Volume, Wi-Fi, Bluetooth and display
+Gear
+Sliders
+Shows the Windows taskbar for a moment
+Arrow
+Tiles open windows. Right-click puts them back
+Opens the notification centre
+Lock, sleep, restart or shut down
+Photo
+A picture from this PC
+Picture
+Take turns with the pictures next to it
+Never
+Every 5 minutes
+Every hour
+Every day
+Corner radius
+Note
+A sticky note on the desktop
+Countdown
+Days until something
+What
+New year
+Date (YYYY-MM-DD)
+Birthdays and other days, the next one first
+Show the date
+Mark them in the calendar
+What comes next in your own calendar
+Calendar link or .ics file
+Another calendar
+Remind me
+5 minutes before
+10 minutes before
+30 minutes before
+When it starts
+Show the place
+Focus timer
+Click to start or pause, right-click to reset
+Kind
+Stopwatch
+Minutes
+Break after it (0 for none)
+Your name, a quote, anything
+Letter spacing
+Virtual desktops
+One mark for each desktop. Click to switch
+Pills
+Numbers
+Hide when there is only one
+Click a line to tick it off, right-click to remove it
+Move finished lines down
+A line to add more
+Habits
+Tick off each day and watch the row grow
+Days in a row
+Letters of the week
+World clock
+The time somewhere else
+City
+World clocks
+Up to three cities, light by day and dark by night
+First city
+Second city
+Third city
+Sunrise and sunset
+When the sun comes up and goes down
+City (empty uses the one from your weather)
+Rings
+Up to four circles that fill, for your PC, your battery or your day
+First
+Second
+Third
+Fourth
+Nothing
+Numbers and names (widgets)
+Size (widgets)
+Drag to set the volume and the brightness
+Show
+Both
+Space between
+Search bar
+Click it to find an app, a file or an answer
+Width (bars)
+Time gone by
+How much of the day, week, month or year has passed
+Moon
+Tonight's moon and the days until it is full
+Name of the phase
+Days until full
+Seen from the southern half
+Moonlight
+Busiest apps
+What uses the most of your PC right now
+How many (widgets)
+My PC
+Processor, graphics, memory and more
+Time since start
+Colour dots
+Block letter beside it (widgets)
+You
+Your Windows picture and name
+Name (empty for your Windows name)
+Show your picture
+Picture shape
+Greeting
+Good morning, by name
+Your name
+Shows it and switches to the next one
+Letters
+Two
+Three
+Clears the windows away, and brings them back
+Windows
+Keeps the screen on while it is lit
+Recycle bin
+Click to open, right-click to empty
+Show how many things are in it
+App group
+A few apps behind one icon
+Name
+Apps in it
+Folder
+Opens into its newest files
+Downloads
+Documents
+Pictures
+Another folder
+Custom
+Shows a text file you or a script writes
+Text file
+Code
+Your own widget, written in Lua
+Code file
+Shortcut
+Opens a file, folder or website
+Opens (a path or a web address)
+Link
+Heart
+Star
+Play
+Game
+Mail
+Separator
+A thin divider
+Length
+Space around
+Spacer
+Empty space
+Click the weather, a song or a graph
+The next days, a big cover you can seek in, or how your PC is doing
+Right on the desktop
+Write on a note, move a widget with Alt, keep it above windows
+The launcher does more
+Files, money, reminders, your own words. Type ? for ideas
+The dock does more
+App groups behind one icon, and the last files on a right-click
+Your calendar, dates and habits
+The agenda reads Google, Outlook or Apple, and reminds you
+Sound, microphone, stay awake
+Pick a speaker and switch the microphone off in quick settings
+New clocks and graphs
+Flip and Ring clocks, graphics card load and heat, busiest apps
+A better Studio
+Shared setups and widgets, ready-made ones, search and a backup
+Time
+Music
+Yours
+Ctrl+1 to 8
+Go to a page
+Find a part or a setup
+Undo, redo
+Copy and paste a widget, bar or part
+Duplicate what is picked
+Delete
+Remove what is picked
+Arrows
+Move a widget by 1 px, with Shift by 10
+Alt while dragging
+Move freely, without snapping
+Alt and drag, on the desktop
+Move a widget without this window
+Tab, Enter
+Use everything without a mouse
+One step back
+Ctrl+Enter, in the launcher
+As administrator, or show the folder
+Ctrl+1 to 9, in the launcher
+Open that result
+Turn everything off, anywhere
+This setup
+Made by
+In a few words
+What makes it yours
+Duplicate
+This is your only setup, so it stays
+Share
+Make a picture card
+Copy code
+Paste code
+Save file
+Open file
+Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date.
+Coming from Seelen UI?
+Copies your bar, dock, pinned apps, colours and wallpaper into a new setup. Seelen UI itself is not changed.
+Copy my Seelen setup
+Mix in parts of another setup
+Colours and style
+Bars, docks and widgets
+Wallpaper
+Window settings
+Mix in
+Mixed in {}. Undo brings the old one back
+Look
+Applies to every bar, dock and widget that has no style of its own.
+Mac look
+Classic
+Dark
+Turn this off to go back to your own setup.
+A menu bar, a glass dock and round widgets. Your own setup is kept for when you turn it off.
+No background behind bars
+Background
+Fades into
+Fade direction
+Quiet text
+Accent end
+Some text is hard to read on this background.
+Make it readable
+Accent follows the music
+While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.
+Opacity
+Frost
+Shadow
+Corners
+Outline
+Outline uses the accent
+Outline colour
+Inner space
+Space between items
+Type
+Text font
+Number font
+Movement
+When you point at something
+Animation
+Animation speed
+Click anything on the screen to change it. Drag to move, pull the white handles to resize.
+Hide
+Dock
+Widget
+Pick a part from the shelf below, or drag it onto the screen.
+Everything
+Main screen
+Every screen
+Screen
+Side of the screen
+Full height
+Fit content
+Sits at
+Thickness
+Gap to the edge
+Gap at the ends
+No background
+A bubble behind each part
+A colour for each part
+A tile behind each icon
+Hide until pointed at
+Hide when a window covers it
+Keep windows clear of it
+Centre across
+Centre down
+Its name in the border
+Stay above windows
+Sticks to, across
+Sticks to, down
+Distance across
+Distance down
+Inside
+Empty. Pick a part from the shelf below.
+Move up
+Move down
+Its own style
+Follow the main look again
+Remove
+Left
+Centre
+Right
+Top
+Bottom
+Position
+Move the clock down until the wallpaper crosses it. It stays in front where it would be hard to read.
+For example Lisbon
+Choose a picture
+Choose a folder
+Choose a text file
+Make an example to edit
+Weather comes from Open-Meteo. Only the city you type is sent.
+Connected. Events in the next six weeks: {}.
+No calendar was found there. Check the link.
+Looking for the calendar…
+Google: Settings, your calendar, Secret address in iCal format. Outlook: Settings, Shared calendars, Publish, ICS. Apple: share the calendar as a public one.
+It is only read, and goes straight from your PC to your calendar. Keep the link to yourself. It is left out when you share a setup.
+The part updates by itself when the file changes, so any script can feed it. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.
+Listens to what your speakers play. Nothing is recorded.
+This code came with the widget.
+Somebody else wrote this code, so it waits until you allow it.
+It wants to go online to {}.
+Look at it first
+Allow it
+This widget
+Edit the code
+Make my own copy to edit
+Choose a code file
+Start from
+Start a new file
+How to write one
+Save the file and the widget changes by itself. The code can't open your files or start programs.
+Not installed here
+Add an app…
+Icon pack
+Remove pack
+An icon pack is a folder of pictures named after your apps, such as Spotify.png. Icons you picked yourself stay.
+Your current one is kept safe and comes back when you turn Luxury UI off.
+Windows keeps the wallpaper you already have.
+Choose another picture
+Choose another folder
+Pictures in the folder take turns on your desktop.
+Change every
+Random order
+Next picture
+Base
+Body
+Changes with the time of day
+New shape
+Use my look
+Darker
+Softer
+Makes widgets easier to read on a busy photo. Your file stays as it is.
+Colours follow the wallpaper
+Take its colours once
+All of this is undone when you turn Luxury UI off.
+Hide the Windows taskbar
+It stays for now: add Apps or a Launcher button to a bar first, so you can still open things.
+Always show the bars
+Bars hide while a window covers them. Point at the edge of the screen to see them.
+Hide desktop icons
+Windows colour mode
+Window frames
+Coloured borders
+Window in use
+Other windows
+Dim the other windows
+Pop-ups
+Small notes in the style of your setup, in place of the grey one Windows shows for the volume.
+Volume keys
+A new song
+A finished timer
+Plugging in the charger
+A low battery
+Tiling
+Tile windows by themselves
+Gap between windows
+Main window size
+Never tile these, one app per line
+Keyboard shortcuts
+Ctrl+Alt+Arrows
+Half, again for a third
+Tile all
+Put back
+Off, it types a letter here
+Two arrows in a row, like left then up, make a quarter.
+Round the screen itself
+Move the pointer into a corner to do something.
+Top left
+Top right
+Bottom left
+Bottom right
+Type to open apps, jump to open windows, do a quick sum, lock or restart. Type ? to see what else it can do.
+Launcher on
+Opens with
+Works while your setup is on. Press Turn on at the bottom left first.
+Ctrl+Alt+Space opens it instead if another app already uses these keys.
+These keys type a letter on your keyboard, so they are left alone. Pick others.
+Before you type
+Columns
+Every app on one big page, over a soft picture of your screen. Typing narrows it down.
+Dim the screen behind it
+Find files
+Remember what you copy
+Type “clip” in the launcher to see the last 30 texts. They are only kept in memory, never saved, and gone when you turn Luxury UI off. Anything a password manager marks as private is skipped.
+Your own words
+Type the word in the launcher and press Enter. A website, file or folder opens, any other text is copied.
+Word
+For example mail
+Opens or copies
+A website, a path or some text
+Remove the word
+Add a word
+They are kept as plain text on this PC, so don't put a password here.
+Your own shortcuts
+Keys
+Does
+App
+Setup
+What to open
+Luxury UI already uses these keys. Pick others.
+Add a shortcut
+They work in every setup, once you close this window.
+Scenes
+Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery, another when a second screen is there. The first match wins.
+Scene {}
+Use this setup
+When
+From
+Until
+Write times like 20:00
+The same time twice means all day.
+Pick an open app…
+App file name
+For example cs2
+While this PC runs on battery.
+With
+One screen
+Two or more
+One for the evening
+One for a game or an app
+One for battery
+One for a second screen
+Add a scene
+Scenes take over once you close this window.
+This PC
+Start with Windows
+Step aside for games and full screen
+Move less in battery saver
+Show advanced settings
+Language
+Same as Windows
+Luxury UI speaks
+The words you type for a sum, a timer or a reminder stay in English.
+Updates
+Update by itself
+Looks for a new version once a day. It goes in when Luxury UI starts, or while nobody uses the PC.
+Looking for a new version
+Version {} could not be put in place. Try again, or download it from luxury-ui.com.
+Version {} is ready.
+You have the newest version.
+luxury-ui.com could not be reached. Try again later.
+The download was not right, so it was not used. Nothing changed.
+Update now
+Look now
+Fills the screen with one big clock, your music and the weather when nobody uses the PC. Move the mouse or press a key to come back.
+Only when I ask
+After {} minutes
+Shows up
+Clock face
+Show it now
+It waits while a video plays or an app fills the screen.
+Backup
+One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Pictures stay where they are.
+Save a backup
+Bring back
+Private memory of the desktop and its guard, measured now. This window uses its own while it is open.
+Turn your setup on to see what it uses.
+Safety
+{} stops Luxury UI and puts Windows back if anything ever looks wrong. System files are never touched.
+Restore Windows now
+Fix the Start menu
+Use this when the Windows key or the Start button does nothing. Your apps stay open.
+Refresh apps
+Show the guide
+What is new
+Nothing matches. Try another word
+Asking luxury-ui.com what people have shared
+luxury-ui.com could not be reached. Open this tab again to try once more
+Nothing is shared yet. Yours can be the first
+Open now
+{} by {}
+Surprise me
+A new look every time
+From wallpaper
+Match what is behind
+Your picture
+Close
+Not now
+See the parts
+Ready to turn it on?
+Your setup will appear on the real desktop. Here is what changes:
+Bars, docks and widgets are shown on your desktop
+The Windows taskbar is hidden
+Bars hide under windows, point at the edge to see them
+Your wallpaper is swapped, the old one is kept
+Windows switches between light and dark mode
+Window borders or corners change
+Desktop icons are hidden, not moved
+Open windows are arranged side by side
+Nothing is permanent. Turn it off here, or press {} anywhere, and Windows goes back to how it was. If Luxury UI crashes, that happens by itself.
+Turn it on
+Your Seelen setup
+This becomes a new setup next to your others. Nothing on the desktop changes yet.
+Not copied
+Add setup
+Seelen UI is still running
+Both apps replace the taskbar and take over shortcuts, so they get in each other's way. Quit Seelen UI first, wait until the Windows taskbar is back, then press Turn on again. Your Seelen settings are kept.
+Turn on anyway
+Restore Windows?
+Your setup is turned off and the taskbar, wallpaper, colours, borders and icons go back to how they were. Your setups are kept.
+Restore Windows
+Delete {}?
+This setup is removed for good. Copy its code first if you might want it back.
+This one has its own code
+{} runs code that somebody else wrote. It can draw and react to your mouse. It can't open your files or start programs.
+It doesn't read anything from your PC.
+It reads: {}.
+It goes online to: {}. What it reads could be sent there.
+See code
+Allow and add
+Paste a code
+A setup is added next to your own. A widget, bar or dock is added to the setup you have open.
+Add
+Show it off
+A picture of your setup, ready to post.
+Show my PC specs
+Show who made it
+Save picture
+Setups
+More than one setup
+Removed. Ctrl+Z brings it back
+Saved. It also saves by itself after every change
+Part
+{} copied. Pick a bar or widget and press Ctrl+V
+Copy a widget, a part or a code first
+Pick a bar or widget that {} fits in first
+This setup is full. Remove something first
+Your own colour now. It no longer follows the wallpaper
+This setup could not be saved. Do that again to leave it without saving
+Could not save: {}
+Back to {}
+Your old setup is gone. Pick another one on the Setups page
+Liquid Glass is on
+Mac look is on
+Mac look is on. Your own setup is kept
+{} added to your setups
+Windows can't open this kind of picture. Save it as PNG or JPG first
+Drop a .luxe setup or a picture
+Could not make the file: {}
+Could not show the code: {}
+Opened {}, you already have this one
+{} is now yours to edit
+Copy made
+Setup saved. Anyone with Luxury UI can open it
+Backup saved, setups in it: {}. Keep the file somewhere safe
+This backup
+You already have everything in that backup
+Your shortcuts and words are back
+Setups brought back: {}. Yours are untouched
+Setups brought back: {}, with your shortcuts and words. Yours are untouched
+{} setup
+Card saved
+That picture could not be used
+No picture in that folder is named after one of your apps
+Icons changed: {}
+Your Seelen setup is here. Look around, then press Turn on
+Your setup is on
+Could not start: {}
+The desktop is not answering. Press {} to restore Windows
+Off. Windows is back to how it was
+Something could not be put back yet. Try again in a moment
+Windows restored
+Code copied. Paste it anywhere
+The clipboard is busy, try again
+Code for {} copied. Paste it anywhere
+{} added. Undo takes it away again
+The Start menu was restarted. Press the Windows key
+Windows did not allow it. Restart the PC instead
+Updating. Luxury UI opens again in a moment
+All
+Ready made
+Yours ({})
+Shared
+Find a widget
+Find a part
+Find a setup
+Turn on
+{} MB of memory
+Running
+Preview only
+Name this setup
+Make a picture of your setup to share
+Copy a code friends can paste
+Redo (Ctrl+Y)
+Undo (Ctrl+Z)
+{} (main)
+Windows still has a few changes from last time.
+Luxury UI crashed three times and stayed off. Your setup is safe.
+See the log
+Version {} is ready. It takes a few seconds and keeps your setups.
+{} needs a bar or dock first
+Get started
+Next
+Skip
+Scroll or press Next
+Welcome to Luxury UI
+Give your desktop its own bars, docks, widgets and wallpaper. Nothing on your PC changes until you press Turn on.
+Pick a setup to start from
+Click one you like. There are more on the Setups page, and you can change everything about them.
+Make it yours
+Use the pages on the left. The big preview shows every change right away, and Ctrl+Z takes it back.
+Press {} once your setup is on. Type ? to see what it can do
+Colours, corners, fonts and animations
+Drag bars, docks and widgets where you want them
+A drawn one, your own picture or a whole folder
+Turn it on when you are ready
+The first time, it shows what will change before anything happens.
+Bottom left. Press it again to turn everything off
+Works anywhere and puts Windows back to how it was
+Top right. Makes a picture of your setup to post
+This guide
+Open it again from the This PC page
+Shortcut on the desktop
+Luxury UI Setup
+Remove Luxury UI
+Windows did not allow writing to this folder. Pick another one.
+Install Luxury UI
+Your desktop stays as it is until you pick a setup and press Turn on.
+Update Luxury UI
+This puts the new version in place. Your setups and settings stay.
+Remove Luxury UI?
+Your taskbar, wallpaper, colours and window borders go back to how they were.
+Also delete my setups and settings
+Everything you made in Luxury UI will be gone for good.
+Install
+Update
+Keep it
+Installing
+Removing
+This takes a few seconds.
+Putting Windows back to how it was.
+Luxury UI is ready
+Your setup is back on. You can also find Luxury UI in the Start menu.
+You can find it in the Start menu any time.
+Luxury UI is removed
+Windows is back to how it was, and your setups are deleted.
+Windows is back to how it was. Your setups are kept in case you come back.
+Open Luxury UI
+Luxury UI is still here
+Try again
+Change
+Choose
+Press the keys
+Choose keys
+Type to filter
+Nothing matches
+by {}
+Greeting, clock and weather
+Plan the day
+Clock and to-do list
+My month
+Calendar and your dates
+Timer and the day so far
+PC check
+Load, and the busiest apps
+Internet
+Download and upload
+The song and a visualizer
+Around the world
+Your time and three cities
+Good habits
+Habits and the week so far
+Night sky
+Moon, sunrise and sunset
+This is too long for a code. Use smaller pictures, or save the setup as a file.
+The data is damaged or too large.
+That setup is too large to open.
+There is no widget in that code.
+That is not a Luxury UI code. Codes start with LUXE1- or LUXW1-.
+The code is incomplete. Copy all of it and try again.
+The wallpaper is larger than 40 MB.
+The wallpaper is damaged or has too many pixels to share. Make it smaller first.
+This kind of picture can't travel with a setup. Save it as JPG or PNG first.
+That file is too large to be a setup.
+That file is not a Luxury UI setup.
+The wallpaper in that file is damaged or too large.
+This file is too big to be a backup
+This is not a Luxury UI backup
+This setup was made with a newer version of Luxury UI.
+Untitled
+Pictures and icons
+Luxury UI setup
+PNG picture
+Full width
+Start
+End
+Solid
+Blur
+Frosted
+Liquid
+Fill
+Lift
+Glow
+Glide
+Spring
+Mine
+Generated
+Bubbles
+Round
+Small
+List
+Full screen
+Main
+Spiral
+Open an app
+Open a file or website
+Switch to a setup
+Next setup
+Light or dark
+Keep the window on top
+Power menu
+Digits
+Weekdays
+Weekend
+Screens
+Brought over from Seelen UI
+A custom item in the bar
+{} pinned to the dock
+An app
+The Seelen UI settings could not be opened.
+The Seelen UI settings are in a form Luxury UI does not know.
+This version of Seelen UI keeps its settings in a different way.
+The colours of Windows
+The colours of {}
+The bar and its parts: {}
+The dock and its pinned apps: {}
+Widget: {}
+A widget from the Seelen store
+Where your widgets sit, because Seelen UI is not running. Drag them into place in the preview
+Your wallpaper
+Window tiling
+Your city for the weather. Pick it on the Layout page
+Forest green bubbles, a tiled dock and a big clock
+The same layout under old trees and soft light
+Just your icons on your own wallpaper
+Floating bar, magnifying dock, rose light
+Edge to edge, hard corners, live telemetry
+Bright, quiet and glazed, with a side rail
+Members' club green with an analog clock
+One pill. Nothing else on screen
+Music first: a full-width visualizer at sunset
+A lamp, a list and a timer for late work
+A dark planet, a big clock and your PC's specs
+Three islands over a city that changes with the hour
+Northern lights, a centred clock and a quiet dock
+City lights through a wet window, with your music on it
+A walking map on the wall, with the week and the weather
+Everything on one glass board, over clear green water
+Tiled windows, pastel panes and pixel hills, like a Linux desktop somebody spent weeks on
+Linux again, in moss: tiled windows, colour blocks down the side and a clock in words
+Copper contour lines at night, a side dock and your PC at a glance
+Moonlight on the water and almost nothing else
+Slim top bar and a dock, in oat and sage
+Three cities on the wall and the sea below
+Tiled windows, numbered desktops, no decoration
+A path or https://...
+music
+sound
+volume
+battery
+pc
+gpu
+weather
+mouse
+Hour
+Tonight
+Time in words
+Telemetry
+Left island
+Middle island
+Right island
+Forecast
+Column
+Command strip
+Menu bar
+Pill
+Right rail
+Shelf
+Side dock
+Side rail
+Status bar
+Status line
+Top bar
+Top pills
+Orbit bar
+You have version {}.
+You now have version {}. Your setups are just as you left them.
+Clear glass that bends your wallpaper
+A slim menu bar, a wide dock and round widgets
+Sound and light
+Sun
+Elsewhere
+Nine languages
+The desktop and this window, in German, Spanish, French and more
+My widget
+Normal

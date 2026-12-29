@@ -62,7 +62,7 @@ impl Studio {
             }
             g.go(1);
         }
-        if !last && ui.button_at(key_of("guide-skip"), Rect::new(foot.x - 12.0, foot.y, 80.0, foot.h), "", "Skip", Tone::Quiet) {
+        if !last && ui.button_at(key_of("guide-skip"), Rect::new(foot.x - 12.0, foot.y, 116.0, foot.h), "", "Skip", Tone::Quiet) {
             self.leave_guide(g);
             return false;
         }
@@ -141,7 +141,7 @@ impl Studio {
             let on = g.pick.as_ref() == Some(&q.id);
             let edge = if on { ui.k.accent } else { INK.with_alpha(0.12 + 0.3 * ui.heat(id)) };
             ui.c.stroke(if on { pic.inset(-2.0) } else { pic }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, edge);
-            ui.line(&q.name, &if on { strong(12.5) } else { body(12.5) }, Rect::new(b.x + 2.0, pic.bottom() + 4.0, w - 4.0, 18.0), if on { INK } else { MUTED });
+            ui.name(&q.name, &if on { strong(12.5) } else { body(12.5) }, Rect::new(b.x + 2.0, pic.bottom() + 4.0, w - 4.0, 18.0), if on { INK } else { MUTED });
             ui.ring(id, pic, 10.0);
         }
         ui.y += 2.0 * (tall + high + 6.0) + 4.0;
@@ -157,7 +157,7 @@ impl Studio {
 
     fn guide_edit(&mut self, ui: &mut Ui) -> bool {
         self.head(ui, "Make it yours", "Use the pages on the left. The big preview shows every change right away, and Ctrl+Z takes it back.");
-        let keys = format!("Press {} once your setup is on. Type ? to see what it can do", self.profile.launcher.hotkey);
+        let keys = fill("Press {} once your setup is on. Type ? to see what it can do", &[&self.profile.launcher.hotkey]);
         for (page, text) in [
             (Page::Look, "Colours, corners, fonts and animations"),
             (Page::Layout, "Drag bars, docks and widgets where you want them"),

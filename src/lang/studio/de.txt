@@ -1,0 +1,929 @@
+Hell
+Uhr
+Digital, analog oder in Worten, mit Datum
+Zifferblatt
+Digital
+Analog
+Wörter
+Plakat
+Glas
+Klappuhr
+Ring
+24-Stunden-Format
+Sekunden anzeigen
+Null vor einstelligen Stunden
+Datum
+Kurz
+Lang
+Ausgeblendet
+Reihenfolge
+Uhrzeit zuerst
+Datum zuerst
+Anordnung
+Nebeneinander
+Übereinander
+Größe
+Schriftstärke
+Tiefeneffekt
+Kalender
+Dieser Monat auf einen Blick
+Woche beginnt am
+Montag
+Sonntag
+Kalenderwochen
+Layout
+Vollständig
+Kompakt
+Größe der Tage
+Jetzt und die nächsten fünf Tage, für eine Stadt deiner Wahl
+Stadt (auto findet sie über deine Verbindung)
+Layout (Widgets)
+Linie
+Quadrat
+Stunden
+Stadtnamen anzeigen
+Nächste fünf Tage (Widgets)
+Symbol
+Akzent
+Farbe
+Angeheftete und laufende Apps
+Angeheftete Apps
+Laufende Apps anzeigen
+Linie zwischen angehefteten und anderen Apps
+Symbolgröße
+Symbolform
+Wie sie sind
+Abgerundet
+Symbolfarbe
+Original
+Grau
+Beim Zeigen vergrößern
+Anzeige für laufende Apps
+Punkt
+Ohne
+Kleiner Punkt
+Einer pro Fenster
+Abstand
+Launcher-Taste
+Öffnet die App-Suche
+Logo
+Raster
+Haus
+Kacheln
+Farben
+Öffnet
+Launcher
+Alle Apps, Vollbild
+Beschriftung
+Aktives Fenster
+Name des Fensters, das du gerade benutzt
+Maximale Breite
+Text, wenn nichts offen ist
+App-Symbol anzeigen
+App-Namen anzeigen
+Fenstertitel weglassen
+Aktuelle Wiedergabe
+Titel, Cover und Steuerung
+Karte
+Kachel
+Player
+Breit
+Cover anzeigen
+Steuerung anzeigen
+Textbreite
+Ohne Wiedergabe ausblenden
+Visualizer
+Bewegt sich zu allem, was gerade läuft
+Form
+Balken
+Spiegel
+Welle
+Blöcke
+Punkte
+Kreis
+Breite
+Höhe
+Empfindlichkeit
+Zum Ändern scrollen, zum Stummschalten klicken
+Prozentwert anzeigen
+Scroll-Schritt
+Systemmonitor
+CPU, Grafik, Speicher, Laufwerk oder Netzwerk
+Messwert
+Download
+Upload
+Text
+Leiste
+Graph
+Gefüllter Graph
+Beschriftung anzeigen
+Ladestand und Ladezustand
+Auf Desktop-PCs ausblenden
+Verbindungsstatus und Name
+Verbindungsnamen anzeigen
+Öffnet die Bluetooth-Einstellungen
+Bluetooth-Akkus
+Ladestand von Kopfhörern, Maus und Controller
+Balken (Widgets)
+Melden, wenn ein Akku fast leer ist
+Lautstärke, WLAN, Bluetooth und Anzeige
+Zahnrad
+Regler
+Zeigt kurz die Windows-Taskleiste
+Pfeil
+Kachelt offene Fenster. Rechtsklick setzt sie zurück
+Öffnet die Benachrichtigungszentrale
+Sperren, Energie sparen, neu starten oder herunterfahren
+Foto
+Ein Bild von diesem PC
+Bild
+Mit den Bildern daneben abwechseln
+Nie
+Alle 5 Minuten
+Jede Stunde
+Jeden Tag
+Eckenradius
+Notiz
+Ein Notizzettel auf dem Desktop
+Countdown
+Tage bis zu einem Ereignis
+Was
+Neujahr
+Datum (JJJJ-MM-TT)
+Geburtstage und andere Tage, der nächste zuerst
+Datum anzeigen
+Im Kalender markieren
+Was als Nächstes in deinem Kalender steht
+Kalenderlink oder .ics-Datei
+Weiterer Kalender
+Erinnere mich
+5 Minuten vorher
+10 Minuten vorher
+30 Minuten vorher
+Wenn es beginnt
+Ort anzeigen
+Fokus-Timer
+Klick startet oder pausiert, Rechtsklick setzt zurück
+Art
+Stoppuhr
+Minuten
+Pause danach (0 für keine)
+Dein Name, ein Zitat, was du willst
+Zeichenabstand
+Virtuelle Desktops
+Eine Markierung pro Desktop. Klicken zum Wechseln
+Pillen
+Zahlen
+Ausblenden, wenn es nur einen gibt
+Klick hakt eine Zeile ab, Rechtsklick entfernt sie
+Erledigte Zeilen nach unten schieben
+Eine Zeile zum Hinzufügen
+Gewohnheiten
+Hake jeden Tag ab und sieh die Reihe wachsen
+Tage in Folge
+Buchstaben der Wochentage
+Weltuhr
+Die Uhrzeit an einem anderen Ort
+Stadt
+Weltuhren
+Bis zu drei Städte, tagsüber hell und nachts dunkel
+Erste Stadt
+Zweite Stadt
+Dritte Stadt
+Sonnenaufgang und Sonnenuntergang
+Wann die Sonne auf- und untergeht
+Stadt (leer nimmt die aus deinem Wetter)
+Ringe
+Bis zu vier Kreise, die sich füllen, für PC, Akku oder Tag
+Erster
+Zweiter
+Dritter
+Vierter
+Nichts
+Zahlen und Namen (Widgets)
+Größe (Widgets)
+Ziehen, um Lautstärke und Helligkeit einzustellen
+Anzeigen
+Beides
+Zwischenraum
+Suchleiste
+Klick darauf, um eine App, eine Datei oder eine Antwort zu finden
+Breite (Leisten)
+Vergangene Zeit
+Wie viel vom Tag, der Woche, dem Monat oder Jahr vorbei ist
+Mond
+Der Mond heute Nacht und die Tage bis Vollmond
+Name der Mondphase
+Tage bis Vollmond
+Von der Südhalbkugel aus gesehen
+Mondlicht
+Aktivste Apps
+Was deinen PC gerade am meisten beansprucht
+Anzahl (Widgets)
+Mein PC
+Prozessor, Grafik, Speicher und mehr
+Zeit seit dem Start
+Farbpunkte
+Blockbuchstabe daneben (Widgets)
+Du
+Dein Windows-Bild und dein Name
+Name (leer für deinen Windows-Namen)
+Dein Bild anzeigen
+Bildform
+Begrüßung
+Guten Morgen, mit deinem Namen
+Dein Name
+Zeigt sie und wechselt zur nächsten
+Buchstaben
+Zwei
+Drei
+Räumt die Fenster weg und holt sie zurück
+Fenster
+Hält den Bildschirm an, solange es leuchtet
+Papierkorb
+Klicken zum Öffnen, Rechtsklick zum Leeren
+Anzahl der Elemente anzeigen
+App-Gruppe
+Ein paar Apps hinter einem Symbol
+Name
+Apps darin
+Ordner
+Zeigt beim Öffnen die neuesten Dateien
+Downloads
+Dokumente
+Bilder
+Anderer Ordner
+Eigenes
+Zeigt eine Textdatei, die du oder ein Skript schreibt
+Textdatei
+Code
+Dein eigenes Widget, geschrieben in Lua
+Codedatei
+Verknüpfung
+Öffnet eine Datei, einen Ordner oder eine Website
+Öffnet (Pfad oder Webadresse)
+Link
+Herz
+Stern
+Wiedergabe
+Spiel
+Mail
+Trennlinie
+Eine dünne Linie
+Länge
+Abstand ringsum
+Abstandhalter
+Leerer Platz
+Klick auf das Wetter, ein Lied oder einen Graphen
+Die nächsten Tage, ein großes Cover zum Spulen oder wie es deinem PC geht
+Direkt auf dem Desktop
+Schreib auf eine Notiz, verschiebe ein Widget mit Alt, halte es über den Fenstern
+Der Launcher kann mehr
+Dateien, Geld, Erinnerungen, deine eigenen Wörter. ? zeigt Ideen
+Das Dock kann mehr
+App-Gruppen hinter einem Symbol und die letzten Dateien per Rechtsklick
+Dein Kalender, Termine und Gewohnheiten
+Die Termine kommen aus Google, Outlook oder Apple, mit Erinnerung
+Ton, Mikrofon, wach bleiben
+Wähle in den Schnelleinstellungen einen Lautsprecher und schalte das Mikrofon aus
+Neue Uhren und Graphen
+Klapp- und Ringuhr, Last und Temperatur der Grafikkarte, aktivste Apps
+Ein besseres Studio
+Geteilte Setups und Widgets, fertige Vorlagen, Suche und eine Sicherung
+Zeit
+Musik
+Persönlich
+Strg+1 bis 8
+Zu einer Seite gehen
+Ein Element oder Setup finden
+Rückgängig, wiederholen
+Widget, Leiste oder Element kopieren und einfügen
+Auswahl duplizieren
+Löschen
+Auswahl entfernen
+Pfeiltasten
+Widget um 1 px verschieben, mit Umschalt um 10
+Alt beim Ziehen
+Frei verschieben, ohne Einrasten
+Alt und ziehen, auf dem Desktop
+Widget ohne dieses Fenster verschieben
+Tab, Enter
+Alles ohne Maus bedienen
+Einen Schritt zurück
+Strg+Enter, im Launcher
+Als Administrator, oder Ordner anzeigen
+Strg+1 bis 9, im Launcher
+Dieses Ergebnis öffnen
+Alles ausschalten, von überall
+Dieses Setup
+Erstellt von
+In wenigen Worten
+Was es zu deinem macht
+Duplizieren
+Das ist dein einziges Setup, darum bleibt es
+Teilen
+Bildkarte erstellen
+Code kopieren
+Code einfügen
+Datei speichern
+Datei öffnen
+Codes und Dateien enthalten nie deine Apps, Stadt, Notizen, Listen oder Foto-Widgets. Eine Datei enthält aber dein Hintergrundbild, ohne Ort und Datum.
+Kommst du von Seelen UI?
+Kopiert deine Leiste, dein Dock, angeheftete Apps, Farben und Hintergrund in ein neues Setup. Seelen UI selbst wird nicht verändert.
+Mein Seelen-Setup kopieren
+Teile eines anderen Setups übernehmen
+Farben und Stil
+Leisten, Docks und Widgets
+Hintergrund
+Fenstereinstellungen
+Übernehmen
+{} übernommen. „Rückgängig“ bringt das alte zurück
+Aussehen
+Gilt für jede Leiste, jedes Dock und jedes Widget ohne eigenen Stil.
+Mac-Look
+Klassisch
+Dunkel
+Schalte das aus, um zu deinem eigenen Setup zurückzukehren.
+Eine Menüleiste, ein Dock aus Glas und runde Widgets. Dein eigenes Setup bleibt erhalten, bis du es wieder ausschaltest.
+Kein Hintergrund hinter Leisten
+Hintergrundfarbe
+Geht über in
+Verlaufsrichtung
+Dezenter Text
+Akzent bis
+Mancher Text ist auf diesem Hintergrund schwer zu lesen.
+Lesbar machen
+Akzent folgt der Musik
+Während etwas läuft, übernimmt der Desktop den Akzent vom Albumcover. Danach kommt dein eigener Akzent zurück.
+Deckkraft
+Mattierung
+Schatten
+Ecken
+Kontur
+Kontur nutzt den Akzent
+Konturfarbe
+Innenabstand
+Abstand zwischen Elementen
+Schrift
+Textschrift
+Zahlenschrift
+Bewegung
+Wenn du auf etwas zeigst
+Animation
+Animationstempo
+Klick auf dem Bildschirm an, was du ändern willst. Zieh zum Verschieben, die weißen Griffe ändern die Größe.
+Ausblenden
+Dock
+Widget
+Wähle unten ein Element aus oder zieh es auf den Bildschirm.
+Alles
+Hauptbildschirm
+Alle Bildschirme
+Bildschirm
+Bildschirmseite
+Volle Höhe
+An Inhalt anpassen
+Ausrichtung
+Dicke
+Abstand zum Rand
+Abstand an den Enden
+Kein Hintergrund
+Eine Blase hinter jedem Element
+Eine Farbe für jedes Element
+Eine Kachel hinter jedem Symbol
+Ausblenden, bis man darauf zeigt
+Ausblenden, wenn ein Fenster sie verdeckt
+Fenster davon fernhalten
+Waagerecht zentrieren
+Senkrecht zentrieren
+Name im Rahmen
+Über den Fenstern halten
+Haftet waagerecht an
+Haftet senkrecht an
+Abstand waagerecht
+Abstand senkrecht
+Inhalt
+Leer. Wähle unten ein Element aus.
+Nach oben
+Nach unten
+Eigener Stil
+Wieder dem allgemeinen Aussehen folgen
+Entfernen
+Links
+Mitte
+Rechts
+Oben
+Unten
+Position
+Schieb die Uhr nach unten, bis der Hintergrund sie überschneidet. Wo sie schwer lesbar wäre, bleibt sie vorn.
+Zum Beispiel Lissabon
+Bild auswählen
+Ordner auswählen
+Textdatei auswählen
+Beispiel zum Bearbeiten erstellen
+Das Wetter kommt von Open-Meteo. Nur die eingegebene Stadt wird gesendet.
+Verbunden. Termine in den nächsten sechs Wochen: {}.
+Dort wurde kein Kalender gefunden. Prüfe den Link.
+Kalender wird gesucht…
+Google: Einstellungen, dein Kalender, Privatadresse im iCal-Format. Outlook: Einstellungen, Freigegebene Kalender, Veröffentlichen, ICS. Apple: den Kalender als öffentlichen Kalender teilen.
+Er wird nur gelesen, direkt zwischen deinem PC und deinem Kalender. Behalte den Link für dich. Beim Teilen eines Setups bleibt er draußen.
+Das Element aktualisiert sich, wenn sich die Datei ändert, also kann jedes Skript es füllen. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.
+Hört mit, was deine Lautsprecher abspielen. Nichts wird aufgezeichnet.
+Dieser Code kam mit dem Widget.
+Diesen Code hat jemand anderes geschrieben, darum wartet er, bis du ihn erlaubst.
+Er möchte online auf {} zugreifen.
+Erst ansehen
+Erlauben
+Dieses Widget
+Code bearbeiten
+Eigene Kopie zum Bearbeiten erstellen
+Codedatei auswählen
+Beginnen mit
+Neue Datei beginnen
+So schreibst du eines
+Speichere die Datei und das Widget ändert sich von selbst. Der Code kann weder deine Dateien öffnen noch Programme starten.
+Hier nicht installiert
+App hinzufügen…
+Symbolpaket
+Paket entfernen
+Ein Symbolpaket ist ein Ordner mit Bildern, die wie deine Apps heißen, etwa Spotify.png. Selbst gewählte Symbole bleiben.
+Dein jetziger wird sicher aufbewahrt und kommt zurück, wenn du Luxury UI ausschaltest.
+Windows behält den Hintergrund, den du schon hast.
+Anderes Bild auswählen
+Anderen Ordner auswählen
+Die Bilder im Ordner wechseln sich auf deinem Desktop ab.
+Wechseln alle
+Zufällige Reihenfolge
+Nächstes Bild
+Grundfarbe
+Formfarbe
+Ändert sich mit der Tageszeit
+Neue Form
+Mein Aussehen
+Dunkler
+Weicher
+Macht Widgets auf einem unruhigen Foto besser lesbar. Deine Datei bleibt, wie sie ist.
+Farben folgen dem Hintergrund
+Farben einmal übernehmen
+All das wird rückgängig gemacht, wenn du Luxury UI ausschaltest.
+Windows-Taskleiste ausblenden
+Sie bleibt vorerst: Füge zuerst „Apps“ oder eine Launcher-Taste zu einer Leiste hinzu, damit du weiter Dinge öffnen kannst.
+Leisten immer anzeigen
+Leisten verschwinden, solange ein Fenster sie verdeckt. Zeig auf den Bildschirmrand, um sie zu sehen.
+Desktopsymbole ausblenden
+Windows-Farbmodus
+Fensterrahmen
+Farbige Rahmen
+Benutztes Fenster
+Andere Fenster
+Andere Fenster abdunkeln
+Einblendungen
+Kleine Hinweise im Stil deines Setups, statt der grauen Anzeige, die Windows für die Lautstärke zeigt.
+Lautstärketasten
+Ein neues Lied
+Ein abgelaufener Timer
+Anschließen des Ladegeräts
+Ein fast leerer Akku
+Kacheln
+Fenster automatisch kacheln
+Abstand zwischen Fenstern
+Größe des Hauptfensters
+Diese nie kacheln, eine App pro Zeile
+Tastenkürzel
+Strg+Alt+Pfeiltasten
+Hälfte, dann ein Drittel
+Alle kacheln
+Zurücksetzen
+Aus, tippt hier einen Buchstaben
+Zwei Pfeile nacheinander, etwa links und dann oben, ergeben ein Viertel.
+Rund um den Bildschirm
+Bewege den Mauszeiger in eine Ecke, um etwas auszulösen.
+Oben links
+Oben rechts
+Unten links
+Unten rechts
+Tippe, um Apps zu öffnen, zu offenen Fenstern zu springen, schnell zu rechnen, zu sperren oder neu zu starten. ? zeigt, was er sonst noch kann.
+Launcher an
+Öffnet mit
+Funktioniert, solange dein Setup an ist. Klicke zuerst unten links auf „Einschalten“.
+Strg+Alt+Leertaste öffnet ihn stattdessen, falls eine andere App diese Tasten schon nutzt.
+Diese Tasten tippen auf deiner Tastatur einen Buchstaben, darum bleiben sie frei. Wähle andere.
+Bevor du tippst
+Spalten
+Alle Apps auf einer großen Seite, über einem weichen Bild deines Bildschirms. Tippen grenzt sie ein.
+Bildschirm dahinter abdunkeln
+Dateien finden
+Merken, was du kopierst
+Tippe „clip“ in den Launcher, um die letzten 30 Texte zu sehen. Sie bleiben nur im Arbeitsspeicher, werden nie gespeichert und sind weg, wenn du Luxury UI ausschaltest. Was ein Passwortmanager als privat markiert, wird übersprungen.
+Deine eigenen Wörter
+Tippe das Wort in den Launcher und drücke Enter. Eine Website, eine Datei oder ein Ordner öffnet sich, anderer Text wird kopiert.
+Wort
+Zum Beispiel mail
+Öffnet oder kopiert
+Eine Website, ein Pfad oder ein Text
+Wort entfernen
+Wort hinzufügen
+Sie werden als einfacher Text auf diesem PC gespeichert, also trag hier kein Passwort ein.
+Deine eigenen Tastenkürzel
+Tasten
+Aktion
+App
+Setup
+Was geöffnet wird
+Luxury UI nutzt diese Tasten schon. Wähle andere.
+Tastenkürzel hinzufügen
+Sie funktionieren in jedem Setup, sobald du dieses Fenster schließt.
+Szenen
+Setups wechseln von selbst: ein ruhiges für die Nacht, ein schlankes für ein Spiel, ein schlichtes im Akkubetrieb, ein anderes, wenn ein zweiter Bildschirm da ist. Der erste Treffer gilt.
+Szene {}
+Dieses Setup nutzen
+Wann
+Von
+Bis
+Schreib Zeiten wie 20:00
+Zweimal dieselbe Zeit bedeutet den ganzen Tag.
+Offene App wählen…
+Dateiname der App
+Zum Beispiel cs2
+Solange dieser PC im Akkubetrieb läuft.
+Mit
+Einem Bildschirm
+Zwei oder mehr
+Eine für den Abend
+Eine für ein Spiel oder eine App
+Eine für den Akkubetrieb
+Eine für einen zweiten Bildschirm
+Szene hinzufügen
+Szenen übernehmen, sobald du dieses Fenster schließt.
+Dieser PC
+Mit Windows starten
+Bei Spielen und Vollbild zurücktreten
+Weniger Bewegung im Stromsparmodus
+Erweiterte Einstellungen anzeigen
+Sprache
+Wie Windows
+Luxury UI spricht
+Die Wörter, die du für eine Rechnung, einen Timer oder eine Erinnerung tippst, bleiben Englisch.
+Updates
+Automatisch aktualisieren
+Sucht einmal am Tag nach einer neuen Version. Sie wird installiert, wenn Luxury UI startet oder niemand den PC benutzt.
+Suche nach einer neuen Version
+Version {} konnte nicht installiert werden. Versuch es noch einmal oder lade sie von luxury-ui.com herunter.
+Version {} ist bereit.
+Du hast die neueste Version.
+luxury-ui.com ist nicht erreichbar. Versuch es später noch einmal.
+Der Download war fehlerhaft und wurde nicht verwendet. Nichts hat sich geändert.
+Jetzt aktualisieren
+Jetzt suchen
+Füllt den Bildschirm mit einer großen Uhr, deiner Musik und dem Wetter, wenn niemand den PC benutzt. Beweg die Maus oder drück eine Taste, um zurückzukehren.
+Nur auf Wunsch
+Nach {} Minuten
+Erscheint
+Zifferblatt
+Jetzt anzeigen
+Sie wartet, solange ein Video läuft oder eine App den Bildschirm füllt.
+Sicherung
+Eine Datei mit all deinen Setups, Apps, Notizen, Szenen, Tastenkürzeln und eigenen Wörtern. Gut vor einem neuen PC. Bilder bleiben, wo sie sind.
+Sicherung speichern
+Wiederherstellen
+Eigener Speicher des Desktops und seines Wächters, gerade gemessen. Dieses Fenster braucht zusätzlich welchen, solange es offen ist.
+Schalte dein Setup ein, um zu sehen, was es verbraucht.
+Sicherheit
+{} beendet Luxury UI und stellt Windows wieder her, falls einmal etwas falsch aussieht. Systemdateien werden nie angetastet.
+Windows jetzt wiederherstellen
+Startmenü reparieren
+Nutze das, wenn die Windows-Taste oder die Start-Schaltfläche nichts tut. Deine Apps bleiben offen.
+Apps neu einlesen
+Anleitung
+Was ist neu
+Nichts gefunden. Versuch ein anderes Wort
+Frage luxury-ui.com, was andere geteilt haben
+luxury-ui.com ist nicht erreichbar. Öffne diesen Tab erneut, um es noch einmal zu versuchen
+Noch wurde nichts geteilt. Deins kann das erste sein
+Jetzt öffnen
+{} von {}
+Überrasch mich
+Jedes Mal ein neuer Look
+Vom Hintergrund
+Passend zum Hintergrund
+Dein Bild
+Schließen
+Nicht jetzt
+Elemente ansehen
+Bereit zum Einschalten?
+Dein Setup erscheint auf dem echten Desktop. Das ändert sich:
+Leisten, Docks und Widgets erscheinen auf deinem Desktop
+Die Windows-Taskleiste wird ausgeblendet
+Leisten verschwinden unter Fenstern, zeig auf den Rand, um sie zu sehen
+Dein Hintergrund wird ausgetauscht, der alte bleibt erhalten
+Windows wechselt zwischen hellem und dunklem Modus
+Fensterrahmen oder Ecken ändern sich
+Desktopsymbole werden ausgeblendet, nicht verschoben
+Offene Fenster werden nebeneinander angeordnet
+Nichts ist endgültig. Schalte es hier aus oder drücke überall {}, und Windows ist wieder wie vorher. Falls Luxury UI abstürzt, passiert das von selbst.
+Einschalten
+Dein Seelen-Setup
+Daraus wird ein neues Setup neben deinen anderen. Auf dem Desktop ändert sich noch nichts.
+Nicht kopiert
+Setup hinzufügen
+Seelen UI läuft noch
+Beide Apps ersetzen die Taskleiste und übernehmen Tastenkürzel, darum kommen sie sich in die Quere. Beende zuerst Seelen UI, warte, bis die Windows-Taskleiste zurück ist, und klicke dann erneut auf „Einschalten“. Deine Seelen-Einstellungen bleiben erhalten.
+Trotzdem einschalten
+Windows wiederherstellen?
+Dein Setup wird ausgeschaltet, und Taskleiste, Hintergrund, Farben, Rahmen und Symbole sind wieder wie vorher. Deine Setups bleiben erhalten.
+Windows wiederherstellen
+{} löschen?
+Dieses Setup wird endgültig entfernt. Kopiere vorher seinen Code, falls du es zurückhaben möchtest.
+Das hier hat eigenen Code
+{} führt Code aus, den jemand anderes geschrieben hat. Er kann zeichnen und auf deine Maus reagieren. Er kann weder deine Dateien öffnen noch Programme starten.
+Er liest nichts von deinem PC.
+Er liest: {}.
+Er greift online zu auf: {}. Was er liest, könnte dorthin gesendet werden.
+Code ansehen
+Erlauben und hinzufügen
+Code einfügen
+Ein Setup kommt neben deine eigenen. Ein Widget, eine Leiste oder ein Dock kommt in das Setup, das du offen hast.
+Hinzufügen
+Zeig es her
+Ein Bild deines Setups, bereit zum Posten.
+PC-Daten anzeigen
+Ersteller anzeigen
+Bild speichern
+Setups
+Mehr als ein Setup
+Entfernt. Strg+Z holt es zurück
+Gespeichert. Es speichert auch nach jeder Änderung von selbst
+Element
+{} kopiert. Wähle eine Leiste oder ein Widget und drücke Strg+V
+Kopiere zuerst ein Widget, ein Element oder einen Code
+Wähle zuerst eine Leiste oder ein Widget, in das {} passt
+Dieses Setup ist voll. Entferne zuerst etwas
+Jetzt deine eigene Farbe. Sie folgt nicht mehr dem Hintergrund
+Dieses Setup konnte nicht gespeichert werden. Mach das noch einmal, um es ohne Speichern zu verlassen
+Speichern nicht möglich: {}
+Zurück zu {}
+Dein altes Setup ist weg. Wähle ein anderes auf der Seite „Setups“
+Liquid Glass ist an
+Mac-Look ist an
+Mac-Look ist an. Dein eigenes Setup bleibt erhalten
+{} zu deinen Setups hinzugefügt
+Windows kann diese Art Bild nicht öffnen. Speichere es zuerst als PNG oder JPG
+Leg ein .luxe-Setup oder ein Bild hier ab
+Datei konnte nicht erstellt werden: {}
+Code konnte nicht angezeigt werden: {}
+{} geöffnet, das hast du schon
+{} kannst du jetzt bearbeiten
+Kopie erstellt
+Setup gespeichert. Jeder mit Luxury UI kann es öffnen
+Sicherung gespeichert, Setups darin: {}. Bewahre die Datei sicher auf
+Diese Sicherung
+Du hast schon alles aus dieser Sicherung
+Deine Tastenkürzel und Wörter sind zurück
+Wiederhergestellte Setups: {}. Deine bleiben unverändert
+Wiederhergestellte Setups: {}, samt Tastenkürzeln und Wörtern. Deine bleiben unverändert
+{} Setup
+Karte gespeichert
+Dieses Bild konnte nicht verwendet werden
+Kein Bild in diesem Ordner heißt wie eine deiner Apps
+Geänderte Symbole: {}
+Dein Seelen-Setup ist da. Sieh dich um und klicke dann auf „Einschalten“
+Dein Setup ist an
+Starten nicht möglich: {}
+Der Desktop antwortet nicht. Drücke {}, um Windows wiederherzustellen
+Aus. Windows ist wieder wie vorher
+Etwas konnte noch nicht zurückgesetzt werden. Versuch es gleich noch einmal
+Windows wiederhergestellt
+Code kopiert. Füge ihn überall ein
+Zwischenablage belegt, versuch es noch einmal
+Code für {} kopiert. Füge ihn überall ein
+{} hinzugefügt. „Rückgängig“ entfernt es wieder
+Das Startmenü wurde neu gestartet. Drücke die Windows-Taste
+Windows hat es nicht erlaubt. Starte stattdessen den PC neu
+Update läuft. Luxury UI öffnet sich gleich wieder
+Alle
+Fertige
+Deine ({})
+Geteilt
+Widget finden
+Element finden
+Setup finden
+Einschalten
+{} MB Speicher
+Läuft
+Nur Vorschau
+Setup benennen
+Bild deines Setups zum Teilen erstellen
+Code kopieren, den Freunde einfügen können
+Wiederholen (Strg+Y)
+Rückgängig (Strg+Z)
+{} (Haupt)
+In Windows sind noch ein paar Änderungen vom letzten Mal.
+Luxury UI ist dreimal abgestürzt und blieb aus. Dein Setup ist sicher.
+Protokoll ansehen
+Version {} ist bereit. Es dauert ein paar Sekunden, deine Setups bleiben erhalten.
+{} braucht zuerst eine Leiste oder ein Dock
+Los geht’s
+Weiter
+Überspringen
+Scrolle oder klicke auf „Weiter“
+Willkommen bei Luxury UI
+Gib deinem Desktop eigene Leisten, Docks, Widgets und einen Hintergrund. An deinem PC ändert sich nichts, bis du auf „Einschalten“ klickst.
+Wähle ein Setup für den Anfang
+Klicke eins an, das dir gefällt. Auf der Seite „Setups“ gibt es mehr, und du kannst alles daran ändern.
+Mach es zu deinem
+Nutze die Seiten links. Die große Vorschau zeigt jede Änderung sofort, und Strg+Z nimmt sie zurück.
+Drücke {}, sobald dein Setup an ist. ? zeigt, was er kann
+Farben, Ecken, Schriften und Animationen
+Zieh Leisten, Docks und Widgets, wohin du willst
+Ein gezeichneter, dein eigenes Bild oder ein ganzer Ordner
+Schalte es ein, wenn du so weit bist
+Beim ersten Mal siehst du, was sich ändert, bevor etwas passiert.
+Unten links. Noch ein Klick schaltet alles aus
+Funktioniert überall und setzt Windows auf vorher zurück
+Oben rechts. Macht ein Bild deines Setups zum Posten
+Diese Anleitung
+Öffne sie wieder über die Seite „Dieser PC“
+Verknüpfung auf dem Desktop
+Luxury UI-Installation
+Luxury UI entfernen
+Windows hat das Schreiben in diesen Ordner nicht erlaubt. Wähle einen anderen.
+Luxury UI installieren
+Dein Desktop bleibt, wie er ist, bis du ein Setup wählst und auf „Einschalten“ klickst.
+Luxury UI aktualisieren
+Das installiert die neue Version. Deine Setups und Einstellungen bleiben.
+Luxury UI entfernen?
+Taskleiste, Hintergrund, Farben und Fensterrahmen sind danach wieder wie vorher.
+Auch meine Setups und Einstellungen löschen
+Alles, was du in Luxury UI erstellt hast, ist dann endgültig weg.
+Installieren
+Aktualisieren
+Behalten
+Wird installiert
+Wird entfernt
+Das dauert ein paar Sekunden.
+Windows wird wieder wie vorher eingerichtet.
+Luxury UI ist bereit
+Dein Setup ist wieder an. Du findest Luxury UI auch im Startmenü.
+Du findest es jederzeit im Startmenü.
+Luxury UI ist entfernt
+Windows ist wieder wie vorher, und deine Setups sind gelöscht.
+Windows ist wieder wie vorher. Deine Setups bleiben erhalten, falls du zurückkommst.
+Luxury UI öffnen
+Luxury UI ist noch da
+Erneut versuchen
+Ändern
+Auswählen
+Drücke die Tasten
+Tasten wählen
+Zum Filtern tippen
+Nichts gefunden
+von {}
+Begrüßung, Uhr und Wetter
+Den Tag planen
+Uhr und Aufgabenliste
+Mein Monat
+Kalender und deine Termine
+Timer und der bisherige Tag
+PC-Check
+Auslastung und die aktivsten Apps
+Internet
+Download und Upload
+Das Lied und ein Visualizer
+Rund um die Welt
+Deine Uhrzeit und drei Städte
+Gute Gewohnheiten
+Gewohnheiten und die bisherige Woche
+Nachthimmel
+Mond, Sonnenaufgang und Sonnenuntergang
+Das ist zu lang für einen Code. Nutze kleinere Bilder oder speichere das Setup als Datei.
+Die Daten sind beschädigt oder zu groß.
+Dieses Setup ist zu groß zum Öffnen.
+In diesem Code ist kein Widget.
+Das ist kein Luxury UI-Code. Codes beginnen mit LUXE1- oder LUXW1-.
+Der Code ist unvollständig. Kopiere ihn ganz und versuch es noch einmal.
+Der Hintergrund ist größer als 40 MB.
+Der Hintergrund ist beschädigt oder hat zu viele Pixel zum Teilen. Verkleinere ihn zuerst.
+Diese Art Bild kann nicht mit einem Setup mitgehen. Speichere es zuerst als JPG oder PNG.
+Diese Datei ist zu groß für ein Setup.
+Diese Datei ist kein Luxury UI-Setup.
+Der Hintergrund in dieser Datei ist beschädigt oder zu groß.
+Diese Datei ist zu groß für eine Sicherung
+Das ist keine Luxury UI-Sicherung
+Dieses Setup wurde mit einer neueren Version von Luxury UI erstellt.
+Ohne Titel
+Bilder und Symbole
+Luxury UI-Setup
+PNG-Bild
+Volle Breite
+Anfang
+Ende
+Deckend
+Unschärfe
+Milchglas
+Flüssig
+Füllung
+Anheben
+Leuchten
+Gleiten
+Federn
+Wie bisher
+Gezeichnet
+Blasen
+Rund
+Klein
+Liste
+Vollbild
+Hauptfenster
+Spirale
+App öffnen
+Datei oder Website öffnen
+Zu einem Setup wechseln
+Nächstes Setup
+Hell oder dunkel
+Fenster im Vordergrund halten
+Ein/Aus-Menü
+Ziffern
+Werktage
+Wochenende
+Bildschirme
+Aus Seelen UI übernommen
+Ein eigenes Element in der Leiste
+{} im Dock angeheftet
+Eine App
+Die Einstellungen von Seelen UI konnten nicht geöffnet werden.
+Die Einstellungen von Seelen UI haben eine Form, die Luxury UI nicht kennt.
+Diese Version von Seelen UI speichert ihre Einstellungen anders.
+Die Farben von Windows
+Die Farben von {}
+Die Leiste und ihre Elemente: {}
+Das Dock und seine angehefteten Apps: {}
+Widget: {}
+Ein Widget aus dem Seelen-Store
+Wo deine Widgets sitzen, weil Seelen UI nicht läuft. Zieh sie in der Vorschau an ihren Platz
+Dein Hintergrund
+Fenster kacheln
+Deine Stadt für das Wetter. Wähle sie auf der Seite „Layout“
+Waldgrüne Blasen, ein gekacheltes Dock und eine große Uhr
+Dasselbe Layout unter alten Bäumen und sanftem Licht
+Nur deine Symbole auf deinem eigenen Hintergrund
+Schwebende Leiste, vergrößerndes Dock, rosiges Licht
+Von Rand zu Rand, harte Ecken, Live-Telemetrie
+Hell, ruhig und verglast, mit einer Seitenleiste
+Clubgrün mit analoger Uhr
+Eine Pille. Sonst nichts auf dem Bildschirm
+Musik zuerst: ein Visualizer in voller Breite bei Sonnenuntergang
+Eine Lampe, eine Liste und ein Timer für späte Arbeit
+Ein dunkler Planet, eine große Uhr und die Daten deines PCs
+Drei Inseln über einer Stadt, die sich mit der Stunde wandelt
+Nordlichter, eine Uhr in der Mitte und ein ruhiges Dock
+Stadtlichter durch ein nasses Fenster, darauf deine Musik
+Eine Wanderkarte an der Wand, mit der Woche und dem Wetter
+Alles auf einer Glastafel, über klarem grünem Wasser
+Gekachelte Fenster, Pastellflächen und Pixelhügel, wie ein Linux-Desktop, in dem Wochen stecken
+Noch einmal Linux, in Moos: gekachelte Fenster, Farbblöcke an der Seite und eine Uhr in Worten
+Kupferne Höhenlinien bei Nacht, ein Dock an der Seite und dein PC auf einen Blick
+Mondlicht auf dem Wasser und sonst fast nichts
+Schmale Leiste oben und ein Dock, in Hafer und Salbei
+Drei Städte an der Wand und darunter das Meer
+Gekachelte Fenster, nummerierte Desktops, keine Verzierung
+Ein Pfad oder https://...
+Musik
+Ton
+Lautstärke
+Akku
+PC
+GPU
+Wetter
+Maus
+Stunde
+Heute Abend
+Uhrzeit in Worten
+Telemetrie
+Linke Insel
+Mittlere Insel
+Rechte Insel
+Vorhersage
+Säule
+Befehlsleiste
+Menüleiste
+Pille
+Rechte Leiste
+Regal
+Seitendock
+Seitenleiste
+Statusleiste
+Statuszeile
+Obere Leiste
+Obere Pillen
+Orbit-Leiste
+Du hast Version {}.
+Du hast jetzt Version {}. Deine Setups sind so, wie du sie verlassen hast.
+Klares Glas, das dein Hintergrundbild bricht
+Schmale Menüleiste, breites Dock und runde Widgets
+Ton und Licht
+Sonne
+Anderswo
+Neun Sprachen
+Der Desktop und dieses Fenster, auf Deutsch, Spanisch, Französisch und mehr
+Mein Widget
+Normal

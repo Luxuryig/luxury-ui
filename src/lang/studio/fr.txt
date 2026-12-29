@@ -1,0 +1,929 @@
+Clair
+Horloge
+Numérique, analogique ou en toutes lettres, avec la date
+Cadran
+Numérique
+Analogique
+Mots
+Affiche
+Verre
+Volets
+Anneau
+Format 24 heures
+Afficher les secondes
+Zéro devant les heures à un chiffre
+Date
+Court
+Long
+Masqué
+Ordre
+Heure d'abord
+Date d'abord
+Agencement
+Côte à côte
+Empilé
+Taille
+Graisse
+Effet de profondeur
+Calendrier
+Le mois en un coup d'œil
+Début de la semaine
+Lundi
+Dimanche
+Numéros de semaine
+Disposition
+Complet
+Compact
+Taille des jours
+Maintenant et les cinq prochains jours, pour la ville de votre choix
+Ville (auto la trouve via votre connexion)
+Disposition (widgets)
+Ligne
+Carré
+Heures
+Afficher le nom de la ville
+Cinq prochains jours (widgets)
+Icône
+Accent
+Couleur
+Applis épinglées et ouvertes
+Applis épinglées
+Afficher les applis ouvertes
+Ligne entre applis épinglées et autres
+Taille des icônes
+Forme des icônes
+Telles quelles
+Arrondi
+Couleur des icônes
+Original
+Gris
+Agrandir au survol
+Indicateur d'appli ouverte
+Point
+Aucun
+Petit point
+Un par fenêtre
+Espacement
+Bouton du lanceur
+Ouvre la recherche d'applis
+Logo
+Grille
+Maison
+Tuiles
+Couleurs
+Ouvre
+Lanceur
+Toutes les applis, en plein écran
+Libellé
+Fenêtre active
+Nom de la fenêtre que vous utilisez
+Largeur maximale
+Texte quand rien n'est ouvert
+Afficher l'icône de l'appli
+Afficher le nom de l'appli
+Omettre le titre de la fenêtre
+En cours de lecture
+Titre, pochette et commandes
+Carte
+Tuile
+Lecteur
+Large
+Afficher la pochette
+Afficher les commandes
+Largeur du texte
+Masquer sans lecture en cours
+Visualiseur
+Bouge avec ce que vous écoutez
+Forme
+Barres
+Miroir
+Vague
+Blocs
+Points
+Cercle
+Largeur
+Hauteur
+Sensibilité
+Molette pour régler, clic pour couper le son
+Afficher le pourcentage
+Pas de la molette
+Moniteur système
+Processeur, graphismes, mémoire, disque ou réseau
+Mesure
+Réception
+Envoi
+Texte
+Barre
+Graphique
+Graphique plein
+Afficher le libellé
+Niveau et état de charge
+Masquer sur les PC de bureau
+État et nom de la connexion
+Afficher le nom de la connexion
+Ouvre les paramètres Bluetooth
+Batteries Bluetooth
+Charge de votre casque, de votre souris et de votre manette
+Barres (widgets)
+M'avertir quand une batterie est presque vide
+Volume, Wi-Fi, Bluetooth et écran
+Engrenage
+Curseurs
+Affiche un instant la barre des tâches Windows
+Flèche
+Range les fenêtres ouvertes. Un clic droit les remet en place
+Ouvre le centre de notifications
+Verrouiller, mettre en veille, redémarrer ou arrêter
+Photo
+Une image de ce PC
+Image
+Alterner avec les images du même dossier
+Jamais
+Toutes les 5 minutes
+Toutes les heures
+Tous les jours
+Rayon des coins
+Note
+Un pense-bête sur le bureau
+Compte à rebours
+Les jours avant un événement
+Quoi
+Nouvel An
+Date (AAAA-MM-JJ)
+Anniversaires et autres jours, le plus proche en premier
+Afficher la date
+Les marquer dans le calendrier
+La suite de votre propre agenda
+Lien d'agenda ou fichier .ics
+Un autre agenda
+Me rappeler
+5 minutes avant
+10 minutes avant
+30 minutes avant
+Au début
+Afficher le lieu
+Minuteur de concentration
+Clic pour lancer ou mettre en pause, clic droit pour réinitialiser
+Type
+Chronomètre
+Minutes
+Pause ensuite (0 pour aucune)
+Votre nom, une citation, ce que vous voulez
+Espacement des lettres
+Bureaux virtuels
+Un repère par bureau. Cliquez pour changer
+Pilules
+Numéros
+Masquer s'il n'y en a qu'un
+Clic sur une ligne pour la cocher, clic droit pour la retirer
+Descendre les lignes terminées
+Une ligne pour en ajouter
+Habitudes
+Cochez chaque jour et regardez la série grandir
+Jours d'affilée
+Lettres de la semaine
+Horloge mondiale
+L'heure qu'il est ailleurs
+Ville
+Horloges mondiales
+Jusqu'à trois villes, claires le jour et sombres la nuit
+Première ville
+Deuxième ville
+Troisième ville
+Lever et coucher du soleil
+Quand le soleil se lève et se couche
+Ville (vide : celle de votre météo)
+Anneaux
+Jusqu'à quatre cercles qui se remplissent, pour votre PC, votre batterie ou votre journée
+Premier
+Deuxième
+Troisième
+Quatrième
+Rien
+Chiffres et noms (widgets)
+Taille (widgets)
+Glissez pour régler le volume et la luminosité
+Afficher
+Les deux
+Espace entre les deux
+Barre de recherche
+Cliquez pour trouver une appli, un fichier ou une réponse
+Largeur (barres)
+Temps écoulé
+La part du jour, de la semaine, du mois ou de l'année déjà passée
+Lune
+La lune de ce soir et les jours avant la pleine lune
+Nom de la phase
+Jours avant la pleine lune
+Vue de l'hémisphère sud
+Clair de lune
+Applis les plus gourmandes
+Ce qui sollicite le plus votre PC en ce moment
+Combien (widgets)
+Mon PC
+Processeur, graphismes, mémoire et plus
+Temps depuis le démarrage
+Points de couleur
+Lettre en blocs à côté (widgets)
+Vous
+Votre image et votre nom Windows
+Nom (vide : votre nom Windows)
+Afficher votre image
+Forme de l'image
+Salutation
+Bonjour, avec votre nom
+Votre nom
+L'affiche et passe à la suivante
+Lettres
+Deux
+Trois
+Écarte les fenêtres, puis les ramène
+Fenêtres
+Garde l'écran allumé tant qu'il est actif
+Corbeille
+Clic pour ouvrir, clic droit pour vider
+Afficher le nombre d'éléments
+Groupe d'applis
+Quelques applis derrière une seule icône
+Nom
+Applis du groupe
+Dossier
+S'ouvre sur ses fichiers les plus récents
+Téléchargements
+Documents
+Images
+Un autre dossier
+Personnalisé
+Affiche un fichier texte écrit par vous ou par un script
+Fichier texte
+Code
+Votre propre widget, écrit en Lua
+Fichier de code
+Raccourci
+Ouvre un fichier, un dossier ou un site web
+Ouvre (un chemin ou une adresse web)
+Lien
+Cœur
+Étoile
+Lecture
+Jeu
+E-mail
+Séparateur
+Un trait fin
+Longueur
+Espace autour
+Espace
+Espace vide
+Cliquez sur la météo, une chanson ou un graphique
+Les prochains jours, une grande pochette pour avancer dans le titre, ou l'état de votre PC
+Directement sur le bureau
+Écrivez sur une note, déplacez un widget avec Alt, gardez-le au-dessus des fenêtres
+Le lanceur en fait plus
+Fichiers, argent, rappels, vos propres mots. Tapez ? pour des idées
+Le dock en fait plus
+Des groupes d'applis derrière une icône, et les derniers fichiers d'un clic droit
+Votre agenda, vos dates et vos habitudes
+L'agenda lit Google, Outlook ou Apple, et vous rappelle vos rendez-vous
+Son, micro, rester éveillé
+Choisissez un haut-parleur et coupez le micro dans les paramètres rapides
+Nouvelles horloges et nouveaux graphiques
+Horloges Volets et Anneau, charge et chaleur du GPU, applis les plus gourmandes
+Un meilleur Studio
+Setups et widgets partagés, d'autres tout prêts, une recherche et une sauvegarde
+Heure
+Musique
+À vous
+Ctrl+1 à 8
+Aller à une page
+Trouver un élément ou un setup
+Annuler, rétablir
+Copier et coller un élément
+Dupliquer la sélection
+Supprimer
+Retirer la sélection
+Flèches
+Déplacer un widget de 1 px, avec Maj de 10
+Alt en faisant glisser
+Déplacer librement, sans alignement
+Alt et glisser, sur le bureau
+Déplacer un widget sans cette fenêtre
+Tab, Entrée
+Tout utiliser sans souris
+Un pas en arrière
+Ctrl+Entrée, dans le lanceur
+En administrateur, ou montrer le dossier
+Ctrl+1 à 9, dans le lanceur
+Ouvrir ce résultat
+Tout désactiver, depuis n'importe où
+Ce setup
+Créé par
+En quelques mots
+Ce qui le rend unique
+Dupliquer
+C'est votre seul setup, donc il reste
+Partager
+Créer une carte image
+Copier le code
+Coller un code
+Enregistrer
+Ouvrir un fichier
+Les codes et les fichiers ne contiennent jamais vos applis, votre ville, vos notes, vos listes ni vos widgets photo. Un fichier contient votre fond d'écran, sans son lieu ni sa date.
+Vous venez de Seelen UI ?
+Copie votre barre, votre dock, vos applis épinglées, vos couleurs et votre fond d'écran dans un nouveau setup. Seelen UI n'est pas modifié.
+Copier mon setup Seelen
+Ajouter des éléments d'un autre setup
+Couleurs et style
+Barres, docks et widgets
+Fond d'écran
+Réglages des fenêtres
+Mélanger
+{} a été mélangé au vôtre. Annuler ramène l'ancien
+Apparence
+S'applique à chaque barre, dock et widget qui n'a pas son propre style.
+Style Mac
+Classique
+Sombre
+Désactivez-le pour revenir à votre propre setup.
+Une barre de menus, un dock en verre et des widgets arrondis. Votre setup est conservé pour quand vous le désactiverez.
+Pas de fond derrière les barres
+Arrière-plan
+Se fond en
+Direction du fondu
+Texte discret
+Fin de l'accent
+Certains textes sont difficiles à lire sur ce fond.
+Le rendre lisible
+L'accent suit la musique
+Pendant la lecture, le bureau emprunte sa couleur d'accent à la pochette. La vôtre revient ensuite.
+Opacité
+Force du flou
+Ombre
+Coins
+Contour
+Le contour utilise l'accent
+Couleur du contour
+Espace intérieur
+Espace entre les éléments
+Typographie
+Police du texte
+Police des chiffres
+Mouvement
+Quand vous pointez un élément
+Animation
+Vitesse de l'animation
+Cliquez sur n'importe quoi à l'écran pour le modifier. Glissez pour déplacer, tirez les poignées blanches pour redimensionner.
+Masquer
+Dock
+Widget
+Choisissez un élément dans la rangée du bas, ou faites-le glisser sur l'écran.
+Tout
+Écran principal
+Tous les écrans
+Écran
+Côté de l'écran
+Pleine hauteur
+Ajuster au contenu
+Alignement
+Épaisseur
+Distance au bord
+Marge aux extrémités
+Sans fond
+Une bulle derrière chaque élément
+Une couleur par élément
+Une tuile derrière chaque icône
+Masquer jusqu'au survol
+Masquer si une fenêtre la couvre
+Garder les fenêtres à l'écart
+Centrer en largeur
+Centrer en hauteur
+Son nom dans la bordure
+Rester au-dessus des fenêtres
+Ancrage horizontal
+Ancrage vertical
+Distance horizontale
+Distance verticale
+Contenu
+Vide. Choisissez un élément dans la rangée du bas.
+Monter
+Descendre
+Son propre style
+Suivre de nouveau l'apparence générale
+Retirer
+Gauche
+Centre
+Droite
+Haut
+Bas
+Position
+Descendez l'horloge jusqu'à ce que le fond d'écran la croise. Elle reste devant là où elle serait difficile à lire.
+Par exemple Lisbonne
+Choisir une image
+Choisir un dossier
+Choisir un fichier texte
+Créer un exemple à modifier
+La météo vient d'Open-Meteo. Seule la ville que vous tapez est envoyée.
+Connecté. Événements des six prochaines semaines : {}.
+Aucun agenda trouvé à cette adresse. Vérifiez le lien.
+Recherche de l'agenda…
+Google : Paramètres, votre agenda, Adresse secrète au format iCal. Outlook : Paramètres, Calendriers partagés, Publier, ICS. Apple : partagez le calendrier en public.
+Il est seulement lu, directement de votre PC à votre agenda. Gardez le lien pour vous. Il n'est pas inclus quand vous partagez un setup.
+L'élément se met à jour tout seul quand le fichier change, donc n'importe quel script peut l'alimenter. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.
+Écoute ce que jouent vos haut-parleurs. Rien n'est enregistré.
+Ce code est venu avec le widget.
+Quelqu'un d'autre a écrit ce code, il attend donc votre autorisation.
+Il veut se connecter à {}.
+Le regarder d'abord
+L'autoriser
+Ce widget
+Modifier le code
+Créer ma propre copie à modifier
+Choisir un fichier de code
+Partir de
+Nouveau fichier
+Comment en écrire un
+Enregistrez le fichier et le widget change tout seul. Le code ne peut ni ouvrir vos fichiers ni lancer de programmes.
+Pas installée ici
+Ajouter une appli…
+Pack d'icônes
+Retirer le pack
+Un pack d'icônes est un dossier d'images nommées d'après vos applis, comme Spotify.png. Les icônes que vous avez choisies vous-même restent.
+Votre fond actuel est conservé et revient quand vous désactivez Luxury UI.
+Windows garde le fond d'écran que vous avez déjà.
+Choisir une autre image
+Choisir un autre dossier
+Les images du dossier se relaient sur votre bureau.
+Changer
+Ordre aléatoire
+Image suivante
+Base
+Corps
+Change selon l'heure de la journée
+Nouvelle forme
+Mon apparence
+Plus sombre
+Plus doux
+Rend les widgets plus lisibles sur une photo chargée. Votre fichier reste tel quel.
+Les couleurs suivent le fond d'écran
+Prendre ses couleurs une fois
+Tout cela est annulé quand vous désactivez Luxury UI.
+Masquer la barre des tâches Windows
+Elle reste pour l'instant : ajoutez d'abord Applications ou un Bouton du lanceur à une barre, pour pouvoir encore ouvrir des choses.
+Toujours afficher les barres
+Les barres se cachent quand une fenêtre les couvre. Pointez le bord de l'écran pour les voir.
+Masquer les icônes du bureau
+Mode de couleur Windows
+Cadres des fenêtres
+Bordures colorées
+Fenêtre active
+Autres fenêtres
+Assombrir les autres fenêtres
+Pop-ups
+De petites notes dans le style de votre setup, à la place de la grise que Windows affiche pour le volume.
+Touches de volume
+Une nouvelle chanson
+Un minuteur terminé
+Le branchement du chargeur
+Une batterie faible
+Mosaïque
+Disposer les fenêtres automatiquement
+Espace entre les fenêtres
+Taille de la fenêtre principale
+Ne jamais disposer celles-ci, une appli par ligne
+Raccourcis clavier
+Ctrl+Alt+Flèches
+Moitié, puis un tiers
+Tout disposer
+Remettre en place
+Désactivé, tape une lettre ici
+Deux flèches de suite, comme gauche puis haut, donnent un quart.
+Arrondir l'écran lui-même
+Amenez le pointeur dans un coin pour déclencher une action.
+En haut à gauche
+En haut à droite
+En bas à gauche
+En bas à droite
+Tapez pour ouvrir des applis, passer à une fenêtre ouverte, faire un calcul rapide, verrouiller ou redémarrer. Tapez ? pour voir le reste.
+Lanceur activé
+S'ouvre avec
+Fonctionne quand votre setup est activé. Appuyez d'abord sur Activer en bas à gauche.
+Ctrl+Alt+Espace l'ouvre à la place si une autre appli utilise déjà ces touches.
+Ces touches tapent une lettre sur votre clavier, elles sont donc laissées tranquilles. Choisissez-en d'autres.
+Avant de taper
+Colonnes
+Toutes les applis sur une grande page, sur une image floue de votre écran. Taper affine la liste.
+Assombrir l'écran derrière
+Chercher des fichiers
+Se souvenir de ce que vous copiez
+Tapez « clip » dans le lanceur pour voir les 30 derniers textes. Ils restent en mémoire, ne sont jamais enregistrés et disparaissent quand vous désactivez Luxury UI. Tout ce qu'un gestionnaire de mots de passe marque comme privé est ignoré.
+Vos propres mots
+Tapez le mot dans le lanceur et appuyez sur Entrée. Un site, un fichier ou un dossier s'ouvre, tout autre texte est copié.
+Mot
+Par exemple mail
+Ouvre ou copie
+Un site web, un chemin ou du texte
+Retirer le mot
+Ajouter un mot
+Ils sont conservés en texte brut sur ce PC, n'y mettez donc pas de mot de passe.
+Vos propres raccourcis
+Touches
+Action
+Appli
+Setup
+Quoi ouvrir
+Luxury UI utilise déjà ces touches. Choisissez-en d'autres.
+Ajouter un raccourci
+Ils fonctionnent dans tous les setups, dès que vous fermez cette fenêtre.
+Scènes
+Changez de setup automatiquement : un calme la nuit, un léger pour un jeu, un simple sur batterie, un autre quand un second écran est là. La première scène qui correspond l'emporte.
+Scène {}
+Utiliser ce setup
+Quand
+De
+À
+Écrivez les heures ainsi : 20:00
+Deux fois la même heure signifie toute la journée.
+Choisir une appli ouverte…
+Nom de fichier de l'appli
+Par exemple cs2
+Tant que ce PC est sur batterie.
+Avec
+Un écran
+Deux ou plus
+Une pour le soir
+Une pour un jeu ou une appli
+Une pour la batterie
+Une pour un second écran
+Ajouter une scène
+Les scènes prennent le relais dès que vous fermez cette fenêtre.
+Ce PC
+Démarrer avec Windows
+S'effacer pour les jeux et le plein écran
+Bouger moins en économie de batterie
+Afficher les réglages avancés
+Langue
+Comme Windows
+Luxury UI parle
+Les mots à taper pour un calcul, un minuteur ou un rappel restent en anglais.
+Mises à jour
+Mise à jour automatique
+Cherche une nouvelle version une fois par jour. Elle s'installe au démarrage de Luxury UI, ou quand personne n'utilise le PC.
+Recherche d'une nouvelle version
+La version {} n'a pas pu être installée. Réessayez, ou téléchargez-la sur luxury-ui.com.
+La version {} est prête.
+Vous avez la version la plus récente.
+Impossible de joindre luxury-ui.com. Réessayez plus tard.
+Le téléchargement n'était pas correct, il n'a donc pas été utilisé. Rien n'a changé.
+Mettre à jour
+Vérifier
+Remplit l'écran d'une grande horloge, de votre musique et de la météo quand personne n'utilise le PC. Bougez la souris ou appuyez sur une touche pour revenir.
+Seulement à ma demande
+Après {} minutes
+Apparaît
+Cadran de l'horloge
+L'afficher
+Elle attend tant qu'une vidéo est en lecture ou qu'une appli remplit l'écran.
+Sauvegarde
+Un fichier avec tous vos setups, applis, notes, scènes, raccourcis et mots. Pratique avant de changer de PC. Les images restent où elles sont.
+Sauvegarder
+Restaurer
+Mémoire privée du bureau et de son gardien, mesurée à l'instant. Cette fenêtre utilise la sienne tant qu'elle est ouverte.
+Activez votre setup pour voir ce qu'il utilise.
+Sécurité
+{} arrête Luxury UI et rétablit Windows si quelque chose semble anormal. Les fichiers système ne sont jamais modifiés.
+Rétablir Windows
+Réparer le menu Démarrer
+À utiliser quand la touche Windows ou le bouton Démarrer ne fait rien. Vos applis restent ouvertes.
+Actualiser les applis
+Afficher le guide
+Nouveautés
+Aucun résultat. Essayez un autre mot
+On demande à luxury-ui.com ce qui a été partagé
+Impossible de joindre luxury-ui.com. Rouvrez cet onglet pour réessayer
+Rien n'est encore partagé. Le vôtre peut être le premier
+Ouvrir
+{} par {}
+Surprenez-moi
+Un nouveau style à chaque fois
+D'après le fond
+S'accorde à l'image derrière
+Votre image
+Fermer
+Pas maintenant
+Voir les éléments
+Activer maintenant ?
+Votre setup va apparaître sur le vrai bureau. Voici ce qui change :
+Barres, docks et widgets s'affichent sur votre bureau
+La barre des tâches Windows est masquée
+Les barres se cachent sous les fenêtres, pointez le bord pour les voir
+Votre fond d'écran est remplacé, l'ancien est conservé
+Windows passe du mode clair au mode sombre ou inversement
+Les bordures ou les coins des fenêtres changent
+Les icônes du bureau sont masquées, pas déplacées
+Les fenêtres ouvertes sont rangées côte à côte
+Rien n'est définitif. Désactivez-le ici, ou appuyez sur {} n'importe où, et Windows redevient comme avant. Si Luxury UI plante, cela se fait tout seul.
+L'activer
+Votre setup Seelen
+Il devient un nouveau setup à côté des autres. Rien ne change encore sur le bureau.
+Non copié
+Ajouter le setup
+Seelen UI est encore ouvert
+Les deux applis remplacent la barre des tâches et prennent des raccourcis, elles se gênent donc. Quittez d'abord Seelen UI, attendez le retour de la barre des tâches Windows, puis appuyez de nouveau sur Activer. Vos réglages Seelen sont conservés.
+Activer quand même
+Rétablir Windows ?
+Votre setup est désactivé, et la barre des tâches, le fond d'écran, les couleurs, les bordures et les icônes redeviennent comme avant. Vos setups sont conservés.
+Rétablir Windows
+Supprimer {} ?
+Ce setup est supprimé définitivement. Copiez d'abord son code si vous risquez de le vouloir de nouveau.
+Celui-ci a son propre code
+{} exécute du code écrit par quelqu'un d'autre. Il peut dessiner et réagir à votre souris. Il ne peut ni ouvrir vos fichiers ni lancer de programmes.
+Il ne lit rien sur votre PC.
+Il lit : {}.
+Il se connecte à : {}. Ce qu'il lit pourrait y être envoyé.
+Voir le code
+Autoriser et ajouter
+Coller un code
+Un setup est ajouté à côté des vôtres. Un widget, une barre ou un dock est ajouté au setup ouvert.
+Ajouter
+Le montrer
+Une image de votre setup, prête à publier.
+Afficher les specs de mon PC
+Afficher qui l'a créé
+Enregistrer l'image
+Setups
+Plus d'un setup
+Retiré. Ctrl+Z le ramène
+Enregistré. Cela se fait aussi tout seul après chaque changement
+Élément
+{} copié. Choisissez une barre ou un widget et appuyez sur Ctrl+V
+Copiez d'abord un widget, un élément ou un code
+Choisissez d'abord une barre ou un widget qui accepte {}
+Ce setup est plein. Retirez d'abord quelque chose
+Votre propre couleur désormais. Elle ne suit plus le fond d'écran
+Ce setup n'a pas pu être enregistré. Recommencez pour le quitter sans enregistrer
+Enregistrement impossible : {}
+Retour à {}
+Votre ancien setup n'existe plus. Choisissez-en un autre sur la page Setups
+Liquid Glass est activé
+Le style Mac est activé
+Le style Mac est activé. Votre propre setup est conservé
+{} ajouté à vos setups
+Windows ne peut pas ouvrir ce type d'image. Enregistrez-la d'abord en PNG ou JPG
+Déposez un setup .luxe ou une image
+Impossible de créer le fichier : {}
+Impossible d'afficher le code : {}
+{} ouvert, vous l'avez déjà
+{} est à vous, modifiez-le
+Copie créée
+Setup enregistré. Toute personne avec Luxury UI peut l'ouvrir
+Sauvegarde créée, setups inclus : {}. Gardez le fichier en lieu sûr
+Cette sauvegarde
+Vous avez déjà tout ce que contient cette sauvegarde
+Vos raccourcis et vos mots sont de retour
+Setups restaurés : {}. Les vôtres sont intacts
+Setups restaurés : {}, avec vos raccourcis et vos mots. Les vôtres sont intacts
+Setup {}
+Carte enregistrée
+Cette image n'a pas pu être utilisée
+Aucune image de ce dossier ne porte le nom d'une de vos applis
+Icônes changées : {}
+Votre setup Seelen est là. Regardez-le, puis appuyez sur Activer
+Votre setup est activé
+Démarrage impossible : {}
+Le bureau ne répond pas. Appuyez sur {} pour rétablir Windows
+Désactivé. Windows est de nouveau comme avant
+Quelque chose n'a pas encore pu être remis en place. Réessayez dans un instant
+Windows rétabli
+Code copié. Collez-le où vous voulez
+Le presse-papiers est occupé, réessayez
+Code de {} copié. Collez-le où vous voulez
+{} ajouté. Annuler le retire
+Le menu Démarrer a été relancé. Appuyez sur la touche Windows
+Windows ne l'a pas permis. Redémarrez plutôt le PC
+Mise à jour en cours. Luxury UI se rouvre dans un instant
+Tous
+Tout prêts
+À vous ({})
+Partagés
+Trouver un widget
+Trouver un élément
+Trouver un setup
+Activer
+{} Mo de mémoire
+Actif
+Aperçu seulement
+Nommez ce setup
+Créer une image de votre setup à partager
+Copier un code que vos amis peuvent coller
+Rétablir (Ctrl+Y)
+Annuler (Ctrl+Z)
+{} (principal)
+Windows garde encore quelques changements de la dernière fois.
+Luxury UI a planté trois fois et est resté désactivé. Votre setup est en sécurité.
+Voir le journal
+La version {} est prête. Cela prend quelques secondes et garde vos setups.
+{} a d'abord besoin d'une barre ou d'un dock
+Commencer
+Suivant
+Passer
+Défilez ou appuyez sur Suivant
+Bienvenue dans Luxury UI
+Donnez à votre bureau ses propres barres, docks, widgets et fond d'écran. Rien ne change sur votre PC tant que vous n'appuyez pas sur Activer.
+Choisissez un setup de départ
+Cliquez sur celui qui vous plaît. Il y en a d'autres sur la page Setups, et vous pouvez tout y changer.
+Faites-le vôtre
+Utilisez les pages à gauche. Le grand aperçu montre aussitôt chaque changement, et Ctrl+Z l'annule.
+Appuyez sur {} une fois votre setup activé. Tapez ? pour voir ce qu'il sait faire
+Couleurs, coins, polices et animations
+Glissez les barres, docks et widgets où vous voulez
+Un fond dessiné, votre propre image ou tout un dossier
+Activez-le le moment venu
+La première fois, il montre ce qui va changer avant de faire quoi que ce soit.
+En bas à gauche. Appuyez de nouveau pour tout désactiver
+Fonctionne partout et remet Windows comme avant
+En haut à droite. Crée une image de votre setup à publier
+Ce guide
+Rouvrez-le depuis la page Ce PC
+Raccourci sur le bureau
+Installation de Luxury UI
+Désinstaller Luxury UI
+Windows n'a pas permis d'écrire dans ce dossier. Choisissez-en un autre.
+Installer Luxury UI
+Votre bureau reste tel quel jusqu'à ce que vous choisissiez un setup et appuyiez sur Activer.
+Mettre à jour Luxury UI
+La nouvelle version est mise en place. Vos setups et vos réglages restent.
+Désinstaller Luxury UI ?
+La barre des tâches, le fond d'écran, les couleurs et les bordures des fenêtres redeviennent comme avant.
+Supprimer aussi mes setups et mes réglages
+Tout ce que vous avez créé dans Luxury UI sera perdu définitivement.
+Installer
+Mettre à jour
+Garder
+Installation
+Désinstallation
+Cela prend quelques secondes.
+Remise de Windows comme avant.
+Luxury UI est prêt
+Votre setup est réactivé. Luxury UI se trouve aussi dans le menu Démarrer.
+Vous le trouverez à tout moment dans le menu Démarrer.
+Luxury UI est désinstallé
+Windows est de nouveau comme avant, et vos setups sont supprimés.
+Windows est de nouveau comme avant. Vos setups sont conservés au cas où vous reviendriez.
+Ouvrir Luxury UI
+Luxury UI est toujours là
+Réessayer
+Modifier
+Choisir
+Appuyez sur les touches
+Choisir les touches
+Tapez pour filtrer
+Aucun résultat
+par {}
+Salutation, horloge et météo
+Planifier la journée
+Horloge et liste de tâches
+Mon mois
+Calendrier et vos dates
+Minuteur et la journée écoulée
+Bilan du PC
+Charge et applis les plus gourmandes
+Internet
+Réception et envoi
+La chanson et un visualiseur
+Autour du monde
+Votre heure et trois villes
+Bonnes habitudes
+Habitudes et la semaine écoulée
+Ciel nocturne
+Lune, lever et coucher du soleil
+C'est trop long pour un code. Utilisez des images plus petites, ou enregistrez le setup dans un fichier.
+Les données sont endommagées ou trop volumineuses.
+Ce setup est trop volumineux pour être ouvert.
+Il n'y a pas de widget dans ce code.
+Ce n'est pas un code Luxury UI. Les codes commencent par LUXE1- ou LUXW1-.
+Le code est incomplet. Copiez-le en entier et réessayez.
+Le fond d'écran dépasse 40 Mo.
+Le fond d'écran est endommagé ou a trop de pixels pour être partagé. Réduisez-le d'abord.
+Ce type d'image ne peut pas accompagner un setup. Enregistrez-la d'abord en JPG ou PNG.
+Ce fichier est trop volumineux pour être un setup.
+Ce fichier n'est pas un setup Luxury UI.
+Le fond d'écran de ce fichier est endommagé ou trop volumineux.
+Ce fichier est trop gros pour être une sauvegarde
+Ce n'est pas une sauvegarde Luxury UI
+Ce setup a été créé avec une version plus récente de Luxury UI.
+Sans titre
+Images et icônes
+Setup Luxury UI
+Image PNG
+Pleine largeur
+Début
+Fin
+Opaque
+Flou
+Givré
+Liquide
+Remplissage
+Élévation
+Lueur
+Glissé
+Ressort
+Inchangé
+Dessiné
+Bulles
+Rond
+Petit
+Liste
+Plein écran
+Principal
+Spirale
+Ouvrir une appli
+Ouvrir un fichier ou un site web
+Passer à un setup
+Setup suivant
+Clair ou sombre
+Garder la fenêtre au premier plan
+Menu d'alimentation
+Chiffres
+En semaine
+Week-end
+Écrans
+Repris de Seelen UI
+Un élément personnalisé dans la barre
+{} épinglée au dock
+Une appli
+Les réglages de Seelen UI n'ont pas pu être ouverts.
+Les réglages de Seelen UI ont une forme que Luxury UI ne connaît pas.
+Cette version de Seelen UI conserve ses réglages autrement.
+Les couleurs de Windows
+Les couleurs de {}
+La barre et ses éléments : {}
+Le dock et ses applis épinglées : {}
+Widget : {}
+Un widget du magasin Seelen
+L'emplacement de vos widgets, car Seelen UI n'est pas ouvert. Glissez-les à leur place dans l'aperçu
+Votre fond d'écran
+Mosaïque de fenêtres
+Votre ville pour la météo. Choisissez-la sur la page Disposition
+Bulles vert forêt, un dock en tuiles et une grande horloge
+La même disposition sous de vieux arbres et une lumière douce
+Juste vos icônes sur votre propre fond d'écran
+Barre flottante, dock à effet loupe, lumière rosée
+Bord à bord, angles vifs, télémétrie en direct
+Lumineux, calme et vitré, avec un rail latéral
+Vert de club privé avec une horloge analogique
+Une pilule. Rien d'autre à l'écran
+La musique d'abord : un visualiseur géant au coucher du soleil
+Une lampe, une liste et un minuteur pour travailler tard
+Une planète sombre, une grande horloge et les specs de votre PC
+Trois îles au-dessus d'une ville qui change au fil des heures
+Aurores boréales, une horloge centrée et un dock discret
+Les lumières de la ville à travers une vitre mouillée, avec votre musique dessus
+Une carte de randonnée au mur, avec la semaine et la météo
+Tout sur un seul panneau de verre, au-dessus d'une eau verte et claire
+Fenêtres en mosaïque, volets pastel et collines en pixels, comme un bureau Linux peaufiné pendant des semaines
+Encore Linux, en vert mousse : fenêtres en mosaïque, blocs de couleur sur le côté et une horloge en mots
+Courbes de niveau cuivrées la nuit, un dock latéral et votre PC en un coup d'œil
+Clair de lune sur l'eau et presque rien d'autre
+Une fine barre en haut et un dock, en avoine et sauge
+Trois villes au mur et la mer en dessous
+Fenêtres en mosaïque, bureaux numérotés, aucune décoration
+Un chemin ou https://...
+musique
+son
+volume
+batterie
+pc
+gpu
+météo
+souris
+Heure
+Ce soir
+L'heure en mots
+Télémétrie
+Île gauche
+Île centrale
+Île droite
+Prévisions
+Colonne
+Bande de commandes
+Barre de menus
+Pilule
+Rail droit
+Étagère
+Dock latéral
+Rail latéral
+Barre d'état
+Ligne d'état
+Barre du haut
+Pilules du haut
+Barre orbitale
+Vous avez la version {}.
+Vous avez maintenant la version {}. Vos setups sont tels que vous les avez laissés.
+Un verre clair qui courbe votre fond d’écran
+Barre de menus fine, dock large et widgets ronds
+Son et lumière
+Soleil
+Ailleurs
+Neuf langues
+Le bureau et cette fenêtre, en allemand, espagnol, français et plus
+Mon widget
+Normal
