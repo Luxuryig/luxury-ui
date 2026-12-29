@@ -7,7 +7,7 @@
 - Studio: check that holding an arrow key moves a widget evenly on slow PCs
 
 **Then**
-- The gallery described in [setups](setups.md)
+- The gallery inside Studio, as described in [setups](setups.md)
 - Screen reader support
 - Icon packs that travel with a setup
 - More languages

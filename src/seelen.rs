@@ -198,7 +198,7 @@ fn bar_part(i: &Item, format: &str) -> Result<Option<Module>, String> {
             "network-usage" => part("monitor", &[("metric", "Download")]),
             "workspaces-dotted" => part("desktops", &[]),
             "workspaces-named" | "workspaces-numbered" => part("desktops", &[("style", "Numbers")]),
-            "gpu-usage" => Err("GPU use in the bar".into()),
+            "gpu-usage" => part("monitor", &[("metric", "GPU")]),
             other => Err(format!("\"{other}\" in the bar")),
         };
     }

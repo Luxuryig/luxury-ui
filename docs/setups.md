@@ -21,7 +21,7 @@ Values are checked when a setup is loaded. Numbers are kept inside safe limits, 
 These are removed before sharing, and again when a setup from someone else is opened:
 
 - Pinned apps, what shortcuts open and what they are called, and the list of apps that are never tiled
-- City names, your name in a greeting, notes, to-do lists and countdowns
+- City names, your name in a greeting, notes, to-do lists, countdowns, dates and habits
 - Photo, file and folder paths, and wallpaper folders
 - The switch that remembers what you copy, so nobody turns it on for you
 
@@ -31,7 +31,9 @@ A setup may be 512 KB without its picture, and the picture 40 MB and 150 million
 
 ## A gallery
 
-There is no gallery server yet. The plan is a plain index anyone can host:
+[luxury-ui.com](https://luxury-ui.com) shows setups and widgets people sent in, as codes you copy. Every one is looked at first.
+
+Studio can't open the gallery by itself yet. The plan is a plain index anyone can host:
 
 ```json
 {
@@ -50,7 +52,7 @@ There is no gallery server yet. The plan is a plain index anyone can host:
 }
 ```
 
-A setup is data, never code, so a gallery can be a folder on any web host. Studio would check the hash, load the file the same way as one from disk, and show it before anything is applied.
+A setup is data, so a list like this can be a folder on any web host. Studio would check the hash, load the file the same way as one from disk, and show it before anything is applied.
 
 ## Coming from Seelen UI
 
@@ -60,7 +62,7 @@ If Seelen UI has been used on the PC, the Setups page shows "Copy my Seelen setu
 |---|---|
 | The bar and its parts, in order | Custom parts written in code, except weather and plain text |
 | The dock, its size, its tiles and its pinned apps | Unread badges on app icons |
-| Hiding, including "when a window covers it" | GPU use, animated wallpapers and wallpaper rotation |
+| Hiding, including "when a window covers it" | Animated wallpapers and wallpaper rotation |
 | Colours and corners of an active theme of your own | The rest of a theme's CSS |
 | Clock and music widgets with their size, colours and place on the desktop | Other widgets from the Seelen store |
 | Weather, calendar, system and note widgets, as Luxury UI parts | Seelen UI's own icons. The start button is a plain ring |
