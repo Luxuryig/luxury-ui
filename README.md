@@ -74,7 +74,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |
 | Focus | Everything behind the window in use can fade darker |
 | Colour | Ten palettes, Surprise me, colours that follow the wallpaper each time it changes, or an accent that follows the album art of what is playing |
-| Wallpaper | Your own picture, a folder that takes turns, or generated art that follows your colours and, if you like, the time of day |
+| Wallpaper | Your own picture or a folder that takes turns, both darker or softer if you like, or generated art that follows your colours and, if you like, the time of day |
 | Screen | Rounded corners on the screen itself, and hot corners that open the launcher, clear the desktop or lock the PC |
 | Windows | Coloured borders, corner shape, four tiling layouts, snap shortcuts, light or dark mode |
 | Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order. Right-click one for the files it opened last. Drop a file on an app to open it there, on the recycle bin to throw it away, or on a folder to copy it in |

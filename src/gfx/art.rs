@@ -847,10 +847,37 @@ fn now(w: &Wallpaper) -> Wallpaper {
 pub fn preview(w: &Wallpaper, width: u32, height: u32) -> Option<Image> {
     match w.mode {
         PaperMode::Art => Some(render(&now(w), width, height)),
-        PaperMode::Image => Image::load(Path::new(&w.image), width),
-        PaperMode::Folder => Image::load(&turn(w)?, width),
-        PaperMode::Keep => Image::load(&crate::win::wallpaper::current()?, width),
+        _ => Image::load(&source(w)?, width).map(|i| if w.treated() { i.softened(w.dark, w.soft) } else { i }),
     }
+}
+
+pub fn source(w: &Wallpaper) -> Option<PathBuf> {
+    match w.mode {
+        PaperMode::Art => None,
+        PaperMode::Image => Some(PathBuf::from(&w.image)).filter(|p| p.is_file()),
+        PaperMode::Folder => turn(w),
+        PaperMode::Keep => crate::win::wallpaper::current(),
+    }
+}
+
+fn soft_file(w: &Wallpaper, size: (u32, u32)) -> Option<PathBuf> {
+    let from = source(w)?;
+    let dir = store::assets_dir();
+    std::fs::create_dir_all(&dir).ok()?;
+    let when = std::fs::metadata(&from).ok()?.modified().ok();
+    let file = dir.join(format!("soft-{:016x}.jpg", crate::view::key_of(&(&from, when, w.dark.to_bits(), w.soft.to_bits(), size))));
+    if !touched(&file) {
+        prune(&dir, "soft-", 4);
+        Image::load_to_cover(&from, size)?.softened(w.dark, w.soft).save_photo(&file).inspect_err(|e| store::log("wallpaper", e)).ok()?;
+    }
+    Some(file)
+}
+
+fn touched(file: &Path) -> bool {
+    if let Ok(f) = std::fs::File::options().write(true).open(file) {
+        let _ = f.set_modified(SystemTime::now());
+    }
+    file.exists()
 }
 
 fn clock(w: &Wallpaper) -> (u64, Duration) {
@@ -891,20 +918,16 @@ fn turn(w: &Wallpaper) -> Option<PathBuf> {
 pub fn file_for(w: &Wallpaper, width: u32, height: u32) -> Option<PathBuf> {
     match w.mode {
         PaperMode::Keep => None,
-        PaperMode::Image => Some(PathBuf::from(&w.image)).filter(|p| p.is_file()),
-        PaperMode::Folder => turn(w),
+        _ if w.treated() => soft_file(w, (width, height)),
+        PaperMode::Image | PaperMode::Folder => source(w),
         PaperMode::Art => {
             let w = &now(w);
             let dir = store::assets_dir();
             std::fs::create_dir_all(&dir).ok()?;
             let name = format!("art-{:?}-{}-{}-{}-{}-{width}x{height}.png", w.art, &w.a[1..], &w.b[1..], &w.c[1..], w.seed);
             let file = dir.join(name);
-            if file.exists() {
-                if let Ok(f) = std::fs::File::options().write(true).open(&file) {
-                    let _ = f.set_modified(std::time::SystemTime::now());
-                }
-            } else {
-                prune(&dir);
+            if !touched(&file) {
+                prune(&dir, "art-", 18);
                 render(w, width, height).save_png(&file).inspect_err(|e| store::log("art", e)).ok()?;
             }
             Some(file)
@@ -912,16 +935,16 @@ pub fn file_for(w: &Wallpaper, width: u32, height: u32) -> Option<PathBuf> {
     }
 }
 
-fn prune(dir: &Path) {
+fn prune(dir: &Path, start: &str, most: usize) {
     let mut old: Vec<_> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with("art-"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with(start))
         .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
         .collect();
     old.sort();
-    let extra = old.len().saturating_sub(18);
+    let extra = old.len().saturating_sub(most);
     old.into_iter().take(extra).for_each(|(_, p)| drop(std::fs::remove_file(p)));
 }
 

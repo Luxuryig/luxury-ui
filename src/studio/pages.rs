@@ -803,6 +803,12 @@ impl Studio {
                 }
             }
         }
+        if matches!(w.mode, PaperMode::Image | PaperMode::Folder) {
+            ui.gap(4.0);
+            ui.slider("Darker", &mut w.dark, 0.0, 0.8, 0.05, "%");
+            ui.slider("Softer", &mut w.soft, 0.0, 1.0, 0.05, "%");
+            ui.wrapped("Makes widgets easier to read on a busy photo. Your file stays as it is.", &body(12.0), FAINT);
+        }
         ui.rule();
         if ui.toggle("Colours follow the wallpaper", &mut w.follow) && w.follow {
             self.todo.push(Todo::PickPreview);

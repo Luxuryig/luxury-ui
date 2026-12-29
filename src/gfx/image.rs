@@ -138,22 +138,47 @@ impl Image {
 
     pub fn save_png(&self, path: &Path) -> Result<()> {
         let rgb: Vec<u8> = self.data.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
-        self.encode(path, GUID_WICPixelFormat24bppBGR, 3, &rgb)
+        self.encode(path, GUID_ContainerFormatPng, GUID_WICPixelFormat24bppBGR, 3, &rgb)
+    }
+
+    pub fn save_photo(mut self, path: &Path) -> Result<()> {
+        let n = self.data.len() / 4;
+        for i in 0..n {
+            self.data.copy_within(i * 4..i * 4 + 3, i * 3);
+        }
+        self.encode(path, GUID_ContainerFormatJpeg, GUID_WICPixelFormat24bppBGR, 3, &self.data[..n * 3])
+    }
+
+    pub fn softened(mut self, dark: f32, soft: f32) -> Self {
+        let (w, h) = (self.w as usize, self.h as usize);
+        let r = (self.w as f32 * soft * 0.016).round() as usize;
+        if r > 0 {
+            let mut line = Vec::with_capacity(w.max(h));
+            for _ in 0..3 {
+                (0..h).for_each(|y| smear(&mut self.data, y * w * 4, 4, w, r, &mut line));
+                (0..w).for_each(|x| smear(&mut self.data, x * 4, w * 4, h, r, &mut line));
+            }
+        }
+        if dark > 0.0 {
+            let k = ((1.0 - dark.min(1.0)) * 256.0) as u32;
+            self.data.chunks_exact_mut(4).for_each(|p| p[..3].iter_mut().for_each(|v| *v = (*v as u32 * k >> 8) as u8));
+        }
+        self
     }
 
     pub fn save_icon(&self, path: &Path) -> Result<()> {
         let full = |v: u8, a: u8| if a == 0 { 0 } else { ((v as u32 * 255 + a as u32 / 2) / a as u32).min(255) as u8 };
         let rgba: Vec<u8> = self.data.chunks_exact(4).flat_map(|p| [full(p[0], p[3]), full(p[1], p[3]), full(p[2], p[3]), p[3]]).collect();
-        self.encode(path, GUID_WICPixelFormat32bppBGRA, 4, &rgba)
+        self.encode(path, GUID_ContainerFormatPng, GUID_WICPixelFormat32bppBGRA, 4, &rgba)
     }
 
-    fn encode(&self, path: &Path, mut format: windows::core::GUID, depth: u32, bytes: &[u8]) -> Result<()> {
+    fn encode(&self, path: &Path, kind: windows::core::GUID, mut format: windows::core::GUID, depth: u32, bytes: &[u8]) -> Result<()> {
         let tmp = path.with_extension("tmp");
         unsafe {
             let f = factory()?;
             let s = f.CreateStream()?;
             s.InitializeFromFilename(&HSTRING::from(tmp.as_path()), 0x4000_0000)?;
-            let e = f.CreateEncoder(&GUID_ContainerFormatPng, std::ptr::null())?;
+            let e = f.CreateEncoder(&kind, std::ptr::null())?;
             e.Initialize(&s, WICBitmapEncoderNoCache)?;
             let mut frame = None;
             let mut options = None;
@@ -221,6 +246,19 @@ impl Image {
     }
 }
 
+fn smear(data: &mut [u8], from: usize, step: usize, len: usize, r: usize, line: &mut Vec<[u8; 3]>) {
+    line.clear();
+    line.extend((0..len).map(|i| [data[from + i * step], data[from + i * step + 1], data[from + i * step + 2]]));
+    let (last, n) = (len - 1, 2 * r as u32 + 1);
+    for c in 0..3 {
+        let mut sum = line[0][c] as u32 * (r as u32 + 1) + (1..=r).map(|i| line[i.min(last)][c] as u32).sum::<u32>();
+        for i in 0..len {
+            data[from + i * step + c] = (sum / n) as u8;
+            sum = sum + line[(i + r + 1).min(last)][c] as u32 - line[i.saturating_sub(r)][c] as u32;
+        }
+    }
+}
+
 fn box_blur(src: &[u8], dst: &mut [u8], len: i32, rows: i32, step: usize, row: usize) {
     const R: i32 = 3;
     for y in 0..rows as usize {
@@ -249,6 +287,17 @@ mod tones {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn softening_spreads_light_and_darkens() {
+        let mut img = Image { w: 200, h: 3, data: vec![255; 200 * 3 * 4] };
+        assert!(img.clone().softened(0.0, 1.0).data.iter().all(|v| *v == 255));
+        img.data[..].chunks_exact_mut(4).enumerate().for_each(|(i, p)| p[..3].fill(if i % 200 < 100 { 0 } else { 200 }));
+        let out = img.clone().softened(0.5, 1.0);
+        let at = |x: usize| out.data[x * 4];
+        assert!(at(0) == 0 && at(100) > 30 && at(100) < 70 && at(199) == 100 && out.data[3] == 255);
+        assert_eq!(img.clone().softened(0.0, 0.0).data, img.data);
+    }
 
     #[test]
     fn turned_photos_stand_upright() {

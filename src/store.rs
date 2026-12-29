@@ -351,6 +351,8 @@ pub fn normalize(p: &mut Profile) -> Result<(), String> {
     num(&mut p.system.screen_corners, 0.0, 48.0);
     num(&mut p.system.dim, 0.0, 0.8);
     num(&mut p.wallpaper.minutes, 1.0, 1440.0);
+    num(&mut p.wallpaper.dark, 0.0, 0.8);
+    num(&mut p.wallpaper.soft, 0.0, 1.0);
     short(&mut p.system.tiling.skip, 1000);
     num(&mut p.system.tiling.gap, 0.0, 80.0);
     num(&mut p.system.tiling.ratio, 0.3, 0.8);

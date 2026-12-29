@@ -33,6 +33,7 @@ pub struct Stage {
     pub drag: Option<Drag>,
     pub guides: Vec<(bool, f32)>,
     wall: Option<Image>,
+    plain: Option<(std::path::PathBuf, u32, Image)>,
     wall_of: Option<(Wallpaper, u32, u32, u16)>,
     seen: Option<(Profile, u32, u32, String, Rect, Option<Extra>)>,
     pub stale: bool,
@@ -152,7 +153,7 @@ impl Stage {
         let paper = (p.wallpaper.clone(), w, h, hour);
         let mut new_wall = false;
         if self.wall_of.as_ref() != Some(&paper) {
-            self.wall = art::preview(&p.wallpaper, w, h);
+            self.wall = self.paint_wall(&p.wallpaper, w, h);
             self.blur = self.wall.as_ref().map(Image::blurred);
             self.wall_of = Some(paper);
             self.stale = true;
@@ -170,6 +171,18 @@ impl Stage {
             self.stale = false;
         }
         new_wall
+    }
+
+    fn paint_wall(&mut self, paper: &Wallpaper, w: u32, h: u32) -> Option<Image> {
+        if !paper.treated() {
+            self.plain = None;
+            return art::preview(paper, w, h);
+        }
+        let from = art::source(paper)?;
+        if self.plain.as_ref().is_none_or(|p| (&p.0, p.1) != (&from, w)) {
+            self.plain = Image::load(&from, w).map(|i| (from, w, i));
+        }
+        self.plain.as_ref().map(|p| p.2.clone().softened(paper.dark, paper.soft))
     }
 
     pub fn wall(&self) -> Option<&Image> {

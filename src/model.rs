@@ -460,6 +460,14 @@ pub struct Wallpaper {
     pub shuffle: bool,
     pub daylight: bool,
     pub follow: bool,
+    pub dark: f32,
+    pub soft: f32,
+}
+
+impl Wallpaper {
+    pub fn treated(&self) -> bool {
+        matches!(self.mode, PaperMode::Image | PaperMode::Folder) && (self.dark > 0.0 || self.soft > 0.0)
+    }
 }
 
 impl Default for Wallpaper {
@@ -477,6 +485,8 @@ impl Default for Wallpaper {
             shuffle: true,
             daylight: false,
             follow: false,
+            dark: 0.0,
+            soft: 0.0,
         }
     }
 }

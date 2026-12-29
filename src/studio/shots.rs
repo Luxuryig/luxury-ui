@@ -615,6 +615,17 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.profile.glance.place = GlancePlace::Bottom;
     snap(&mut s, "studio-popups");
     s.page = Page::Scenes;
+    let photo = std::env::temp_dir().join("luxury-shot-photo.png");
+    let kept = s.profile.wallpaper.clone();
+    if crate::gfx::art::render(&Wallpaper { art: ArtStyle::City, ..kept.clone() }, 1920, 1080).save_png(&photo).is_ok() {
+        s.page = Page::Wallpaper;
+        for (name, dark, soft) in [("studio-photo", 0.0, 0.0), ("studio-photo-soft", 0.3, 0.35)] {
+            s.profile.wallpaper = Wallpaper { mode: PaperMode::Image, image: photo.to_string_lossy().into_owned(), dark, soft, ..kept.clone() };
+            snap(&mut s, name);
+        }
+        let _ = std::fs::remove_file(&photo);
+        s.profile.wallpaper = kept;
+    }
     s.page = Page::Launcher;
     s.profile.launcher.enabled = false;
     s.state.words = [("mail", "https://mail.example.com"), ("address", "12 Garden Street, Haarlem")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
