@@ -68,7 +68,7 @@ const fn widget_only(mut d: Def) -> Def {
 
 pub static ALL: &[Def] = &[
     def("clock", "Clock", "Digital, analog or in words, with the date", "\u{E823}", (320.0, 180.0), &[
-        choice("face", "Face", &["Digital", "Analog", "Words", "Poster", "Glass"]),
+        choice("face", "Face", &["Digital", "Analog", "Words", "Poster", "Glass", "Flip", "Ring"]),
         toggle("hours24", "24-hour time", true),
         toggle("seconds", "Show seconds", false),
         advanced(toggle("zero", "Zero in front of single hours", false)),

@@ -79,6 +79,8 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "clock" if m.str("face") == "Analog" => Some(analog(m, cx)),
         "clock" if m.str("face") == "Poster" && cx.widget => Some(poster(m, cx)),
         "clock" if m.str("face") == "Glass" && cx.widget => Some(glass_clock(m, cx)),
+        "clock" if m.str("face") == "Flip" && cx.widget => Some(flip(m, cx)),
+        "clock" if m.str("face") == "Ring" && cx.widget => Some(ring_clock(m, cx)),
         "clock" => Some(digital(m, cx)),
         "calendar" if m.str("layout") == "Compact" => Some(month(t, m.str("start") == "Sunday", m.num("cell"))),
         "calendar" if m.str("layout") == "Day" => Some(board::day(cx, m.str("start") == "Sunday")),
@@ -441,6 +443,61 @@ fn digital(m: &Module, cx: &Cx) -> Node {
     let align = if cx.widget { cx.zone } else { Align::Center };
     let body = Node::Stack { vertical: stacked, gap: if stacked { 0.0 } else { 8.0 }, align: if stacked { align } else { Align::Center }, kids };
     if cx.widget { body } else { body.pad(8.0, 4.0).press(key_of(&m.id), Act::Calendar) }
+}
+
+fn day_line(m: &Module, now: &windows::Win32::Foundation::SYSTEMTIME) -> Option<String> {
+    let format = match m.str("date") {
+        "Long" => "dddd, d MMMM",
+        "Short" => "ddd d MMM",
+        _ => return None,
+    };
+    Some(clock::date(now, format))
+}
+
+fn flip(m: &Module, cx: &Cx) -> Node {
+    let (t, size, now) = (cx.look, m.num("size"), clock::now());
+    let (font, whole) = (t.number(size, Weight::parse(m.str("weight"))), hands(m, &now));
+    let (digits, half) = whole.split_once(' ').unwrap_or((&whole, ""));
+    let (face, ink, seam) = (t.surface.mix(t.text, 0.13), t.text, t.surface.with_alpha(0.85));
+    let (w, h) = (measure("00", &font, cx.scale, None).0 + size * 0.42, size * 1.3);
+    let cards = digits.split(':').map(|part| {
+        let (part, font) = (part.to_string(), font.clone());
+        fixed(w, h, move |g, r| {
+            let round = (size * 0.16).min(18.0);
+            g.fill(r, round, face);
+            g.clipped(Rect::new(r.x, r.cy(), r.w, r.h / 2.0), |g| g.fill(r, round, Color::BLACK.with_alpha(0.14)));
+            g.text_center(&part, &font, r, ink);
+            g.fill(Rect::new(r.x, r.cy() - (size * 0.012).max(0.75), r.w, (size * 0.024).max(1.5)), 0.0, seam);
+        })
+    });
+    let mut line: Vec<Node> = cards.collect();
+    if !half.is_empty() {
+        line.push(text(half, t.font((size * 0.26).max(10.0), Weight::SemiBold), t.muted));
+    }
+    let mut kids = vec![row(size * 0.13, line)];
+    kids.extend(day_line(m, &now).map(|d| text(d, t.font((size * 0.24).max(11.0), Weight::Regular), t.muted)));
+    column(size * 0.14, cx.zone, kids)
+}
+
+fn ring_clock(m: &Module, cx: &Cx) -> Node {
+    let (t, size, now) = (cx.look.clone(), m.num("size"), clock::now());
+    let (font, whole) = (t.number(size, Weight::parse(m.str("weight"))), hands(m, &now));
+    let day = day_line(m, &now);
+    let small = t.font((size * 0.3).max(10.0), Weight::Regular);
+    let wide = measure(&whole, &font, cx.scale, None).0.max(day.as_ref().map_or(0.0, |d| measure(d, &small, cx.scale, None).0));
+    let d = (wide + size * 1.5).max(size * 3.2);
+    let part = if m.on("seconds") { now.wSecond as f32 / 60.0 } else { now.wMinute as f32 / 60.0 };
+    fixed(d, d, move |g, r| {
+        let s = (d * 0.035).max(2.5);
+        let radius = (d - s) / 2.0;
+        g.arc(r.cx(), r.cy(), radius, 0.0, TAU, s, t.text.with_alpha(0.14));
+        g.arc(r.cx(), r.cy(), radius, -PI / 2.0, TAU * part.max(0.004), s, t.gradient(45.0));
+        let up = if day.is_some() { size * 0.2 } else { 0.0 };
+        g.text_center(&whole, &font, r.shift(0.0, -up), t.text);
+        if let Some(day) = &day {
+            g.text_center(day, &small, r.shift(0.0, size * 0.52), t.muted);
+        }
+    })
 }
 
 fn glass_clock(m: &Module, cx: &Cx) -> Node {

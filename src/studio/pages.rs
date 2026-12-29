@@ -1383,6 +1383,7 @@ impl Studio {
         let left = Rect::new(right.x - 118.0, foot.y, 110.0, foot.h);
         let cancel = ui.button_at(key_of("cancel"), if d == Dialog::Keys { right } else { left }, "", if matches!(d, Dialog::News | Dialog::Keys) { "Close" } else { "Not now" }, Tone::Quiet);
         let mut keep = !cancel;
+        let enter = ui.i.key == Some(VK_RETURN.0) && !ui.k.ring && !ui.k.typing();
         match &mut d {
             Dialog::Guide(_) => {}
             Dialog::Keys => {
@@ -1402,7 +1403,7 @@ impl Studio {
                     ui.line(name, &strong(13.5), Rect::new(q.x + 44.0, q.y, q.w - 44.0, 20.0), INK);
                     ui.line(text, &body(12.5), Rect::new(q.x + 44.0, q.y + 20.0, q.w - 44.0, 18.0), MUTED);
                 }
-                if ui.button_at(key_of("go"), right, "\u{E771}", "See the setups", Tone::Primary) {
+                if ui.button_at(key_of("go"), right, "\u{E771}", "See the setups", Tone::Primary) || enter {
                     self.page = Page::Setups;
                     keep = false;
                 }
@@ -1430,7 +1431,7 @@ impl Studio {
                 }
                 ui.gap(8.0);
                 ui.wrapped(&format!("Nothing is permanent. Turn it off here, or press {PANIC_KEYS} anywhere, and Windows goes back to how it was. If Luxury UI crashes, that happens by itself."), &body(12.5), MUTED);
-                if ui.button_at(key_of("go"), right, "\u{E7E8}", "Turn it on", Tone::Primary) {
+                if ui.button_at(key_of("go"), right, "\u{E7E8}", "Turn it on", Tone::Primary) || enter {
                     self.todo.push(Todo::TurnOn);
                     keep = false;
                 }
@@ -1451,7 +1452,7 @@ impl Studio {
                     ui.y += 24.0;
                     b.missed.iter().take(5).for_each(|t| row(ui, "\u{E738}", t, 20.0, MUTED, FAINT));
                 }
-                if ui.button_at(key_of("go"), right, "\u{E710}", "Add setup", Tone::Primary) {
+                if ui.button_at(key_of("go"), right, "\u{E710}", "Add setup", Tone::Primary) || enter {
                     self.todo.push(Todo::Brought(Box::new(b.profile.clone())));
                     keep = false;
                 }
@@ -1544,7 +1545,7 @@ impl Studio {
                 ui.toggle("Show my PC specs", &mut self.card.specs);
                 (ui.x, ui.y) = (r.x + 28.0 + half + 24.0, y);
                 ui.toggle("Show who made it", &mut self.card.author);
-                if ui.button_at(key_of("go"), right, "\u{E74E}", "Save picture", Tone::Primary) {
+                if ui.button_at(key_of("go"), right, "\u{E74E}", "Save picture", Tone::Primary) || enter {
                     self.todo.push(Todo::Card);
                     keep = false;
                 }
