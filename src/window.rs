@@ -25,6 +25,8 @@ pub const SURFACE_CLASS: PCWSTR = w!("LuxurySurface");
 pub const STUDIO_CLASS: PCWSTR = w!("LuxuryStudio");
 
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
+static SHELL_HOOK: AtomicU32 = AtomicU32::new(0);
+const CALLS: usize = 0x8006;
 
 thread_local! {
     static CURSOR: Cell<PCWSTR> = const { Cell::new(IDC_ARROW) };
@@ -251,6 +253,7 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
         WM_DISPLAYCHANGE => events::push(Event::Display),
         WM_SETTINGCHANGE if w.0 as u32 == SPI_SETWORKAREA.0 => events::push(Event::WorkArea),
         WM_SETTINGCHANGE if w.0 as u32 == SPI_SETDESKWALLPAPER.0 => events::push(Event::Paper),
+        WM_SETTINGCHANGE if w.0 as u32 == SPI_SETCLIENTAREAANIMATION.0 => events::push(Event::Motion),
         WM_CLIPBOARDUPDATE => events::push(Event::Copied),
         WM_TIMECHANGE => events::push(Event::Clock),
         WM_POWERBROADCAST if w.0 as u32 == PBT_APMRESUMEAUTOMATIC => events::push(Event::Resume),
@@ -259,6 +262,7 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
             safety::leave(l.0 as u32 & ENDSESSION_CLOSEAPP != 0)
         }
         _ if msg != 0 && msg == TASKBAR_CREATED.load(Relaxed) => events::push(Event::TaskbarCreated),
+        _ if w.0 == CALLS && msg != 0 && msg == SHELL_HOOK.load(Relaxed) => events::push(Event::Window(crate::events::WinChange::Calls, l.0)),
         _ => {}
     }
     unsafe { DefWindowProcW(h, msg, w, l) }
@@ -282,6 +286,13 @@ pub fn register(class: PCWSTR) {
             ..Default::default()
         };
         RegisterClassExW(&c);
+    }
+}
+
+pub fn hear_calls(h: HWND) {
+    unsafe {
+        SHELL_HOOK.store(RegisterWindowMessageW(w!("SHELLHOOK")), Relaxed);
+        let _ = RegisterShellHookWindow(h);
     }
 }
 

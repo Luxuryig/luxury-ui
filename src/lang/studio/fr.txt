@@ -943,3 +943,5 @@ Ma journée
 La météo et votre agenda
 Journal du matin
 Horloge et dernières actualités
+Moins de mouvement si Windows n'anime plus
+Marquer les applis qui vous appellent

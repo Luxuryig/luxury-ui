@@ -255,6 +255,7 @@ pub struct Feeds {
     pub due: Due,
     pub devices: Vec<Device>,
     pub watched: Vec<Use>,
+    pub wanting: Vec<isize>,
     watch: Option<Watch>,
     devices_at: Instant,
     warns: bool,
@@ -375,6 +376,7 @@ impl Feeds {
             due: Default::default(),
             devices: Vec::new(),
             watched: Vec::new(),
+            wanting: Vec::new(),
             watch: None,
             devices_at: now,
             warns: false,
@@ -761,6 +763,8 @@ impl Feeds {
         order.extend(list.iter().filter(|w| !self.windows.iter().any(|o| o.hwnd == w.hwnd)).cloned());
         let changed = if order != self.windows { bit::WINDOWS } else { 0 };
         self.windows = order;
+        let here = &self.windows;
+        self.wanting.retain(|h| here.iter().any(|w| w.hwnd == *h));
         changed | self.scan_front()
     }
 
@@ -784,6 +788,14 @@ impl Feeds {
         bit::KEYBOARD
     }
 
+    pub fn calls(&mut self, h: isize) -> bool {
+        let new = h != self.active && !self.wanting.contains(&h) && self.windows.iter().any(|w| w.hwnd == h);
+        if new {
+            self.wanting.push(h);
+        }
+        new
+    }
+
     pub fn scan_front(&mut self) -> u32 {
         let front = unsafe { GetForegroundWindow() };
         let mut changed = self.read_desktops();
@@ -796,6 +808,7 @@ impl Feeds {
         let (active, title) = if real { (front.0 as isize, wins::title(front)) } else { (0, String::new()) };
         if active != self.active {
             self.active = active;
+            self.wanting.retain(|h| *h != active);
             changed |= bit::WINDOWS | bit::TITLE;
         }
         if title != self.title {
@@ -1524,5 +1537,20 @@ impl Feeds {
             Timer::Done => Timer::Idle,
         };
         self.timers.insert(id.into(), next);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_call_is_told_once() {
+        let mut f = Feeds::sample();
+        assert!(!f.calls(f.active) && !f.calls(99));
+        assert!(f.calls(1) && !f.calls(1));
+        assert_eq!(f.wanting, [1]);
+        f.scan_windows();
+        assert!(f.wanting.is_empty());
     }
 }

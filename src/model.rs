@@ -578,6 +578,7 @@ pub struct State {
     pub advanced: bool,
     pub game_mode: bool,
     pub save_battery: bool,
+    pub like_windows: bool,
     pub language: String,
     pub welcomed: bool,
     pub guided: bool,
@@ -621,7 +622,7 @@ impl Default for Shortcut {
 
 impl Default for State {
     fn default() -> Self {
-        Self { active: String::new(), autostart: false, advanced: false, game_mode: true, save_battery: true, language: String::new(), welcomed: false, guided: false, version: String::new(), updates: true, scenes: Vec::new(), shortcuts: Vec::new(), words: Vec::new(), mac: BTreeMap::new(), standby: Standby::default(), allowed: Vec::new() }
+        Self { active: String::new(), autostart: false, advanced: false, game_mode: true, save_battery: true, like_windows: false, language: String::new(), welcomed: false, guided: false, version: String::new(), updates: true, scenes: Vec::new(), shortcuts: Vec::new(), words: Vec::new(), mac: BTreeMap::new(), standby: Standby::default(), allowed: Vec::new() }
     }
 }
 

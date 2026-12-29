@@ -943,3 +943,5 @@ Mein Tag
 Das Wetter und dein Kalender
 Morgenzeitung
 Uhr und die neuesten Schlagzeilen
+Weniger Bewegung, wenn Windows-Animationen aus sind
+Apps markieren, die etwas von dir wollen

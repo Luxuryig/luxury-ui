@@ -943,3 +943,5 @@ Meu dia
 O tempo e sua agenda
 Jornal da manhã
 Relógio e as últimas manchetes
+Menos movimento se o Windows não usa animações
+Marcar apps que pedem atenção

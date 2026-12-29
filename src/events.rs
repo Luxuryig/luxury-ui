@@ -10,6 +10,7 @@ pub enum WinChange {
     Gone,
     Moved,
     List,
+    Calls,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -48,6 +49,7 @@ pub enum Event {
     Display,
     WorkArea,
     Paper,
+    Motion,
     TaskbarCreated,
     Resume,
     Power,

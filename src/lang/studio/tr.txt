@@ -943,3 +943,5 @@ Günüm
 Hava durumu ve takvimin
 Sabah gazetesi
 Saat ve en son haberler
+Windows animasyonları kapalıyken daha az hareket
+Dikkat isteyen uygulamaları işaretle

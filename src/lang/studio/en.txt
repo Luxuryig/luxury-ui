@@ -943,3 +943,5 @@ My day
 The weather and your calendar
 Morning paper
 Clock and the latest headlines
+Move less when Windows animations are off
+Mark apps that want your attention

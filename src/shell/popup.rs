@@ -106,6 +106,7 @@ fn tile(l: &Look, feeds: &Feeds, k: f32, name: &str, id: &str, open: bool, act: 
     let px = (side * k).ceil() as i32;
     let img = if matches!(act, Act::App { .. }) { feeds.app_icon(id, px) } else { feeds.icon(id, px) };
     let (blank, mark) = (l.text.with_alpha(0.12), l.text.with_alpha(0.6));
+    let calls = matches!(&act, Act::App { windows, .. } if windows.iter().any(|w| feeds.wanting.contains(w)));
     let face = fixed(side, side + 6.0, move |g, r| {
         let r = Rect::new(r.x, r.y, side, side);
         match &img {
@@ -116,6 +117,9 @@ fn tile(l: &Look, feeds: &Feeds, k: f32, name: &str, id: &str, open: bool, act: 
                 g.image(i, Rect::new(r.cx() - w / 2.0, r.cy() - h / 2.0, w, h), round, 1.0, false);
             }
             None => g.fill(r.inset(4.0), 8.0, blank),
+        }
+        if calls {
+            modules::call_mark(g, r);
         }
         if open {
             g.fill(Rect::new(r.cx() - 2.0, r.bottom() + 2.0, 4.0, 4.0), 2.0, mark);

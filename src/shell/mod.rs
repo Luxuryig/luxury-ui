@@ -239,6 +239,7 @@ pub fn run() -> i32 {
     window::register(window::SURFACE_CLASS);
     let Ok(msg) = window::create(HOST_CLASS, "Luxury UI", WS_EX_TOOLWINDOW, WS_POPUP, RECT::default(), window::HOST) else { return 3 };
     let mut host = Host::new(msg);
+    window::hear_calls(msg);
     let guard = ipc::guard().and_then(|h| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, wins::pid(h)).ok() });
     host.reload(true);
     host.feeds.bring_timers();
@@ -577,7 +578,7 @@ impl Host {
         self.state = store::load_state();
         self.speak();
         self.bind_shortcuts();
-        view::set_calm(self.state.save_battery && sensors::saving());
+        view::set_calm(self.rests());
         let p = self.pick();
         self.apply(p, force);
         self.later(Job::Settle, 6000);
@@ -1011,8 +1012,12 @@ impl Host {
         self.check_saving();
     }
 
+    fn rests(&self) -> bool {
+        self.state.save_battery && sensors::saving() || self.state.like_windows && !win::animates()
+    }
+
     fn check_saving(&mut self) {
-        if view::set_calm(self.state.save_battery && sensors::saving()) {
+        if view::set_calm(self.rests()) {
             let p = self.plain();
             self.apply(p, false);
         }
@@ -1249,6 +1254,7 @@ impl Host {
             Event::Power => self.check_power(),
             Event::WorkArea => self.later(Job::Relayout, 700),
             Event::Paper => self.later(Job::Glass, 700),
+            Event::Motion => self.check_saving(),
             Event::Copied => {
                 self.clip_tries = 0;
                 self.later(Job::Clip, 80);
@@ -2715,6 +2721,17 @@ impl Host {
             }
             WinChange::List => self.list_changed(),
             WinChange::Moved => self.tiler.moved_by_hand(id),
+            WinChange::Calls => {
+                if !self.feeds.calls(id) {
+                    return;
+                }
+                for (_, p) in &mut self.panels {
+                    let Some(key) = p.hits.iter().find(|t| matches!(&t.act, Act::App { windows, .. } if windows.contains(&id))).map(|t| t.key) else { continue };
+                    p.anim.hop(key);
+                    p.dirty = true;
+                }
+                self.touch(bit::WINDOWS);
+            }
             WinChange::Gone => {
                 if self.feeds.windows.iter().any(|w| w.hwnd == id) || self.tiler.knows(id) {
                     self.list_changed();

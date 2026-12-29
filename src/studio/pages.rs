@@ -1138,6 +1138,7 @@ impl Studio {
         ui.toggle("Start with Windows", &mut self.state.autostart);
         ui.toggle("Step aside for games and full screen", &mut self.state.game_mode);
         ui.toggle("Move less in battery saver", &mut self.state.save_battery);
+        ui.toggle("Move less when Windows animations are off", &mut self.state.like_windows);
         ui.toggle("Show advanced settings", &mut self.state.advanced);
         if self.state != before {
             if self.state.autostart != before.autostart {

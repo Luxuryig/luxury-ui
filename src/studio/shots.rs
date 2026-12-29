@@ -173,7 +173,6 @@ fn group(dir: &Path, feeds: &mut Feeds) {
     let (outside, inside) = names.split_at(names.len().min(2));
     let mut p = samples().swap_remove(0);
     pin(&mut p, &outside.join("|"));
-    feeds.windows.clear();
     for s in &mut p.surfaces {
         let Some(n) = s.modules.iter().position(|m| m.kind == "apps") else { continue };
         let mut m = Module::new("group");
@@ -182,6 +181,8 @@ fn group(dir: &Path, feeds: &mut Feeds) {
         m.set("apps", inside.join("|"));
         s.modules.insert(n + 1, m);
     }
+    feeds.windows = names.iter().enumerate().map(|(i, n)| crate::win::windows::Win { hwnd: i as isize + 1, title: n.clone(), app_id: n.clone(), exe: String::new() }).collect();
+    feeds.wanting = vec![2, 4];
     let screen = Rect::new(0.0, 0.0, 1920.0, 1080.0);
     let Some(wall) = crate::gfx::art::preview(&p.wallpaper, 1920, 1080) else { return };
     let blur = Some(wall.blurred());

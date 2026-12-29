@@ -280,10 +280,18 @@ fn beside_apps(cx: &Cx, size: f32, n: Node) -> Node {
     column(0.0, Align::Center, vec![n, fixed(size, 8.0, |_, _| {})])
 }
 
+pub fn call_mark(g: &mut Canvas, icon: Rect) {
+    let d = (icon.w * 0.28).clamp(7.0, 14.0);
+    let at = Rect::new(icon.right() - d * 0.85, icon.y - d * 0.15, d, d);
+    g.fill(at.inset(-1.5), d, Color::BLACK.with_alpha(0.45));
+    g.fill(at, d / 2.0, Color::rgb(0xFF453A));
+}
+
 fn group(m: &Module, cx: &Cx) -> Node {
     let (t, s, apps) = (cx.look, m.num("size"), m.list("apps"));
     let known: Vec<_> = apps.iter().filter(|id| cx.feeds.app(id).is_some()).take(4).map(|id| cx.feeds.app_icon(id, (s * 0.38 * cx.scale).ceil() as i32)).collect();
     let (back, blank) = (t.text.with_alpha(0.14), t.text.with_alpha(0.16));
+    let calls = !cx.feeds.wanting.is_empty() && cx.feeds.windows.iter().any(|w| cx.feeds.wanting.contains(&w.hwnd) && cx.feeds.owner(w).is_some_and(|a| apps.contains(&a.id)));
     let face = fixed(s, s, move |g, r| {
         g.fill(r, s * 0.24, back);
         let (small, gap) = (s * 0.36, s * 0.07);
@@ -296,6 +304,9 @@ fn group(m: &Module, cx: &Cx) -> Node {
                 None if known.is_empty() => g.fill(b.inset(small * 0.1), small * 0.24, blank),
                 None => {}
             }
+        }
+        if calls {
+            call_mark(g, r);
         }
     });
     beside_apps(cx, s, face).pad(4.0, 0.0).press(key_of(&m.id), Act::Group(m.str("name").trim().into(), apps))
@@ -1703,6 +1714,7 @@ fn apps(m: &Module, cx: &Cx) -> Node {
             let big = size * k;
             let key = key_of(&(&m.id, &e.key));
             let (carry, lift) = (cx.anim.get(order::carry_key(&m.id, &e.id)), cx.anim.get(order::lift_key(&m.id, &e.id)));
+            let calls = m.on("calls") && e.windows.iter().any(|w| cx.feeds.wanting.contains(w));
             let hop = cx.anim.height(key) * size * HOP + lift * size * 0.14;
             let hop = if t.blur.by_windows() || cx.widget { hop.min((s.thickness - size) / 2.0).max(0.0) } else { hop };
             let vertical = cx.vertical;
@@ -1734,6 +1746,9 @@ fn apps(m: &Module, cx: &Cx) -> Node {
                 match &img {
                     Some(i) => g.image(i, b, 0.0, 1.0, false),
                     None => g.fill(b.inset(big * 0.08), big * 0.24, blank),
+                }
+                if calls {
+                    call_mark(g, b);
                 }
                 if open {
                     let (w, h) = if each > 0 { (each as f32 * 7.0 - 3.0, 4.0) } else if dot { (if active { 12.0 } else { 4.0 }, 4.0) } else { (if active { size * 0.8 } else { size * 0.35 }, 2.5) };

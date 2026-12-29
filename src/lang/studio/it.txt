@@ -943,3 +943,5 @@ La mia giornata
 Il meteo e il tuo calendario
 Giornale del mattino
 Orologio e ultime notizie
+Meno movimento se le animazioni di Windows sono spente
+Segna le app che chiedono attenzione

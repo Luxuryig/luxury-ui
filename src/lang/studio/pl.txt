@@ -943,3 +943,5 @@ Mój dzień
 Pogoda i twój kalendarz
 Poranna gazeta
 Zegar i najnowsze nagłówki
+Mniej ruchu, gdy animacje Windows są wyłączone
+Oznacz aplikacje, które wołają

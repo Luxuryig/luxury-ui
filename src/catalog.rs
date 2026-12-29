@@ -103,6 +103,7 @@ pub static ALL: &[Def] = &[
         choice("tone", "Icon colour", &["Original", "Grey", "Accent"]),
         slider("magnify", "Magnify on hover", "0", 0.0, 100.0, 5.0, "%"),
         choice("indicator", "Running indicator", &["Dot", "Line", "None", "Small dot", "One for each window"]),
+        toggle("calls", "Mark apps that want your attention", true),
         advanced(slider("spacing", "Spacing", "4", 0.0, 24.0, 1.0, "px")),
     ]),
     def("launcher", "Launcher button", "Opens app search", "\u{E721}", (90.0, 90.0), &[
