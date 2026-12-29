@@ -78,13 +78,14 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Screen | Rounded corners on the screen itself, and hot corners that open the launcher, clear the desktop or lock the PC |
 | Windows | Coloured borders, corner shape, four tiling layouts, snap shortcuts, light or dark mode |
 | Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order |
-| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, colour codes, emoji and signs (type `:heart`), the time in other cities, recent files, what you copied (if you switch it on), setups, web search and power, ranked by what you use. It also sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, makes passwords and plans a shutdown |
+| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, colour codes, emoji and signs (type `:heart`), the time in other cities, recent files, what you copied (if you switch it on), setups, web search and power, ranked by what you use. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, makes passwords, sets the volume, closes apps and plans a shutdown. Type `?` to see it all |
 | Depth effect | A clock can stand behind the hills or the skyline of a drawn wallpaper, and stays readable |
 | Pop-ups | The volume keys, a new song and the charger show a small note in the style of your setup instead of the grey Windows one |
 | Standby | One big clock over your wallpaper, with your music and the weather, when nobody uses the PC or when you ask. It moves a little every minute to protect the screen |
 | Shortcuts | Your own keys to open an app, a file or a website, change setup, skip to the next wallpaper, switch the microphone off, put a window in a half, a third or a quarter, and more |
+| Click for more | The weather shows the next hours and days, a song shows its cover and lets you jump inside it, a graph shows how the PC is doing |
 | Quick settings | Volume for each app, which speaker plays, microphone, dark mode, stay awake, brightness and music |
-| Scenes | Switch setups by time, by app, or on battery |
+| Scenes | Switch setups by time, on weekdays or at the weekend, by app, or on battery |
 | Backup | All your setups, notes, scenes and shortcuts in one file |
 | Sharing | A picture card of your setup, a code to paste in chat, or a `.luxe` file |
 

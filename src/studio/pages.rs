@@ -43,12 +43,12 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
 
 const NEWS: [(&str, &str, &str); 8] = [
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
-    ("\u{EA8F}", "Reminders", "Type \u{201C}remind me at 18:30 to call Mum\u{201D} in the launcher"),
+    ("\u{E721}", "The launcher does more", "Reminders, volume, closing apps, and it forgives typos. Type ? for ideas"),
     ("\u{E787}", "Your dates and habits", "Two new widgets. Your dates also get a dot in the calendar"),
     ("\u{E823}", "Flip and Ring", "Two new clock faces, on the desktop and on the standby clock"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "Graphics card and busiest apps", "Its load and heat in any graph, and a list of what uses the most"),
-    ("\u{E721}", "A faster Studio", "Search, copy and paste, more shortcuts. Press F1 to see them all"),
+    ("\u{E70F}", "A better Studio", "The preview shows the launcher too. Copy and paste, search, F1 for the keys"),
     ("\u{E74E}", "Backup", "All your setups in one file. You find it under This PC"),
 ];
 
