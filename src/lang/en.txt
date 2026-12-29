@@ -358,3 +358,4 @@ Your calendar did not answer
 Looking at your calendar
 Agenda
 What comes next in your calendar
+No Bluetooth battery to show

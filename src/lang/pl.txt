@@ -358,3 +358,4 @@ Kalendarz nie odpowiada
 Czytanie kalendarza
 Terminarz
 Co dalej w kalendarzu
+Brak baterii Bluetooth

@@ -577,7 +577,7 @@ fn rank(kind: &str) -> u8 {
         "title" | "world" | "countdown" | "dates" | "agenda" | "moon" | "user" => 4,
         "media" | "shortcut" | "folder" => 5,
         "weather" | "timer" | "bin" | "awake" | "desk" => 6,
-        "desktops" | "language" | "notifications" | "bluetooth" => 7,
+        "desktops" | "language" | "notifications" | "bluetooth" | "devices" => 7,
         "battery" | "network" | "volume" => 8,
         _ => STAYS,
     }

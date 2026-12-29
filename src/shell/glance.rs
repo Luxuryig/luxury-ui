@@ -279,9 +279,10 @@ impl Glance {
             }
             News::Soon => {
                 let (disc, ink) = (l.gradient(45.0), l.accent.readable());
+                let glyph = feeds.due.2;
                 let badge = fixed(34.0, 34.0, move |g, r| {
                     g.fill(r, 17.0, disc);
-                    g.text_center("\u{E787}", &crate::gfx::Font::new(ICONS, 16.0), r, ink);
+                    g.text_center(glyph, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
                 let words = vec![text(&feeds.due.0, l.font(size, Weight::SemiBold), l.text).capped(k, 280.0), text(&feeds.due.1, l.font(size - 1.5, Weight::Regular), l.muted).capped(k, 280.0)];
                 row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)

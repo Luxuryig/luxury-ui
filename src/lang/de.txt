@@ -358,3 +358,4 @@ Dein Kalender antwortet nicht
 Kalender wird gelesen
 Termine
 Was als Nächstes im Kalender steht
+Kein Bluetooth-Akku gefunden

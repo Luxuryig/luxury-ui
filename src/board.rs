@@ -285,6 +285,32 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
     Some(column(if m.on("bars") { 9.0 } else { 5.0 }, Align::Start, rows.collect()))
 }
 
+pub fn devices(m: &Module, cx: &Cx) -> Option<Node> {
+    let (t, s, list) = (cx.look, m.num("size"), &cx.feeds.devices);
+    let (font, number) = (t.font(s, Weight::Regular), t.number(s, Weight::SemiBold));
+    let ink = |level: u32| if level <= 15 { t.accent } else { t.text };
+    if !cx.widget {
+        let kids: Vec<Node> = list.iter().take(4).map(|d| stack(cx.vertical, if cx.vertical { 1.0 } else { 5.0 }, vec![icon(d.glyph(), s + 1.0, t.text), text(format!("{}%", d.level), number.clone(), ink(d.level))])).collect();
+        return (!kids.is_empty()).then(|| stack(cx.vertical, 10.0, kids).pad(6.0, 4.0).press(key_of(&m.id), Act::Settings("bluetooth")));
+    }
+    if list.is_empty() {
+        return Some(crate::script::note("\u{E702}", tr("No Bluetooth battery to show").into(), Act::Settings("bluetooth"), m, cx));
+    }
+    let (w, bars, accent, track) = (cx.room, m.on("bars"), t.gradient(0.0), t.text.with_alpha(0.14));
+    let fits = ((high(cx) / (s * if bars { 2.35 } else { 1.8 })) as usize).max(1);
+    let rows = list.iter().take(fits).map(|d| {
+        let name = row(9.0, vec![icon(d.glyph(), s + 1.0, t.muted), text(d.name.clone(), font.clone(), t.text).capped(cx.scale, (w - s * 5.5).max(30.0))]);
+        let line = Node::Split { w, left: Box::new(name), right: Box::new(text(format!("{}%", d.level), number.clone(), ink(d.level))) };
+        let part = d.level as f32 / 100.0;
+        let bar = fixed(w, 4.0, move |g, r| {
+            g.fill(r, 2.0, track);
+            g.fill(Rect::new(r.x, r.y, (r.w * part).max(4.0), r.h), 2.0, accent);
+        });
+        column(4.0, Align::Start, if bars { vec![line, bar] } else { vec![line] })
+    });
+    Some(column(if bars { 9.0 } else { 5.0 }, Align::Start, rows.collect()).press(key_of(&m.id), Act::Settings("bluetooth")))
+}
+
 pub fn rings(m: &Module, cx: &Cx) -> Option<Node> {
     let all: Vec<Gauge> = ["first", "second", "third", "fourth"].iter().filter_map(|k| gauge(m.str(k), cx)).collect();
     if all.is_empty() {

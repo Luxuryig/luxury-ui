@@ -13,7 +13,7 @@ use crate::agenda::{self, Agenda};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
-use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, rates::{self, Rates}, search, thread};
+use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, keyboard, registry, rates::{self, Rates}, search, thread};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -53,6 +53,7 @@ pub mod bit {
     pub const GPU: u32 = 1 << 27;
     pub const HEAT: u32 = 1 << 28;
     pub const SHARED: u32 = 1 << 29;
+    pub const DEVICES: u32 = 1 << 30;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -94,6 +95,7 @@ pub enum Msg {
     Text(String, Option<(Option<(u64, u64)>, String)>),
     Files(String, Vec<(String, std::path::PathBuf)>),
     Rates(Option<Rates>),
+    Devices(Vec<Device>),
     Agenda(String, Option<Vec<agenda::Event>>),
     Color(Option<String>),
     Found(String, Vec<(String, std::path::PathBuf)>),
@@ -242,7 +244,12 @@ pub struct Feeds {
     pub agendas: HashMap<String, Agenda>,
     agenda_at: Instant,
     marks: Vec<String>,
-    pub due: (String, String),
+    pub due: (String, String, &'static str),
+    pub devices: Vec<Device>,
+    devices_at: Instant,
+    warns: bool,
+    warned: HashSet<String>,
+    pub weak: Option<Device>,
     bin_at: Instant,
     busy_at: Instant,
     pub texts: HashMap<String, (Option<(u64, u64)>, Rc<str>)>,
@@ -354,6 +361,11 @@ impl Feeds {
             agenda_at: now,
             marks: Vec::new(),
             due: Default::default(),
+            devices: Vec::new(),
+            devices_at: now,
+            warns: false,
+            warned: HashSet::new(),
+            weak: None,
             bin_at: now,
             busy_at: now,
             texts: HashMap::new(),
@@ -448,7 +460,8 @@ impl Feeds {
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
         f.agendas.insert(String::new(), Agenda { events: agenda::sample(), known: true, lost: false });
-        f.due = ("Call with Mia".into(), agenda::wait(10));
+        f.due = ("Call with Mia".into(), agenda::wait(10), "\u{E787}");
+        f.devices = devices::sample();
         f.rang = "Tea".into();
         f.naps = true;
         f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
@@ -505,6 +518,7 @@ impl Feeds {
         self.wanted_widgets.clear();
         self.dates.clear();
         self.marks.clear();
+        self.warns = false;
         let mut links = HashSet::new();
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
@@ -524,6 +538,7 @@ impl Feeds {
                 self.dates.push_str(m.str("items"));
                 self.dates.push('\n');
             }
+            self.warns |= m.kind == "devices" && m.on("warn");
             if m.kind == "agenda" {
                 let own = agenda::links(m);
                 if m.on("mark") {
@@ -870,6 +885,13 @@ impl Feeds {
                 post.send(Msg::Bin(bin::count()));
             });
         }
+        if self.needs & bit::DEVICES != 0 && now >= self.devices_at {
+            self.devices_at = now + Duration::from_secs(120);
+            let post = self.post.clone();
+            thread("devices", move || {
+                post.send(Msg::Devices(devices::list()));
+            });
+        }
         if now >= self.weather_at && !self.cities.is_empty() {
             self.weather_at = now + Duration::from_secs(20 * 60);
             for city in self.cities.iter().cloned() {
@@ -919,6 +941,9 @@ impl Feeds {
         }
         if self.needs & bit::BIN != 0 {
             at = at.min(self.bin_at);
+        }
+        if self.needs & bit::DEVICES != 0 {
+            at = at.min(self.devices_at);
         }
         if self.needs & bit::BUSY != 0 {
             at = at.min(self.busy_at);
@@ -1111,6 +1136,14 @@ impl Feeds {
                     }
                     _ => 0,
                 },
+                Msg::Devices(list) => {
+                    self.warned.retain(|n| list.iter().all(|d| d.name != *n || d.level <= 25));
+                    if let Some(d) = list.iter().find(|d| self.warns && d.level <= 15 && !self.warned.contains(&d.name)) {
+                        self.warned.insert(d.name.clone());
+                        self.weak = Some(d.clone());
+                    }
+                    if self.devices == list { 0 } else { self.devices = list; bit::DEVICES }
+                }
                 Msg::Rates(r) => {
                     self.rates = r.filter(|_| self.searching);
                     self.new_rates = true;

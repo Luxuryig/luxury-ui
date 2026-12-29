@@ -358,3 +358,4 @@ Il calendario non risponde
 Lettura del calendario
 Agenda
 I prossimi impegni
+Nessuna batteria Bluetooth

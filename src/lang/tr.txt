@@ -358,3 +358,4 @@ Takvimin yanıt vermiyor
 Takvimin okunuyor
 Ajanda
 Takvimindeki sıradakiler
+Bluetooth pili bulunamadı

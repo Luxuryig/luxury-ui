@@ -365,7 +365,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         };
         put("dates", (1040.0, 60.0, 400.0, 250.0), &[("size", "16"), ("items", "Mum 2 January 1970\nDentist 14 January\n30 December Trip to the coast\nExam 2027-03-01\nChristmas")]);
         put("agenda", (1040.0, 340.0, 400.0, 300.0), &[("size", "16")]);
-        put("clock", (1040.0, 660.0, 230.0, 170.0), &[("face", "Flip"), ("size", "52")]);
+        put("devices", (1040.0, 660.0, 230.0, 170.0), &[]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
         put("apps", (60.0, 660.0, 460.0, 170.0), &[("icon", "64"), ("indicator", "One for each window"), ("pinned", "Files|Browser"), ("split", "true")]);

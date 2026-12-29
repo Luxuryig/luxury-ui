@@ -7,6 +7,7 @@ pub mod bin;
 pub mod clock;
 pub mod desktops;
 pub mod keyboard;
+pub mod devices;
 pub mod dialog;
 pub mod dropper;
 pub mod files;

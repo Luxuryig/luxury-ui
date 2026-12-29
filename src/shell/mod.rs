@@ -955,7 +955,7 @@ impl Host {
             let events = links.iter().filter_map(|l| self.feeds.agendas.get(l)).flat_map(|a| &a.events);
             let e = events.filter(|e| !e.whole && e.start + 5 >= now).find(|e| (before + 1..=now).contains(&(e.start - lead)))?;
             let wait = agenda::wait(e.start - now);
-            Some((e.title().to_string(), if e.place.is_empty() { wait } else { format!("{wait} \u{B7} {}", e.place) }))
+            Some((e.title().to_string(), if e.place.is_empty() { wait } else { format!("{wait} \u{B7} {}", e.place) }, "\u{E787}"))
         });
         if let Some(due) = due {
             self.feeds.due = due;
@@ -2979,6 +2979,11 @@ impl Host {
         }
         if !self.feeds.rung.is_empty() {
             self.check_timers();
+        }
+        if let Some(d) = self.feeds.weak.take() {
+            let glyph = d.glyph();
+            self.feeds.due = (d.name, format!("{}, {}%", tr("Battery is low"), d.level), glyph);
+            self.tell(News::Soon);
         }
         if changed & bit::MEDIA != 0 && self.profile.theme.music {
             self.later(Job::Tune, if self.playing() && self.feeds.cover.is_some() { 200 } else { 4000 });

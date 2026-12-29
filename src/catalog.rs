@@ -150,6 +150,11 @@ pub static ALL: &[Def] = &[
         toggle("name", "Show connection name", false),
     ]),
     def("bluetooth", "Bluetooth", "Opens the Bluetooth settings", "\u{E702}", (80.0, 60.0), &[]),
+    def("devices", "Bluetooth batteries", "Charge of your headphones, mouse and controller", "\u{E7F6}", (260.0, 150.0), &[
+        slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
+        toggle("bars", "Bars (widgets)", true),
+        toggle("warn", "Tell me when one is nearly empty", true),
+    ]),
     bar_only(def("quick", "Quick settings", "Volume, Wi-Fi, Bluetooth and display", "\u{E713}", (0.0, 0.0), &[choice("icon", "Icon", &["Gear", "Sliders"])])),
     bar_only(def("tray", "Windows tray", "Shows the Windows taskbar for a moment", "\u{E70E}", (0.0, 0.0), &[choice("icon", "Icon", &["Arrow", "Circle"])])),
     bar_only(def("tile", "Arrange windows", "Tiles open windows. Right-click puts them back", "\u{E8A9}", (0.0, 0.0), &[])),

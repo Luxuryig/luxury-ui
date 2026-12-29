@@ -358,3 +358,4 @@ Sua agenda não respondeu
 Lendo sua agenda
 Agenda
 O que vem na sua agenda
+Nenhuma bateria Bluetooth
