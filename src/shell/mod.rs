@@ -945,6 +945,7 @@ impl Host {
         if files.is_empty() {
             return;
         }
+        self.later(Job::Settle, 8000);
         match act {
             Some(Act::App { id, .. }) => {
                 let target = self.feeds.apps.iter().find(|a| a.id == id).map(|a| a.target.clone()).unwrap_or_default();
@@ -2089,10 +2090,8 @@ impl Host {
             self.popup_closed = (p.key, Instant::now());
             self.feeds.watching = false;
             self.feeds.look_at_pc(false);
-            if matches!(p.kind, PopKind::Quick | PopKind::Files(..)) {
-                self.feeds.mixer = Vec::new();
-                self.later(Job::Settle, 400);
-            }
+            self.feeds.mixer = Vec::new();
+            self.later(Job::Settle, 400);
         }
     }
 
