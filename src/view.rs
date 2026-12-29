@@ -51,6 +51,7 @@ pub enum Act {
     Ask(&'static str, String),
     Admin(String),
     Reveal(String),
+    OpenIn(String, String),
     Habit(usize, i32),
     Weather(String, bool),
     Song,

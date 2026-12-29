@@ -377,6 +377,12 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
             m.set("text", "Milk, bread, coffee\nCall the dentist before noon\n\nIdea: move the clock to the left and make it bigger");
             pad::Pad::picture(&m, &look, monitor, (280.0, 180.0))
         }),
+        ("popup-app", {
+            let mut items = vec![MenuItem::new("\u{E7C4}", "Trip plan.docx - Word", Act::None), MenuItem::line()];
+            items.extend(recent_rows("", &["Trip plan.docx", "Shopping list.docx", "Letter to the landlord.docx"].map(std::path::PathBuf::from)));
+            items.extend([("\u{E8A7}", "Open new window"), ("\u{E7EF}", "Open as administrator"), ("\u{E838}", "Open its folder"), ("\u{E77A}", "Unpin"), ("\u{E74A}", "Keep on top"), ("\u{E8BB}", "Close window")].map(|(g, name)| MenuItem::new(g, name, Act::None)));
+            pop(PopKind::Menu(items))
+        }),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
     ]
     .into_iter()
@@ -396,6 +402,18 @@ fn has_hint(act: &Act) -> bool {
 
 fn sample_files() -> Vec<(String, std::path::PathBuf)> {
     [("Holiday.jpg", "Photos"), ("Song.mp3", "Music"), ("Notes.txt", "Code"), ("Trip plan.pdf", "Browser"), ("Project", "Files"), ("A very long file name.zip", "Files")].map(|(n, i)| (n.into(), i.into())).into()
+}
+
+fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
+    let row = |f: &std::path::PathBuf| {
+        let name = f.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+        MenuItem::new("\u{E8A5}", name, Act::OpenIn(app.into(), f.to_string_lossy().into_owned()))
+    };
+    let mut rows: Vec<MenuItem> = files.iter().map(row).collect();
+    if !rows.is_empty() {
+        rows.push(MenuItem::line());
+    }
+    rows
 }
 
 fn background_menu() -> Vec<MenuItem> {
@@ -1838,6 +1856,10 @@ impl Host {
                 }
             }
             Act::Admin(id) => win::thread("admin", move || apps::launch_as_admin(&id)),
+            Act::OpenIn(id, file) => {
+                let target = self.feeds.app(&id).map(|a| a.target.clone()).unwrap_or_default();
+                win::thread("open with", move || apps::open_with(&id, &target, &[file]));
+            }
             Act::Reveal(file) => win::thread("reveal", move || files::reveal(std::path::Path::new(&file))),
             Act::Habit(line, ago) => {
                 if let Some((_, t)) = from {
@@ -2073,11 +2095,13 @@ impl Host {
         if !items.is_empty() {
             items.push(MenuItem::line());
         }
+        let recent = if id.is_empty() { Vec::new() } else { win::recent::of(&id) };
+        items.extend(recent_rows(&id, &recent));
         if !id.is_empty() {
             items.push(MenuItem::new("\u{E8A7}", if windows.is_empty() { "Open" } else { "Open new window" }, Act::Launch(id.clone())));
             items.push(MenuItem::new("\u{E7EF}", "Open as administrator", Act::Admin(id.clone())));
             if let Some(file) = self.feeds.app(&id).map(|a| a.target.clone()).filter(|t| std::path::Path::new(t).is_file()) {
-                items.push(MenuItem::new("\u{E838}", "Show the file", Act::Reveal(file)));
+                items.push(MenuItem::new("\u{E838}", "Open its folder", Act::Reveal(file)));
             }
             if !self.editing {
                 let pinned = self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == hit.module && m.list("pinned").contains(&id));

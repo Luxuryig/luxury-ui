@@ -273,7 +273,7 @@ impl Popup {
                 let c = l.text.with_alpha(0.1);
                 let rows = items
                     .iter()
-                    .map(|i| if i.label.is_empty() { fixed(w - 12.0, 9.0, move |g, r| g.fill(Rect::new(r.x, r.y + 4.0, r.w, 1.0), 0.0, c)) } else { menu_row(l, i, w, k) })
+                    .map(|i| if i.label.is_empty() { fixed(w, 9.0, move |g, r| g.fill(Rect::new(r.x, r.y + 4.0, r.w, 1.0), 0.0, c)) } else { menu_row(l, i, w, k) })
                     .collect();
                 column(0.0, Align::Start, rows).pad(6.0, 6.0)
             }
