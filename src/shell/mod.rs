@@ -263,6 +263,10 @@ pub fn control_panel(p: &Profile, feeds: &Feeds, monitor: &Monitor, wall: &Rc<Im
     Popup::picture(PopKind::Quick, 0, &Look::new(&p.theme), monitor, feeds, Some(Rc::new(Behind::new(wall.clone(), monitor.size(), at))))
 }
 
+pub fn group_panel(p: &Profile, name: &str, apps: Vec<String>, feeds: &Feeds, monitor: &Monitor, wall: &Rc<Image>, at: (i32, i32)) -> Option<Image> {
+    Popup::picture(PopKind::Group(name.into(), apps), 0, &Look::new(&p.theme), monitor, feeds, Some(Rc::new(Behind::new(wall.clone(), monitor.size(), at))))
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Extra {
     Launcher,
@@ -388,6 +392,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("popup-song", pop(PopKind::Song)),
         ("popup-pc", pop(PopKind::Pc)),
         ("popup-power", pop(PopKind::Power)),
+        ("popup-group", pop(PopKind::Group("Every day".into(), feeds.apps.iter().take(6).map(|a| a.id.clone()).collect()))),
         ("popup-files", pop(PopKind::Files("Downloads".into(), sample_files()))),
         ("pad-note", {
             let mut m = Module::new("note");
@@ -415,7 +420,7 @@ const COMMON: [&str; 24] = [
 
 fn has_hint(act: &Act) -> bool {
     use Act::*;
-    matches!(act, Launcher | Calendar | Weather(..) | Song | Pc | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
+    matches!(act, Launcher | Calendar | Weather(..) | Song | Pc | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Group(..) | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
 }
 
 fn sample_files() -> Vec<(String, std::path::PathBuf)> {
@@ -1367,6 +1372,8 @@ impl Host {
             Act::Weather(city, _) => f.weather.get(city).map_or(String::new(), |w| format!("{}, {}", tr(w.text()), w.place)),
             Act::Song => f.media.as_ref().map_or(String::new(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{}, {}", t.title, t.artist) }),
             Act::Calendar => win::clock::date(&win::clock::now(), "dddd, d MMMM"),
+            Act::Group(name, apps) if name.is_empty() => apps.iter().filter_map(|id| f.app(id)).take(3).map(|a| a.name.as_str()).collect::<Vec<_>>().join(", "),
+            Act::Group(name, _) => name.clone(),
             Act::Quick => tr("Quick settings").into(),
             Act::PowerMenu => tr("Power").into(),
             Act::Notifications => tr("Notifications").into(),
@@ -1727,6 +1734,7 @@ impl Host {
             p.dirty |= match p.kind {
                 PopKind::Quick => bits & (bit::VOLUME | bit::APPS | bit::MEDIA) != 0,
                 PopKind::Files(..) => bits & bit::ICONS != 0,
+                PopKind::Group(..) => bits & (bit::APPS | bit::WINDOWS | bit::ICONS) != 0,
                 PopKind::Calendar => bits & bit::CLOCK != 0,
                 PopKind::Song => bits & (bit::MEDIA | bit::TRACK) != 0,
                 PopKind::Weather(..) => bits & bit::WEATHER != 0,
@@ -1940,6 +1948,7 @@ impl Host {
             Act::Bin => bin::open(),
             Act::EmptyBin => self.feeds.empty_bin(),
             Act::Standby => self.doze(true),
+            Act::Group(name, apps) => self.toggle_popup(PopKind::Group(name, apps), from),
             Act::Files(dir) if dir.is_empty() => {}
             Act::Files(dir) => {
                 let key = from.as_ref().map_or(1, |f| f.1.key);

@@ -77,6 +77,7 @@ pub enum Act {
     EmptyBin,
     Open(String),
     Files(String),
+    Group(String, Vec<String>),
     Standby,
 }
 

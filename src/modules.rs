@@ -24,6 +24,7 @@ pub fn needs(m: &Module) -> u32 {
         "language" => bit::KEYBOARD,
         "bin" => bit::BIN | bit::ICONS,
         "folder" => bit::ICONS,
+        "group" => bit::APPS,
         "custom" => bit::FILES,
         "script" if m.str("path").is_empty() => bit::WIDGET,
         "script" => bit::WIDGET | bit::FILES,
@@ -168,6 +169,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
             }
             Some(alt(stack(cx.vertical, 5.0, kids).pad(6.0, 5.0).press(key_of(&m.id), Act::Bin), Act::EmptyBin))
         }
+        "group" => Some(group(m, cx)),
         "folder" => {
             let place = own_picture(m).unwrap_or_default();
             Some(own_or_line(m, cx, &place, "\u{E8B7}").pad(6.0, 5.0).press(key_of(&m.id), Act::Files(place)))
@@ -271,6 +273,27 @@ fn beside_apps(cx: &Cx, size: f32, n: Node) -> Node {
         return n;
     }
     column(0.0, Align::Center, vec![n, fixed(size, 8.0, |_, _| {})])
+}
+
+fn group(m: &Module, cx: &Cx) -> Node {
+    let (t, s, apps) = (cx.look, m.num("size"), m.list("apps"));
+    let known: Vec<_> = apps.iter().filter(|id| cx.feeds.app(id).is_some()).take(4).map(|id| cx.feeds.app_icon(id, (s * 0.38 * cx.scale).ceil() as i32)).collect();
+    let (back, blank) = (t.text.with_alpha(0.14), t.text.with_alpha(0.16));
+    let face = fixed(s, s, move |g, r| {
+        g.fill(r, s * 0.24, back);
+        let (small, gap) = (s * 0.36, s * 0.07);
+        for i in 0..4 {
+            let step = |n: usize| (n as f32 - 0.5) * (small + gap) - small / 2.0;
+            let b = Rect::new(r.cx() + step(i % 2), r.cy() + step(i / 2), small, small);
+            match known.get(i) {
+                Some(Some(img)) => g.image(img, b, 0.0, 1.0, false),
+                Some(None) => g.fill(b, small * 0.24, blank),
+                None if known.is_empty() => g.fill(b.inset(small * 0.1), small * 0.24, blank),
+                None => {}
+            }
+        }
+    });
+    beside_apps(cx, s, face).pad(4.0, 0.0).press(key_of(&m.id), Act::Group(m.str("name").trim().into(), apps))
 }
 
 fn circled_arrow(size: f32, c: Color) -> Node {

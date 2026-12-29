@@ -294,6 +294,11 @@ pub static ALL: &[Def] = &[
         toggle("count", "Show how many things are in it", true),
         slider("size", "Size", "15", 12.0, 72.0, 1.0, "px"),
     ]),
+    def("group", "App group", "A few apps behind one icon", "\u{F168}", (90.0, 90.0), &[
+        text("name", "Name", ""),
+        of("apps", "Apps in it", Input::Apps, ""),
+        slider("size", "Size", "26", 16.0, 72.0, 1.0, "px"),
+    ]),
     def("folder", "Folder", "Opens into its newest files", "\u{E8B7}", (90.0, 70.0), &[
         choice("place", "Folder", &["Downloads", "Desktop", "Documents", "Pictures", "Another folder"]),
         of("path", "Another folder", Input::Folder, ""),

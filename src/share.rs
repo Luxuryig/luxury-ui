@@ -57,6 +57,7 @@ fn scrub(p: &mut Profile) {
                 "shortcut" => &["target", "label"],
                 "countdown" => &["title", "date"],
                 "apps" => &["pinned"],
+                "group" => &["name", "apps"],
                 _ => continue,
             };
             m.settings.retain(|k, _| !private.contains(&k.as_str()));

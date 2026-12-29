@@ -1235,6 +1235,7 @@ impl Feeds {
     pub fn tidy(&self, p: &Profile) {
         let parts = || p.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled);
         let mut icons: HashSet<String> = parts().filter(|m| m.kind == "apps").flat_map(|m| m.list("pinned")).collect();
+        icons.extend(parts().filter(|m| m.kind == "group").flat_map(|m| m.list("apps")));
         icons.extend(self.windows.iter().map(|w| self.owner(w).map_or(&w.exe, |a| &a.id).clone()));
         icons.extend(self.mixer.iter().map(|s| s.exe.clone()));
         icons.extend(parts().filter_map(crate::modules::own_picture));

@@ -46,7 +46,7 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
-    ("\u{E7C4}", "The dock remembers", "Right-click an app for its last files, or to keep its window on top"),
+    ("\u{E7C4}", "The dock does more", "App groups behind one icon, and the last files on a right-click"),
     ("\u{E787}", "Your dates and habits", "Two new widgets. Click a day in the calendar to add a date"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
@@ -56,7 +56,7 @@ const NEWS: [(&str, &str, &str); 9] = [
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
-    ("Apps", &["apps", "launcher", "search", "title", "shortcut", "folder", "bin", "desktops", "tile", "desk"]),
+    ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "custom", "script", "separator", "spacer"]),
@@ -705,7 +705,7 @@ impl Studio {
     }
 
     fn pinned(&mut self, ui: &mut Ui, m: &mut Module, key: &str) {
-        ui.heading("Pinned apps");
+        ui.heading(if m.kind == "group" { "Apps in it" } else { "Pinned apps" });
         let mut list = m.list(key);
         let before = list.clone();
         let mut act = None;

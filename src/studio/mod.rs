@@ -292,6 +292,7 @@ fn untouched(mine: &Profile, preset: &Profile) -> bool {
             for m in &mut s.modules {
                 m.id.clear();
                 m.settings.remove("pinned");
+                m.settings.remove("apps");
             }
         }
         p

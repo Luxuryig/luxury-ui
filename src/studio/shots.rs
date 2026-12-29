@@ -167,6 +167,35 @@ fn site(dir: &Path, only: &str, s: &mut Studio, snap: &dyn Fn(&mut Studio, &str)
     }
 }
 
+fn group(dir: &Path, feeds: &mut Feeds) {
+    let names: Vec<String> = borrowed_icons(dir, feeds).split('|').map(String::from).collect();
+    feeds.apps = names.iter().map(|n| apps::App { id: n.clone(), name: n.clone(), target: String::new() }).collect();
+    let (outside, inside) = names.split_at(names.len().min(2));
+    let mut p = samples().swap_remove(0);
+    pin(&mut p, &outside.join("|"));
+    feeds.windows.clear();
+    for s in &mut p.surfaces {
+        let Some(n) = s.modules.iter().position(|m| m.kind == "apps") else { continue };
+        let mut m = Module::new("group");
+        m.zone = s.modules[n].zone;
+        m.set("size", s.modules[n].num("icon"));
+        m.set("apps", inside.join("|"));
+        s.modules.insert(n + 1, m);
+    }
+    let screen = Rect::new(0.0, 0.0, 1920.0, 1080.0);
+    let Some(wall) = crate::gfx::art::preview(&p.wallpaper, 1920, 1080) else { return };
+    let blur = Some(wall.blurred());
+    let mut img = stage::compose(&p, 1920, 1080, screen, feeds, Some(&wall), blur.as_ref(), None, screen).0;
+    let m = crate::win::monitor::Monitor { handle: 0, device: String::new(), primary: true, bounds: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, work: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, scale: 1.0 };
+    let wall = std::rc::Rc::new(wall);
+    if let Some(panel) = crate::shell::group_panel(&p, "Every day", inside.to_vec(), feeds, &m, &wall, (800, 700))
+        && let Some(mut c) = Canvas::new(&mut img.data, 1920, 1080, 1.0)
+    {
+        c.stamp(&panel, 990.0 - panel.w as f32 / 2.0, 1000.0 - panel.h as f32);
+    }
+    write(dir, "group", &img);
+}
+
 fn motion(dir: &Path, feeds: &mut Feeds) {
     use crate::shell::order::{self, Held, Row};
     let pinned = borrowed_icons(dir, feeds);
@@ -280,6 +309,10 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             let (img, _) = stage::compose(&p, 1920, 1080, screen, &feeds, Some(&wall), None, None, screen);
             write(dir, &format!("mac-text-{name}"), &img);
         }
+        return 0;
+    }
+    if only == "group" {
+        group(dir, &mut feeds);
         return 0;
     }
     if only == "motion" {

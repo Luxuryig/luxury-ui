@@ -44,6 +44,7 @@ pub enum PopKind {
     Power,
     Menu(Vec<MenuItem>),
     Files(String, Vec<(String, std::path::PathBuf)>),
+    Group(String, Vec<String>),
 }
 
 pub struct Popup {
@@ -96,6 +97,33 @@ fn menu_row(look: &Look, item: &MenuItem, w: f32, scale: f32, at: usize) -> Node
     kids.push(label);
     let body = Node::Split { w: w - 20.0, left: Box::new(row(12.0, kids)), right: Box::new(fixed(0.0, 22.0, |_, _| {})) };
     body.pad(10.0, 5.0).press(key_of(&(&item.label, item.icon, at)), item.act.clone())
+}
+
+const CELL: f32 = 96.0;
+
+fn tile(l: &Look, feeds: &Feeds, k: f32, name: &str, id: &str, open: bool, act: Act) -> Node {
+    let side = 46.0;
+    let px = (side * k).ceil() as i32;
+    let img = if matches!(act, Act::App { .. }) { feeds.app_icon(id, px) } else { feeds.icon(id, px) };
+    let (blank, mark) = (l.text.with_alpha(0.12), l.text.with_alpha(0.6));
+    let face = fixed(side, side + 6.0, move |g, r| {
+        let r = Rect::new(r.x, r.y, side, side);
+        match &img {
+            Some(i) => {
+                let fit = r.w / i.w.max(i.h).max(1) as f32;
+                let (w, h) = (i.w as f32 * fit, i.h as f32 * fit);
+                let round = if i.w == i.h { 0.0 } else { r.w * 0.08 };
+                g.image(i, Rect::new(r.cx() - w / 2.0, r.cy() - h / 2.0, w, h), round, 1.0, false);
+            }
+            None => g.fill(r.inset(4.0), 8.0, blank),
+        }
+        if open {
+            g.fill(Rect::new(r.cx() - 2.0, r.bottom() + 2.0, 4.0, 4.0), 2.0, mark);
+        }
+    });
+    let body = column(0.0, Align::Center, vec![face, text(name, l.font((l.size - 1.0).max(11.0), Weight::Regular), l.text).capped(k, CELL - 14.0)]);
+    let w = body.size(k).0;
+    body.pad((CELL - w) / 2.0, 9.0).press(key_of(id), act)
 }
 
 impl Popup {
@@ -238,25 +266,32 @@ impl Popup {
                 let room = if l.blur == Blur::Liquid { 0.0 } else { 14.0 };
                 controls::grid(l, feeds, &self.links, k, self.monitor.size().1 as f32 / k >= 860.0).pad(room, room)
             }
+            PopKind::Group(name, ids) => {
+                let apps: Vec<_> = ids.iter().filter_map(|id| feeds.app(id)).collect();
+                let wide = match apps.len() {
+                    0..=4 => apps.len().max(1),
+                    5..=6 => 3,
+                    n => if n < 17 { 4 } else { 6 },
+                };
+                let one = |a: &&crate::win::apps::App| {
+                    let windows: Vec<isize> = feeds.windows.iter().filter(|w| feeds.owner(w).is_some_and(|o| o.id == a.id)).map(|w| w.hwnd).collect();
+                    tile(l, feeds, k, &a.name, &a.id, !windows.is_empty(), Act::App { id: a.id.clone(), windows, name: a.name.clone() })
+                };
+                let mut rows = Vec::new();
+                if !name.is_empty() {
+                    rows.push(text(name, l.font(l.size + 1.0, Weight::SemiBold), l.text).capped(k, wide as f32 * CELL - 24.0).pad(12.0, 6.0));
+                }
+                if apps.is_empty() {
+                    rows.push(text(tr("Nothing in here yet"), l.font(l.size, Weight::Regular), l.muted).pad(12.0, 10.0));
+                }
+                rows.extend(apps.chunks(wide).map(|line| row(0.0, line.iter().map(one).collect())));
+                column(2.0, Align::Start, rows).pad(6.0, 6.0)
+            }
             PopKind::Files(dir, files) => {
-                let (cell, side) = (96.0, 46.0);
                 let small = l.font((l.size - 1.0).max(11.0), Weight::Regular);
                 let one = |(name, path): &(String, std::path::PathBuf)| {
                     let id = path.to_string_lossy().into_owned();
-                    let img = feeds.icon(&id, (side * k).ceil() as i32);
-                    let blank = l.text.with_alpha(0.12);
-                    let face = fixed(side, side, move |g, r| match &img {
-                        Some(i) => {
-                            let fit = r.w / i.w.max(i.h).max(1) as f32;
-                            let (w, h) = (i.w as f32 * fit, i.h as f32 * fit);
-                            let round = if i.w == i.h { 0.0 } else { r.w * 0.08 };
-                            g.image(i, Rect::new(r.cx() - w / 2.0, r.cy() - h / 2.0, w, h), round, 1.0, false);
-                        }
-                        None => g.fill(r.inset(4.0), 8.0, blank),
-                    });
-                    let body = column(6.0, Align::Center, vec![face, text(name, small.clone(), l.text).capped(k, cell - 14.0)]);
-                    let w = body.size(k).0;
-                    body.pad((cell - w) / 2.0, 9.0).press(key_of(&id), Act::Open(id.clone()))
+                    tile(l, feeds, k, name, &id, false, Act::Open(id.clone()))
                 };
                 let title = std::path::Path::new(dir).file_name().map_or(dir.clone(), |n| n.to_string_lossy().into_owned());
                 let mut rows = vec![text(title, l.font(l.size + 1.0, Weight::SemiBold), l.text).pad(12.0, 6.0)];
@@ -264,7 +299,7 @@ impl Popup {
                     rows.push(text(tr("Nothing in here yet"), small.clone(), l.muted).pad(12.0, 10.0));
                 }
                 rows.extend(files.chunks(4).map(|line| row(0.0, line.iter().map(one).collect())));
-                rows.push(menu_row(l, &MenuItem::new("\u{E838}", tr("Open in File Explorer"), Act::Open(dir.clone())), 4.0 * cell + 12.0, k, 0));
+                rows.push(menu_row(l, &MenuItem::new("\u{E838}", tr("Open in File Explorer"), Act::Open(dir.clone())), 4.0 * CELL + 12.0, k, 0));
                 column(2.0, Align::Start, rows).pad(6.0, 6.0)
             }
             PopKind::Menu(items) => {
