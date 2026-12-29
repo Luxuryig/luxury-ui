@@ -366,7 +366,9 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             put("monitor", (60.0 + i as f32 * 322.0, 540.0, 306.0, 110.0), &[("metric", metric), ("style", style), ("width", "270")]);
         }
         put("rings", (650.0, 370.0, 360.0, 145.0), &[("second", "GPU"), ("third", "GPU heat"), ("fourth", "Memory")]);
-        let (img, _) = stage::compose(&p, 1070, 690, Rect::new(0.0, 0.0, 1070.0, 690.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 690.0));
+        put("clocks", (60.0, 680.0, 470.0, 200.0), &[("first", "Madrid"), ("second", "Jerusalem"), ("third", "Manila")]);
+        put("clocks", (550.0, 680.0, 470.0, 200.0), &[("first", "Toronto"), ("second", "Cape Town"), ("third", "Honolulu")]);
+        let (img, _) = stage::compose(&p, 1070, 910, Rect::new(0.0, 0.0, 1070.0, 910.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 910.0));
         write(dir, "fresh-sound", &img);
     }
     if only == "scripts" {
