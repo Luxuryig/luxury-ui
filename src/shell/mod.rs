@@ -78,6 +78,7 @@ enum Job {
     Update,
     Tuck,
     Clip,
+    Files,
     Glass,
     PlanSoon,
     Seek,
@@ -307,6 +308,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     let mut weak = Feeds::sample();
     weak.plan = Some((power::Power::ShutDown, Instant::now()));
     weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
+    weak.found = Some(("holiday".into(), [r"C:\Me\Documents\Holiday plan.docx", r"C:\Me\Pictures\Holiday 2026", r"C:\Me\Downloads\holiday-tickets.pdf"].iter().map(std::path::PathBuf::from).map(|p| (p.file_name().unwrap_or_default().to_string_lossy().into_owned(), p)).collect()));
     let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, |_| None, paper.as_deref().map(Image::blurred)).map(|l| l.0);
     whole("", &many);
     many.fetch_now();
@@ -320,7 +322,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-timer", launcher("timer 10 min tea")),
         ("launcher-page", launcher("blue")),
         ("launcher-site", launcher("yt lofi beats")),
-        ("launcher-files", launcher("fi")),
+        ("launcher-files", Launcher::picture(p, monitor.clone(), &weak, names.clone(), "holiday", |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0)),
         ("launcher-clips", launcher("clip")),
         ("launcher-time", launcher("time")),
         ("launcher-colour", launcher("#f48fb1")),
@@ -1049,6 +1051,7 @@ impl Host {
             Event::Char(h, c) => {
                 if let Some(l) = self.launcher.as_mut().filter(|l| l.owns(h)) {
                     l.typed(c, &self.feeds);
+                    self.look_for_files();
                 }
             }
             Event::Active(h, false) => {
@@ -1521,6 +1524,8 @@ impl Host {
                 self.close_launcher();
             } else if let Some(pick) = l.key(vk, mods, &self.feeds) {
                 if mods.ctrl && vk == VK_RETURN.0 { self.choose_other(pick) } else { self.choose(pick) }
+            } else {
+                self.look_for_files();
             }
         } else if self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h) {
             if escape { self.close_popup() } else { self.key_in_popup(vk) }
@@ -2120,14 +2125,25 @@ impl Host {
     fn close_launcher(&mut self) {
         if self.launcher.take().is_some() {
             self.feeds.searching = false;
+            self.feeds.found = None;
+            self.jobs.remove(&Job::Files);
             self.list_changed();
             self.later(Job::Settle, 4000);
         }
     }
 
+    fn look_for_files(&mut self) {
+        if self.launcher.as_ref().is_some_and(Launcher::wants_files) {
+            self.later(Job::Files, 220);
+        } else {
+            self.jobs.remove(&Job::Files);
+        }
+    }
+
     fn choose(&mut self, pick: Pick) {
         if let (Some(l), Pick::Type(words)) = (&mut self.launcher, &pick) {
-            return l.try_out(words, &self.feeds);
+            l.try_out(words, &self.feeds);
+            return self.look_for_files();
         }
         if let Pick::Remember(kind, what, id) = &pick
             && let Err(why) = self.room_for(kind, what, id)
@@ -2471,6 +2487,11 @@ impl Host {
                 self.doze_if_idle();
                 self.later(Job::FullAgain, 2000);
             }
+            Job::Files => {
+                if let Some(q) = self.launcher.as_mut().filter(|l| l.wants_files()).map(Launcher::ask_files) {
+                    self.feeds.find_files(q);
+                }
+            }
             Job::PreviewOpen => self.open_preview(),
             Job::PreviewClose => self.close_previews(),
             Job::Corner => self.corner(),
@@ -2547,6 +2568,11 @@ impl Host {
             self.behind = Some(Rc::new(img));
             self.beside = others.into_iter().map(|(at, img)| (at, Rc::new(img))).collect();
             self.back_panels();
+        }
+        if std::mem::take(&mut self.feeds.news_found)
+            && let Some(l) = &mut self.launcher
+        {
+            l.show_files(&self.feeds);
         }
         if changed & bit::APPS != 0
             && let Some(l) = &mut self.launcher

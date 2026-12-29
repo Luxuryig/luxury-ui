@@ -10,7 +10,7 @@ use crate::win::update::{self, Status};
 use crate::win::specs::{self, Specs};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
-use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, thread};
+use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, search, thread};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -89,6 +89,7 @@ pub enum Msg {
     Behind(Image, Vec<((i32, i32), Image)>),
     Text(String, Option<(Option<(u64, u64)>, String)>),
     Files(String, Vec<(String, std::path::PathBuf)>),
+    Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
     Update(Status),
     Widget(String, u64, News),
@@ -237,6 +238,8 @@ pub struct Feeds {
     pub update: Option<Status>,
     pub plates: bool,
     pub listed: Option<(String, Vec<(String, std::path::PathBuf)>)>,
+    pub found: Option<(String, Vec<(String, std::path::PathBuf)>)>,
+    pub news_found: bool,
     minute: u32,
     second: u16,
     pub paused: bool,
@@ -335,6 +338,8 @@ impl Feeds {
             update: None,
             plates: false,
             listed: None,
+            found: None,
+            news_found: false,
             minute: u32::MAX,
             second: u16::MAX,
             paused: false,
@@ -880,6 +885,14 @@ impl Feeds {
         });
     }
 
+    pub fn find_files(&self, q: String) {
+        let post = self.post.clone();
+        thread("find", move || {
+            let list = search::ask(&q);
+            post.send(Msg::Found(q, list));
+        });
+    }
+
     pub fn read_volume(&mut self) -> u32 {
         let v = audio::volume();
         if v == self.volume {
@@ -975,6 +988,11 @@ impl Feeds {
                 }
                 Msg::Files(dir, list) => {
                     self.listed = Some((dir, list));
+                    0
+                }
+                Msg::Found(q, list) => {
+                    self.found = Some((q, list)).filter(|_| self.searching);
+                    self.news_found = true;
                     0
                 }
                 Msg::Behind(img, others) => {

@@ -61,6 +61,7 @@ fn main() {
             Some(target) => win::install::replace(&target, std::env::args().any(|a| a == "--on"), std::env::args().any(|a| a == "--open")),
             None => 1,
         },
+        Some("--find") => win::search::answer(&std::env::args().nth(2).unwrap_or_default()),
         Some("--uninstall") => setup::run(Job::Remove),
         _ if win::install::is_setup() => setup::run(Job::Install),
         _ => studio::run(),

@@ -93,6 +93,7 @@ pub struct Launcher {
     folder: bool,
     pub part: String,
     fahrenheit: bool,
+    pub asked: String,
     list: bool,
     clips: bool,
     note: bool,
@@ -224,6 +225,7 @@ impl Launcher {
             files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
             part: String::new(),
+            asked: String::new(),
             fahrenheit: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("units") == "Fahrenheit"),
             clips: p.launcher.clips,
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
@@ -273,6 +275,22 @@ impl Launcher {
             None if self.grid() => self.cfg.columns as usize,
             None => 1,
         }
+    }
+
+    pub fn wants_files(&self) -> bool {
+        self.cfg.recent && self.query.trim().chars().count() > 2 && self.query != self.asked && matches!(self.rows.last(), Some(Row { pick: Pick::Web(_), .. }))
+    }
+
+    pub fn ask_files(&mut self) -> String {
+        self.asked = self.query.clone();
+        self.query.clone()
+    }
+
+    pub fn show_files(&mut self, feeds: &Feeds) {
+        let (chosen, top) = (self.rows.get(self.chosen).map(|r| (r.title.clone(), r.note.clone())), self.top);
+        self.search(feeds);
+        self.chosen = self.rows.iter().position(|r| chosen.as_ref().is_some_and(|c| (&c.0, &c.1) == (&r.title, &r.note))).unwrap_or(0);
+        self.top = top.min(self.chosen);
     }
 
     fn ideas(&self) -> Vec<Row> {
@@ -460,7 +478,20 @@ impl Launcher {
         if q == "help" {
             self.rows.extend(self.ideas());
         }
+        let files: Vec<Row> = feeds
+            .found
+            .iter()
+            .filter(|f| f.0 == self.query)
+            .flat_map(|f| &f.1)
+            .filter(|(name, _)| !self.rows.iter().any(|r| r.title == *name && matches!(r.pick, Pick::File(_))))
+            .map(|(name, path)| {
+                let place = path.parent().and_then(|p| p.file_name()).map_or(String::new(), |p| p.to_string_lossy().into_owned());
+                Row { face: Face::Glyph(if path.extension().is_none() { "\u{E8B7}" } else { "\u{E8A5}" }), title: name.clone(), note: place, pick: Pick::File(path.clone()) }
+            })
+            .collect();
+        let at = if self.rows.is_empty() { 1 } else { self.rows.len() };
         self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Search the web for \u{201C}{}\u{201D}", self.query.trim()), note: String::new(), pick: Pick::Web(self.query.trim().into()) });
+        self.rows.splice(at..at, files);
     }
 
     pub fn typed(&mut self, c: char, feeds: &Feeds) {

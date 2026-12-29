@@ -18,6 +18,7 @@ pub mod monitor;
 pub mod power;
 pub mod registry;
 pub mod safety;
+pub mod search;
 pub mod sensors;
 pub mod specs;
 pub mod surface;

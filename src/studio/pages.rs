@@ -43,7 +43,7 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
 
 const NEWS: [(&str, &str, &str); 8] = [
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
-    ("\u{E721}", "The launcher does more", "Reminders, volume, closing apps, and it forgives typos. Type ? for ideas"),
+    ("\u{E721}", "The launcher does more", "Files on this PC, reminders, volume, and it forgives typos. Type ? for ideas"),
     ("\u{E787}", "Your dates and habits", "Two new widgets. Your dates also get a dot in the calendar"),
     ("\u{E823}", "Flip and Ring", "Two new clock faces, on the desktop and on the standby clock"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
@@ -905,7 +905,7 @@ impl Studio {
             ui.slider("Width", &mut l.width, 420.0, 1200.0, 10.0, "px");
             ui.toggle("Dim the screen behind it", &mut l.dim);
         }
-        ui.toggle("Find recent files", &mut l.recent);
+        ui.toggle("Find files", &mut l.recent);
         ui.toggle("Remember what you copy", &mut l.clips);
         if l.clips {
             ui.wrapped("Type \u{201C}clip\u{201D} in the launcher to see the last 30 texts. They are only kept in memory, never saved, and gone when you turn Luxury UI off. Anything a password manager marks as private is skipped.", &body(12.0), FAINT);

@@ -16,6 +16,7 @@ Studio and the desktop talk through `WM_COPYDATA`. While you drag a slider, Stud
 - The shared bitmap is released half a second after the last redraw.
 - Icons and photos that no bar or widget shows are dropped a few seconds after the launcher closes.
 - After a menu or the launcher closes, Windows components nobody uses any more are unloaded and freed memory is handed back.
+- Files are looked up by a short-lived copy of `luxury.exe` (`--find`) that asks the index Windows keeps, answers and exits. The desktop never loads the database parts of Windows.
 - The standby clock and the full-screen launcher only exist while you see them.
 - Photos are decoded at the size they are shown, never larger.
 - Text is shaped with DirectWrite and kept as small alpha masks in a cache with a fixed limit.
