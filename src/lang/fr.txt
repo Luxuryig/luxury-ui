@@ -367,3 +367,8 @@ Ajoutez un site que vous suivez
 Rien de nouveau
 Le site n'a pas répondu
 Recherche des actualités
+Caméra et micro
+Rien ne regarde ni n'écoute
+La caméra est active
+{} utilise la caméra
+{} utilise le micro

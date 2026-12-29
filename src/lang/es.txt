@@ -367,3 +367,8 @@ Añade un sitio que sigas
 Nada nuevo
 El sitio no respondió
 Buscando titulares
+Cámara y micrófono
+Nada mira ni escucha
+La cámara está activa
+{} usa la cámara
+{} usa el micrófono

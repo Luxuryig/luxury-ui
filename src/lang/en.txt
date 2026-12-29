@@ -367,3 +367,8 @@ Add a site you follow
 Nothing new
 The site did not answer
 Looking for headlines
+Camera and microphone
+Nothing is watching or listening
+Camera is on
+{} uses the camera
+{} uses the microphone

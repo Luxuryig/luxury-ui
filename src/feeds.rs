@@ -14,7 +14,7 @@ use crate::headlines::{self, Paper};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
-use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, keyboard, registry, rates::{self, Rates}, search, thread};
+use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, keyboard, registry, rates::{self, Rates}, search, thread, watched::{self, Use, Watch}};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -55,6 +55,7 @@ pub mod bit {
     pub const HEAT: u32 = 1 << 28;
     pub const SHARED: u32 = 1 << 29;
     pub const DEVICES: u32 = 1 << 30;
+    pub const WATCHED: u32 = 1 << 31;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -97,6 +98,7 @@ pub enum Msg {
     Files(String, Vec<(String, std::path::PathBuf)>),
     Rates(Option<Rates>),
     Devices(Vec<Device>),
+    Watched,
     Agenda(String, Option<Vec<agenda::Event>>),
     Paper(String, Option<Paper>),
     Color(Option<String>),
@@ -252,6 +254,8 @@ pub struct Feeds {
     marks: Vec<String>,
     pub due: Due,
     pub devices: Vec<Device>,
+    pub watched: Vec<Use>,
+    watch: Option<Watch>,
     devices_at: Instant,
     warns: bool,
     warned: HashSet<String>,
@@ -370,6 +374,8 @@ impl Feeds {
             marks: Vec::new(),
             due: Default::default(),
             devices: Vec::new(),
+            watched: Vec::new(),
+            watch: None,
             devices_at: now,
             warns: false,
             warned: HashSet::new(),
@@ -471,6 +477,7 @@ impl Feeds {
         f.papers.insert(String::new(), headlines::sample());
         f.due = ("Call with Mia".into(), agenda::wait(10), "\u{E787}");
         f.devices = devices::sample();
+        f.watched = watched::sample();
         f.rang = "Tea".into();
         f.naps = true;
         f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
@@ -599,6 +606,13 @@ impl Feeds {
                 self.papers.entry(l).or_default();
             }
             self.paper_at = Instant::now() + Duration::from_millis(1500);
+        }
+        if !self.still && (self.needs & bit::WATCHED != 0) != self.watch.is_some() {
+            let post = self.post.clone();
+            self.watch = if self.watch.is_none() { Watch::new(move || {
+                post.send(Msg::Watched);
+            }) } else { None };
+            self.watched = if self.watch.is_some() { watched::list() } else { Vec::new() };
         }
         if cities != self.cities {
             self.weather.retain(|c, _| cities.contains(c));
@@ -1185,6 +1199,12 @@ impl Feeds {
                     }
                     _ => 0,
                 },
+                Msg::Watched => {
+                    let Some(w) = &self.watch else { continue };
+                    w.arm();
+                    let list = watched::list();
+                    if self.watched == list { 0 } else { self.watched = list; bit::WATCHED }
+                }
                 Msg::Devices(list) => {
                     self.warned.retain(|n| list.iter().all(|d| d.name != *n || d.level <= 25));
                     if let Some(d) = list.iter().find(|d| self.warns && d.level <= 15 && !self.warned.contains(&d.name)) {

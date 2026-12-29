@@ -1453,6 +1453,10 @@ impl Host {
             Act::Pc => tr("How the PC is doing").into(),
             Act::TaskManager => tr("Task Manager").into(),
             Act::Settings("bluetooth") => tr("Bluetooth").into(),
+            Act::Settings("privacy-webcam" | "privacy-microphone") => match f.watched.first() {
+                Some(u) => fill(if u.camera { "{} uses the camera" } else { "{} uses the microphone" }, &[&u.app]),
+                None => tr("Nothing is watching or listening").into(),
+            },
             Act::Settings("network") if !f.network.online => tr("Not connected").into(),
             Act::Settings("network") => f.network.name.clone(),
             Act::Settings("powersleep") => match &f.battery {

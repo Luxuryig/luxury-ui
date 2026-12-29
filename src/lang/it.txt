@@ -367,3 +367,8 @@ Aggiungi un sito che segui
 Niente di nuovo
 Il sito non ha risposto
 Ricerca delle notizie
+Fotocamera e microfono
+Nessuno guarda o ascolta
+La fotocamera è attiva
+{} usa la fotocamera
+{} usa il microfono

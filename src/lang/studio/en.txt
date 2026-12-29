@@ -937,3 +937,9 @@ Looking for the news feed…
 Most news sites and blogs have a feed. It is read every half hour, straight from the site. Click a headline to open it.
 Your calendar, habits and news
 The agenda reminds you. Headlines come from sites you follow
+Lights up while an app uses them
+Hide when nothing uses them
+My day
+The weather and your calendar
+Morning paper
+Clock and the latest headlines

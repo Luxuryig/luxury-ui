@@ -4,7 +4,7 @@ use crate::presets::{m, widget};
 const A: Align = Align::Start;
 const B: Align = Align::Center;
 
-pub const COUNT: usize = 10;
+pub const COUNT: usize = 12;
 
 pub fn all() -> [(Surface, &'static str); COUNT] {
     let card = |name: &str, size: (f32, f32), gap: f32, parts| widget(name, (B, B, 0.0, 0.0), size, Style { padding: Some(20.0), gap: Some(gap), ..Default::default() }, parts);
@@ -35,6 +35,8 @@ pub fn all() -> [(Surface, &'static str); COUNT] {
         (card("Around the world", (350.0, 270.0), 18.0, vec![m("clock", B, &[("size", "46"), ("stack", "Stacked"), ("date", "Long")]), m("clocks", B, &[])]), "Your time and three cities"),
         (card("Good habits", (360.0, 230.0), 18.0, vec![m("habits", A, &[]), m("progress", A, &[("span", "Week"), ("style", "Dots"), ("width", "318")])]), "Habits and the week so far"),
         (card("Night sky", (230.0, 350.0), 18.0, vec![m("moon", B, &[("size", "96"), ("next", "false")]), m("sun", B, &[])]), "Moon, sunrise and sunset"),
+        (card("My day", (340.0, 370.0), 16.0, vec![m("weather", A, &[("size", "18")]), m("agenda", A, &[("size", "15")])]), "The weather and your calendar"),
+        (card("Morning paper", (360.0, 390.0), 16.0, vec![m("clock", A, &[("size", "36"), ("stack", "Stacked"), ("date", "Long")]), m("news", A, &[("size", "14"), ("count", "4")])]), "Clock and the latest headlines"),
     ];
     for (n, (s, _)) in list.iter_mut().enumerate() {
         s.id = format!("ready-{n}");

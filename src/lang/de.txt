@@ -367,3 +367,8 @@ Füge eine Seite hinzu, der du folgst
 Nichts Neues
 Die Seite hat nicht geantwortet
 Suche nach Schlagzeilen
+Kamera und Mikrofon
+Nichts sieht oder hört zu
+Kamera ist an
+{} nutzt die Kamera
+{} nutzt das Mikrofon

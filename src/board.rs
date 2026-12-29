@@ -19,6 +19,11 @@ fn high(cx: &Cx) -> f32 {
     (cx.surface.height - 2.0 * cx.look.padding).max(40.0)
 }
 
+fn portion(cx: &Cx) -> f32 {
+    let others = cx.surface.modules.iter().filter(|m| m.enabled).count().saturating_sub(1);
+    high(cx) * 0.8f32.powi(others as i32)
+}
+
 fn spread(w: f32, h: f32, n: usize, draw: impl Fn(&mut Canvas, usize, Rect) + 'static) -> Node {
     fixed(w, h, move |g, r| {
         let wide = r.w / n.max(1) as f32;
@@ -117,7 +122,7 @@ pub fn agenda(m: &Module, cx: &Cx) -> Node {
     }
     let (small, head) = (t.font((s * 0.8).max(9.5), Weight::Regular), t.font((s * 0.86).max(9.5), Weight::SemiBold));
     let (line, title, step) = (s * 1.36, (s * 2.0).round(), (s * 2.95).round());
-    let (mut left, mut day, mut kids) = (high(cx), i32::MIN, Vec::new());
+    let (mut left, mut day, mut kids) = (portion(cx), i32::MIN, Vec::new());
     let (ink, muted, accent, today, w) = (t.text, t.muted, t.accent, clock::today(), cx.room);
     for e in list {
         let on = e.day().max(today);
@@ -180,7 +185,7 @@ pub fn news(m: &Module, cx: &Cx) -> Node {
         let act = Act::Open(i.link.clone());
         return if cx.vertical { icon("\u{E8A1}", s + 3.0, t.text).pad(5.0, 4.0).press(key_of(&m.id), act) } else { text(&i.title, font, t.text).capped(cx.scale, m.num("width")).pad(6.0, 3.0).press(key_of(&m.id), act) };
     }
-    let (w, line, mut left, mut kids) = (cx.room - 12.0, s * 1.36, high(cx), Vec::new());
+    let (w, line, mut left, mut kids) = (cx.room - 12.0, s * 1.36, portion(cx), Vec::new());
     for (n, (site, i)) in list.into_iter().take(m.num("count") as usize).enumerate() {
         let age = i.age(now);
         let note = if site.is_empty() || age.is_empty() { format!("{site}{age}") } else { format!("{site} \u{B7} {age}") };
@@ -325,6 +330,38 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
         column(4.0, Align::Start, if m.on("bars") { vec![line, bar] } else { vec![line] })
     });
     Some(column(if m.on("bars") { 9.0 } else { 5.0 }, Align::Start, rows.collect()))
+}
+
+pub fn watched(m: &Module, cx: &Cx) -> Option<Node> {
+    let (t, s, list) = (cx.look, m.num("size"), &cx.feeds.watched);
+    let (font, names, page) = (t.font(s, Weight::Regular), m.on("names"), Act::Settings(if list.first().is_some_and(|u| u.camera) { "privacy-webcam" } else { "privacy-microphone" }));
+    if list.is_empty() && m.on("hide") && !cx.widget {
+        return None;
+    }
+    let mark = |glyph: &'static str| {
+        let (accent, ink) = (t.gradient(45.0), t.accent.readable());
+        fixed(s * 1.7, s * 1.7, move |g, r| {
+            g.fill(r, r.h / 2.0, accent);
+            g.text_center(glyph, &crate::gfx::Font::new(ICONS, s * 0.92), r, ink);
+        })
+    };
+    let kinds: Vec<&'static str> = ["\u{E722}", "\u{E720}"].into_iter().filter(|k| list.iter().any(|u| u.glyph() == *k)).collect();
+    if !cx.widget {
+        let mut kids: Vec<Node> = if kinds.is_empty() { vec![icon("\u{E722}", s + 1.0, t.muted)] } else { kinds.into_iter().map(mark).collect() };
+        if let Some(u) = list.first().filter(|_| names && !cx.vertical) {
+            kids.push(text(u.app.clone(), font, t.text).capped(cx.scale, 140.0));
+        }
+        return Some(stack(cx.vertical, 6.0, kids).pad(6.0, 3.0).press(key_of(&m.id), page));
+    }
+    if list.is_empty() {
+        return Some(crate::script::note("\u{E722}", tr("Nothing is watching or listening").into(), page, m, cx));
+    }
+    let rows = kinds.into_iter().map(|k| {
+        let apps: Vec<&str> = list.iter().filter(|u| u.glyph() == k).map(|u| u.app.as_str()).collect();
+        let words = if names { apps.join(", ") } else { tr(if k == "\u{E722}" { "Camera is on" } else { "Microphone is on" }).to_string() };
+        row(10.0, vec![mark(k), text(words, font.clone(), t.text).capped(cx.scale, (cx.room - s * 1.7 - 14.0).max(30.0))])
+    });
+    Some(column(8.0, Align::Start, rows.collect()).press(key_of(&m.id), page))
 }
 
 pub fn devices(m: &Module, cx: &Cx) -> Option<Node> {

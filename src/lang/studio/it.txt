@@ -937,3 +937,9 @@ Ricerca del feed…
 La maggior parte dei siti di notizie e dei blog ha un feed. Viene letto ogni mezz'ora, direttamente dal sito. Fai clic su un titolo per aprirlo.
 Calendario, abitudini e notizie
 L'agenda ti avvisa, le notizie arrivano dai tuoi siti
+Si accende quando un'app li usa
+Nascondi se nessuno li usa
+La mia giornata
+Il meteo e il tuo calendario
+Giornale del mattino
+Orologio e ultime notizie

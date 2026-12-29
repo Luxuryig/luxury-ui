@@ -30,6 +30,7 @@ pub mod taskbar;
 pub mod tiler;
 pub mod update;
 pub mod wallpaper;
+pub mod watched;
 pub mod weather;
 pub mod web;
 pub mod windows;

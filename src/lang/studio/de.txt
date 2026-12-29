@@ -937,3 +937,9 @@ Suche den News-Feed …
 Die meisten Nachrichtenseiten und Blogs haben einen Feed. Er wird jede halbe Stunde direkt von der Seite gelesen. Klicke auf eine Schlagzeile, um sie zu öffnen.
 Kalender, Gewohnheiten und Nachrichten
 Termine erinnern dich, Schlagzeilen kommen von deinen Seiten
+Leuchtet, solange eine App sie nutzt
+Ausblenden, wenn nichts sie nutzt
+Mein Tag
+Das Wetter und dein Kalender
+Morgenzeitung
+Uhr und die neuesten Schlagzeilen

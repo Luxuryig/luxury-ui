@@ -367,3 +367,8 @@ Takip ettiğin bir site ekle
 Yeni bir şey yok
 Site yanıt vermedi
 Haberler aranıyor
+Kamera ve mikrofon
+Hiçbir şey izlemiyor ya da dinlemiyor
+Kamera açık
+{} kamerayı kullanıyor
+{} mikrofonu kullanıyor

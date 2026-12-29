@@ -102,6 +102,8 @@ pub struct Launcher {
     words: Vec<Word>,
     note: bool,
     dates: bool,
+    agenda: bool,
+    news: bool,
     drives: Option<Vec<(String, f32, f32)>>,
     luck: (String, Option<(String, String)>, Option<String>),
     hours24: bool,
@@ -255,6 +257,7 @@ impl Launcher {
     }
 
     fn with(hwnd: HWND, p: &Profile, monitor: Monitor, usage: HashMap<String, u32>, setups: Vec<(String, String)>) -> Self {
+        let has = |kind: &str| p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == kind);
         let mut look = Look::new(&p.theme);
         look.thicken();
         look.shadow = look.shadow.max(0.5);
@@ -282,9 +285,11 @@ impl Launcher {
             money: false,
             fahrenheit: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("units") == "Fahrenheit"),
             clips: p.launcher.clips,
-            list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
-            note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
-            dates: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "dates"),
+            list: has("todo"),
+            note: has("note"),
+            dates: has("dates"),
+            agenda: has("agenda"),
+            news: has("news"),
             luck: Default::default(),
             drives: None,
             words: Vec::new(),
@@ -352,7 +357,7 @@ impl Launcher {
     }
 
     fn ideas(&self) -> Vec<Row> {
-        let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.dates || !words.starts_with("date ")) && (self.clips || words != "clipboard");
+        let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.dates || !words.starts_with("date ")) && (self.clips || words != "clipboard") && (self.agenda || words != "agenda") && (self.news || words != "news");
         IDEAS.iter().filter(|i| can(i.1)).map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: tr(note).to_string(), pick: Pick::Type(words) }).collect()
     }
 

@@ -366,6 +366,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         put("dates", (1040.0, 60.0, 400.0, 250.0), &[("size", "16"), ("items", "Mum 2 January 1970\nDentist 14 January\n30 December Trip to the coast\nExam 2027-03-01\nChristmas")]);
         put("agenda", (1040.0, 340.0, 400.0, 300.0), &[("size", "16")]);
         put("devices", (1040.0, 660.0, 230.0, 170.0), &[]);
+        put("watched", (1500.0, 510.0, 190.0, 130.0), &[]);
         put("news", (1500.0, 60.0, 400.0, 420.0), &[("size", "16")]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
@@ -432,8 +433,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             ends[n] += s.height + 30.0;
             p.surfaces.push(s);
         }
-        let all = Rect::new(0.0, 0.0, 1940.0, 900.0);
-        let (img, _) = stage::compose(&p, 1940, 900, all, &feeds, wall.as_ref(), None, None, all);
+        let all = Rect::new(0.0, 0.0, 1940.0, 1120.0);
+        let (img, _) = stage::compose(&p, 1940, 1120, all, &feeds, wall.as_ref(), None, None, all);
         write(dir, "ready-made", &img);
     }
     if only == "scripts" {

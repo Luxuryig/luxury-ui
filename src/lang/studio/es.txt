@@ -937,3 +937,9 @@ Buscando el feed…
 La mayoría de los sitios de noticias y blogs tienen un feed. Se lee cada media hora, directamente del sitio. Haz clic en un titular para abrirlo.
 Tu calendario, hábitos y noticias
 La agenda te avisa y los titulares vienen de tus sitios
+Se enciende mientras una app los usa
+Ocultar si nada los usa
+Mi día
+El tiempo y tu calendario
+Diario de la mañana
+Reloj y los últimos titulares

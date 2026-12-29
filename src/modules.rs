@@ -58,6 +58,7 @@ pub fn needs(m: &Module) -> u32 {
         "battery" => bit::BATTERY,
         "network" => bit::NET,
         "devices" => bit::DEVICES,
+        "watched" => bit::WATCHED,
         "timer" => bit::TIMER,
         "habits" | "dates" | "agenda" | "news" => bit::CLOCK,
         "busy" => bit::BUSY,
@@ -130,6 +131,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
             Some(row(6.0, kids).pad(6.0, 5.0).press(key_of(&m.id), Act::Settings("network")))
         }
         "devices" => board::devices(m, cx),
+        "watched" => board::watched(m, cx),
         "quick" => button(if m.str("icon") == "Sliders" { "\u{E9E9}" } else { "\u{E713}" }, Act::Quick),
         "tray" if m.str("icon") == "Circle" => Some(circled_arrow(t.size + 2.0, t.text).pad(6.0, 5.0).press(key_of(&m.id), Act::Tray)),
         "tray" => button("\u{E70E}", Act::Tray),

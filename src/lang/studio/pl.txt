@@ -937,3 +937,9 @@ Szukam kanału…
 Większość serwisów i blogów ma kanał. Jest czytany co pół godziny, prosto ze strony. Kliknij nagłówek, aby go otworzyć.
 Kalendarz, nawyki i wiadomości
 Terminarz przypomina, nagłówki są z twoich stron
+Świeci, gdy używa ich aplikacja
+Ukryj, gdy nic ich nie używa
+Mój dzień
+Pogoda i twój kalendarz
+Poranna gazeta
+Zegar i najnowsze nagłówki

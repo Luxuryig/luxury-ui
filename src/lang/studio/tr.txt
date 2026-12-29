@@ -937,3 +937,9 @@ Haber akışı aranıyor…
 Çoğu haber sitesinin ve blogun bir akışı vardır. Yarım saatte bir doğrudan siteden okunur. Açmak için bir başlığa tıkla.
 Takvimin, alışkanlıkların ve haberler
 Ajanda hatırlatır, haberler takip ettiğin sitelerden gelir
+Bir uygulama kullanırken yanar
+Kullanılmadığında gizle
+Günüm
+Hava durumu ve takvimin
+Sabah gazetesi
+Saat ve en son haberler

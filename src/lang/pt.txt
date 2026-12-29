@@ -367,3 +367,8 @@ Adicione um site que você acompanha
 Nada de novo
 O site não respondeu
 Procurando manchetes
+Câmera e microfone
+Nada está vendo nem ouvindo
+A câmera está ligada
+{} usa a câmera
+{} usa o microfone

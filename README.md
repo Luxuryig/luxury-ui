@@ -52,7 +52,7 @@ Studio shows a live copy of your screen. Click anything to change it, drag to mo
 </table>
 
 - **Bars and docks** on any edge and any screen, floating or full width
-- **53 parts** for bars and widgets: clocks, your calendar, headlines, weather, music, system graphs, the battery of your Bluetooth headphones and mouse, notes, photos and more
+- **54 parts** for bars and widgets: clocks, your calendar, headlines, weather, music, system graphs, the battery of your Bluetooth headphones and mouse, notes, photos and more
 - **Your own widgets** in Lua, shared with a code. [How it works](docs/code.md)
 - **A launcher** for apps, open windows, sums, units, emoji and files
 - **Glass, blur and gradients**, and colours that can follow your wallpaper or your music
@@ -68,7 +68,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | | |
 |---|---|
 | Bars and docks | Any edge, any screen, full width or floating, auto-hide, least important parts step aside when space runs out, magnifying icons, window previews, virtual desktops, icons in your own colours, your own pictures or a whole icon pack |
-| Widgets | 53 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, an agenda that reads your Google, Outlook or Apple calendar and reminds you, headlines from the sites you follow, your dates, to-do list, habits, busiest apps, system graphs, the battery of your Bluetooth headphones and mouse, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Ten of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget, or keep one above your windows |
+| Widgets | 54 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, an agenda that reads your Google, Outlook or Apple calendar and reminds you, headlines from the sites you follow, your dates, to-do list, habits, busiest apps, system graphs, the battery of your Bluetooth headphones and mouse, a light for the camera and microphone, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Twelve of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget, or keep one above your windows |
 | Your own widget | A part you write in Lua: draw anything, react to clicks, read the song, weather or PC, and share it as a code. It can't open files or start programs, and asks before it goes online |
 | Your own part | A part that shows a text file, with big numbers, bars and charts. Any script can feed it |
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |

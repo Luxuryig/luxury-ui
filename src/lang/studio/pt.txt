@@ -937,3 +937,9 @@ Procurando o feed…
 A maioria dos sites de notícias e blogs tem um feed. Ele é lido a cada meia hora, direto do site. Clique em uma manchete para abri-la.
 Sua agenda, hábitos e notícias
 A agenda avisa você, e as manchetes vêm dos seus sites
+Acende enquanto um app os usa
+Ocultar quando nada os usa
+Meu dia
+O tempo e sua agenda
+Jornal da manhã
+Relógio e as últimas manchetes

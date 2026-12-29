@@ -155,6 +155,11 @@ pub static ALL: &[Def] = &[
         toggle("bars", "Bars (widgets)", true),
         toggle("warn", "Tell me when one is nearly empty", true),
     ]),
+    def("watched", "Camera and microphone", "Lights up while an app uses them", "\u{E722}", (240.0, 100.0), &[
+        slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
+        toggle("names", "Show the app's name", true),
+        toggle("hide", "Hide when nothing uses them", true),
+    ]),
     bar_only(def("quick", "Quick settings", "Volume, Wi-Fi, Bluetooth and display", "\u{E713}", (0.0, 0.0), &[choice("icon", "Icon", &["Gear", "Sliders"])])),
     bar_only(def("tray", "Windows tray", "Shows the Windows taskbar for a moment", "\u{E70E}", (0.0, 0.0), &[choice("icon", "Icon", &["Arrow", "Circle"])])),
     bar_only(def("tile", "Arrange windows", "Tiles open windows. Right-click puts them back", "\u{E8A9}", (0.0, 0.0), &[])),

@@ -58,7 +58,7 @@ const NEWS: [(&str, &str, &str); 9] = [
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "news", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
-    ("PC", &["quick", "volume", "network", "bluetooth", "devices", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
+    ("PC", &["quick", "volume", "network", "bluetooth", "devices", "watched", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "custom", "script", "separator", "spacer"]),
 ];

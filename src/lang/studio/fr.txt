@@ -937,3 +937,9 @@ Recherche du flux…
 La plupart des sites d'actualité et des blogs ont un flux. Il est lu toutes les demi-heures, directement sur le site. Cliquez sur un titre pour l'ouvrir.
 Agenda, habitudes et actualités
 L'agenda vous prévient, les actualités viennent de vos sites
+S'allume quand une appli les utilise
+Masquer si rien ne les utilise
+Ma journée
+La météo et votre agenda
+Journal du matin
+Horloge et dernières actualités
