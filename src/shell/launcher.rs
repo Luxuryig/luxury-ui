@@ -1,6 +1,6 @@
 use super::page::{ICON, Page};
 use super::seen::Seen;
-use super::{asks, calc, emoji, finds, units};
+use super::{asks, calc, emoji, finds, tricks, units};
 use crate::events::Mods;
 use crate::feeds::Feeds;
 use crate::gfx::text::{Weight, fit, measure};
@@ -8,10 +8,11 @@ use crate::gfx::glass::Behind;
 use crate::gfx::{Canvas, Color, Font, Image};
 use crate::model::*;
 use crate::store;
-use crate::view::{ICONS, Look};
+use crate::view::{Act, ICONS, Look};
 use crate::win::clipboard;
 use crate::win::monitor::Monitor;
-use crate::win::power::Power;
+use crate::win::clock;
+use crate::win::power::{Power, may_hibernate};
 use crate::win::surface::Bitmap;
 use crate::window;
 use std::collections::HashMap;
@@ -39,6 +40,10 @@ pub enum Pick {
     Page(&'static str),
     Timer(u32, String),
     StopTimer(String),
+    Later(Power, u32),
+    CancelPlan,
+    Do(Act),
+    Remember(String),
 }
 
 impl Pick {
@@ -82,6 +87,7 @@ pub struct Launcher {
     setups: Vec<(String, String)>,
     files: Option<Vec<(String, PathBuf)>>,
     folder: bool,
+    list: bool,
     hours24: bool,
     opened: Instant,
     origin: (i32, i32),
@@ -186,6 +192,7 @@ impl Launcher {
             setups,
             files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
+            list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
             origin: (0, 0),
@@ -262,6 +269,22 @@ impl Launcher {
                 self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: format!("Stop {name}"), note: format!("{} left", finds::spell(left)), pick: Pick::StopTimer(key) });
             }
         }
+        if let Some((title, note)) = tricks::dates(&q, clock::today()).or_else(|| tricks::chance(&q)) {
+            self.rows.push(Row { face: Face::Glyph(if q.contains("day") || q.contains("week") { "\u{E787}" } else { "\u{E8B1}" }), title: title.clone(), note, pick: Pick::Copy(title) });
+        }
+        if let Some(word) = tricks::password(&q) {
+            self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: "Copy a new password".into(), pick: Pick::Copy(word) });
+        }
+        if let Some((what, seconds)) = tricks::later(&q) {
+            self.rows.push(Row { face: Face::Glyph("\u{E7E8}"), title: format!("{} in {}", tricks::deed(what), finds::spell(seconds)), note: "Command".into(), pick: Pick::Later(what, seconds) });
+        }
+        if let Some((what, at)) = feeds.plan.filter(|_| q.len() > 2 && ("cancel".starts_with(&q) || "shut down restart sleep lock".contains(&q))) {
+            let left = at.saturating_duration_since(Instant::now()).as_secs() as u32;
+            self.rows.push(Row { face: Face::Glyph("\u{E711}"), title: format!("Cancel: {}", tricks::deed(what).to_lowercase()), note: format!("{} left", finds::spell(left / 60 * 60 + 60)), pick: Pick::CancelPlan });
+        }
+        if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.list && k.eq_ignore_ascii_case("todo")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
+            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember(what.into()) });
+        }
         if let Some((title, url)) = finds::site(&self.query) {
             self.rows.push(Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) });
         }
@@ -313,8 +336,20 @@ impl Launcher {
             ("\u{E8A9}", "Arrange windows", Pick::Tile),
             ("\u{E790}", "Customize Luxury UI", Pick::Studio),
             ("\u{E713}", "Windows settings", Pick::Settings),
+            ("\u{E74F}", "Mute", Pick::Do(Act::Mute(0.05))),
+            ("\u{E720}", "Microphone on or off", Pick::Do(Act::Microphone)),
+            ("\u{E722}", "Screenshot", Pick::Do(Act::Screenshot)),
+            ("\u{E793}", "Dark or light mode", Pick::Do(Act::Theme)),
+            ("\u{EC32}", "Stay awake", Pick::Do(Act::Awake)),
+            ("\u{E823}", "Standby clock", Pick::Do(Act::Standby)),
+            ("\u{E7F4}", "Show desktop", Pick::Do(Act::ShowDesktop)),
+            ("\u{E74D}", "Empty recycle bin", Pick::Do(Act::EmptyBin)),
+            ("\u{E9D9}", "Task Manager", Pick::Do(Act::TaskManager)),
         ];
-        for (g, name, pick) in commands {
+        let songs = [("\u{E768}", "Play or pause", Act::PlayPause), ("\u{E893}", "Next song", Act::Next), ("\u{E892}", "Previous song", Act::Previous)];
+        let songs = songs.into_iter().filter(|_| feeds.media.is_some()).map(|(g, name, act)| (g, name, Pick::Do(act)));
+        let deep = Some(("\u{E823}", "Hibernate", Pick::Power(Power::Hibernate))).filter(|_| q.starts_with("hib") && may_hibernate());
+        for (g, name, pick) in commands.into_iter().chain(songs).chain(deep) {
             if let Some(s) = score(name, &q).filter(|s| *s > 900) {
                 found.push((s - 150, Row { face: Face::Glyph(g), title: name.into(), note: "Command".into(), pick }));
             }

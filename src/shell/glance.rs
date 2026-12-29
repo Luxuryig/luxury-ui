@@ -28,6 +28,7 @@ pub enum News {
     Power,
     Low,
     Timer,
+    Plan,
 }
 
 impl News {
@@ -35,7 +36,7 @@ impl News {
         Duration::from_millis(match self {
             News::Volume => 1500,
             News::Low => 6000,
-            News::Timer => 12_000,
+            News::Timer | News::Plan => 12_000,
             _ => 3500,
         })
     }
@@ -205,14 +206,15 @@ impl Glance {
                 }
                 row(12.0, vec![face, column(1.0, Align::Start, words), fixed(8.0, 1.0, |_, _| {})]).pad(8.0, 0.0)
             }
-            News::Timer => {
+            News::Timer | News::Plan => {
+                let plan = feeds.plan.filter(|_| self.news == News::Plan);
                 let (disc, ink) = (l.gradient(45.0), l.accent.readable());
                 let bell = fixed(34.0, 34.0, move |g, r| {
                     g.fill(r, 17.0, disc);
-                    g.text_center("\u{EA8F}", &crate::gfx::Font::new(ICONS, 16.0), r, ink);
+                    g.text_center(if plan.is_some() { "\u{E7E8}" } else { "\u{EA8F}" }, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
-                let name = if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
-                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text("Time is up", l.font(size - 1.5, Weight::Regular), l.muted)];
+                let name = if let Some((p, _)) = plan { format!("{} in a minute", super::tricks::deed(p)) } else if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
+                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text(if plan.is_some() { "Type cancel in the launcher to stop it" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
                 row(12.0, vec![bell, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
             News::Power | News::Low => {

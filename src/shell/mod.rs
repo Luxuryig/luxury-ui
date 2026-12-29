@@ -1,6 +1,7 @@
 mod asks;
 mod emoji;
 mod finds;
+mod tricks;
 mod calc;
 mod controls;
 mod launcher;
@@ -77,6 +78,8 @@ enum Job {
     Tuck,
     Clip,
     Glass,
+    PlanSoon,
+    Plan,
 }
 
 const LAUNCHER_KEY: i32 = 1;
@@ -260,6 +263,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     many.apps = apps::list().unwrap_or_default().into_iter().filter(|a| a.id.contains("Microsoft.") && COMMON.contains(&a.name.as_str())).collect();
     many.battery = Some(sensors::Battery { level: 0.82, charging: true, minutes: None });
     let mut weak = Feeds::sample();
+    weak.plan = Some((power::Power::ShutDown, Instant::now()));
     weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
     let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, None, paper.as_deref().map(Image::blurred));
     whole("", &many);
@@ -292,6 +296,11 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-power", glance(News::Power, &many)),
         ("glance-low", glance(News::Low, &weak)),
         ("glance-timer", glance(News::Timer, feeds)),
+        ("glance-plan", glance(News::Plan, &weak)),
+        ("launcher-later", launcher("shut down in 30 min")),
+        ("launcher-days", launcher("days until 1 march")),
+        ("launcher-password", launcher("password 24")),
+        ("launcher-commands", launcher("mu")),
         ("popup-calendar", pop(PopKind::Calendar)),
         ("popup-quick", pop(PopKind::Quick)),
         ("popup-outputs", opened(PopKind::Quick, 1)),
@@ -710,7 +719,7 @@ impl Host {
 
     fn tell(&mut self, news: News) {
         let place = match self.profile.glance.place {
-            GlancePlace::Off if news == News::Timer => GlancePlace::Top,
+            GlancePlace::Off if matches!(news, News::Timer | News::Plan) => GlancePlace::Top,
             place => place,
         };
         let (x, y) = window::cursor_pos();
@@ -1706,6 +1715,16 @@ impl Host {
         self.keep_part();
     }
 
+    fn remember(&mut self, what: &str) {
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.kind == "todo") else { return };
+        let items = format!("{}\n{what}", m.str("items").trim_end());
+        if self.editing || items.chars().count() > 4000 {
+            return;
+        }
+        m.set("items", items.trim_start());
+        self.keep_part();
+    }
+
     fn keep_habit(&mut self, id: &str, line: usize, ago: i32) {
         if self.editing {
             return;
@@ -1957,6 +1976,21 @@ impl Host {
             Pick::Link(url) => win::shell_open(&url),
             Pick::Page(page) => win::open_settings(page),
             Pick::Timer(seconds, name) => self.feeds.start_timer(seconds, &name),
+            Pick::Do(act) => self.perform(act, None),
+            Pick::Later(what, seconds) => {
+                let ms = seconds as u64 * 1000;
+                self.feeds.plan = Some((what, Instant::now() + Duration::from_millis(ms)));
+                self.jobs.remove(&Job::PlanSoon);
+                if seconds > 90 {
+                    self.later(Job::PlanSoon, ms - 60_000);
+                }
+                self.later(Job::Plan, ms);
+            }
+            Pick::CancelPlan => {
+                self.feeds.plan = None;
+                self.jobs.retain(|j, _| !matches!(j, Job::Plan | Job::PlanSoon));
+            }
+            Pick::Remember(what) => self.remember(&what),
             Pick::StopTimer(key) => {
                 self.feeds.timers.remove(&key);
             }
@@ -2179,6 +2213,14 @@ impl Host {
 
     fn run_job(&mut self, job: Job) {
         match job {
+            Job::PlanSoon => self.tell(News::Plan),
+            Job::Plan => {
+                if let Some((what, at)) = self.feeds.plan.take()
+                    && at.elapsed() < Duration::from_secs(60)
+                {
+                    what.run();
+                }
+            }
             Job::Wallpaper => self.apply_wallpaper(),
             Job::NextPaper => {
                 self.paper = None;

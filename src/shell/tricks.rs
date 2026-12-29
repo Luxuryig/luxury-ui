@@ -1,0 +1,176 @@
+use super::finds;
+use crate::win::clock;
+use crate::win::power::Power;
+use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
+
+const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+fn day_in(words: &str, today: i32) -> Option<i32> {
+    match words {
+        "christmas" | "xmas" => return day_in("25 december", today),
+        "new year" => return day_in("1 january", today),
+        "halloween" => return day_in("31 october", today),
+        _ => {}
+    }
+    if let Some(d) = clock::parse_date(words) {
+        return Some(d);
+    }
+    let (mut day, mut month, mut year) = (None, None, None);
+    for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
+        let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
+        match digits.parse::<i32>() {
+            Ok(n) if n > 31 && digits.len() == w.len() && year.is_none() => year = Some(n),
+            Ok(n) if day.is_none() && ["", "st", "nd", "rd", "th"].contains(&&w[digits.len()..]) => day = Some(n),
+            Err(_) if month.is_none() && w.len() > 2 => month = Some(MONTHS.iter().position(|m| m.starts_with(w))? as i32 + 1),
+            _ => return None,
+        }
+    }
+    let (d, m) = (day?, month?);
+    let real = |y: i32| Some(clock::days(y, m, d)).filter(|z| clock::civil(*z) == (y, m, d));
+    match year {
+        Some(y) => real(y),
+        None => {
+            let y = clock::civil(today).0;
+            (y..y + 5).find_map(|y| real(y).filter(|z| *z >= today))
+        }
+    }
+}
+
+fn long(day: i32) -> String {
+    clock::date(&clock::system(day), "dddd, d MMMM yyyy")
+}
+
+fn count(n: i32) -> String {
+    format!("{n} {}", if n == 1 { "day" } else { "days" })
+}
+
+pub fn dates(q: &str, today: i32) -> Option<(String, String)> {
+    let q = q.trim();
+    for (start, back) in [("days until ", false), ("days till ", false), ("days to ", false), ("days since ", true)] {
+        let Some(rest) = q.strip_prefix(start) else { continue };
+        let mut day = day_in(rest.trim(), today)?;
+        if back && day > today {
+            let (y, m, d) = clock::civil(day);
+            day = clock::days(y - 1, m, d);
+        }
+        let n = if back { today - day } else { day - today };
+        return (n >= 0).then(|| (count(n), long(day)));
+    }
+    let (rest, sign) = match (q.strip_prefix("in "), q.strip_suffix(" from now"), q.strip_suffix(" from today"), q.strip_suffix(" ago")) {
+        (Some(r), ..) | (_, Some(r), ..) | (_, _, Some(r), _) => (r, 1),
+        (.., Some(r)) => (r, -1),
+        _ => return None,
+    };
+    let (n, unit) = rest.trim().split_once(' ')?;
+    let n = n.parse::<i32>().ok().filter(|n| (0..=20_000).contains(n))?;
+    let each = match unit {
+        "day" | "days" => 1,
+        "week" | "weeks" => 7,
+        _ => return None,
+    };
+    Some((long(today + sign * n * each), format!("{rest} {}", if sign > 0 { "from today" } else { "ago" })))
+}
+
+fn random(below: u32) -> Option<u32> {
+    let top = u32::MAX - u32::MAX % below.max(1);
+    for _ in 0..64 {
+        let mut b = [0u8; 4];
+        if unsafe { BCryptGenRandom(None, &mut b, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_err() {
+            return None;
+        }
+        let n = u32::from_le_bytes(b);
+        if n < top {
+            return Some(n % below.max(1));
+        }
+    }
+    None
+}
+
+pub fn password(q: &str) -> Option<String> {
+    const SIGNS: &[u8] = b"abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!#%+-=?@_";
+    let rest = q.trim().strip_prefix("password")?.trim();
+    let n: usize = if rest.is_empty() { 18 } else { rest.parse().ok().filter(|n| (8..=64).contains(n))? };
+    loop {
+        let word = (0..n).map(|_| Some(SIGNS[random(SIGNS.len() as u32)? as usize] as char)).collect::<Option<String>>()?;
+        let has = |f: fn(char) -> bool| word.chars().any(f);
+        if has(|c| c.is_ascii_lowercase()) && has(|c| c.is_ascii_uppercase()) && has(|c| c.is_ascii_digit()) && has(|c| !c.is_ascii_alphanumeric()) {
+            return Some(word);
+        }
+    }
+}
+
+pub fn chance(q: &str) -> Option<(String, String)> {
+    match q.trim() {
+        "coin" | "flip a coin" | "flip coin" | "heads or tails" => Some((if random(2)? == 0 { "Heads" } else { "Tails" }.into(), "Coin".into())),
+        "dice" | "roll" | "roll a dice" | "roll a die" | "roll dice" => Some(((random(6)? + 1).to_string(), "Dice".into())),
+        q => {
+            let n = q.strip_prefix("roll ").or_else(|| q.strip_prefix("random "))?.trim().trim_start_matches('d').parse::<u32>().ok().filter(|n| (2..=1_000_000).contains(n))?;
+            Some(((random(n)? + 1).to_string(), format!("1 to {n}")))
+        }
+    }
+}
+
+pub fn later(q: &str) -> Option<(Power, u32)> {
+    let names = [("shut down in ", Power::ShutDown), ("shutdown in ", Power::ShutDown), ("turn off in ", Power::ShutDown), ("restart in ", Power::Restart), ("reboot in ", Power::Restart), ("sleep in ", Power::Sleep), ("lock in ", Power::Lock)];
+    let (rest, what) = names.iter().find_map(|(n, p)| Some((q.trim().strip_prefix(n)?, *p)))?;
+    let (seconds, name) = finds::timer(&format!("timer {rest}"))?;
+    (name.is_empty() && seconds >= 60).then_some((what, seconds))
+}
+
+pub fn deed(p: Power) -> &'static str {
+    match p {
+        Power::Lock => "Lock",
+        Power::Sleep => "Sleep",
+        Power::Hibernate => "Hibernate",
+        Power::SignOut => "Sign out",
+        Power::Restart => "Restart",
+        Power::ShutDown => "Shut down",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_days_both_ways() {
+        let today = clock::days(2026, 12, 29);
+        let n = |q: &str| dates(q, today).map(|d| d.0);
+        assert_eq!(n("days until 1 jan").as_deref(), Some("3 days"));
+        assert_eq!(n("days until 30 december").as_deref(), Some("1 day"));
+        assert_eq!(n("days until christmas").as_deref(), Some("361 days"));
+        assert_eq!(n("days until 2027-03-01").as_deref(), Some("62 days"));
+        assert_eq!(n("days until march 1st, 2027").as_deref(), Some("62 days"));
+        assert_eq!(n("days since christmas").as_deref(), Some("4 days"));
+        assert_eq!(dates("in 2 weeks", today).map(|d| d.0), Some(long(today + 14)));
+        assert_eq!(dates("10 days ago", today).map(|d| d.0), Some(long(today - 10)));
+        for q in ["days until", "days until 31 feb", "days until spring", "in a while", "in 3 cups", "days until 2020-01-01"] {
+            assert!(n(q).is_none(), "{q}");
+        }
+    }
+
+    #[test]
+    fn passwords_are_long_and_mixed() {
+        let (a, b) = (password("password").unwrap(), password("password").unwrap());
+        assert!(a.len() == 18 && a != b);
+        assert_eq!(password("password 30").unwrap().len(), 30);
+        assert!(password("password 3").is_none() && password("passwords").is_none() && password("password reset").is_none());
+    }
+
+    #[test]
+    fn chance_stays_inside() {
+        for _ in 0..200 {
+            assert!((1..=6).contains(&chance("dice").unwrap().0.parse::<u32>().unwrap()));
+            assert!((1..=20).contains(&chance("roll d20").unwrap().0.parse::<u32>().unwrap()));
+        }
+        assert!(chance("roll").is_some() && chance("roll 1").is_none() && chance("rolling stones").is_none());
+    }
+
+    #[test]
+    fn power_can_wait() {
+        assert_eq!(later("shut down in 30 min"), Some((Power::ShutDown, 1800)));
+        assert_eq!(later("sleep in 1h 30m"), Some((Power::Sleep, 5400)));
+        assert_eq!(later("restart in 5"), Some((Power::Restart, 300)));
+        assert!(later("shut down in 10 s").is_none() && later("shut down in style").is_none() && later("sleep in 5 min tea").is_none() && later("shut down").is_none());
+    }
+}
