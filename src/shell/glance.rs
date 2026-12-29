@@ -42,16 +42,22 @@ impl News {
         Duration::from_millis(match self {
             News::Volume => 1500,
             News::Low => 6000,
+            News::Hidden => 8000,
             News::Timer | News::Plan => 12_000,
             _ => 3500,
         })
+    }
+
+    fn asks(self) -> bool {
+        matches!(self, News::Timer | News::Plan | News::Hidden)
     }
 }
 
 pub struct Glance {
     pub dirty: bool,
     pub news: News,
-    hwnd: HWND,
+    pub hwnd: HWND,
+    hits: Vec<Hit>,
     until: Instant,
     anim: Anim,
     look: Look,
@@ -66,6 +72,7 @@ impl Glance {
     pub fn open(news: News, theme: &Theme, monitor: &Monitor, place: GlancePlace) -> Option<Self> {
         let hwnd = window::create_sheet(WS_EX_TOPMOST | WS_EX_TRANSPARENT, monitor.bounds).inspect_err(|e| crate::store::log("glance", e)).ok()?;
         let mut g = Self::with(hwnd, news, theme, monitor, place)?;
+        window::see_through(hwnd, !news.asks());
         let b = &g.bitmap;
         g.seen.show(&mut g.look, g.origin, (b.w, b.h), monitor);
         unsafe {
@@ -85,7 +92,7 @@ impl Glance {
         let bottom = place == GlancePlace::Bottom;
         let origin = ((b.left + b.right - w) / 2, if bottom { b.bottom - h - gap } else { b.top + gap });
         let anim = Anim::new(look.motion, look.speed);
-        Some(Self { dirty: true, news, hwnd, until: Instant::now() + news.lasts(), anim, look, monitor: monitor.clone(), bottom, origin, bitmap: Bitmap::new(w, h)?, seen: Seen::default() })
+        Some(Self { dirty: true, news, hwnd, hits: Vec::new(), until: Instant::now() + news.lasts(), anim, look, monitor: monitor.clone(), bottom, origin, bitmap: Bitmap::new(w, h)?, seen: Seen::default() })
     }
 
     pub fn picture(news: News, theme: &Theme, monitor: &Monitor, feeds: &Feeds, place: GlancePlace, behind: impl Fn((i32, i32), (i32, i32)) -> Option<Rc<Behind>>) -> Option<(Image, (i32, i32))> {
@@ -99,6 +106,22 @@ impl Glance {
         self.news = news;
         self.until = Instant::now() + news.lasts();
         self.dirty = true;
+        self.hits.clear();
+        window::see_through(self.hwnd, !news.asks());
+    }
+
+    pub fn hit(&self, x: i32, y: i32) -> Option<&Hit> {
+        let k = self.monitor.scale;
+        self.hits.iter().find(|h| h.rect.contains(x as f32 / k, y as f32 / k))
+    }
+
+    pub fn point(&mut self, at: Option<(i32, i32)>) {
+        let key = at.and_then(|(x, y)| self.hit(x, y)).map(|h| h.key);
+        self.dirty |= self.anim.hover(key);
+    }
+
+    pub fn leave(&mut self) {
+        self.until = Instant::now();
     }
 
     pub fn fits(&self, monitor: &Monitor) -> bool {
@@ -168,11 +191,16 @@ impl Glance {
             node.paint(c, Rect::new(r.cx() - want / 2.0, r.cy() - tall / 2.0, want, tall), &mut p);
             c.pop_clip(clip);
         });
+        self.hits = p.hits;
     }
 
     fn content(&self, feeds: &Feeds) -> Node {
         let (l, k) = (&self.look, self.monitor.scale);
         let size = l.size.max(13.0);
+        let answer = |name: &str, act: Act| {
+            let words = text(name, l.font(size - 0.5, Weight::SemiBold), l.text).pad(13.0, 7.0);
+            Node::Under { color: l.text.with_alpha(0.12), round: 16.0, kid: Box::new(words) }.press(key_of(name), act)
+        };
         match self.news {
             News::Volume => {
                 let v = feeds.volume;
@@ -220,8 +248,14 @@ impl Glance {
                     g.text_center(if plan.is_some() { "\u{E7E8}" } else { "\u{EA8F}" }, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
                 let name = if let Some((p, _)) = plan { format!("{} in a minute", super::tricks::deed(p)) } else if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
-                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text(if plan.is_some() { "Type cancel in the launcher to stop it" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
-                row(12.0, vec![bell, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
+                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, if plan.is_some() || feeds.naps { 200.0 } else { 250.0 }), text(if plan.is_some() { "Save your work first" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
+                let mut parts = vec![bell, column(1.0, Align::Start, words)];
+                match plan {
+                    Some(_) => parts.push(answer("Cancel", Act::CancelPlan)),
+                    None if feeds.naps => parts.push(answer("5 more min", Act::Snooze)),
+                    None => parts.push(fixed(10.0, 1.0, |_, _| {})),
+                }
+                row(12.0, parts).pad(10.0, 0.0)
             }
             News::Color => {
                 let c = Color::hex(&feeds.color);
@@ -255,7 +289,8 @@ impl Glance {
                     (false, false) => ("Sleeps as usual", "The screen may turn off"),
                 };
                 let words = vec![text(name, l.font(size, Weight::SemiBold), l.text), text(note, l.font(size - 1.5, Weight::Regular), l.muted)];
-                row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
+                let last = if gone { answer("Undo", Act::Unhide) } else { fixed(10.0, 1.0, |_, _| {}) };
+                row(12.0, vec![badge, column(1.0, Align::Start, words), last]).pad(10.0, 0.0)
             }
             News::Power | News::Low => {
                 let Some(b) = feeds.battery else { return row(0.0, Vec::new()) };

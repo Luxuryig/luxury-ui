@@ -293,6 +293,17 @@ pub fn create(class: PCWSTR, title: &str, ex: WINDOW_EX_STYLE, style: WINDOW_STY
     }
 }
 
+pub fn see_through(h: HWND, on: bool) {
+    unsafe {
+        let old = GetWindowLongPtrW(h, GWL_EXSTYLE);
+        let bit = WS_EX_TRANSPARENT.0 as isize;
+        let new = if on { old | bit } else { old & !bit };
+        if new != old {
+            SetWindowLongPtrW(h, GWL_EXSTYLE, new);
+        }
+    }
+}
+
 pub fn create_sheet(ex: WINDOW_EX_STYLE, at: RECT) -> windows::core::Result<HWND> {
     let h = create(SURFACE_CLASS, "", WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex, WS_POPUP, at, PASSIVE | SHEET)?;
     unsafe {

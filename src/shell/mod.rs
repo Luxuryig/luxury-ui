@@ -167,6 +167,7 @@ struct Host {
     held: Option<Held>,
     carried: Option<Carried>,
     loose: Option<isize>,
+    hidden: String,
     standby: Option<standby::Standby>,
     dozing: Option<bool>,
     dozed: bool,
@@ -475,6 +476,7 @@ impl Host {
             held: None,
             carried: None,
             loose: None,
+            hidden: String::new(),
             standby: None,
             dozing: None,
             dozed: false,
@@ -884,6 +886,7 @@ impl Host {
         }
         if last.is_some() || !own.is_empty() {
             self.feeds.rang = said.join(", ");
+            self.feeds.naps = !own.is_empty();
             self.tell(News::Timer);
         }
         if !own.is_empty() {
@@ -1090,6 +1093,9 @@ impl Host {
             Event::Move(h, x, y) => self.moved(h, x, y),
             Event::Leave(h) => {
                 self.point_at(None);
+                if let Some(g) = self.glance.as_mut().filter(|g| g.hwnd.0 as isize == h) {
+                    g.point(None);
+                }
                 if self.corners.owns(h) {
                     self.cornered = self.corners.touched();
                     self.jobs.remove(&Job::Corner);
@@ -1211,6 +1217,9 @@ impl Host {
         }
         if self.cornered {
             self.cornered = self.corners.touched();
+        }
+        if let Some(g) = self.glance.as_mut().filter(|g| g.hwnd.0 as isize == h) {
+            return g.point(Some((x, y)));
         }
         if let Some(p) = self.popup.as_mut().filter(|p| p.hwnd.0 as isize == h) {
             if let Some((what, r)) = p.dragging {
@@ -1362,6 +1371,10 @@ impl Host {
             self.pressed = None;
             return self.drop_icon(held);
         }
+        if let Some(g) = self.glance.as_ref().filter(|g| g.hwnd.0 as isize == h) {
+            self.pressed = g.hit(x, y).map(|t| (h, t.key));
+            return;
+        }
         if self.launcher.as_ref().is_some_and(|l| l.owns(h) && l.hwnd.0 as isize != h) {
             self.close_launcher();
             return;
@@ -1433,6 +1446,13 @@ impl Host {
         }
         if let Some(held) = self.held.take().filter(|d| d.moving) {
             self.drop_icon(held);
+            return;
+        }
+        if let Some(g) = self.glance.as_mut().filter(|g| g.hwnd.0 as isize == h) {
+            if let Some(act) = g.hit(x, y).filter(|t| pressed == Some((h, t.key))).map(|t| t.act.clone()) {
+                g.leave();
+                self.perform(act, None);
+            }
             return;
         }
         if let Some(c) = self.carried.take() {
@@ -1706,6 +1726,20 @@ impl Host {
             }
             Act::Carry(h) => self.loose = Some(h),
             Act::Hide(h) => self.hide_widget(h),
+            Act::Unhide if self.editing => {}
+            Act::Unhide => {
+                if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == self.hidden) {
+                    s.enabled = true;
+                    self.keep_part();
+                }
+            }
+            Act::Snooze => {
+                let name = std::mem::take(&mut self.feeds.rang);
+                self.feeds.start_timer(300, &name);
+                self.feeds.save_timers();
+                self.touch(bit::TIMER);
+            }
+            Act::CancelPlan => self.cancel_plan(),
             Act::Write(h, id) => match from {
                 Some((h, t)) => self.write_on(h, &t.module),
                 None => self.write_on(h, &id),
@@ -2107,10 +2141,19 @@ impl Host {
         }
     }
 
+    fn cancel_plan(&mut self) {
+        self.feeds.plan = None;
+        self.jobs.retain(|j, _| !matches!(j, Job::Plan | Job::PlanSoon));
+        if let Some(g) = self.glance.as_mut().filter(|g| g.news == News::Plan) {
+            g.leave();
+        }
+    }
+
     fn hide_widget(&mut self, h: isize) {
         let Some(id) = self.panel(h).map(|p| p.surface.id.clone()).filter(|_| !self.editing) else { return };
         if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == id) {
             s.enabled = false;
+            self.hidden = id;
             self.keep_part();
             self.tell(News::Hidden);
         }
@@ -2414,11 +2457,7 @@ impl Host {
                 }
                 self.later(Job::Plan, ms);
             }
-            Pick::CancelPlan => {
-                self.feeds.plan = None;
-                self.jobs.retain(|j, _| !matches!(j, Job::Plan | Job::PlanSoon));
-                self.glance.take_if(|g| g.news == News::Plan);
-            }
+            Pick::CancelPlan => self.cancel_plan(),
             Pick::Remember(kind, what, id) => self.remember(kind, &what, &id),
             Pick::StopTimer(key) => {
                 self.feeds.timers.remove(&key);

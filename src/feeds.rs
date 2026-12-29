@@ -213,6 +213,7 @@ pub struct Feeds {
     pub timers: HashMap<String, Timer>,
     pub rung: Vec<String>,
     pub rang: String,
+    pub naps: bool,
     pub plan: Option<(crate::win::power::Power, Instant)>,
     pub months: HashMap<String, i32>,
     icons: RefCell<HashMap<String, (i32, Option<Rc<Image>>)>>,
@@ -319,6 +320,7 @@ impl Feeds {
             timers: HashMap::new(),
             rung: Vec::new(),
             rang: String::new(),
+            naps: false,
             plan: None,
             months: HashMap::new(),
             icons: RefCell::default(),
@@ -428,6 +430,7 @@ impl Feeds {
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
         f.rang = "Tea".into();
+        f.naps = true;
         f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
         f.title = "Weekend plans".into();
         f
