@@ -157,7 +157,7 @@ impl Studio {
 
     fn guide_edit(&mut self, ui: &mut Ui) -> bool {
         self.head(ui, "Make it yours", "Use the pages on the left. The big preview shows every change right away, and Ctrl+Z takes it back.");
-        let keys = format!("Press {} to find apps, once your setup is turned on", self.profile.launcher.hotkey);
+        let keys = format!("Press {} once your setup is on. Type ? to see what it can do", self.profile.launcher.hotkey);
         for (page, text) in [
             (Page::Look, "Colours, corners, fonts and animations"),
             (Page::Layout, "Drag bars, docks and widgets where you want them"),

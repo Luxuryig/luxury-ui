@@ -349,6 +349,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-commands", launcher("mu")),
         ("launcher-ideas", launcher("?")),
         ("launcher-level", launcher("volume 40")),
+        ("launcher-weather", launcher("weather")),
+        ("launcher-uptime", launcher("uptime")),
         ("launcher-quit", launcher("close mus")),
         ("launcher-remind", launcher("remind me at 23:55 to go to bed")),
         ("popup-calendar", pop(PopKind::Calendar)),

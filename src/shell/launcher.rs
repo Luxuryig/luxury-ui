@@ -13,6 +13,7 @@ use crate::win::clipboard;
 use crate::win::monitor::Monitor;
 use crate::win::clock;
 use crate::win::power::{Power, may_hibernate};
+use crate::win::specs;
 use crate::win::surface::Bitmap;
 use crate::window;
 use std::collections::HashMap;
@@ -91,6 +92,7 @@ pub struct Launcher {
     files: Option<Vec<(String, PathBuf)>>,
     folder: bool,
     pub part: String,
+    fahrenheit: bool,
     list: bool,
     note: bool,
     hours24: bool,
@@ -221,6 +223,7 @@ impl Launcher {
             files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
             part: String::new(),
+            fahrenheit: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("units") == "Fahrenheit"),
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
@@ -314,6 +317,19 @@ impl Launcher {
         }
         if let Some(word) = tricks::password(&q) {
             self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: "Copy a new password".into(), pick: Pick::Copy(word) });
+        }
+        if q.len() > 3 && "weather".starts_with(q.as_str()) {
+            let mut all: Vec<_> = feeds.weather.iter().collect();
+            all.sort_by(|a, b| a.0.cmp(b.0));
+            for (city, w) in all {
+                let show = |c: f32| format!("{:.0}\u{B0}", if self.fahrenheit { c * 1.8 + 32.0 } else { c });
+                let feels = w.air.map_or(String::new(), |a| format!("Feels like {}", show(a.feels)));
+                self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place), note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
+            }
+        }
+        if q == "uptime" {
+            let on = specs::spell(specs::uptime());
+            self.rows.push(Row { face: Face::Glyph("\u{E823}"), title: format!("This PC has been on for {on}"), note: "Copy".into(), pick: Pick::Copy(on) });
         }
         if let Some((what, v)) = tricks::level(&q) {
             let (glyph, name) = if what == Slide::Volume { ("\u{E767}", "Volume") } else { ("\u{E706}", "Brightness") };
