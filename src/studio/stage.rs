@@ -414,6 +414,29 @@ mod odd {
     }
 
     #[test]
+    fn no_style_breaks_the_popups() {
+        let styles = [(9.0, 0.0, 0.0, 0.0, Blur::None), (28.0, 60.0, 40.0, 6.0, Blur::Acrylic), (28.0, 60.0, 40.0, 6.0, Blur::Liquid)];
+        let screens = [(640, 480, 2.0), (450, 800, 1.0)];
+        std::thread::scope(|t| {
+            for (n, (size, radius, pad, border, blur)) in styles.into_iter().enumerate() {
+                for (w, h, scale) in screens {
+                    t.spawn(move || {
+                        let mut p = Profile::default();
+                        let s = &mut p.theme;
+                        (s.font_size, s.radius, s.padding, s.gap, s.border_width, s.blur, s.opacity) = (size, radius, pad, pad, border, blur, if n == 0 { 0.0 } else { 1.0 });
+                        crate::store::normalize(&mut p).unwrap();
+                        let all = windows::Win32::Foundation::RECT { left: 0, top: 0, right: w, bottom: h };
+                        let screen = crate::win::monitor::Monitor { handle: 0, device: "test".into(), primary: true, bounds: all, work: all, scale };
+                        for feeds in [Feeds::sample(), Feeds::new(0)] {
+                            assert!(!crate::shell::pictures(&p, &feeds, &screen, &[], None).is_empty());
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    #[test]
     fn no_setting_breaks_a_part() {
         std::panic::set_hook(Box::new(|_| {}));
         let next = std::sync::atomic::AtomicUsize::new(0);
