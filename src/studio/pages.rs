@@ -1,4 +1,5 @@
 use super::*;
+use crate::agenda;
 use crate::catalog::{self, Def};
 use crate::gfx::art;
 use crate::guard::PANIC_KEYS;
@@ -47,7 +48,7 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
     ("\u{E7C4}", "The dock does more", "App groups behind one icon, and the last files on a right-click"),
-    ("\u{E787}", "Your dates and habits", "Two new widgets. Click a day in the calendar to add a date"),
+    ("\u{E787}", "Your calendar, dates and habits", "The agenda reads Google, Outlook or Apple, and reminds you"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
     ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
@@ -55,7 +56,7 @@ const NEWS: [(&str, &str, &str); 9] = [
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
-    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
+    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
@@ -600,8 +601,9 @@ impl Studio {
                 }
                 catalog::Input::Text => {
                     let mut v = m.str(s.key).to_string();
-                    let hint = if s.key == "city" { "For example Lisbon" } else { "" };
-                    if ui.field(s.label, &mut v, hint, if s.key == "target" { 2000 } else { 200 }) {
+                    let link = m.kind == "agenda" && matches!(s.key, "link" | "second");
+                    let hint = if s.key == "city" { "For example Lisbon" } else if link { "https://\u{2026}/basic.ics" } else { "" };
+                    if ui.field(s.label, &mut v, hint, if link || s.key == "target" { 2000 } else { 200 }) {
                         m.set(s.key, v);
                     }
                 }
@@ -637,6 +639,18 @@ impl Studio {
         }
         if matches!(d.kind, "weather" | "sun") {
             ui.wrapped("Weather comes from Open-Meteo. Only the city you type is sent.", &body(12.0), FAINT);
+        }
+        if d.kind == "agenda" {
+            for link in agenda::links(m) {
+                let words = match self.feeds.agendas.get(&link) {
+                    Some(a) if a.known => format!("Connected. {} in the next six weeks.", if a.events.len() == 1 { "1 event".into() } else { format!("{} events", a.events.len()) }),
+                    Some(a) if a.lost => "No calendar was found there. Check the link.".into(),
+                    _ => "Looking for the calendar\u{2026}".to_string(),
+                };
+                ui.wrapped(&words, &body(12.5), MUTED);
+            }
+            ui.wrapped("Google: Settings, your calendar, Secret address in iCal format. Outlook: Settings, Shared calendars, Publish, ICS. Apple: share the calendar as a public one.", &body(12.0), FAINT);
+            ui.wrapped("It is only read, and goes straight from your PC to your calendar. Keep the link to yourself. It is left out when you share a setup.", &body(12.0), FAINT);
         }
         if d.kind == "custom" {
             ui.wrapped("The part updates by itself when the file changes, so any script can feed it. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.", &body(12.0), FAINT);

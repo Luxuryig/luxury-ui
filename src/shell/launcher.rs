@@ -121,7 +121,7 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 19] = [
+const IDEAS: [(&str, &str, &str); 20] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
@@ -139,6 +139,7 @@ const IDEAS: [(&str, &str, &str); 19] = [
     ("\u{E77F}", "clipboard", "What you copied"),
     ("\u{E73A}", "todo Water the plants", "Your to-do list"),
     ("\u{E787}", "date 14 march Dentist", "Your dates"),
+    ("\u{E8BF}", "agenda", "What comes next in your calendar"),
     ("\u{EDA2}", "disk", "Free space. Or ip, ram, uptime"),
     ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
 ];
@@ -419,6 +420,14 @@ impl Launcher {
                 let feels = w.soon(clock::unix() as i64).map_or(feels, |(what, hour)| fill("{} from around {}", &[tr(what), &crate::board::time_of(hour * 60, self.hours24)]));
                 self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: if english() { format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place) } else { format!("{}: {}, {}", w.place, show(w.celsius), tr(w.text())) }, note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
             }
+        }
+        if q.chars().count() > 3 && ["agenda", "meetings", &tr("Agenda").to_lowercase()].iter().any(|w| w.starts_with(q.as_str())) {
+            let now = crate::agenda::now();
+            let mut all: Vec<_> = feeds.agendas.values().flat_map(|a| a.left(now)).collect();
+            all.sort_by_key(|e| e.start);
+            all.dedup();
+            let row = |e: &&crate::agenda::Event| Row { face: Face::Glyph("\u{E787}"), title: e.title().into(), note: e.when(now, self.hours24), pick: Pick::Do(Act::Calendar) };
+            self.rows.extend(all.iter().take(8).map(row));
         }
         let own = [("disk", "Disk"), ("memory", "Memory"), ("battery", "Battery")].into_iter().find(|w| tr(w.1).to_lowercase() == q);
         match own.map_or(q.as_str(), |w| w.0) {

@@ -347,3 +347,14 @@ Saat {} – {}
 Bu kodu başkası yazdı. İzin vermek için Luxury UI'yi aç
 Bu kod {} adresine bağlanmak istiyor. İzin vermek için Luxury UI'yi aç
 Masaüstü
+Şimdi
+{} dk sonra
+Meşgul
+Tüm gün
+Şimdi, bitiş {}
+Takvimini ekle
+Plan yok
+Takvimin yanıt vermiyor
+Takvimin okunuyor
+Ajanda
+Takvimindeki sıradakiler

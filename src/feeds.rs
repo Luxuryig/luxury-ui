@@ -9,6 +9,7 @@ use crate::win::media::{self, Control, Pressed, Span, Track};
 use crate::win::sensors::{self, Battery, Memory, Network};
 use crate::win::update::{self, Status};
 use crate::win::specs::{self, Specs};
+use crate::agenda::{self, Agenda};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
@@ -93,6 +94,7 @@ pub enum Msg {
     Text(String, Option<(Option<(u64, u64)>, String)>),
     Files(String, Vec<(String, std::path::PathBuf)>),
     Rates(Option<Rates>),
+    Agenda(String, Option<Vec<agenda::Event>>),
     Color(Option<String>),
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
@@ -237,6 +239,10 @@ pub struct Feeds {
     fast: Instant,
     slow: Instant,
     weather_at: Instant,
+    pub agendas: HashMap<String, Agenda>,
+    agenda_at: Instant,
+    marks: Vec<String>,
+    pub due: (String, String),
     bin_at: Instant,
     busy_at: Instant,
     pub texts: HashMap<String, (Option<(u64, u64)>, Rc<str>)>,
@@ -344,6 +350,10 @@ impl Feeds {
             fast: now,
             slow: now,
             weather_at: now,
+            agendas: HashMap::new(),
+            agenda_at: now,
+            marks: Vec::new(),
+            due: Default::default(),
             bin_at: now,
             busy_at: now,
             texts: HashMap::new(),
@@ -437,6 +447,8 @@ impl Feeds {
             [("Chrome", 1840.0), ("Discord", 612.0), ("Spotify", 388.0), ("VS Code", 356.0), ("File Explorer", 214.0), ("Steam", 180.0)].map(|(n, v)| (n.to_string(), v)).to_vec(),
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
+        f.agendas.insert(String::new(), Agenda { events: agenda::sample(), known: true, lost: false });
+        f.due = ("Call with Mia".into(), agenda::wait(10));
         f.rang = "Tea".into();
         f.naps = true;
         f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
@@ -492,6 +504,8 @@ impl Feeds {
         self.plates = false;
         self.wanted_widgets.clear();
         self.dates.clear();
+        self.marks.clear();
+        let mut links = HashSet::new();
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
             self.needs |= crate::modules::needs(m);
@@ -509,6 +523,13 @@ impl Feeds {
             if m.kind == "dates" && m.on("mark") {
                 self.dates.push_str(m.str("items"));
                 self.dates.push('\n');
+            }
+            if m.kind == "agenda" {
+                let own = agenda::links(m);
+                if m.on("mark") {
+                    self.marks.extend(own.iter().cloned());
+                }
+                links.extend(own);
             }
             if m.kind == "script" {
                 self.wanted_widgets.push(m.clone());
@@ -536,6 +557,13 @@ impl Feeds {
             if i.needs() & bit::WEATHER != 0 {
                 cities.insert(i.city.trim().to_string());
             }
+        }
+        if !self.still && (links.len() != self.agendas.len() || links.iter().any(|l| !self.agendas.contains_key(l))) {
+            self.agendas.retain(|l, _| links.contains(l));
+            for l in links {
+                self.agendas.entry(l).or_default();
+            }
+            self.agenda_at = Instant::now() + Duration::from_millis(1500);
         }
         if cities != self.cities {
             self.weather.retain(|c, _| cities.contains(c));
@@ -852,6 +880,16 @@ impl Feeds {
                 });
             }
         }
+        if now >= self.agenda_at && !self.agendas.is_empty() {
+            self.agenda_at = now + Duration::from_secs(15 * 60);
+            for link in self.agendas.keys().cloned() {
+                let post = self.post.clone();
+                thread("agenda", move || {
+                    let events = agenda::fetch(&link);
+                    post.send(Msg::Agenda(link, events));
+                });
+            }
+        }
         if self.needs & bit::SPECTRUM != 0 && audio::playing() {
             changed |= bit::SPECTRUM;
         }
@@ -887,6 +925,9 @@ impl Feeds {
         }
         if !self.cities.is_empty() {
             at = at.min(self.weather_at);
+        }
+        if !self.agendas.is_empty() {
+            at = at.min(self.agenda_at);
         }
         if self.needs & bit::SPECTRUM != 0 {
             at = at.min(now + if audio::playing() { FRAME * if crate::view::calm() { 3 } else { 1 } } else { Duration::from_millis(400) });
@@ -1058,6 +1099,18 @@ impl Feeds {
                     self.listed = Some((dir, list));
                     0
                 }
+                Msg::Agenda(link, events) => match (self.agendas.get_mut(&link), events) {
+                    (Some(a), Some(events)) => {
+                        *a = Agenda { events, known: true, lost: false };
+                        bit::CLOCK | bit::SHARED
+                    }
+                    (Some(a), None) => {
+                        a.lost = true;
+                        self.agenda_at = self.agenda_at.min(Instant::now() + Duration::from_secs(180));
+                        bit::CLOCK | bit::SHARED
+                    }
+                    _ => 0,
+                },
                 Msg::Rates(r) => {
                     self.rates = r.filter(|_| self.searching);
                     self.new_rates = true;
@@ -1320,7 +1373,14 @@ impl Feeds {
     }
 
     pub fn marked(&self) -> Vec<crate::dates::Date> {
-        if self.dates.is_empty() { Vec::new() } else { crate::dates::list(&self.dates, clock::today()) }
+        let today = clock::today();
+        let mut all = if self.dates.is_empty() { Vec::new() } else { crate::dates::list(&self.dates, today) };
+        let now = agenda::now();
+        for e in self.marks.iter().filter_map(|l| self.agendas.get(l)).flat_map(|a| a.left(now)) {
+            all.push(crate::dates::Date::event(e, today));
+        }
+        all.sort_by_key(|d| (d.day, d.minute));
+        all
     }
 
     pub fn save_timers(&self) {

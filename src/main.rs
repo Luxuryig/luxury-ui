@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 
+mod agenda;
 mod board;
 mod catalog;
 mod custom;

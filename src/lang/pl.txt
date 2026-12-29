@@ -347,3 +347,14 @@ Jest {} – {}
 Ten kod napisał ktoś inny. Otwórz Luxury UI, aby na niego pozwolić
 Ten kod chce połączyć się z {}. Otwórz Luxury UI, aby na to pozwolić
 Pulpit
+Teraz
+za {} min
+Zajęte
+Cały dzień
+Teraz, do {}
+Dodaj swój kalendarz
+Nic w planach
+Kalendarz nie odpowiada
+Czytanie kalendarza
+Terminarz
+Co dalej w kalendarzu

@@ -59,7 +59,7 @@ pub fn needs(m: &Module) -> u32 {
         "battery" => bit::BATTERY,
         "network" => bit::NET,
         "timer" => bit::TIMER,
-        "habits" | "dates" => bit::CLOCK,
+        "habits" | "dates" | "agenda" => bit::CLOCK,
         "busy" => bit::BUSY,
         "photo" => bit::PICTURE,
         "monitor" => match m.str("metric") {
@@ -191,6 +191,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "shortcut" => Some(shortcut(m, cx)),
         "todo" => Some(todo(m, cx)),
         "habits" => Some(board::habits(m, cx)),
+        "agenda" => Some(board::agenda(m, cx)),
         "dates" if cx.widget => Some(board::dates(m, cx).writes(&m.id)),
         "dates" => Some(board::dates(m, cx)),
         "busy" => board::busy(m, cx),

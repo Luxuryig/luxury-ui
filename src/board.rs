@@ -1,4 +1,5 @@
 use crate::lang::{fill, tr};
+use crate::agenda;
 use crate::gfx::text::Weight;
 use crate::gfx::{Canvas, Color};
 use crate::model::*;
@@ -83,6 +84,77 @@ fn dial(g: &mut Canvas, r: Rect, a: &Gauge, t: &Look) {
 pub fn circle(t: &Look, glyph: &'static str, level: f32, d: f32) -> Node {
     let (t, a) = (t.clone(), Gauge { glyph, level: level.clamp(0.0, 1.0), value: String::new(), name: "" });
     fixed(d, d, move |g, r| dial(g, r, &a, &t))
+}
+
+pub fn agenda(m: &Module, cx: &Cx) -> Node {
+    let (t, s, now, hours24) = (cx.look, m.num("size"), agenda::now(), m.on("hours24"));
+    let links = agenda::links(m);
+    let mut found: Vec<_> = links.iter().filter_map(|l| cx.feeds.agendas.get(l)).collect();
+    if found.is_empty() {
+        found.extend(cx.feeds.agendas.get(""));
+    }
+    if found.is_empty() {
+        return crate::script::note("\u{E787}", tr("Add your calendar").into(), Act::Studio, m, cx);
+    }
+    let mut list: Vec<_> = found.iter().flat_map(|a| a.left(now)).collect();
+    list.sort_by_key(|e| (e.day().max(clock::today()), !e.whole, e.start));
+    let (font, bold) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold));
+    let clock_of = |at: i64| time_of(at.rem_euclid(agenda::DAY) as u32, hours24);
+    let Some(first) = list.first() else {
+        let words = if found.iter().any(|a| a.known) { "Nothing planned" } else if found.iter().any(|a| a.lost) { "Your calendar did not answer" } else { "Looking at your calendar" };
+        return text(tr(words), font, t.muted).capped(cx.scale, if cx.widget { cx.room } else { 260.0 }).press(key_of(&m.id), Act::Calendar);
+    };
+    if !cx.widget {
+        let next = list.iter().find(|e| !e.whole).copied().filter(|e| e.start < now + agenda::DAY / 2).unwrap_or(first);
+        let when = next.when(now, hours24);
+        return if cx.vertical {
+            icon("\u{E787}", s + 3.0, if next.start <= now && !next.whole { t.accent } else { t.text }).pad(5.0, 4.0).press(key_of(&m.id), Act::Calendar)
+        } else {
+            row(7.0, vec![text(next.title(), bold, t.text).capped(cx.scale, 200.0), text(when, font, t.muted)]).pad(6.0, 3.0).press(key_of(&m.id), Act::Calendar)
+        };
+    }
+    let (small, head) = (t.font((s * 0.8).max(9.5), Weight::Regular), t.font((s * 0.86).max(9.5), Weight::SemiBold));
+    let (line, title, step) = (s * 1.36, (s * 2.0).round(), (s * 2.95).round());
+    let (mut left, mut day, mut kids) = (high(cx), i32::MIN, Vec::new());
+    let (ink, muted, accent, today, w) = (t.text, t.muted, t.accent, clock::today(), cx.room);
+    for e in list {
+        let on = e.day().max(today);
+        let need = step + if on == day { 0.0 } else { title };
+        if need > left && !kids.is_empty() {
+            break;
+        }
+        left -= need;
+        if on != day {
+            day = on;
+            let words = match on - today {
+                0 => tr("Today").to_string(),
+                1 => tr("Tomorrow").to_string(),
+                _ => clock::date(&clock::system(on), "dddd, d MMMM"),
+            };
+            let (words, head) = (crate::gfx::text::fit(&words, &head, cx.scale, w), head.clone());
+            kids.push(fixed(w, title, move |g, r| {
+                g.text(&words, &head, r.x, r.y + title * 0.16, if on == today { accent } else { muted });
+            }));
+        }
+        let live = !e.whole && e.start <= now;
+        let when = match (e.whole, live) {
+            (true, _) => tr("All day").to_string(),
+            (_, true) => fill("Now, until {}", &[&clock_of(e.end)]),
+            _ if e.end > e.start && e.end - e.start < agenda::DAY => format!("{} \u{2013} {}", clock_of(e.start), clock_of(e.end)),
+            _ => clock_of(e.start),
+        };
+        let note = if m.on("place") && !e.place.is_empty() { format!("{when} \u{B7} {}", e.place) } else { when };
+        let room = (w - 12.0).max(30.0);
+        let (name, note) = (crate::gfx::text::fit(e.title(), &bold, cx.scale, room), crate::gfx::text::fit(&note, &small, cx.scale, room));
+        let (bold, small) = (bold.clone(), small.clone());
+        kids.push(fixed(w, step, move |g, r| {
+            let top = r.cy() - line * 0.92;
+            g.fill(Rect::new(r.x, top + 2.0, 3.0, line * 1.84 - 5.0), 1.5, if live { accent } else { accent.with_alpha(0.45) });
+            g.text(&name, &bold, r.x + 12.0, top, ink);
+            g.text(&note, &small, r.x + 12.0, top + line, if live { accent } else { muted });
+        }));
+    }
+    column(0.0, Align::Start, kids).press(key_of(&m.id), Act::Calendar)
 }
 
 pub fn dates(m: &Module, cx: &Cx) -> Node {

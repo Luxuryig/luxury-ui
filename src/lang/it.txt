@@ -347,3 +347,14 @@ Sono le {} a {}
 Questo codice è stato scritto da altri. Apri Luxury UI per consentirlo
 Questo codice vuole collegarsi a {}. Apri Luxury UI per consentirlo
 Desktop
+Adesso
+tra {} min
+Occupato
+Tutto il giorno
+Adesso, fino alle {}
+Aggiungi il tuo calendario
+Niente in programma
+Il calendario non risponde
+Lettura del calendario
+Agenda
+I prossimi impegni

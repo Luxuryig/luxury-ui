@@ -177,6 +177,15 @@ pub static ALL: &[Def] = &[
         toggle("day", "Show the date", true),
         toggle("mark", "Mark them in the calendar", true),
     ]),
+    def("agenda", "Agenda", "What comes next in your own calendar", "\u{E8BF}", (300.0, 250.0), &[
+        text("link", "Calendar link or .ics file", ""),
+        text("second", "Another calendar", ""),
+        choice("remind", "Remind me", &["5 minutes before", "10 minutes before", "30 minutes before", "When it starts", "Off"]),
+        slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
+        toggle("place", "Show the place", true),
+        toggle("mark", "Mark them in the calendar", true),
+        toggle("hours24", "24-hour time", true),
+    ]),
     def("timer", "Focus timer", "Click to start or pause, right-click to reset", "\u{E916}", (220.0, 120.0), &[
         choice("mode", "Kind", &["Timer", "Stopwatch"]),
         slider("minutes", "Minutes", "25", 1.0, 180.0, 1.0, "min"),

@@ -601,7 +601,7 @@ pub fn fit(size: (f32, f32), cx: &Cx) -> f32 {
     }
 }
 
-fn note(glyph: &str, words: String, act: Act, m: &Module, cx: &Cx) -> Node {
+pub fn note(glyph: &str, words: String, act: Act, m: &Module, cx: &Cx) -> Node {
     let t = cx.look;
     if !cx.widget {
         return icon(glyph, t.size + 2.0, t.muted).pad(6.0, 5.0).press(key_of(&m.id), act);

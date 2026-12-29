@@ -20,6 +20,7 @@ pub mod standby;
 mod glance;
 mod units;
 
+use crate::agenda;
 use crate::lang::{self, fill, tr};
 use crate::events::{self, Button, Event, Mods, WinChange};
 use crate::feeds::{self, Feeds, Msg, bit};
@@ -206,6 +207,7 @@ struct Host {
     plugged: Option<bool>,
     low: u8,
     late: Vec<News>,
+    told_at: i64,
     born: Instant,
     editing: bool,
     front: isize,
@@ -364,6 +366,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-power", glance(News::Power, &many)),
         ("glance-low", glance(News::Low, &weak)),
         ("glance-timer", glance(News::Timer, feeds)),
+        ("glance-soon", glance(News::Soon, feeds)),
         ("glance-plan", glance(News::Plan, &weak)),
         ("glance-hears", glance(News::Hears, feeds)),
         ("glance-awake", glance(News::Awake, feeds)),
@@ -379,6 +382,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-ideas", launcher("?")),
         ("launcher-level", launcher("volume 40")),
         ("launcher-weather", launcher("weather")),
+        ("launcher-agenda", launcher("agenda")),
         ("launcher-uptime", launcher("uptime")),
         ("launcher-disk", launcher("disk")),
         ("launcher-day", launcher("date 14 march 2027 ")),
@@ -527,6 +531,7 @@ impl Host {
             plugged: sensors::battery().map(|b| b.charging),
             low: 0,
             late: Vec::new(),
+            told_at: agenda::now(),
             born: Instant::now(),
             editing: false,
             front: 0,
@@ -884,12 +889,12 @@ impl Host {
 
     fn tell(&mut self, news: News) {
         let place = match self.profile.glance.place {
-            GlancePlace::Off if matches!(news, News::Timer | News::Plan | News::Hidden) => GlancePlace::Top,
+            GlancePlace::Off if matches!(news, News::Timer | News::Plan | News::Soon | News::Hidden) => GlancePlace::Top,
             place => place,
         };
-        let urgent = matches!(news, News::Timer | News::Plan);
+        let urgent = matches!(news, News::Timer | News::Plan | News::Soon);
         if self.glance.as_ref().is_some_and(|g| g.stays_over(news)) {
-            if matches!(news, News::Low | News::Timer) && !self.late.contains(&news) {
+            if matches!(news, News::Low | News::Timer | News::Soon) && !self.late.contains(&news) {
                 self.late.push(news);
             }
             return;
@@ -939,6 +944,22 @@ impl Host {
         if !own.is_empty() {
             self.feeds.timers.retain(|k, t| !k.starts_with(feeds::OWN_TIMER) || !matches!(t, feeds::Timer::Done));
             self.feeds.save_timers();
+        }
+    }
+
+    fn check_agenda(&mut self) {
+        let now = agenda::now();
+        let before = std::mem::replace(&mut self.told_at, now).max(now - 30);
+        let parts = self.profile.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled && m.kind == "agenda");
+        let due = parts.filter_map(|m| Some((agenda::links(m), agenda::lead(m)?))).find_map(|(links, lead)| {
+            let events = links.iter().filter_map(|l| self.feeds.agendas.get(l)).flat_map(|a| &a.events);
+            let e = events.filter(|e| !e.whole && e.start + 5 >= now).find(|e| (before + 1..=now).contains(&(e.start - lead)))?;
+            let wait = agenda::wait(e.start - now);
+            Some((e.title().to_string(), if e.place.is_empty() { wait } else { format!("{wait} \u{B7} {}", e.place) }))
+        });
+        if let Some(due) = due {
+            self.feeds.due = due;
+            self.tell(News::Soon);
         }
     }
 
@@ -2972,6 +2993,7 @@ impl Host {
             self.check_scenes();
             self.check_fullscreen();
             self.check_charge();
+            self.check_agenda();
             self.check_saving();
             if minute % 60 == 7 && self.launcher.is_none() && self.popup.is_none() {
                 self.feeds.tidy(&self.profile);
@@ -3069,11 +3091,12 @@ impl Host {
 pub fn said() -> Vec<String> {
     let sky = ["Dry", "Rain", "Snow", "Storm", "Clear", "Partly cloudy", "Overcast", "Fog", "Light drizzle", "Drizzle", "Light rain", "Heavy rain", "Light snow", "Heavy snow", "Fair"];
     let power = ["Lock", "Sleep", "Hibernate", "Sign out", "Restart", "Shut down"];
+    let plan = ["Nothing planned", "Your calendar did not answer", "Looking at your calendar"];
     let gauges = ["Processor", "Graphics", "Memory", "Disk", "Network", "Battery", "Plugged in", "Volume", "Today", "This week", "This month", "This year", "Display", "GPU heat"];
     let spans = ["Day", "Week", "Month", "Year", "Sunset", "Sunrise", "{} year", "{} years", "{} day", "{} days", "day since {}", "days since {}"];
     let moon = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
     let days = ["dddd, d MMMM", "dddd, d MMMM yyyy", "ddd d MMMM", "ddd d MMM", "d MMMM", "d MMMM yyyy", "MMMM d, yyyy", "MMM d, yyyy"];
-    let all = sky.into_iter().chain(moon).chain(days).chain(power).chain(gauges).chain(spans).map(String::from);
+    let all = sky.into_iter().chain(moon).chain(days).chain(power).chain(gauges).chain(spans).chain(plan).map(String::from);
     all.chain(launcher::said()).chain(finds::said()).collect()
 }
 

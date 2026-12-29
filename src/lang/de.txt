@@ -347,3 +347,14 @@ Es ist {} in {}
 Diesen Code hat jemand anderes geschrieben. Öffne Luxury UI, um ihn zu erlauben
 Dieser Code möchte online auf {} zugreifen. Öffne Luxury UI, um es zu erlauben
 Desktop
+Jetzt
+in {} Min.
+Beschäftigt
+Ganztägig
+Jetzt, bis {}
+Deinen Kalender hinzufügen
+Nichts geplant
+Dein Kalender antwortet nicht
+Kalender wird gelesen
+Termine
+Was als Nächstes im Kalender steht

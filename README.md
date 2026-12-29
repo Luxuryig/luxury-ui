@@ -52,7 +52,7 @@ Studio shows a live copy of your screen. Click anything to change it, drag to mo
 </table>
 
 - **Bars and docks** on any edge and any screen, floating or full width
-- **50 parts** for bars and widgets: clocks, weather, music, system graphs, notes, photos and more
+- **51 parts** for bars and widgets: clocks, your calendar, weather, music, system graphs, notes, photos and more
 - **Your own widgets** in Lua, shared with a code. [How it works](docs/code.md)
 - **A launcher** for apps, open windows, sums, units, emoji and files
 - **Glass, blur and gradients**, and colours that can follow your wallpaper or your music
@@ -68,7 +68,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | | |
 |---|---|
 | Bars and docks | Any edge, any screen, full width or floating, auto-hide, least important parts step aside when space runs out, magnifying icons, window previews, virtual desktops, icons in your own colours, your own pictures or a whole icon pack |
-| Widgets | 50 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, your dates, to-do list, habits, busiest apps, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Ten of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget, or keep one above your windows |
+| Widgets | 51 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, an agenda that reads your Google, Outlook or Apple calendar and reminds you, your dates, to-do list, habits, busiest apps, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Ten of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget, or keep one above your windows |
 | Your own widget | A part you write in Lua: draw anything, react to clicks, read the song, weather or PC, and share it as a code. It can't open files or start programs, and asks before it goes online |
 | Your own part | A part that shows a text file, with big numbers, bars and charts. Any script can feed it |
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |
@@ -78,7 +78,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Screen | Rounded corners on the screen itself, and hot corners that open the launcher, clear the desktop or lock the PC |
 | Windows | Coloured borders, corner shape, four tiling layouts, snap shortcuts, light or dark mode |
 | Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order. Right-click one for the files it opened last. Put a few apps behind one icon with an app group. Drop a file on an app to open it there, on the recycle bin to throw it away, or on a folder to copy it in |
-| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, money ("100 usd to eur"), colour codes, emoji and signs (type `:heart`), the time in other cities, files and folders on this PC, what you copied (if you switch it on), setups, web search and power, ranked by what you use. Your own words open a page or copy a text. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, adds to your dates, tells free space, memory and your IP address, makes passwords, sets the volume, closes apps, plans a shutdown, picks a colour from the screen and keeps a window on top. Type `?` to see it all |
+| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, money ("100 usd to eur"), colour codes, emoji and signs (type `:heart`), the time in other cities, what is next in your calendar, files and folders on this PC, what you copied (if you switch it on), setups, web search and power, ranked by what you use. Your own words open a page or copy a text. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, adds to your dates, tells free space, memory and your IP address, makes passwords, sets the volume, closes apps, plans a shutdown, picks a colour from the screen and keeps a window on top. Type `?` to see it all |
 | Depth effect | A clock can stand behind the hills or the skyline of a drawn wallpaper, and stays readable |
 | Languages | Bars, widgets, menus and the launcher in English, German, Spanish, French, Italian, Polish, Portuguese, Russian and Turkish. The settings window is in English |
 | Laptops | In battery saver everything moves less and the music bars slow down |
@@ -114,7 +114,7 @@ If the Start menu does nothing, press **Fix the Start menu** on the This PC page
 
 ## Privacy
 
-No account and no telemetry. The app itself uses the network for five things. Once a day the app reads a small file on luxury-ui.com to see if there is a new version, and downloads it if there is. It sends nothing about you or your PC, and you can turn it off under This PC. The weather part asks [Open-Meteo](https://open-meteo.com) about the city you typed (type `auto` and [wttr.in](https://wttr.in) works out the city from your connection first). Typing an amount of money in the launcher gets the daily rates from the [European Central Bank](https://www.ecb.europa.eu). It asks for the whole list, never for your amount. The Shared tab in the settings window reads the list of shared setups and widgets from luxury-ui.com, only when you open it. A web search from the launcher opens your browser. A widget written in Lua can go online too, but only after it asks you.
+No account and no telemetry. The app itself uses the network for six things. Once a day the app reads a small file on luxury-ui.com to see if there is a new version, and downloads it if there is. It sends nothing about you or your PC, and you can turn it off under This PC. The weather part asks [Open-Meteo](https://open-meteo.com) about the city you typed (type `auto` and [wttr.in](https://wttr.in) works out the city from your connection first). Typing an amount of money in the launcher gets the daily rates from the [European Central Bank](https://www.ecb.europa.eu). It asks for the whole list, never for your amount. The agenda part reads the calendar link you give it, straight from the site it belongs to. The Shared tab in the settings window reads the list of shared setups and widgets from luxury-ui.com, only when you open it. A web search from the launcher opens your browser. A widget written in Lua can go online too, but only after it asks you.
 
 With liquid glass on, a menu or the launcher takes one picture of the spot it opens on, to bend it at its edges. The full-screen launcher takes one of the whole screen, to blur it. These pictures stay in memory and are gone when the menu closes.
 

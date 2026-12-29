@@ -347,3 +347,14 @@ It's {} in {}
 Somebody else wrote this code. Open Luxury UI to allow it
 This code wants to go online to {}. Open Luxury UI to allow it
 Desktop
+Now
+in {} min
+Busy
+All day
+Now, until {}
+Add your calendar
+Nothing planned
+Your calendar did not answer
+Looking at your calendar
+Agenda
+What comes next in your calendar

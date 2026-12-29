@@ -30,6 +30,7 @@ pub enum News {
     Low,
     Timer,
     Plan,
+    Soon,
     Hears,
     Awake,
     Above,
@@ -46,7 +47,7 @@ impl News {
             News::Volume => 1500,
             News::Low => 6000,
             News::Hidden => 8000,
-            News::Timer | News::Plan => 12_000,
+            News::Timer | News::Plan | News::Soon => 12_000,
             _ => 3500,
         })
     }
@@ -58,7 +59,7 @@ impl News {
     fn weight(self) -> u8 {
         match self {
             News::Plan => 3,
-            News::Timer => 2,
+            News::Timer | News::Soon => 2,
             News::Hidden | News::Low | News::Volume | News::Busy | News::Stuck => 1,
             _ => 0,
         }
@@ -275,6 +276,15 @@ impl Glance {
                     None => parts.push(fixed(10.0, 1.0, |_, _| {})),
                 }
                 row(12.0, parts).pad(10.0, 0.0)
+            }
+            News::Soon => {
+                let (disc, ink) = (l.gradient(45.0), l.accent.readable());
+                let badge = fixed(34.0, 34.0, move |g, r| {
+                    g.fill(r, 17.0, disc);
+                    g.text_center("\u{E787}", &crate::gfx::Font::new(ICONS, 16.0), r, ink);
+                });
+                let words = vec![text(&feeds.due.0, l.font(size, Weight::SemiBold), l.text).capped(k, 280.0), text(&feeds.due.1, l.font(size - 1.5, Weight::Regular), l.muted).capped(k, 280.0)];
+                row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
             News::Color => {
                 let c = Color::hex(&feeds.color);

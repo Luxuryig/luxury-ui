@@ -231,7 +231,7 @@ impl Popup {
                 let mut rows = vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0, &marks, true)];
                 let soon: Vec<Node> = marks.iter().filter(|d| d.day - today < 60).take(3).map(|d| {
                     let left = text(&d.name, l.font(l.size, Weight::Regular), l.text).capped(k, 150.0);
-                    Node::Split { w: 244.0, left: Box::new(left), right: Box::new(text(d.wait(today), l.font(l.size, Weight::Regular), l.muted)) }
+                    Node::Split { w: 244.0, left: Box::new(left), right: Box::new(text(d.minute.filter(|_| d.day == today).map_or_else(|| d.wait(today), |m| crate::board::time_of(m, self.hours24)), l.font(l.size, Weight::Regular), l.muted)) }
                 }).collect();
                 if !soon.is_empty() {
                     rows.push(column(5.0, Align::Center, soon));

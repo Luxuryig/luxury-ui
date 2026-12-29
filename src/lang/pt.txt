@@ -347,3 +347,14 @@ São {} em {}
 Outra pessoa escreveu este código. Abra o Luxury UI para permitir
 Este código quer se conectar a {}. Abra o Luxury UI para permitir
 Área de trabalho
+Agora
+em {} min
+Ocupado
+Dia inteiro
+Agora, até {}
+Adicione sua agenda
+Nada planejado
+Sua agenda não respondeu
+Lendo sua agenda
+Agenda
+O que vem na sua agenda

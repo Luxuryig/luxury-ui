@@ -347,3 +347,14 @@ Il est {} à {}
 Quelqu'un d'autre a écrit ce code. Ouvrez Luxury UI pour l'autoriser
 Ce code veut se connecter à {}. Ouvrez Luxury UI pour l'autoriser
 Bureau
+Maintenant
+dans {} min
+Occupé
+Toute la journée
+Maintenant, jusqu'à {}
+Ajoutez votre agenda
+Rien de prévu
+Votre agenda ne répond pas
+Lecture de votre agenda
+Agenda
+La suite de votre agenda

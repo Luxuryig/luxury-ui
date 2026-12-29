@@ -364,7 +364,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             id
         };
         put("dates", (1040.0, 60.0, 400.0, 250.0), &[("size", "16"), ("items", "Mum 2 January 1970\nDentist 14 January\n30 December Trip to the coast\nExam 2027-03-01\nChristmas")]);
-        put("calendar", (1040.0, 340.0, 400.0, 300.0), &[("cell", "38")]);
+        put("agenda", (1040.0, 340.0, 400.0, 300.0), &[("size", "16")]);
         put("clock", (1040.0, 660.0, 230.0, 170.0), &[("face", "Flip"), ("size", "52")]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
@@ -633,6 +633,15 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.feeds.want([own].iter());
     s.stage.stale = true;
     snap(&mut s, "studio-code");
+    s.profile.surfaces.pop();
+    let mut own = Module::new("agenda");
+    own.set("link", "https://calendar.example.com/private/basic.ics");
+    let card = Surface { id: "own-days".into(), kind: Kind::Widget, name: "Agenda".into(), width: 320.0, height: 270.0, modules: vec![own.clone()], ..Default::default() };
+    s.sel = Selection { surface: Some(card.id.clone()), module: Some(own.id.clone()) };
+    s.profile.surfaces.push(card);
+    s.feeds.agendas.insert(own.str("link").into(), crate::agenda::Agenda { events: crate::agenda::sample(), known: true, lost: false });
+    s.stage.stale = true;
+    snap(&mut s, "studio-agenda");
     s.profile.surfaces.pop();
     s.sel = Selection { surface: None, module: None };
     s.page = Page::Wallpaper;

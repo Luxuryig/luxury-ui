@@ -40,10 +40,16 @@ pub struct Date {
     pub name: String,
     pub day: i32,
     pub years: i32,
+    pub minute: Option<u32>,
     once: bool,
 }
 
 impl Date {
+    pub fn event(e: &crate::agenda::Event, today: i32) -> Self {
+        let day = e.day();
+        Self { name: e.name.clone(), day: day.max(today), years: 0, minute: (!e.whole && day >= today).then(|| e.start.rem_euclid(crate::agenda::DAY) as u32), once: true }
+    }
+
     pub fn falls_on(&self, day: i32) -> bool {
         let same = || (clock::civil(day).1, clock::civil(day).2) == (clock::civil(self.day).1, clock::civil(self.day).2);
         self.day == day || !self.once && same()
@@ -92,7 +98,7 @@ fn read(line: &str, today: i32) -> Option<Date> {
             } else {
                 (day, 0)
             };
-            return Some(Date { name: name.into(), day: next, years, once: once || dated && years == 0 });
+            return Some(Date { name: name.into(), day: next, years, minute: None, once: once || dated && years == 0 });
         }
     }
     None
