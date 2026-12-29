@@ -77,6 +77,7 @@ pub enum Picked {
 pub struct Kit {
     pub anim: Anim,
     pub accent: Color,
+    pub ink: Color,
     pub focus: u64,
     pub ring: bool,
     pub active: u64,
@@ -105,6 +106,7 @@ impl Default for Kit {
         Self {
             anim: Anim::new(Motion::Glide, 1.2),
             accent: Color::rgb(0xF08CA6),
+            ink: INK,
             focus: 0,
             ring: false,
             active: 0,
@@ -139,6 +141,12 @@ impl Kit {
     }
     pub fn settled(&self, x: f32, y: f32) -> bool {
         self.overlay.is_none() && self.anim.hovered == self.zones.iter().rev().find(|z| z.1.contains(x, y)).map(|z| z.0)
+    }
+    pub fn write_in(&mut self, id: u64, text: &str) {
+        let text: Vec<char> = text.chars().collect();
+        let n = text.len();
+        self.edit = Some(Edit { id, text, caret: n, anchor: n, ..Default::default() });
+        self.focus = id;
     }
     pub fn show_color(&mut self, of: u64, c: Color) {
         if let Some(Overlay::Color { id, hsv, .. }) = &mut self.overlay
@@ -616,6 +624,8 @@ impl<'u, 'c> Ui<'u, 'c> {
 
     pub fn edit_at(&mut self, id: u64, r: Rect, v: &mut String, hint: &str, max: usize, font: &Font, bare: bool) -> bool {
         let scale = self.c.scale;
+        let ink = self.k.ink;
+        let faint = if ink == INK { FAINT } else { ink.with_alpha(0.5) };
         let multi = r.h > 60.0;
         let inner = Rect::new(r.x + 9.0, r.y + if multi { 8.0 } else { 0.0 }, r.w - 18.0, r.h - if multi { 16.0 } else { 0.0 });
         let hit = self.press(id, r);
@@ -744,7 +754,7 @@ impl<'u, 'c> Ui<'u, 'c> {
 
         let on = edit.is_some();
         if !bare || on {
-            self.c.fill(r, 8.0, INK.with_alpha(if on { 0.12 } else { 0.07 + 0.04 * self.heat(id) }));
+            self.c.fill(r, 8.0, ink.with_alpha(if on { 0.12 } else { 0.07 + 0.04 * self.heat(id) }));
         }
         if on {
             let a = self.k.accent;
@@ -754,7 +764,7 @@ impl<'u, 'c> Ui<'u, 'c> {
         let ghost = chars.is_empty() && !hint.is_empty();
         self.c.clipped(r.inset(2.0), |g| {
             if ghost {
-                g.text(hint, font, inner.x, top, FAINT);
+                g.text(hint, font, inner.x, top, faint);
             }
             for (n, (a, b)) in lines.iter().enumerate() {
                 let y = top + n as f32 * lh;
@@ -769,13 +779,13 @@ impl<'u, 'c> Ui<'u, 'c> {
                         g.fill(Rect::new(inner.x - shift + from.min(to), y, (to - from).abs(), lh), 3.0, accent.with_alpha(0.35));
                     }
                 }
-                g.text(&chars[*a..*b].iter().collect::<String>(), font, inner.x - shift, y, INK);
+                g.text(&chars[*a..*b].iter().collect::<String>(), font, inner.x - shift, y, ink);
                 if let Some(e) = &edit
                     && e.caret >= *a
                     && (e.caret <= *b && (n + 1 == lines.len() || e.caret < lines[n + 1].0))
                 {
                     let x = inner.x - shift + x_of(*a, *b, e.caret);
-                    g.fill(Rect::new(x, y + 1.0, 1.5, lh - 2.0), 0.5, INK);
+                    g.fill(Rect::new(x, y + 1.0, 1.5, lh - 2.0), 0.5, ink);
                 }
             }
         });

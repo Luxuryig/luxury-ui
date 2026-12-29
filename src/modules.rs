@@ -136,7 +136,11 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "notifications" => button("\u{EA8F}", Act::Notifications),
         "power" => button("\u{E7E8}", Act::PowerMenu),
         "photo" => Some(photo(m, cx)),
-        "note" => Some(text(m.str("text"), t.font(m.num("size"), Weight::Regular), t.text).wrapped(cx.room)),
+        "note" => {
+            let words = m.str("text");
+            let (words, ink) = if words.trim().is_empty() { ("Write something", t.muted) } else { (words, t.text) };
+            Some(text(words, t.font(m.num("size"), Weight::Regular), ink).wrapped(cx.room).writes(&m.id))
+        }
         "countdown" => Some(countdown(m, cx)),
         "timer" => Some(timer(m, cx)),
         "text" => {
@@ -184,6 +188,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "shortcut" => Some(shortcut(m, cx)),
         "todo" => Some(todo(m, cx)),
         "habits" => Some(board::habits(m, cx)),
+        "dates" if cx.widget => Some(board::dates(m, cx).writes(&m.id)),
         "dates" => Some(board::dates(m, cx)),
         "busy" => board::busy(m, cx),
         "world" => Some(world(m, cx)),

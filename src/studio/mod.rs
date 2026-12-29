@@ -1,6 +1,6 @@
 mod card;
 mod guide;
-mod kit;
+pub mod kit;
 mod pages;
 pub mod palettes;
 pub mod setup;

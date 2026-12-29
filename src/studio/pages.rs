@@ -589,7 +589,7 @@ impl Studio {
                 }
                 catalog::Input::Lines => {
                     let mut v = m.str(s.key).to_string();
-                    if ui.area(s.label, &mut v, 2000) {
+                    if ui.area(s.label, &mut v, 4000) {
                         m.set(s.key, v);
                     }
                 }

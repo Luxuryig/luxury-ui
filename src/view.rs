@@ -47,6 +47,7 @@ pub enum Act {
     Desktop(usize),
     Check(usize),
     Forget(usize),
+    Write(isize, String),
     Ask(&'static str, String),
     Admin(String),
     Reveal(String),
@@ -364,6 +365,9 @@ impl Node {
     }
     pub fn press(self, key: u64, act: Act) -> Node {
         Node::Press { act, alt: Act::None, key, plain: false, kid: Box::new(self) }
+    }
+    pub fn writes(self, id: &str) -> Node {
+        Node::Press { act: Act::Write(0, String::new()), alt: Act::None, key: key_of(&("write", id)), plain: true, kid: Box::new(self) }
     }
     pub fn tiled(self, scale: f32, cell: f32, look: &Look) -> Node {
         match self {

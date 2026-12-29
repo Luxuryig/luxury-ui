@@ -10,6 +10,7 @@ mod money;
 pub mod order;
 mod page;
 pub mod panel;
+mod pad;
 mod popup;
 mod corners;
 mod previews;
@@ -155,6 +156,7 @@ struct Host {
     tracker: Option<Tracker>,
     tiler: Tiler,
     popup: Option<Popup>,
+    pad: Option<pad::Pad>,
     popup_closed: (u64, Instant),
     launcher: Option<Launcher>,
     previews: Option<Previews>,
@@ -370,6 +372,11 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("popup-pc", pop(PopKind::Pc)),
         ("popup-power", pop(PopKind::Power)),
         ("popup-files", pop(PopKind::Files("Downloads".into(), sample_files()))),
+        ("pad-note", {
+            let mut m = Module::new("note");
+            m.set("text", "Milk, bread, coffee\nCall the dentist before noon\n\nIdea: move the clock to the left and make it bigger");
+            pad::Pad::picture(&m, &look, monitor, (280.0, 180.0))
+        }),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
     ]
     .into_iter()
@@ -424,6 +431,7 @@ impl Host {
             tracker: Some(Tracker::new()),
             tiler: Tiler::default(),
             popup: None,
+            pad: None,
             popup_closed: (0, Instant::now()),
             launcher: None,
             previews: None,
@@ -1033,6 +1041,15 @@ impl Host {
                 _ => {}
             }
         }
+        if let Some(p) = &mut self.pad
+            && let Event::Move(h, ..) | Event::Leave(h) | Event::Down(h, ..) | Event::Up(h, ..) | Event::Double(h, ..) | Event::Wheel(h, _) | Event::Key(h, ..) | Event::Char(h, _) | Event::Active(h, _) | Event::Close(h) = e
+            && p.hwnd.0 as isize == h
+        {
+            if !p.handle(&e) {
+                self.close_pad();
+            }
+            return;
+        }
         match e {
             Event::Move(h, x, y) => self.moved(h, x, y),
             Event::Leave(h) => {
@@ -1274,6 +1291,7 @@ impl Host {
             Act::PickColor => "Pick a colour".into(),
             Act::Standby => "Standby clock".into(),
             Act::Studio => "Customize".into(),
+            Act::Write(..) => "Click to edit".into(),
             Act::Power(power::Power::Lock) => "Lock".into(),
             Act::Settings("display") => "Display settings".into(),
             Act::Settings("nightlight") => "Night light".into(),
@@ -1423,7 +1441,7 @@ impl Host {
                 Act::App { id, windows, name } => self.app_menu(h, &t, id, windows, name),
                 alt => self.perform(alt, Some((h, t))),
             },
-            (Button::Right, _) => self.panel_menu(),
+            (Button::Right, _) => self.panel_menu(Some((h, x, y))),
             (Button::Middle, Some(t)) => {
                 if let Act::App { id, .. } = t.act
                     && !id.is_empty()
@@ -1638,6 +1656,10 @@ impl Host {
             }
             Act::Focus(w) => wins::activate(wins::hwnd(w)),
             Act::Launch(id) => apps::launch(&id),
+            Act::Write(h, id) => match from {
+                Some((h, t)) => self.write_on(h, &t.module),
+                None => self.write_on(h, &id),
+            },
             Act::Above(mut list) => {
                 if list.is_empty() {
                     list.push(self.under);
@@ -1901,6 +1923,31 @@ impl Host {
         self.keep_part();
     }
 
+    fn write_on(&mut self, h: isize, id: &str) {
+        if self.editing {
+            return;
+        }
+        self.close_pad();
+        let Some(p) = self.panels.iter().map(|p| &p.1).find(|p| p.hwnd.0 as isize == h) else { return };
+        let Some(m) = p.surface.modules.iter().find(|m| m.id == id) else { return };
+        let over = p.boxes.iter().find(|b| b.0 == id).map_or(p.screen(Rect::default()), |b| p.screen(b.1));
+        self.pad = pad::Pad::open(m, &p.look, &p.monitor, over);
+    }
+
+    fn close_pad(&mut self) {
+        let Some(p) = self.pad.take() else { return };
+        window::set_cursor(IDC_ARROW);
+        self.later(Job::Settle, 1500);
+        if self.editing || !p.changed() {
+            return;
+        }
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == p.part) else { return };
+        if let Some((key, _)) = pad::setting(&m.kind) {
+            m.set(key, p.text.trim_end());
+            self.keep_part();
+        }
+    }
+
     fn keep_habit(&mut self, id: &str, line: usize, ago: i32) {
         if self.editing {
             return;
@@ -2046,8 +2093,17 @@ impl Host {
         self.toggle_popup(PopKind::Menu(items), Some((h, hit.clone())));
     }
 
-    fn panel_menu(&mut self) {
+    fn panel_menu(&mut self, at: Option<(isize, i32, i32)>) {
         let mut items = background_menu();
+        if let Some((h, x, y)) = at.filter(|_| !self.editing)
+            && let Some(p) = self.panel(h).filter(|p| !p.surface.is_edge())
+        {
+            let (x, y) = p.local(x, y);
+            let writes = |id: &String| p.surface.modules.iter().any(|m| m.id == *id && pad::setting(&m.kind).is_some());
+            if let Some((id, _)) = p.boxes.iter().find(|b| b.1.contains(x, y) && writes(&b.0)).or_else(|| p.boxes.iter().find(|b| writes(&b.0))) {
+                items.insert(0, MenuItem::new("\u{E70F}", "Edit the text", Act::Write(h, id.clone())));
+            }
+        }
         if matches!(self.profile.wallpaper.mode, PaperMode::Folder | PaperMode::Art) && !self.editing {
             items.insert(1, MenuItem::new("\u{E8B9}", "Next wallpaper", Act::NextPaper));
         }
@@ -2706,6 +2762,7 @@ impl Host {
 
     fn close(mut self) {
         STOPPED.store(true, Relaxed);
+        self.close_pad();
         self.close_launcher();
         self.close_popup();
         self.close_previews();
