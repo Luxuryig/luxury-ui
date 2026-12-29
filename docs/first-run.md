@@ -18,6 +18,16 @@ A list for trying Luxury UI on a real machine. Save your work first.
 8. Let the PC sleep and wake it.
 9. In Task Manager, open Details. With Studio closed there are two `luxury.exe`: the desktop, which uses more memory, and its guard. End only the bigger one. Windows should go back to normal and the desktop should return after a few seconds. If you end both, nothing is left to put Windows back, so open `Restore Windows.cmd`.
 
+**New in 0.5.0**
+1. Click the weather, the song and a PC reading on a bar. Each one opens a small pop-up. Drag the line in the song pop-up.
+2. In the launcher, type `?`, then `volume 30`, `timer 1 min` and the name of an app with one letter wrong.
+3. Drop a text file on an app in the dock, then a file you don't need on the recycle bin. It should be in the recycle bin afterwards.
+4. Drop a file on a folder widget. It should be copied, and the first one stays where it was.
+5. Turn the microphone off and on, and switch to another speaker in quick settings.
+6. Set a reminder for the next minute and open a full screen video. The reminder should still show.
+7. Plan a shutdown in the launcher, then cancel it.
+8. Make a scene for today and one for the weekend. Only the first should start.
+
 **Memory**
 
 Leave the desktop alone for five minutes. In Task Manager, open Details and add up every `luxury.exe` (use the same memory column each time). Do it once with Studio open and once with it closed, and write both numbers down with the name of the setup.
