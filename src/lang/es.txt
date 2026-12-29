@@ -341,3 +341,9 @@ d 'de' MMMM
 d 'de' MMMM 'de' yyyy
 d 'de' MMMM 'de' yyyy
 d MMM yyyy
+Apagar el equipo
+hace {} días
+Son las {} en {}
+Este código lo escribió otra persona. Abre Luxury UI para permitirlo
+Este código quiere conectarse a {}. Abre Luxury UI para permitirlo
+Escritorio

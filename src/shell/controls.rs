@@ -80,7 +80,7 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
     let light = links.dark.map_or_else(|| registry::color_mode().0 == 1, |d| !d);
 
     let near = column(GAP, Align::Start, vec![
-        capsule(glyph, name, state, net.online, Act::Settings(if name == "Wi-Fi" { "network-wifi" } else { "network" })),
+        capsule(glyph, tr(name), state, net.online, Act::Settings(if name == "Wi-Fi" { "network-wifi" } else { "network" })),
         row(GAP, vec![
             circle("\u{E702}", tr("Bluetooth"), links.bluetooth, Act::Settings("bluetooth")),
             circle("\u{E7E8}", tr("Power"), false, Act::PowerMenu),

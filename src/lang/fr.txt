@@ -341,3 +341,9 @@ d MMMM
 d MMMM yyyy
 d MMMM yyyy
 d MMM yyyy
+Arrêter l'ordinateur
+il y a {} jours
+Il est {} à {}
+Quelqu'un d'autre a écrit ce code. Ouvrez Luxury UI pour l'autoriser
+Ce code veut se connecter à {}. Ouvrez Luxury UI pour l'autoriser
+Bureau

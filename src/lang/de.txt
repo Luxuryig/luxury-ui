@@ -341,3 +341,9 @@ d. MMMM
 d. MMMM yyyy
 d. MMMM yyyy
 d. MMM yyyy
+Herunterfahren
+vor {} Tagen
+Es ist {} in {}
+Diesen Code hat jemand anderes geschrieben. Öffne Luxury UI, um ihn zu erlauben
+Dieser Code möchte online auf {} zugreifen. Öffne Luxury UI, um es zu erlauben
+Desktop

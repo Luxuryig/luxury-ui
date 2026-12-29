@@ -1,3 +1,4 @@
+use crate::lang::fill;
 use crate::gfx::Color;
 use crate::win::clock;
 
@@ -48,7 +49,7 @@ pub fn times(q: &str, hours24: bool) -> Vec<(String, String)> {
         .filter_map(|c| Some((c, clock::there(c)?)))
         .map(|(c, t)| {
             let day = if t.wDay == here { String::new() } else { format!(", {}", clock::date(&t, "dddd")) };
-            (format!("{} in {c}{day}", clock::time(&t, hours24, false)), clock::time(&t, hours24, false))
+            (fill("It's {} in {}", &[&clock::time(&t, hours24, false), c]) + &day, clock::time(&t, hours24, false))
         })
         .collect()
 }

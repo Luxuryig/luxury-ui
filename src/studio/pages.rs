@@ -1122,7 +1122,10 @@ impl Studio {
         let mut at = lang::ALL.iter().position(|l| l.0 == self.state.language).map_or(0, |i| i + 1);
         if ui.combo("On the desktop", &names, &mut at, false) {
             self.state.language = if at == 0 { String::new() } else { lang::ALL[at - 1].0.into() };
-            lang::choose(&self.state.language);
+            if lang::choose(&self.state.language) {
+                self.feeds.reread_specs();
+                self.language_changed();
+            }
             self.todo.push(Todo::Standby(false));
         }
         ui.wrapped("For your bars, widgets, menus and the launcher. This window stays in English, and so do the words you type for a sum, a timer or a reminder.", &body(12.0), MUTED);

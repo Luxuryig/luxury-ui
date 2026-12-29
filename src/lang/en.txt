@@ -341,3 +341,9 @@ d MMMM
 d MMMM yyyy
 MMMM d, yyyy
 MMM d, yyyy
+Shut down the PC
+{} days ago
+It's {} in {}
+Somebody else wrote this code. Open Luxury UI to allow it
+This code wants to go online to {}. Open Luxury UI to allow it
+Desktop

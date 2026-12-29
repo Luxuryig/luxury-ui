@@ -4,7 +4,7 @@ use crate::feeds::{Feeds, Msg, Post, bit};
 use crate::gfx::canvas::cover_rect;
 use crate::gfx::text::{Weight, measure};
 use crate::gfx::{Canvas, Color, Font, Image, Paint};
-use crate::lang::tr;
+use crate::lang::{fill, tr};
 use crate::model::{Align, Module, Profile, Rect};
 use crate::view::{Act, Cx, Look, Node, column, fixed, icon, key_of, text};
 use crate::{share, store, win};
@@ -138,7 +138,7 @@ pub struct Sky {
     pub degrees: f32,
     pub code: u32,
     pub day: bool,
-    pub ahead: Vec<(String, u32, f32, f32)>,
+    pub ahead: Vec<(i32, u32, f32, f32)>,
 }
 
 #[derive(Clone, Default, PartialEq)]
@@ -618,8 +618,8 @@ pub fn build(m: &Module, cx: &Cx) -> Node {
     match &run.state {
         Life::Starting => fixed(run.info.size.0 * fit(run.info.size, cx), run.info.size.1 * fit(run.info.size, cx), |_, _| {}),
         Life::Broken(e) => note("\u{E7BA}", e.clone(), Act::Studio, m, cx),
-        Life::Asks(i) if i.sites.is_empty() => note("\u{E72E}", "Somebody else wrote this code. Open Luxury UI to allow it".into(), Act::Studio, m, cx),
-        Life::Asks(i) => note("\u{E72E}", format!("This code wants to go online to {}. Open Luxury UI to allow it", i.sites.join(", ")), Act::Studio, m, cx),
+        Life::Asks(i) if i.sites.is_empty() => note("\u{E72E}", tr("Somebody else wrote this code. Open Luxury UI to allow it").into(), Act::Studio, m, cx),
+        Life::Asks(i) => note("\u{E72E}", fill("This code wants to go online to {}. Open Luxury UI to allow it", &[&i.sites.join(", ")]), Act::Studio, m, cx),
         Life::Good => {
             let (size, look, marks, cost) = (run.info.size, cx.look.clone(), run.marks.clone(), run.cost.clone());
             let k = fit(size, cx);
@@ -675,7 +675,7 @@ impl Feeds {
                 degrees: w.celsius,
                 code: w.code,
                 day: w.day,
-                ahead: w.ahead.iter().map(|d| (d.name(), d.code, d.high, d.low)).collect(),
+                ahead: w.ahead.iter().map(|d| (d.day, d.code, d.high, d.low)).collect(),
             });
         }
         d

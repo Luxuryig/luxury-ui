@@ -179,7 +179,7 @@ Put the first word in `uses`.
 | `battery` | `there` `level` `charging` |
 | `pc` | `cpu` `memory` `memory_used` `memory_total` `disk` `disk_free` `download` `upload` `online` |
 | `gpu` | `load` from 0 to 1 and `heat` in °C, or 0 when the card doesn't say |
-| `weather` | `ready` `place` `degrees` `code` `daylight`, and `days` with `name` `code` `high` `low` |
+| `weather` | `ready` `place` `degrees` `code` `daylight`, and `days` with `name` `label` `code` `high` `low`. `name` is always `Mon` to `Sun`, `label` is in the language of the desktop |
 | `mouse` | `x` `y` `inside` |
 
 So with `uses = { "pc" }` you can write `pc.cpu`. Levels, `cpu`, `memory` and `disk` go from 0 to 1. `memory_used`, `memory_total` and `disk_free` are in GB, `download` and `upload` in bytes a second, and song times in seconds.

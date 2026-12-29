@@ -729,6 +729,11 @@ impl Studio {
         false
     }
 
+    pub(super) fn language_changed(&mut self) {
+        self.stage.stale = true;
+        self.redo_at = Some(Instant::now());
+    }
+
     fn save_state(&mut self) {
         if self.state == self.saved {
             return;

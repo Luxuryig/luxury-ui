@@ -113,7 +113,7 @@ Iberna
 Disconnetti
 Riavvia
 Arresta
-In pausa
+Nessun brano
 Cerca su {} “{}”
 Il tuo timer
 Prima salva il tuo lavoro
@@ -341,3 +341,9 @@ d MMMM
 d MMMM yyyy
 d MMMM yyyy
 d MMM yyyy
+Arresta il sistema
+{} giorni fa
+Sono le {} a {}
+Questo codice è stato scritto da altri. Apri Luxury UI per consentirlo
+Questo codice vuole collegarsi a {}. Apri Luxury UI per consentirlo
+Desktop

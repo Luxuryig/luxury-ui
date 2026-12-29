@@ -205,6 +205,7 @@ struct Host {
     song: String,
     plugged: Option<bool>,
     low: u8,
+    late: Vec<News>,
     born: Instant,
     editing: bool,
     front: isize,
@@ -431,7 +432,7 @@ fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
     let row = |f: &std::path::PathBuf| {
         let part = |p: Option<&std::ffi::OsStr>| p.map_or(String::new(), |n| n.to_string_lossy().into_owned());
         let twin = files.iter().any(|o| o != f && o.file_name() == f.file_name());
-        let name = if twin { format!("{}, in {}", part(f.file_name()), part(f.parent().and_then(|d| d.file_name()))) } else { part(f.file_name()) };
+        let name = if twin { format!("{} ({})", part(f.file_name()), part(f.parent().and_then(|d| d.file_name()))) } else { part(f.file_name()) };
         MenuItem::new("\u{E8A5}", name, Act::OpenIn(app.into(), f.to_string_lossy().into_owned()))
     };
     let mut rows: Vec<MenuItem> = files.iter().map(row).collect();
@@ -525,6 +526,7 @@ impl Host {
             song: String::new(),
             plugged: sensors::battery().map(|b| b.charging),
             low: 0,
+            late: Vec::new(),
             born: Instant::now(),
             editing: false,
             front: 0,
@@ -558,6 +560,7 @@ impl Host {
             self.panels.iter_mut().for_each(|p| p.1.dirty = true);
             self.close_popup();
             self.close_previews();
+            self.feeds.reread_specs();
         }
     }
 
@@ -886,6 +889,9 @@ impl Host {
         };
         let urgent = matches!(news, News::Timer | News::Plan);
         if self.glance.as_ref().is_some_and(|g| g.stays_over(news)) {
+            if matches!(news, News::Low | News::Timer) && !self.late.contains(&news) {
+                self.late.push(news);
+            }
             return;
         }
         let (x, y) = window::cursor_pos();
@@ -1388,7 +1394,7 @@ impl Host {
             Act::ShowDesktop => tr("Show desktop").into(),
             Act::Awake if f.awake => tr("Staying awake").into(),
             Act::Awake => tr("Sleeps as usual").into(),
-            Act::Microphone if self.popup.as_ref().is_some_and(|p| p.links.hears == Some(false)) => "Microphone is off".into(),
+            Act::Microphone if self.popup.as_ref().is_some_and(|p| p.links.hears == Some(false)) => tr("Microphone is off").into(),
             Act::Microphone => tr("Microphone is on").into(),
             Act::Screenshot => tr("Screenshot").into(),
             Act::PickColor => tr("Pick a colour").into(),
@@ -2457,7 +2463,8 @@ impl Host {
         self.touch(changed);
         let (x, y) = window::cursor_pos();
         let Some(m) = monitor::at(x, y) else { return };
-        self.launcher = Launcher::open(&self.profile, m, &self.feeds, self.state.words.clone(), full);
+        let words = if self.editing { store::load_state().words } else { self.state.words.clone() };
+        self.launcher = Launcher::open(&self.profile, m, &self.feeds, words, full);
         self.feeds.searching = self.launcher.is_some();
         if let Some(l) = &mut self.launcher {
             l.render(&self.feeds, Instant::now());
@@ -3016,6 +3023,10 @@ impl Host {
         }
         if self.glance.as_mut().is_some_and(|g| !g.step(&self.feeds, now)) {
             self.glance = None;
+            let late = (!self.late.is_empty()).then(|| self.late.remove(0));
+            if let Some(news) = late.filter(|n| *n != News::Low || self.low > 0) {
+                self.tell(news);
+            }
         }
         self.feeds.load_wanted();
         if moving {

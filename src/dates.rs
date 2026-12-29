@@ -18,8 +18,9 @@ pub fn day_in(words: &str, today: i32) -> Option<i32> {
         let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
         match digits.parse::<i32>() {
             Ok(n) if n > 31 && digits.len() == w.len() && year.is_none() => year = Some(n),
-            Ok(n) if day.is_none() && ["", "st", "nd", "rd", "th"].contains(&&w[digits.len()..]) => day = Some(n),
-            Err(_) if month.is_none() && w.len() > 2 => month = Some(MONTHS.iter().position(|m| m.starts_with(w))? as i32 + 1),
+            Ok(n) if day.is_none() && ["", "st", "nd", "rd", "th", ".", "er", "\u{BA}", "\u{B0}"].contains(&&w[digits.len()..]) => day = Some(n),
+            Err(_) if matches!(w, "de" | "of") && day.is_some() => {}
+            Err(_) if month.is_none() && w.chars().count() > 2 => month = Some(MONTHS.iter().position(|m| m.starts_with(w)).map(|m| m as i32 + 1).or_else(|| clock::month(w))?),
             _ => return None,
         }
     }
@@ -106,6 +107,17 @@ pub fn list(text: &str, today: i32) -> Vec<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn months_in_other_languages() {
+        for (code, name) in [("de-DE", "m\u{E4}rz"), ("es-ES", "marzo"), ("pl-PL", "marca"), ("ru-RU", "\u{43C}\u{430}\u{440}\u{442}\u{430}"), ("fr-FR", "mars")] {
+            assert_eq!(clock::month_in(name, Some(&crate::win::wide(code))), Some(3), "{name}");
+        }
+        assert_eq!(clock::month_in("brot", Some(&crate::win::wide("de-DE"))), None);
+        let march = Some(clock::days(2027, 3, 14));
+        assert_eq!(day_in("14. march", clock::days(2026, 12, 30)), march);
+        assert_eq!(day_in("14 de march", clock::days(2026, 12, 30)), march);
+    }
 
     #[test]
     fn a_line_is_a_day_and_a_name() {

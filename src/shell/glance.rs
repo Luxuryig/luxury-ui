@@ -59,7 +59,7 @@ impl News {
         match self {
             News::Plan => 3,
             News::Timer => 2,
-            News::Hidden | News::Volume | News::Busy | News::Stuck => 1,
+            News::Hidden | News::Low | News::Volume | News::Busy | News::Stuck => 1,
             _ => 0,
         }
     }
@@ -320,7 +320,7 @@ impl Glance {
                 let red = if light { Color::rgb(0xFF7A6B) } else { Color::rgb(0xC9352B) };
                 let low = !b.charging && b.level <= 0.2;
                 let (level, edge, ink) = (b.level.clamp(0.0, 1.0), l.text.with_alpha(0.5), if b.charging { green } else if low { red } else { l.text });
-                let cell = fixed(30.0, 16.0, move |g, r| {
+                let cell = || fixed(30.0, 16.0, move |g, r| {
                     let body = Rect::new(r.x, r.y + 1.0, 26.0, 14.0);
                     g.stroke(body, 4.5, 1.2, edge);
                     g.fill(Rect::new(body.right() + 1.2, r.cy() - 2.5, 1.8, 5.0), 0.9, edge);
@@ -333,7 +333,12 @@ impl Glance {
                     false => tr("On battery"),
                 };
                 let left = b.minutes.filter(|m| self.news == News::Low && *m > 0).map_or(String::new(), |m| if m < 60 { format!(", {}", fill("{} min left", &[&m.to_string()])) } else { format!(", {}", fill("{} h {} min left", &[&(m / 60).to_string(), &(m % 60).to_string()])) });
-                row(14.0, vec![cell, text(name, l.font(size, Weight::SemiBold), l.text), text(format!("{:.0}%{left}", b.level * 100.0), l.number(size, Weight::SemiBold), l.muted)]).pad(20.0, 0.0)
+                let line = |left: &str| {
+                    let share = text(format!("{:.0}%{left}", b.level * 100.0), l.number(size, Weight::SemiBold), l.muted);
+                    row(14.0, vec![cell(), text(name, l.font(size, Weight::SemiBold), l.text), share]).pad(20.0, 0.0)
+                };
+                let whole = line(&left);
+                if whole.size(k).0 > WIDEST { line("") } else { whole }
             }
         }
     }

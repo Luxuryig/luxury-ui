@@ -165,7 +165,7 @@ fn commands() -> [(&'static str, &'static str, Pick); 19] {
         ("\u{E72E}", "Lock", Pick::Power(Power::Lock)),
         ("\u{E708}", "Sleep", Pick::Power(Power::Sleep)),
         ("\u{E777}", "Restart", Pick::Power(Power::Restart)),
-        ("\u{E7E8}", "Shut down", Pick::Power(Power::ShutDown)),
+        ("\u{E7E8}", "Shut down the PC", Pick::Power(Power::ShutDown)),
         ("\u{F3B1}", "Sign out", Pick::Power(Power::SignOut)),
         ("\u{E8A9}", "Arrange windows", Pick::Tile),
         ("\u{E790}", "Customize Luxury UI", Pick::Studio),
@@ -410,7 +410,7 @@ impl Launcher {
         if let Some(word) = self.luck.2.clone() {
             self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: tr("Copy a new password").into(), pick: Pick::Copy(word) });
         }
-        if q.len() > 3 && ("weather".starts_with(q.as_str()) || tr("Weather").to_lowercase().starts_with(q.as_str())) {
+        if q.chars().count() > 3 && ("weather".starts_with(q.as_str()) || tr("Weather").to_lowercase().starts_with(q.as_str())) {
             let mut all: Vec<_> = feeds.weather.iter().collect();
             all.sort_by(|a, b| a.0.cmp(b.0));
             for (city, w) in all {
@@ -564,7 +564,7 @@ impl Launcher {
         }
         let songs = [("\u{E768}", "Play or pause", Act::PlayPause), ("\u{E893}", "Next song", Act::Next), ("\u{E892}", "Previous song", Act::Previous)];
         let songs = songs.into_iter().filter(|_| feeds.media.is_some()).map(|(g, name, act)| (g, name, Pick::Do(act)));
-        let deep = Some(("\u{E823}", "Hibernate", Pick::Power(Power::Hibernate))).filter(|_| q.starts_with("hib") && may_hibernate());
+        let deep = Some(("\u{E823}", "Hibernate", Pick::Power(Power::Hibernate))).filter(|_| q.chars().count() > 2 && either("Hibernate", &q).is_some_and(|s| s > 900) && may_hibernate());
         for (g, name, pick) in commands().into_iter().chain(songs).chain(deep) {
             if let Some(s) = either(name, &q).filter(|s| *s > 900) {
                 found.push((s - 150, Row { face: Face::Glyph(g), title: tr(name).into(), note: tr("Command").into(), pick }));

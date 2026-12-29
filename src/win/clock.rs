@@ -6,7 +6,9 @@ use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::Globalization::{ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx};
 use windows::Win32::System::SystemInformation::{GetLocalTime, GetSystemTime};
 use windows::Win32::System::Time::{DYNAMIC_TIME_ZONE_INFORMATION, EnumDynamicTimeZoneInformation, SystemTimeToTzSpecificLocalTimeEx};
-use windows::core::PCWSTR;
+use windows::Win32::Foundation::FreeLibrary;
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
+use windows::core::{PCWSTR, s, w};
 
 pub fn unix() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
@@ -41,10 +43,28 @@ pub fn speak(locale: Option<&str>) -> bool {
 }
 
 pub fn date(t: &SYSTEMTIME, format: &str) -> String {
-    let f = wide(crate::lang::tr(format));
     let own = TONGUE.read().unwrap_or_else(|e| e.into_inner());
+    shaped(t, if format.contains("MMM") { crate::lang::tr(format) } else { format }, own.as_deref())
+}
+
+pub fn month(name: &str) -> Option<i32> {
+    month_in(name, TONGUE.read().unwrap_or_else(|e| e.into_inner()).as_deref())
+}
+
+pub fn month_in(name: &str, locale: Option<&[u16]>) -> Option<i32> {
+    let name = name.trim_end_matches('.');
+    let own = |m: i32| {
+        let t = system(days(2001, m, 1));
+        let after = shaped(&t, "d MMMM", locale);
+        [shaped(&t, "MMMM", locale), after.trim_start_matches(|c: char| !c.is_alphabetic()).into()]
+    };
+    (1..=12).find(|m| own(*m).iter().any(|n| n.to_lowercase().starts_with(name)))
+}
+
+fn shaped(t: &SYSTEMTIME, format: &str, locale: Option<&[u16]>) -> String {
+    let f = wide(format);
     let mut buf = [0u16; 96];
-    let n = unsafe { GetDateFormatEx(PCWSTR(own.as_ref().map_or(std::ptr::null(), |l| l.as_ptr())), ENUM_DATE_FORMATS_FLAGS(0), Some(t), PCWSTR(f.as_ptr()), Some(&mut buf), PCWSTR::null()) };
+    let n = unsafe { GetDateFormatEx(PCWSTR(locale.map_or(std::ptr::null(), |l| l.as_ptr())), ENUM_DATE_FORMATS_FLAGS(0), Some(t), PCWSTR(f.as_ptr()), Some(&mut buf), PCWSTR::null()) };
     if n > 0 { from_wide(&buf) } else { String::new() }
 }
 
@@ -183,6 +203,37 @@ fn zone(key: &'static str) -> Option<DYNAMIC_TIME_ZONE_INFORMATION> {
         }
     }
     KNOWN.with_borrow(|k| k.get(key).copied())
+}
+
+pub fn zone_called(name: &str) -> Option<DYNAMIC_TIME_ZONE_INFORMATION> {
+    let city = name.rsplit('/').next().unwrap_or(name).replace('_', " ");
+    let own = ZONES.iter().find(|z| name.contains('/') && plain_city(z.0) == plain_city(&city)).map(|z| z.1.to_string());
+    let key = own.or_else(|| name.contains('/').then(|| windows_zone(name)).flatten()).unwrap_or_else(|| name.into());
+    let mut z = DYNAMIC_TIME_ZONE_INFORMATION::default();
+    for i in 0..400 {
+        if unsafe { EnumDynamicTimeZoneInformation(i, &mut z) } != 0 {
+            return None;
+        }
+        if from_wide(&z.TimeZoneKeyName) == key {
+            return Some(z);
+        }
+    }
+    None
+}
+
+fn plain_city(name: &str) -> String {
+    name.replace('\u{E1}', "a").replace('\u{E3}', "a").to_lowercase()
+}
+
+fn windows_zone(name: &str) -> Option<String> {
+    type Find = unsafe extern "C" fn(*const u16, i32, *mut u16, i32, *mut i32) -> i32;
+    let (id, mut out, mut state) = (wide(name), [0u16; 128], 0i32);
+    unsafe {
+        let icu = LoadLibraryExW(w!("icu.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
+        let n = GetProcAddress(icu, s!("ucal_getWindowsTimeZoneID")).map(|f| std::mem::transmute::<unsafe extern "system" fn() -> isize, Find>(f)(id.as_ptr(), -1, out.as_mut_ptr(), 128, &mut state));
+        let _ = FreeLibrary(icu);
+        (n? > 0 && state <= 0).then(|| from_wide(&out))
+    }
 }
 
 pub fn words(hour: u16, minute: u16) -> String {

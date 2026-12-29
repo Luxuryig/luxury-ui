@@ -341,3 +341,9 @@ d MMMM
 d MMMM yyyy
 d MMMM yyyy
 d MMM yyyy
+Bilgisayarı kapat
+{} gün önce
+Saat {} – {}
+Bu kodu başkası yazdı. İzin vermek için Luxury UI'yi aç
+Bu kod {} adresine bağlanmak istiyor. İzin vermek için Luxury UI'yi aç
+Masaüstü

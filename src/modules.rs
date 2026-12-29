@@ -819,7 +819,7 @@ fn title(m: &Module, cx: &Cx) -> Option<Node> {
     }
     let (f, t) = (cx.feeds, cx.look);
     let line = |s: &str| text(s, t.font(t.size, Weight::SemiBold), t.text).capped(cx.scale, m.num("width"));
-    let title = if f.title.is_empty() { m.str("empty") } else { &f.title };
+    let title = if f.title.is_empty() { Some(m.str("empty")).filter(|e| *e != "Desktop").unwrap_or(tr("Desktop")) } else { &f.title };
     let front = f.windows.iter().find(|w| w.hwnd == f.active);
     let app = front.and_then(|w| f.owner(w));
     let mut kids = Vec::new();

@@ -539,9 +539,10 @@ impl Engine {
                         t.raw_set("degrees", w.degrees)?;
                         t.raw_set("code", w.code)?;
                         t.raw_set("daylight", w.day)?;
-                        for (i, (name, code, high, low)) in w.ahead.iter().enumerate() {
+                        for (i, (at, code, high, low)) in w.ahead.iter().enumerate() {
                             let day = self.lua.create_table()?;
-                            day.raw_set("name", name.as_str())?;
+                            day.raw_set("name", ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][clock::weekday(*at) as usize % 7])?;
+                            day.raw_set("label", clock::date(&clock::system(*at), "ddd"))?;
                             day.raw_set("code", *code)?;
                             day.raw_set("high", *high)?;
                             day.raw_set("low", *low)?;

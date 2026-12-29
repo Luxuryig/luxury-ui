@@ -38,7 +38,14 @@ pub fn dates(q: &str, today: i32) -> Option<(String, String)> {
         "week" | "weeks" => 7,
         _ => return None,
     };
-    Some((long(today + sign * n * each), format!("{rest} {}", if sign > 0 { "from today" } else { "ago" })))
+    let note = match sign * n * each {
+        0 => tr("Today").into(),
+        1 => tr("Tomorrow").into(),
+        -1 => tr("Yesterday").into(),
+        n if n > 0 => fill("in {} days", &[&n.to_string()]),
+        n => fill("{} days ago", &[&(-n).to_string()]),
+    };
+    Some((long(today + sign * n * each), note))
 }
 
 fn random(below: u32) -> Option<u32> {
@@ -71,8 +78,8 @@ pub fn password(q: &str) -> Option<String> {
 
 pub fn chance(q: &str) -> Option<(String, String)> {
     match q.trim() {
-        "coin" | "flip a coin" | "flip coin" | "heads or tails" => Some((if random(2)? == 0 { tr("Heads") } else { tr("Tails") }.into(), "Coin".into())),
-        "dice" | "roll" | "roll a dice" | "roll a die" | "roll dice" => Some(((random(6)? + 1).to_string(), "Dice".into())),
+        "coin" | "flip a coin" | "flip coin" | "heads or tails" => Some((if random(2)? == 0 { tr("Heads") } else { tr("Tails") }.into(), tr("Coin").into())),
+        "dice" | "roll" | "roll a dice" | "roll a die" | "roll dice" => Some(((random(6)? + 1).to_string(), tr("Dice").into())),
         q => {
             let n = q.strip_prefix("roll ").or_else(|| q.strip_prefix("random "))?.trim().trim_start_matches('d').parse::<u32>().ok().filter(|n| (2..=1_000_000).contains(n))?;
             Some(((random(n)? + 1).to_string(), format!("1 - {n}")))

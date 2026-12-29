@@ -478,6 +478,12 @@ impl Feeds {
         self.kept = if all.iter().any(|m| m.kind == "script") { all } else { Vec::new() };
     }
 
+    pub fn reread_specs(&mut self) {
+        if !self.specs.is_empty() {
+            self.specs = specs::read();
+        }
+    }
+
     fn want_all(&mut self, modules: &[Module]) {
         let (mut cities, mut texts) = (HashSet::new(), HashSet::new());
         let mut turning = HashSet::new();

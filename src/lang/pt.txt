@@ -341,3 +341,9 @@ d 'de' MMMM
 d 'de' MMMM 'de' yyyy
 d 'de' MMMM 'de' yyyy
 d MMM yyyy
+Desligar o computador
+há {} dias
+São {} em {}
+Outra pessoa escreveu este código. Abra o Luxury UI para permitir
+Este código quer se conectar a {}. Abra o Luxury UI para permitir
+Área de trabalho
