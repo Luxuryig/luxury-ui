@@ -162,6 +162,12 @@ impl Stage {
         self.placed.iter().find(|p| p.id == id).map(|p| p.rect)
     }
 
+    pub fn shift(&mut self, id: &str, dx: f32, dy: f32) {
+        if let Some(p) = self.placed.iter_mut().find(|p| p.id == id) {
+            p.rect = p.rect.shift(dx, dy);
+        }
+    }
+
     pub fn at(&self, x: f32, y: f32) -> Option<&Placed> {
         self.placed.iter().rev().find(|p| p.rect.contains(x, y))
     }

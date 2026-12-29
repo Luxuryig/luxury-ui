@@ -52,6 +52,35 @@ const NEWS: [(&str, &str, &str); 8] = [
     ("\u{E777}", "Updates by itself", "New versions arrive on their own. You can turn that off under This PC"),
 ];
 
+pub(super) const GROUPS: [(&str, &[&str]); 5] = [
+    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "countdown", "timer", "progress", "greeting"]),
+    ("Apps", &["apps", "launcher", "search", "title", "shortcut", "folder", "bin", "desktops", "tile", "desk"]),
+    ("PC", &["quick", "volume", "network", "bluetooth", "battery", "monitor", "rings", "levels", "specs", "tray", "notifications", "power", "language", "awake"]),
+    ("Music", &["media", "visualizer", "volume"]),
+    ("Yours", &["user", "text", "note", "todo", "photo", "custom", "script", "separator", "spacer"]),
+];
+
+const KEYS: [(&str, &str); 13] = [
+    ("Ctrl+1 to 8", "Go to a page"),
+    ("Ctrl+F", "Find a part or a setup"),
+    ("Ctrl+Z, Ctrl+Y", "Undo, redo"),
+    ("Ctrl+C, Ctrl+V", "Copy and paste a widget, bar or part"),
+    ("Ctrl+D", "Duplicate what is picked"),
+    ("Delete", "Remove what is picked"),
+    ("Arrows", "Move a widget by 1 px, with Shift by 10"),
+    ("Alt while dragging", "Move freely, without snapping"),
+    ("Tab, Enter", "Use everything without a mouse"),
+    ("Esc", "One step back"),
+    ("Ctrl+Enter, in the launcher", "As administrator, or show the folder"),
+    ("Ctrl+1 to 9, in the launcher", "Open that result"),
+    (PANIC_KEYS, "Turn everything off, anywhere"),
+];
+
+fn matches_words(text: &str, words: &str) -> bool {
+    let text = text.to_lowercase();
+    words.to_lowercase().split_whitespace().all(|w| text.contains(w))
+}
+
 impl Studio {
     pub(super) fn inspector(&mut self, ui: &mut Ui, p: &mut Profile) {
         match self.page {
@@ -261,8 +290,10 @@ impl Studio {
         for i in 0..p.surfaces.len() {
             let s = &p.surfaces[i];
             let glyph = match s.kind {
+                Kind::Bar if s.edge == Edge::Left => "\u{E90C}",
+                Kind::Bar if s.edge == Edge::Right => "\u{E90D}",
                 Kind::Bar => "\u{E90E}",
-                Kind::Dock => "\u{E90F}",
+                Kind::Dock => "\u{ECAA}",
                 Kind::Widget => "\u{E737}",
             };
             let (name, id, on) = (s.name.clone(), s.id.clone(), s.enabled);
@@ -382,6 +413,11 @@ impl Studio {
             } else {
                 ui.slider("Width", &mut s.width, 40.0, 1600.0, 1.0, "px");
                 ui.slider("Height", &mut s.height, 30.0, 1200.0, 1.0, "px");
+                match ui.buttons(&[("\u{E8E3}", "Centre across", Tone::Plain), ("\u{E8E3}", "Centre down", Tone::Plain)]) {
+                    Some(0) => (s.anchor_x, s.offset_x) = (Align::Center, 0.0),
+                    Some(1) => (s.anchor_y, s.offset_y) = (Align::Center, 0.0),
+                    _ => {}
+                }
                 ui.toggle("Its name in the border", &mut s.framed);
                 if pro {
                     choose!(ui, "Sticks to, across", Align, s.anchor_x);
@@ -408,13 +444,19 @@ impl Studio {
                 ui.k.again = true;
             }
             let spot = |k: f32| Rect::new(r.right() - 4.0 - 30.0 * k, r.y + 3.0, 28.0, 30.0);
-            if n > 0 && ui.button_at(key_of(&("up", &id)), spot(3.0), "\u{E70E}", "", Tone::Quiet) {
+            let small = |ui: &mut Ui, what: &str, k: f32, icon: &str, tip: &str| {
+                let one = key_of(&(what, &id));
+                let hit = ui.button_at(one, spot(k), icon, "", Tone::Quiet);
+                ui.tip(one, spot(k), tip);
+                hit
+            };
+            if n > 0 && small(ui, "up", 3.0, "\u{E70E}", "Move up") {
                 swap = Some((n, n - 1));
             }
-            if n + 1 < count && ui.button_at(key_of(&("down", &id)), spot(2.0), "\u{E70D}", "", Tone::Quiet) {
+            if n + 1 < count && small(ui, "down", 2.0, "\u{E70D}", "Move down") {
                 swap = Some((n, n + 1));
             }
-            if ui.button_at(key_of(&("see", &id)), spot(1.0), if on { "\u{E7B3}" } else { "\u{ED1A}" }, "", Tone::Quiet) {
+            if small(ui, "see", 1.0, if on { "\u{E7B3}" } else { "\u{ED1A}" }, if on { "Hide" } else { "Show" }) {
                 p.surfaces[i].modules[n].enabled = !on;
             }
         }
@@ -485,6 +527,7 @@ impl Studio {
             Some(1) => {
                 p.surfaces.remove(i);
                 self.sel = Selection { surface: None, module: None };
+                self.say(REMOVED);
             }
             _ => {}
         }
@@ -587,6 +630,7 @@ impl Studio {
         if ui.button("\u{E74D}", "Remove", Tone::Danger) {
             p.surfaces[i].modules.remove(n);
             self.sel.module = None;
+            self.say(REMOVED);
         }
     }
 
@@ -952,6 +996,16 @@ impl Studio {
                     }
                 }
                 SceneKind::App => {
+                    if self.open_apps.is_empty() {
+                        let name = |w: &wins::Win| std::path::Path::new(&w.exe).file_stem().map(|n| n.to_string_lossy().into_owned());
+                        self.open_apps = std::iter::once("Pick an open app\u{2026}".to_string()).chain(wins::snapshot().iter().filter_map(name)).collect();
+                        self.open_apps[1..].sort_by_key(|n| n.to_lowercase());
+                        self.open_apps.dedup();
+                    }
+                    let mut pick = 0;
+                    if ui.combo_as(&sp("open-app"), "", &self.open_apps, &mut pick, false) && pick > 0 {
+                        s.app = self.open_apps[pick].clone();
+                    }
                     ui.field(&sp("App file name"), &mut s.app, "For example cs2", 60);
                 }
                 SceneKind::Battery => ui.wrapped("While this PC runs on battery.", &body(12.0), MUTED),
@@ -1032,6 +1086,14 @@ impl Studio {
             ui.wrapped("It waits while a video plays or an app fills the screen.", &body(12.0), FAINT);
         }
         ui.rule();
+        ui.heading("Backup");
+        ui.wrapped("One file with all your setups, apps, notes, scenes and shortcuts. Good before a new PC. Pictures stay where they are.", &body(12.0), MUTED);
+        match ui.buttons(&[("\u{E74E}", "Save a backup", Tone::Plain), ("\u{E7A7}", "Bring back", Tone::Plain)]) {
+            Some(0) => self.todo.push(Todo::Backup),
+            Some(1) => self.todo.push(Todo::BringBack),
+            _ => {}
+        }
+        ui.rule();
         ui.heading("Memory");
         let r = ui.slot(44.0);
         let big = self.memory.map_or("Off".to_string(), |m| format!("{m:.1} MB"));
@@ -1057,6 +1119,9 @@ impl Studio {
             Some(1) => self.dialog = Some(Dialog::News),
             _ => {}
         }
+        if ui.button("\u{E765}", "Keyboard shortcuts", Tone::Plain) {
+            self.dialog = Some(Dialog::Keys);
+        }
         ui.gap(6.0);
         ui.wrapped(concat!("Luxury UI ", env!("CARGO_PKG_VERSION")), &body(12.0), FAINT);
     }
@@ -1064,7 +1129,11 @@ impl Studio {
     pub(super) fn shelf(&mut self, ui: &mut Ui, r: Rect, p: &mut Profile) {
         ui.c.fill(r, 16.0, Color::rgb(0x1C1619).with_alpha(0.7));
         ui.c.stroke(r, 16.0, 1.0, INK.with_alpha(0.06));
-        let id = key_of(&("shelf", self.page as u8, if self.page == Page::Setups { self.tab } else { 0 }));
+        let id = key_of(&("shelf", self.page as u8, match self.page {
+            Page::Setups => self.tab,
+            Page::Layout => self.group,
+            _ => 0,
+        }));
         let wide = ui.k.tall.get(&id).copied().unwrap_or(0.0);
         let max = (wide - r.w + 28.0).max(0.0);
         let mut at = ui.k.scroll.get(&id).copied().unwrap_or(0.0);
@@ -1074,6 +1143,7 @@ impl Studio {
         }
         at = at.clamp(0.0, max);
         ui.k.scroll.insert(id, at);
+        ui.k.shown_at = None;
         let clip = ui.c.push_clip(r.inset(1.0));
         let start = r.x + 14.0 - at;
         let end = match self.page {
@@ -1084,7 +1154,18 @@ impl Studio {
             _ => self.shelf_tiles(ui, start, r, p),
         };
         ui.c.pop_clip(clip);
-        ui.k.tall.insert(id, end - start);
+        if ui.k.tall.insert(id, end - start).is_none_or(|w| (w - end + start).abs() > 1.0) {
+            ui.k.again = true;
+        }
+        if end - start < 1.0 {
+            ui.line("Nothing matches. Try another word", &body(13.0), Rect::new(r.x + 20.0, r.y, r.w - 40.0, r.h), MUTED);
+        }
+        if let Some(b) = ui.k.shown_at.take() {
+            ui.k.reveal = false;
+            let to = if b.x < r.x + 20.0 { at - (r.x + 20.0 - b.x) } else { at + (b.right() - r.right() + 20.0).max(0.0) };
+            ui.k.again |= to != at;
+            ui.k.scroll.insert(id, to.max(0.0));
+        }
         if max > 0.0 {
             let w = (r.w * r.w / (r.w + max)).max(40.0);
             ui.c.fill(Rect::new(r.x + 14.0 + (r.w - 28.0 - w) * at / max, r.bottom() - 6.0, w, 3.0), 1.5, INK.with_alpha(0.16));
@@ -1109,12 +1190,13 @@ impl Studio {
             1 => self.presets.iter().filter(|q| q.id.starts_with("preset-mac")).cloned().collect(),
             _ => self.all.clone(),
         };
+        list.retain(|q| matches_words(&format!("{} {}", q.name, q.tagline), &self.finds[0]));
         list.sort_by_key(|q| q.id != self.profile.id);
         for q in list {
             let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
             let pic = Rect::new(b.x, b.y, 200.0, 112.5);
             x += 214.0;
-            if b.right() < r.x || b.x > r.right() {
+            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
                 continue;
             }
             let id = key_of(&("setup", &q.id));
@@ -1184,10 +1266,16 @@ impl Studio {
             Some(false) => d.in_widgets,
             None => true,
         };
-        for d in catalog::ALL.iter().filter(|d| fits(d)) {
+        let inside = |d: &Def| match self.group.checked_sub(1).and_then(|g| GROUPS.get(g)) {
+            Some(g) => g.1.contains(&d.kind),
+            None => true,
+        };
+        let words = self.finds[1].clone();
+        let list: Vec<&Def> = catalog::ALL.iter().filter(|d| fits(d) && inside(d) && matches_words(&format!("{} {} {}", d.name, d.about, d.kind), &words)).collect();
+        for d in list {
             let b = Rect::new(x, r.y + 14.0, 126.0, r.h - 32.0);
             x += 134.0;
-            if b.right() < r.x || b.x > r.right() {
+            if b.right() < r.x - 140.0 || b.x > r.right() + 140.0 {
                 continue;
             }
             let id = key_of(&("part", d.kind));
@@ -1277,6 +1365,7 @@ impl Studio {
             Dialog::Welcome => (520.0, if p.system.tiling.auto { 440.0 } else { 408.0 }),
             Dialog::News => (540.0, 178.0 + NEWS.len() as f32 * 56.0),
             Dialog::Card => (640.0, 560.0),
+            Dialog::Keys => (500.0, 150.0 + KEYS.len() as f32 * 30.0),
             Dialog::Brought(b) => (520.0, 236.0 + b.copied.len() as f32 * 24.0 + if b.missed.is_empty() { 0.0 } else { 34.0 + b.missed.len().min(5) as f32 * 22.0 }),
             Dialog::Clash => (440.0, 236.0),
             Dialog::Trust(t) => (500.0, if t.sites.is_empty() { 266.0 } else { 306.0 }),
@@ -1289,10 +1378,18 @@ impl Studio {
         let foot = Rect::new(r.x + 28.0, r.bottom() - 58.0, r.w - 56.0, 36.0);
         let right = Rect::new(foot.right() - 170.0, foot.y, 170.0, foot.h);
         let left = Rect::new(right.x - 118.0, foot.y, 110.0, foot.h);
-        let cancel = ui.button_at(key_of("cancel"), left, "", if d == Dialog::News { "Close" } else { "Not now" }, Tone::Quiet);
+        let cancel = ui.button_at(key_of("cancel"), if d == Dialog::Keys { right } else { left }, "", if matches!(d, Dialog::News | Dialog::Keys) { "Close" } else { "Not now" }, Tone::Quiet);
         let mut keep = !cancel;
         match &mut d {
             Dialog::Guide(_) => {}
+            Dialog::Keys => {
+                self.head(ui, "Keyboard shortcuts", "");
+                for (keys, what) in KEYS {
+                    let q = ui.slot(22.0);
+                    ui.line(keys, &strong(12.5), Rect::new(q.x, q.y, 186.0, q.h), INK);
+                    ui.line(what, &body(12.5), Rect::new(q.x + 194.0, q.y, q.w - 194.0, q.h), MUTED);
+                }
+            }
             Dialog::News => {
                 self.head(ui, "What is new", concat!("You now have version ", env!("CARGO_PKG_VERSION"), ". Your setups are just as you left them."));
                 let a = ui.k.accent;
@@ -1457,5 +1554,23 @@ impl Studio {
             ui.k.again = true;
             ui.k.stop_typing();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_part_is_in_a_group() {
+        let missing: Vec<&str> = catalog::ALL.iter().map(|d| d.kind).filter(|k| !GROUPS.iter().any(|g| g.1.contains(k))).collect();
+        assert!(missing.is_empty(), "{missing:?}");
+        assert!(GROUPS.iter().flat_map(|g| g.1).all(|k| catalog::find(k).is_some()));
+    }
+
+    #[test]
+    fn all_words_have_to_match() {
+        assert!(matches_words("Sunrise and sunset", "SUN set") && matches_words("Clock", ""));
+        assert!(!matches_words("Clock", "clock red"));
     }
 }

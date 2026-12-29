@@ -70,6 +70,13 @@ pub enum Dialog {
     Clash,
     Brought(Box<seelen::Brought>),
     Trust(Box<Trust>),
+    Keys,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Copied {
+    Surface(Box<Surface>, String),
+    Part(Box<Module>),
 }
 
 #[derive(Clone, PartialEq)]
@@ -90,6 +97,9 @@ pub enum Todo {
     Duplicate,
     Import,
     Export,
+    Backup,
+    BringBack,
+    Paste,
     Card,
     PickWallpaper,
     PickPhoto(String, String),
@@ -171,6 +181,10 @@ pub struct Studio {
     fonts: Vec<String>,
     carry: Option<(String, (f32, f32))>,
     mix: (usize, [bool; 4]),
+    finds: [String; 2],
+    group: usize,
+    copied: Option<Copied>,
+    open_apps: Vec<String>,
     card: card::Options,
     dirty: bool,
     closing: bool,
@@ -179,6 +193,7 @@ pub struct Studio {
     stage_rect: Rect,
 }
 
+const REMOVED: &str = "Removed. Ctrl+Z brings it back";
 const NAV: f32 = 184.0;
 const SIDE: f32 = 324.0;
 const TOP: f32 = 60.0;
@@ -342,6 +357,10 @@ impl Studio {
             fonts: Vec::new(),
             carry: None,
             mix: (0, [true, false, false, false]),
+            finds: Default::default(),
+            group: 0,
+            copied: None,
+            open_apps: Vec::new(),
             card: card::Options { specs: true, author: true },
             dirty: true,
             closing: false,
@@ -419,7 +438,10 @@ impl Studio {
             }
             Event::Char(_, c) => i.ch = Some(c),
             Event::Drop(_, files) => {
-                if let Some(f) = files.first() {
+                let setups = |f: &&String| f.to_lowercase().ends_with(".luxe");
+                if files.iter().filter(setups).count() > 1 {
+                    files.iter().filter(setups).take(40).for_each(|f| self.dropped(f));
+                } else if let Some(f) = files.first() {
                     self.dropped(f);
                 }
                 return;
@@ -482,6 +504,15 @@ impl Studio {
             VK_Z if i.ctrl && !i.shift => self.step_back(),
             VK_Y if i.ctrl => self.step_forward(),
             VK_Z if i.ctrl => self.step_forward(),
+            VK_F1 => self.dialog = Some(Dialog::Keys),
+            VK_F if i.ctrl && matches!(self.page, Page::Setups | Page::Layout) => self.kit.type_in(key_of(&("find", self.page as u8))),
+            VK_S if i.ctrl => {
+                self.save_at = Some(Instant::now());
+                self.say("Saved. It also saves by itself after every change");
+            }
+            VK_C if i.ctrl && self.page == Page::Layout => self.copy_selected(),
+            VK_V if i.ctrl && !i.alt => self.todo.push(Todo::Paste),
+            VIRTUAL_KEY(d @ 0x31..=0x38) if i.ctrl && !i.alt => self.go_to(PAGES[(d - 0x31) as usize].0),
             VK_D if i.ctrl && self.page == Page::Layout => self.duplicate_surface(),
             VK_DELETE if self.page == Page::Layout => self.remove_selected(),
             VK_ESCAPE if self.sel.module.is_some() => self.sel.module = None,
@@ -508,8 +539,70 @@ impl Studio {
         let mut p = self.profile.clone();
         if let Some(s) = p.surfaces.iter_mut().find(|s| s.id == id && !s.is_edge()) {
             crate::layout::set_widget_position(s, screen, b.x + dx, b.y + dy);
+            self.stage.shift(&id, dx, dy);
         }
         self.change(key_of("nudge"), p);
+    }
+
+    fn go_to(&mut self, page: Page) {
+        self.kit.stop_typing();
+        window::take_alt_space(false);
+        self.open_apps.clear();
+        self.page = page;
+    }
+
+    fn copy_selected(&mut self) {
+        let (s, m) = (self.sel.surface.clone().unwrap_or_default(), self.sel.module.clone().unwrap_or_default());
+        if let Some(m) = self.part(&s, &m) {
+            let name = crate::catalog::find(&m.kind).map_or("Part", |d| d.name);
+            self.copied = Some(Copied::Part(Box::new(m.clone())));
+            self.say(format!("{name} copied. Pick a bar or widget and press Ctrl+V"));
+        } else if let Some(s) = self.profile.surfaces.iter().find(|x| x.id == s) {
+            self.todo.push(Todo::CopyPiece(Box::new(s.clone())));
+        }
+    }
+
+    fn paste(&mut self) {
+        let text = clipboard::read().filter(|t| share::looks_like_code(t));
+        if let Some(code) = text.filter(|t| !matches!(&self.copied, Some(Copied::Surface(_, c)) if c == t.trim())) {
+            return match share::open(&code) {
+                Ok(share::Shared::Setup(p)) => self.todo.push(Todo::Adopt(p)),
+                Ok(share::Shared::Piece(s)) => self.todo.push(Todo::AddPiece(s)),
+                Err(e) => self.say(e),
+            };
+        }
+        let mut p = self.profile.clone();
+        match self.copied.clone() {
+            None => self.say("Copy a widget, a part or a code first"),
+            Some(Copied::Surface(s, _)) => {
+                self.add_copy(*s, &mut p);
+                self.go_to(Page::Layout);
+                self.change(0, p);
+            }
+            Some(Copied::Part(mut m)) => {
+                m.id = new_id();
+                let Some(d) = crate::catalog::find(&m.kind) else { return };
+                let spot = p.surfaces.iter_mut().find(|s| Some(&s.id) == self.sel.surface.as_ref());
+                match spot.filter(|s| if s.is_edge() { d.in_bars } else { d.in_widgets }) {
+                    Some(s) => {
+                        self.sel.module = Some(m.id.clone());
+                        s.modules.push(*m);
+                        self.change(0, p);
+                    }
+                    None => self.say(format!("Pick a bar or widget that {} fits in first", d.name)),
+                }
+            }
+        }
+    }
+
+    fn add_copy(&mut self, mut c: Surface, p: &mut Profile) {
+        c.id = new_id();
+        c.name = format!("{} copy", c.name.strip_suffix(" copy").unwrap_or(&c.name));
+        c.offset_x += 24.0;
+        c.offset_y += 24.0;
+        c.modules.iter_mut().for_each(|m| m.id = new_id());
+        self.sel = Selection { surface: Some(c.id.clone()), module: None };
+        p.surfaces.push(c);
     }
 
     fn area(&mut self) -> Rect {
@@ -808,20 +901,14 @@ impl Studio {
     fn duplicate_surface(&mut self) {
         let mut p = self.profile.clone();
         let Some(s) = p.surfaces.iter().find(|s| Some(&s.id) == self.sel.surface.as_ref()) else { return };
-        let mut c = s.clone();
-        c.id = new_id();
-        c.name = format!("{} copy", c.name);
-        c.offset_x += 24.0;
-        c.offset_y += 24.0;
-        c.modules.iter_mut().for_each(|m| m.id = new_id());
-        self.sel = Selection { surface: Some(c.id.clone()), module: None };
-        p.surfaces.push(c);
+        self.add_copy(s.clone(), &mut p);
         self.change(0, p);
     }
 
     fn remove_selected(&mut self) {
         let Some(id) = self.sel.surface.clone() else { return };
         let mut p = self.profile.clone();
+        self.say(REMOVED);
         match self.sel.module.take() {
             Some(m) => p.surfaces.iter_mut().filter(|s| s.id == id).for_each(|s| s.modules.retain(|x| x.id != m)),
             None => {
@@ -844,10 +931,11 @@ impl Studio {
                 }
                 Err(e) => self.say(e),
             },
-            "jpg" | "jpeg" | "png" | "bmp" => {
+            "jpg" | "jpeg" | "png" | "bmp" | "jfif" | "webp" | "gif" | "tif" | "tiff" | "heic" | "avif" | "jxl" => {
+                let Some(path) = store::plain_picture(path) else { return self.say("Windows can't open this kind of picture. Save it as PNG or JPG first") };
                 let mut p = self.profile.clone();
                 p.wallpaper.mode = PaperMode::Image;
-                p.wallpaper.image = file.into();
+                p.wallpaper.image = path.to_string_lossy().into_owned();
                 self.kit.stop_typing();
                 window::take_alt_space(false);
                 self.page = Page::Wallpaper;
@@ -1003,6 +1091,54 @@ impl Studio {
                     }
                 }
             }
+            Todo::Paste => self.paste(),
+            Todo::Backup => {
+                if !self.keep() {
+                    return;
+                }
+                let day = win::clock::date(&win::clock::now(), "yyyy-MM-dd");
+                if let Some(f) = dialog::save(self.hwnd, &dialog::BACKUP, &format!("Luxury UI backup {day}")) {
+                    let n = self.all.len();
+                    match store::write_backup(&f, &self.all, &self.state) {
+                        Ok(()) => self.say(format!("{n} {} saved. Keep the file somewhere safe", if n == 1 { "setup" } else { "setups" })),
+                        Err(e) => self.say(format!("Could not save the backup: {e}")),
+                    }
+                }
+            }
+            Todo::BringBack => {
+                let Some(f) = dialog::open(self.hwnd, &dialog::BACKUP) else { return };
+                if !self.keep() {
+                    return;
+                }
+                match store::read_backup(&f, &self.all) {
+                    Ok((list, scenes, shortcuts)) => {
+                        let mut n = 0;
+                        for p in list {
+                            if let Err(e) = store::save_profile(&p) {
+                                return self.say(format!("Could not save a setup: {e}"));
+                            }
+                            self.all.push(p);
+                            n += 1;
+                        }
+                        self.all.sort_by_key(|p| p.name.to_lowercase());
+                        if self.state.scenes.is_empty() {
+                            self.state.scenes = scenes;
+                        }
+                        if self.state.shortcuts.is_empty() {
+                            self.state.shortcuts = shortcuts;
+                        }
+                        self.save_state();
+                        self.go_to(Page::Setups);
+                        self.show_mine();
+                        self.say(match n {
+                            0 => "You already have everything in that backup".into(),
+                            1 => "1 setup is back. Yours are untouched".into(),
+                            n => format!("{n} setups are back. Yours are untouched"),
+                        });
+                    }
+                    Err(e) => self.say(e),
+                }
+            }
             Todo::Card => {
                 if let Some(f) = dialog::save(self.hwnd, &dialog::PNG, &format!("{} setup", card::title(&self.profile))) {
                     let img = card::render(&self.profile, &self.feeds, &self.card);
@@ -1019,7 +1155,10 @@ impl Studio {
             }
             Todo::PickPhoto(surface, module) => {
                 if let Some(f) = dialog::open(self.hwnd, &dialog::PICTURES) {
-                    self.set_path(&surface, &module, &f);
+                    match store::plain_picture(&f) {
+                        Some(f) => self.set_path(&surface, &module, &f),
+                        None => self.say("Windows can't open this kind of picture. Save it as PNG or JPG first"),
+                    }
                 }
             }
             Todo::PickPart(surface, module, folder) => {
@@ -1158,6 +1297,7 @@ impl Studio {
                 match share::whole_piece(&s).map(|s| share::encode_piece(&s)).and_then(share::checked) {
                     Ok(code) => {
                         let done = clipboard::write(self.hwnd, &code);
+                        self.copied = Some(Copied::Surface(s.clone(), code));
                         self.say(if done { format!("Code for {} copied. Paste it anywhere", s.name) } else { "The clipboard is busy, try again".into() });
                     }
                     Err(e) => self.say(e),
@@ -1344,14 +1484,34 @@ impl Studio {
         self.nav(ui, room);
         self.topbar(ui, room, &mut p);
         let shelf = matches!(self.page, Page::Setups | Page::Look | Page::Layout | Page::Wallpaper | Page::Windows);
+        let tabs = matches!(self.page, Page::Setups | Page::Layout);
         let side = Rect::new(room.w - SIDE - 14.0, TOP, SIDE, room.h - TOP - 14.0);
-        let mid = Rect::new(NAV, TOP, side.x - NAV - 16.0, room.h - TOP - 14.0 - if shelf { SHELF + 12.0 } else { 0.0 } - if self.page == Page::Setups { TABS } else { 0.0 });
+        let mid = Rect::new(NAV, TOP, side.x - NAV - 16.0, room.h - TOP - 14.0 - if shelf { SHELF + 12.0 } else { 0.0 } - if tabs { TABS } else { 0.0 });
         self.stage_view(ui, mid, &mut p);
         if shelf {
             let mut r = Rect::new(NAV, mid.bottom() + 12.0, mid.w, SHELF);
-            if self.page == Page::Setups {
-                let yours = format!("Yours ({})", self.all.len());
-                ui.segments_at(key_of("setup-tabs"), Rect::new(r.x, r.y, 330.0f32.min(r.w), 34.0), &["Ready made", "Mac", &yours], &mut self.tab);
+            if tabs {
+                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 400.0 } else { 330.0 });
+                let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
+                if n {
+                    let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).collect();
+                    ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
+                } else {
+                    let yours = format!("Yours ({})", self.all.len());
+                    ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours], &mut self.tab);
+                }
+                let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
+                let f = Rect::new(f.x, f.y, r.right() - f.x, f.h);
+                let words = &mut self.finds[n as usize];
+                ui.edit_at(key_of(&("find", self.page as u8)), f, words, if n { "Find a part" } else { "Find a setup" }, 40, &body(13.0), false);
+                if !words.is_empty() {
+                    let x = Rect::new(f.right() - 32.0, f.y + 2.0, 30.0, 30.0);
+                    if ui.button_at(key_of("find-clear"), x, "\u{E711}", "", Tone::Quiet) {
+                        words.clear();
+                        ui.k.stop_typing();
+                        ui.k.again = true;
+                    }
+                }
                 r.y += TABS;
             }
             self.shelf(ui, r, &mut p);
@@ -1415,6 +1575,7 @@ impl Studio {
             let r = Rect::new(12.0, y, NAV - 28.0, 36.0);
             if ui.press(id, r) && self.page != page {
                 self.page = page;
+                self.open_apps.clear();
                 ui.k.again = true;
             }
             let on = self.page == page;

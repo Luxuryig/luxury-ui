@@ -12,7 +12,8 @@ pub struct Kind {
     pub ext: &'static str,
 }
 
-pub const PICTURES: Kind = Kind { name: "Pictures", pattern: "*.jpg;*.jpeg;*.png;*.bmp", ext: "jpg" };
+pub const PICTURES: Kind = Kind { name: "Pictures", pattern: "*.jpg;*.jpeg;*.jfif;*.png;*.bmp;*.webp;*.gif;*.tif;*.tiff;*.heic;*.avif;*.jxl", ext: "jpg" };
+pub const BACKUP: Kind = Kind { name: "Luxury UI backup", pattern: "*.luxbackup", ext: "luxbackup" };
 pub const ICONS: Kind = Kind { name: "Pictures and icons", pattern: "*.png;*.ico;*.jpg;*.jpeg;*.bmp", ext: "png" };
 pub const SETUPS: Kind = Kind { name: "Luxury UI setup", pattern: "*.luxe", ext: "luxe" };
 pub const TEXT: Kind = Kind { name: "Text file", pattern: "*.txt;*.md;*.log", ext: "txt" };

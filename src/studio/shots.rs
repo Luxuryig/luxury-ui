@@ -422,6 +422,14 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         }
         snap(&mut s, &format!("studio-{}", name.to_lowercase().replace(' ', "-")));
     }
+    s.sel.surface = None;
+    s.page = Page::Layout;
+    s.finds[1] = "clock".into();
+    snap(&mut s, "studio-find");
+    s.finds[1].clear();
+    s.page = Page::Computer;
+    s.dialog = Some(Dialog::Keys);
+    snap(&mut s, "studio-keys");
     s.page = Page::Setups;
     for step in 0..4 {
         let pick = (step == 1).then(|| "preset-owner-1".to_string());

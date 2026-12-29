@@ -88,6 +88,8 @@ pub struct Kit {
     pub again: bool,
     pub cursor: PCWSTR,
     pub tip: Option<(String, Rect)>,
+    pub reveal: bool,
+    pub shown_at: Option<Rect>,
     grab: f32,
     hot: Option<u64>,
     order: Vec<u64>,
@@ -113,6 +115,8 @@ impl Default for Kit {
             again: false,
             cursor: IDC_ARROW,
             tip: None,
+            reveal: false,
+            shown_at: None,
             grab: 0.0,
             hot: None,
             order: Vec::new(),
@@ -133,6 +137,10 @@ impl Kit {
     }
     pub fn settled(&self, x: f32, y: f32) -> bool {
         self.overlay.is_none() && self.anim.hovered == self.zones.iter().rev().find(|z| z.1.contains(x, y)).map(|z| z.0)
+    }
+    pub fn type_in(&mut self, id: u64) {
+        self.stop_typing();
+        (self.focus, self.ring, self.again) = (id, true, true);
     }
     pub fn stop_typing(&mut self) {
         self.edit = None;
@@ -198,6 +206,7 @@ impl<'u, 'c> Ui<'u, 'c> {
             };
             self.k.focus = self.k.order[next];
             self.k.ring = true;
+            self.k.reveal = true;
             self.k.stop_typing();
             self.k.again = true;
         }
@@ -220,6 +229,9 @@ impl<'u, 'c> Ui<'u, 'c> {
         if !self.blocked() {
             self.k.order.push(id);
             self.k.zones.push((id, self.c.shown(r)));
+            if self.k.reveal && self.k.focus == id {
+                self.k.shown_at = Some(r);
+            }
         }
         if over && (self.k.active == 0 || self.k.active == id) {
             self.k.hot = Some(id);
@@ -825,8 +837,15 @@ impl<'u, 'c> Ui<'u, 'c> {
         (self.x, self.y, self.w) = (r.x, start, r.w);
         let clip = Rect::new(r.x - 6.0, r.y, r.w + 12.0, r.h);
         let prior = self.c.push_clip(clip);
+        self.k.shown_at = None;
         f(self);
         self.c.pop_clip(prior);
+        if let Some(b) = self.k.shown_at.take() {
+            self.k.reveal = false;
+            let to = if b.y < r.y + 24.0 { at - (r.y + 24.0 - b.y) } else { at + (b.bottom() - r.bottom() + 24.0).max(0.0) };
+            self.k.again |= to != at;
+            at = to.max(0.0);
+        }
         let used = self.y - start;
         (self.x, self.y, self.w) = old;
         if (used - tall).abs() > 0.5 {

@@ -141,6 +141,61 @@ pub fn delete_profile(id: &str) {
     }
 }
 
+pub fn plain_picture(path: &Path) -> Option<PathBuf> {
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    if ["jpg", "jpeg", "png", "bmp"].contains(&ext.as_str()) {
+        return Some(path.into());
+    }
+    let img = crate::gfx::Image::load(path, 3840)?;
+    fs::create_dir_all(assets_dir()).ok()?;
+    let name = path.file_stem()?.to_string_lossy().into_owned();
+    let to = assets_dir().join(format!("{name} {:08x}.png", crate::view::key_of(&path.to_string_lossy()) as u32));
+    img.save_png(&to).inspect_err(|e| log("picture", e)).ok()?;
+    Some(to)
+}
+
+#[derive(Serialize, serde::Deserialize)]
+struct Backup {
+    luxury_backup: u32,
+    setups: Vec<Profile>,
+    #[serde(default)]
+    scenes: Vec<Scene>,
+    #[serde(default)]
+    shortcuts: Vec<Shortcut>,
+}
+
+pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::Result<()> {
+    let b = Backup { luxury_backup: 1, setups: setups.to_vec(), scenes: state.scenes.clone(), shortcuts: state.shortcuts.clone() };
+    fs::write(file, serde_json::to_vec_pretty(&b)?)
+}
+
+type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>);
+
+pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
+    if fs::metadata(file).map_err(|e| e.to_string())?.len() > 64 << 20 {
+        return Err("This file is too big to be a backup".into());
+    }
+    let text = fs::read_to_string(file).map_err(|e| e.to_string())?;
+    let b: Backup = serde_json::from_str(&text).map_err(|_| "This is not a Luxury UI backup".to_string())?;
+    let mut back: Vec<Profile> = Vec::new();
+    for mut p in b.setups.into_iter().take(500) {
+        normalize(&mut p)?;
+        if mine.iter().any(|m| m.id == p.id && *m == p) {
+            continue;
+        }
+        if !safe_id(&p.id) || mine.iter().chain(&back).any(|m| m.id == p.id) {
+            p.id = new_id();
+            p.name = format!("{} (backup)", p.name.chars().take(50).collect::<String>());
+            let same = |a: &Profile| Profile { id: String::new(), ..a.clone() } == Profile { id: String::new(), ..p.clone() };
+            if mine.iter().any(same) {
+                continue;
+            }
+        }
+        back.push(p);
+    }
+    Ok((back, b.scenes, b.shortcuts))
+}
+
 pub fn load_active() -> Profile {
     let mut state = load_state();
     let found = load_profile(&state.active).or_else(|| load_profiles().into_iter().next());
@@ -393,6 +448,25 @@ fn pinned(p: &Profile) -> Option<String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_backup_never_writes_over_a_setup() {
+        let file = std::env::temp_dir().join(format!("luxury-backup-test-{}.luxbackup", std::process::id()));
+        let one = |id: &str, name: &str| {
+            let mut p = Profile { id: id.into(), name: name.into(), ..Default::default() };
+            normalize(&mut p).unwrap();
+            p
+        };
+        let (a, b) = (one("a", "First"), one("b", "Second"));
+        write_backup(&file, &[a.clone(), b.clone()], &State::default()).unwrap();
+        let names = |mine: &[Profile]| read_backup(&file, mine).unwrap().0.into_iter().map(|p| (p.id == "a" || p.id == "b", p.name)).collect::<Vec<_>>();
+        assert_eq!(names(&[]), [(true, "First".into()), (true, "Second".into())]);
+        assert_eq!(names(&[a.clone(), b.clone()]), []);
+        assert_eq!(names(&[one("a", "Changed"), b]), [(false, "First (backup)".into())]);
+        fs::write(&file, "{}").unwrap();
+        assert!(read_backup(&file, &[]).is_err());
+        let _ = fs::remove_file(&file);
+    }
 
     #[test]
     fn both_sides_keep_their_changes() {
