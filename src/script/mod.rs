@@ -15,7 +15,13 @@ use std::rc::Rc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 
-pub const START: &str = "widget { width = 260, height = 120 }\n\nfunction draw(c)\n  c:text(\"Hello\", c.w / 2, c.h / 2, { size = 32, align = \"center\", middle = true })\nend\n";
+pub const STARTS: [(&str, &str); 5] = [
+    ("Hello", include_str!("../../assets/examples/hello.lua")),
+    ("A clock", include_str!("../../assets/examples/clock.lua")),
+    ("A counter you can click", include_str!("../../assets/examples/counter.lua")),
+    ("Rings for the PC", include_str!("../../assets/examples/rings.lua")),
+    ("Bars that follow the sound", include_str!("../../assets/examples/bars.lua")),
+];
 pub const LONGEST: u64 = 128 * 1024;
 const LARGEST_PICTURES: usize = 40 * 1024;
 const FRAME: Duration = Duration::from_millis(33);

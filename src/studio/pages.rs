@@ -674,9 +674,11 @@ impl Studio {
             let (s, m) = place();
             self.todo.push(Todo::PickCode(s, m));
         }
+        let names: Vec<String> = script::STARTS.iter().map(|s| s.0.to_string()).collect();
+        ui.combo("Start from", &names, &mut self.start, false);
         if ui.button("\u{E710}", "Start a new file", Tone::Plain) {
             let (s, m) = place();
-            self.todo.push(Todo::NewCode(s, m));
+            self.todo.push(Todo::NewCode(s, m, self.start));
         }
         if ui.button("\u{E897}", "How to write one", Tone::Quiet) {
             self.todo.push(Todo::Page("https://luxury-ui.com/docs/code/"));

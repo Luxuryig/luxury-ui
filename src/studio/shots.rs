@@ -514,7 +514,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.stage.stale = true;
     snap(&mut s, "studio-apps");
     let mut own = Module::new("script");
-    own.set("code", crate::script::START);
+    own.set("code", crate::script::STARTS[1].1);
     let card = Surface { id: "own-code".into(), kind: Kind::Widget, name: "My widget".into(), width: 300.0, height: 160.0, modules: vec![own.clone()], ..Default::default() };
     s.sel = Selection { surface: Some(card.id.clone()), module: Some(own.id.clone()) };
     s.profile.surfaces.push(card);

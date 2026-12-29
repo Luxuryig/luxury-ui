@@ -122,7 +122,7 @@ pub enum Todo {
     PickPart(String, String, bool),
     Example(String, String),
     PickCode(String, String),
-    NewCode(String, String),
+    NewCode(String, String, usize),
     KeepCode(String, String),
     Page(&'static str),
     Show(String),
@@ -208,6 +208,7 @@ pub struct Studio {
     recoloring: bool,
     stage_rect: Rect,
     facing: bool,
+    start: usize,
 }
 
 const REMOVED: &str = "Removed. Ctrl+Z brings it back";
@@ -385,6 +386,7 @@ impl Studio {
             recoloring: false,
             stage_rect: Rect::default(),
             facing: false,
+            start: 0,
             profile,
             state: State::default(),
             trusting: None,
@@ -1051,7 +1053,7 @@ impl Studio {
                     self.set_path(&surface, &module, &f);
                 }
             }
-            Todo::NewCode(surface, module) => self.write_code(&surface, &module, script::START, ""),
+            Todo::NewCode(surface, module, n) => self.write_code(&surface, &module, script::STARTS[n].1, ""),
             Todo::KeepCode(surface, module) => {
                 if let Some((code, pictures)) = self.part(&surface, &module).map(|m| (m.str("code").to_string(), m.str("pictures").to_string())) {
                     self.write_code(&surface, &module, &code, &pictures);

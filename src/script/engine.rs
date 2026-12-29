@@ -891,6 +891,14 @@ mod tests {
     }
 
     #[test]
+    fn every_example_draws() {
+        for (name, code) in crate::script::STARTS {
+            let got = try_out(code).unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert!(!got.is_empty(), "{name}");
+        }
+    }
+
+    #[test]
     fn mistakes_name_the_line() {
         assert!(try_out("function draw(c)\n c:rect(1)\nend").unwrap_err().starts_with("Line 2"));
         assert!(try_out("function draw(c").unwrap_err().starts_with("Line 1"));

@@ -5,7 +5,7 @@ With the **Code** part you draw everything yourself: a clock nobody else has, a 
 ## Start
 
 1. Open **Layout** and add **Code** to a widget.
-2. Press **Start a new file**. It opens in Notepad. Any other editor works too.
+2. Pick what to start from, like a clock or a counter, and press **Start a new file**. It opens in Notepad. Any other editor works too.
 3. Change something and save. The widget changes by itself.
 
 If there is a mistake, the widget shows the line and what is wrong.
