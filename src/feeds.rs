@@ -178,6 +178,7 @@ pub struct Feeds {
     pub disk: (f32, f32),
     pub network: Network,
     pub battery: Option<Battery>,
+    pub hears: Option<bool>,
     pub volume: Volume,
     pub media: Option<Track>,
     pub cover: Option<Rc<Image>>,
@@ -275,6 +276,7 @@ impl Feeds {
             disk: (0.0, 0.0),
             network: Network::default(),
             battery: None,
+            hears: None,
             volume: Volume::default(),
             media: None,
             cover: None,
@@ -356,6 +358,7 @@ impl Feeds {
         let mut f = Self::new(0);
         f.paused = true;
         f.still = true;
+        f.hears = Some(true);
         f.fonts = ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into());
         for i in 0..HISTORY {
             let t = i as f32 * 0.31;

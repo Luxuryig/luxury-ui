@@ -46,7 +46,7 @@ pub enum Act {
     Desktop(usize),
     Check(usize),
     Forget(usize),
-    Ask(&'static str),
+    Ask(&'static str, String),
     Admin(String),
     Reveal(String),
     Habit(usize, i32),

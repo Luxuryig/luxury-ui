@@ -1294,7 +1294,7 @@ fn todo(m: &Module, cx: &Cx) -> Node {
         let plus = icon("\u{E710}", s * 0.8, t.muted);
         let (w, h) = plus.size(cx.scale);
         let words = text("Add something", t.font(s, Weight::Regular), t.muted);
-        row(10.0, vec![plus.pad((d - w) / 2.0, ((d - h) / 2.0).max(0.0)), words]).pad(6.0, 4.0).press(key_of(&("more", &m.id)), Act::Ask("todo "))
+        row(10.0, vec![plus.pad((d - w) / 2.0, ((d - h) / 2.0).max(0.0)), words]).pad(6.0, 4.0).press(key_of(&("more", &m.id)), Act::Ask("todo ", m.id.clone()))
     });
     if lines.is_empty() {
         let none = text("Nothing to do", t.font(s, Weight::Regular), t.muted);

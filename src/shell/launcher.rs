@@ -43,7 +43,7 @@ pub enum Pick {
     Later(Power, u32),
     CancelPlan,
     Do(Act),
-    Remember(&'static str, String),
+    Remember(&'static str, String, String),
     Type(&'static str),
 }
 
@@ -88,6 +88,7 @@ pub struct Launcher {
     setups: Vec<(String, String)>,
     files: Option<Vec<(String, PathBuf)>>,
     folder: bool,
+    pub part: String,
     list: bool,
     note: bool,
     hours24: bool,
@@ -211,6 +212,7 @@ impl Launcher {
             setups,
             files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
+            part: String::new(),
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
@@ -313,16 +315,10 @@ impl Launcher {
             self.rows.push(Row { face: Face::Glyph("\u{E711}"), title: format!("Cancel: {}", tricks::deed(what).to_lowercase()), note: format!("{} left", finds::spell(left / 60 * 60 + 60)), pick: Pick::CancelPlan });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.list && k.eq_ignore_ascii_case("todo")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
-            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember("todo", what.into()) });
+            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember("todo", what.into(), self.part.clone()) });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.note && k.eq_ignore_ascii_case("note")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
-            self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into()) });
-        }
-        if let Some((title, url)) = finds::site(&self.query) {
-            self.rows.push(Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) });
-        }
-        if let Some(url) = finds::address(&self.query) {
-            self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Open {}", self.query.trim()), note: "Website".into(), pick: Pick::Link(url) });
+            self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into(), String::new()) });
         }
         if let Some((c, names)) = asks::color(&q) {
             self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));
@@ -339,10 +335,19 @@ impl Launcher {
                 found.push((3000 - i as i32, Row { face: Face::Glyph("\u{E77F}"), title, note: "Copy again".into(), pick: Pick::Copy(c.clone()) }));
             }
         }
+        let mut known = false;
         for a in &feeds.apps {
             if let Some(s) = score(&a.name, &q) {
+                known |= s > 1000;
                 found.push((s + self.usage.get(&a.id).copied().unwrap_or(0).min(40) as i32 * 12, app_row(&a.id, &a.name)));
             }
+        }
+        let web = if known { 950 } else { 5000 };
+        if let Some((title, url)) = finds::site(&self.query) {
+            found.push((web, Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) }));
+        }
+        if let Some(url) = finds::address(&self.query) {
+            found.push((web, Row { face: Face::Glyph("\u{E774}"), title: format!("Open {}", self.query.trim()), note: "Website".into(), pick: Pick::Link(url) }));
         }
         for w in &feeds.windows {
             if let Some(s) = score(&w.title, &q).filter(|s| *s > 900) {
@@ -405,6 +410,13 @@ impl Launcher {
         if self.query.chars().count() < 120 {
             self.query.push(c);
             self.search(feeds);
+        }
+    }
+
+    pub fn refuse(&mut self, why: &str) {
+        if let Some(r) = self.rows.get_mut(self.chosen) {
+            r.note = why.into();
+            self.dirty = true;
         }
     }
 
@@ -764,7 +776,26 @@ impl Drop for Launcher {
 
 #[cfg(test)]
 mod tests {
-    use super::score;
+    use super::*;
+    use crate::win::apps::App;
+
+    #[test]
+    fn an_app_comes_before_a_search_on_a_website() {
+        let mut feeds = Feeds::sample();
+        feeds.windows.clear();
+        feeds.apps = ["Google Chrome", "Paint.NET", "Steam"].iter().map(|n| App { id: n.to_string(), name: n.to_string(), target: String::new() }).collect();
+        let area = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let screen = Monitor { handle: 0, device: String::new(), primary: true, bounds: area, work: area, scale: 1.0 };
+        let mut l = Launcher::with(HWND::default(), &Profile::default(), screen, HashMap::new(), Vec::new());
+        let mut first = |q: &str| {
+            l.try_out(q, &feeds);
+            l.rows[0].title.clone()
+        };
+        assert_eq!(first("google chrome"), "Google Chrome");
+        assert_eq!(first("paint.net"), "Paint.NET");
+        assert_eq!(first("google cats"), "Search Google for \u{201C}cats\u{201D}");
+        assert_eq!(first("luxury-ui.com"), "Open luxury-ui.com");
+    }
 
     #[test]
     fn prefers_starts_and_words() {

@@ -6,6 +6,10 @@ use windows::core::{PCWSTR, w};
 
 const TEXT: u32 = 13;
 
+pub fn count() -> u32 {
+    unsafe { GetClipboardSequenceNumber() }
+}
+
 pub fn read() -> Option<String> {
     open_text().ok().flatten()
 }

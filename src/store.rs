@@ -169,6 +169,10 @@ pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::
     fs::write(file, serde_json::to_vec_pretty(&b)?)
 }
 
+fn elsewhere(path: &str) -> bool {
+    path.trim_start().starts_with(['\\', '/'])
+}
+
 type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>);
 
 pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
@@ -183,6 +187,9 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
         if mine.iter().any(|m| m.id == p.id && *m == p) {
             continue;
         }
+        for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "script" && elsewhere(m.str("path"))) {
+            m.settings.remove("path");
+        }
         if !safe_id(&p.id) || mine.iter().chain(&back).any(|m| m.id == p.id) {
             p.id = new_id();
             p.name = format!("{} (backup)", p.name.chars().take(50).collect::<String>());
@@ -193,7 +200,7 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
         }
         back.push(p);
     }
-    Ok((back, b.scenes, b.shortcuts))
+    Ok((back, b.scenes, b.shortcuts.into_iter().filter(|s| !elsewhere(&s.target)).collect()))
 }
 
 pub fn load_active() -> Profile {
@@ -463,6 +470,19 @@ mod tests {
         assert_eq!(names(&[]), [(true, "First".into()), (true, "Second".into())]);
         assert_eq!(names(&[a.clone(), b.clone()]), []);
         assert_eq!(names(&[one("a", "Changed"), b]), [(false, "First (backup)".into())]);
+        let mut c = a.clone();
+        let code = |path: &str| {
+            let mut m = Module::new("script");
+            m.set("path", path);
+            m
+        };
+        c.surfaces.push(Surface { modules: vec![code(r"\\far\away.lua"), code(r"C:\near.lua")], ..Default::default() });
+        let keys = |target: &str| Shortcut { target: target.into(), ..Default::default() };
+        write_backup(&file, &[c], &State { shortcuts: vec![keys("//far/away.exe"), keys("Chrome")], ..Default::default() }).unwrap();
+        let (back, _, shortcuts) = read_backup(&file, &[]).unwrap();
+        let paths: Vec<&str> = back[0].surfaces.last().unwrap().modules.iter().map(|m| m.str("path")).collect();
+        assert_eq!(paths, ["", r"C:\near.lua"]);
+        assert_eq!(shortcuts.iter().map(|s| s.target.as_str()).collect::<Vec<_>>(), ["Chrome"]);
         fs::write(&file, "{}").unwrap();
         assert!(read_backup(&file, &[]).is_err());
         let _ = fs::remove_file(&file);

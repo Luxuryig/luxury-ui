@@ -76,7 +76,7 @@ pub enum Dialog {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Copied {
     Surface(Box<Surface>, String),
-    Part(Box<Module>),
+    Part(Box<Module>, u32),
 }
 
 #[derive(Clone, PartialEq)]
@@ -87,6 +87,21 @@ pub struct Trust {
     pub code: String,
     pub passes: Vec<String>,
     pub next: Option<Todo>,
+}
+
+impl Trust {
+    fn add(&mut self, other: Self) {
+        let mut uses: Vec<&str> = self.uses.split(", ").chain(other.uses.split(", ")).filter(|u| !u.is_empty()).collect();
+        uses.sort();
+        uses.dedup();
+        self.uses = uses.join(", ");
+        self.what = "More than one setup".into();
+        self.sites.extend(other.sites);
+        self.sites.sort();
+        self.sites.dedup();
+        self.code.push_str(&other.code);
+        self.passes.extend(other.passes);
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -555,7 +570,7 @@ impl Studio {
         let (s, m) = (self.sel.surface.clone().unwrap_or_default(), self.sel.module.clone().unwrap_or_default());
         if let Some(m) = self.part(&s, &m) {
             let name = crate::catalog::find(&m.kind).map_or("Part", |d| d.name);
-            self.copied = Some(Copied::Part(Box::new(m.clone())));
+            self.copied = Some(Copied::Part(Box::new(m.clone()), clipboard::count()));
             self.say(format!("{name} copied. Pick a bar or widget and press Ctrl+V"));
         } else if let Some(s) = self.profile.surfaces.iter().find(|x| x.id == s) {
             self.todo.push(Todo::CopyPiece(Box::new(s.clone())));
@@ -563,7 +578,8 @@ impl Studio {
     }
 
     fn paste(&mut self) {
-        let text = clipboard::read().filter(|t| share::looks_like_code(t));
+        let fresh = !matches!(&self.copied, Some(Copied::Part(_, n)) if *n == clipboard::count());
+        let text = clipboard::read().filter(|t| fresh && share::looks_like_code(t));
         if let Some(code) = text.filter(|t| !matches!(&self.copied, Some(Copied::Surface(_, c)) if c == t.trim())) {
             return match share::open(&code) {
                 Ok(share::Shared::Setup(p)) => self.todo.push(Todo::Adopt(p)),
@@ -579,7 +595,7 @@ impl Studio {
                 self.go_to(Page::Layout);
                 self.change(0, p);
             }
-            Some(Copied::Part(mut m)) => {
+            Some(Copied::Part(mut m, _)) => {
                 m.id = new_id();
                 let Some(d) = crate::catalog::find(&m.kind) else { return };
                 let spot = p.surfaces.iter_mut().find(|s| Some(&s.id) == self.sel.surface.as_ref());
@@ -928,7 +944,13 @@ impl Studio {
                     let next = self.trust_for(&p.name, script::strangers(&p, &self.state.allowed));
                     self.adopt(p, &note);
                     let asking = self.dialog.take().filter(|d| matches!(d, Dialog::Trust(_)));
-                    self.dialog = asking.or(next.map(|t| Dialog::Trust(Box::new(t))));
+                    self.dialog = match (asking, next) {
+                        (Some(Dialog::Trust(mut a)), Some(b)) => {
+                            a.add(b);
+                            Some(Dialog::Trust(a))
+                        }
+                        (asking, next) => asking.or(next.map(|t| Dialog::Trust(Box::new(t)))),
+                    };
                 }
                 Err(e) => self.say(e),
             },
@@ -1099,8 +1121,9 @@ impl Studio {
                 }
                 let day = win::clock::date(&win::clock::now(), "yyyy-MM-dd");
                 if let Some(f) = dialog::save(self.hwnd, &dialog::BACKUP, &format!("Luxury UI backup {day}")) {
-                    let n = self.all.len();
-                    match store::write_backup(&f, &self.all, &self.state) {
+                    let all = store::load_profiles();
+                    let n = all.len();
+                    match store::write_backup(&f, &all, &self.state) {
                         Ok(()) => self.say(format!("{n} {} saved. Keep the file somewhere safe", if n == 1 { "setup" } else { "setups" })),
                         Err(e) => self.say(format!("Could not save the backup: {e}")),
                     }
@@ -1114,6 +1137,7 @@ impl Studio {
                 match store::read_backup(&f, &self.all) {
                     Ok((list, scenes, shortcuts)) => {
                         let mut n = 0;
+                        let ask = self.trust_for("This backup", list.iter().flat_map(|p| script::strangers(p, &self.state.allowed)));
                         for p in list {
                             if let Err(e) = store::save_profile(&p) {
                                 return self.say(format!("Could not save a setup: {e}"));
@@ -1125,17 +1149,21 @@ impl Studio {
                         if self.state.scenes.is_empty() {
                             self.state.scenes = scenes;
                         }
-                        if self.state.shortcuts.is_empty() {
+                        let keys = if self.state.shortcuts.is_empty() { shortcuts.len() } else { 0 };
+                        if keys > 0 {
                             self.state.shortcuts = shortcuts;
                         }
                         self.save_state();
                         self.go_to(Page::Setups);
                         self.show_mine();
-                        self.say(match n {
-                            0 => "You already have everything in that backup".into(),
-                            1 => "1 setup is back. Yours are untouched".into(),
-                            n => format!("{n} setups are back. Yours are untouched"),
+                        self.say(match (n, keys) {
+                            (0, 0) => "You already have everything in that backup".into(),
+                            (0, _) => "Your keyboard shortcuts are back".into(),
+                            (n, k) => format!("{n} {}{}. Yours are untouched", if n == 1 { "setup is back" } else { "setups are back" }, if k > 0 { ", with your shortcuts" } else { "" }),
                         });
+                        if let Some(t) = ask {
+                            self.dialog = Some(Dialog::Trust(Box::new(t)));
+                        }
                     }
                     Err(e) => self.say(e),
                 }

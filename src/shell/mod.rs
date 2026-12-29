@@ -81,6 +81,7 @@ enum Job {
     Glass,
     PlanSoon,
     Seek,
+    Sought,
     Plan,
 }
 
@@ -577,13 +578,12 @@ impl Host {
         }
         let leads: Vec<(String, Edge, Rect)> = wanted.iter().filter_map(|(s, m)| Some((m.device.clone(), s.edge, self.panels.iter().find_map(|p| p.1.leads(&m.device, s.edge))?))).collect();
         self.panels.iter_mut().for_each(|p| p.1.follow(&leads));
-        if self.feeds.awake && !self.profile.surfaces.iter().any(|s| s.enabled && s.modules.iter().any(|m| m.enabled && m.kind == "awake")) {
-            self.feeds.awake = false;
-            power::stay_awake(false);
-        }
         self.feeds.allowed.clone_from(&self.state.allowed);
         self.feeds.fonts = (self.profile.theme.font.clone(), self.profile.theme.number_font.clone());
         self.feeds.want(self.profile.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules));
+        if self.popup.as_ref().is_some_and(|p| p.kind == PopKind::Pc) {
+            self.feeds.look_at_pc(true);
+        }
         if self.profile.glance.place != GlancePlace::Off && self.profile.glance.songs {
             self.feeds.want_media();
         }
@@ -747,8 +747,9 @@ impl Host {
             GlancePlace::Off if matches!(news, News::Timer | News::Plan) => GlancePlace::Top,
             place => place,
         };
+        let urgent = matches!(news, News::Timer | News::Plan);
         let (x, y) = window::cursor_pos();
-        let Some(m) = monitor::at(x, y).filter(|_| place != GlancePlace::Off && !self.filled) else { return };
+        let Some(m) = monitor::at(x, y).filter(|_| place != GlancePlace::Off && (urgent || !self.filled)) else { return };
         match self.glance.as_mut().filter(|g| g.fits(&m)) {
             Some(g) => g.tell(news),
             None => self.glance = Glance::open(news, &self.profile.theme, &m, place),
@@ -767,27 +768,28 @@ impl Host {
     }
 
     fn check_timers(&mut self) {
-        let part = |id: &String| self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == *id);
-        for id in &self.feeds.rung {
-            let rest = self.profile.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.id == *id).map_or(0.0, |m| m.num("rest"));
+        let part = |id: &String| self.profile.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.id == *id);
+        let rung = std::mem::take(&mut self.feeds.rung);
+        for id in &rung {
+            let rest = part(id).map_or(0.0, |m| m.num("rest"));
             if rest >= 1.0 && self.feeds.timers.get(id) == Some(&feeds::Timer::Done) {
                 self.feeds.timers.insert(id.clone(), feeds::Timer::Rest(Instant::now() + Duration::from_secs_f32(rest * 60.0)));
             }
         }
-        let Some(mut done) = self.feeds.rung.pop() else { return };
-        let own = done.starts_with(feeds::OWN_TIMER);
-        for other in std::mem::take(&mut self.feeds.rung).iter().filter(|_| own).filter_map(|o| o.strip_prefix(feeds::OWN_TIMER)) {
-            done = format!("{done}, {other}");
+        let shows = self.profile.glance.place != GlancePlace::Off && self.profile.glance.timers;
+        let (own, parts): (Vec<String>, Vec<String>) = rung.into_iter().partition(|r| r.starts_with(feeds::OWN_TIMER));
+        let mut said: Vec<String> = own.iter().filter_map(|o| o.strip_prefix(feeds::OWN_TIMER)).map(|o| o.replace('\u{200B}', "")).filter(|o| !o.is_empty()).collect();
+        let last = parts.iter().rfind(|id| shows && part(id).is_some());
+        match last.and_then(|id| self.feeds.timers.get(id)) {
+            Some(feeds::Timer::Rest(_)) => said.push("Take a break".into()),
+            Some(feeds::Timer::Idle) => said.push("Break is over".into()),
+            _ => {}
         }
-        if own || (part(&done) && self.profile.glance.place != GlancePlace::Off && self.profile.glance.timers) {
-            self.feeds.rang = match self.feeds.timers.get(&done) {
-                Some(feeds::Timer::Rest(_)) => "Take a break".into(),
-                Some(feeds::Timer::Idle) => "Break is over".into(),
-                _ => done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().replace('\u{200B}', ""),
-            };
+        if last.is_some() || !own.is_empty() {
+            self.feeds.rang = said.join(", ");
             self.tell(News::Timer);
         }
-        if own {
+        if !own.is_empty() {
             self.feeds.timers.retain(|k, t| !k.starts_with(feeds::OWN_TIMER) || !matches!(t, feeds::Timer::Done));
             self.feeds.save_timers();
         }
@@ -923,7 +925,7 @@ impl Host {
             return;
         }
         let h = unsafe { GetForegroundWindow() };
-        let free = !self.editing && !self.filled && !self.playing() && !self.feeds.awake && !self.feeds.timing() && !power::screen_in_use();
+        let free = !self.editing && !self.filled && !self.playing() && !self.feeds.awake && !self.feeds.timing() && self.feeds.plan.is_none() && !power::screen_in_use();
         let covered = wins::is_app(h) && monitor::all().iter().any(|m| wins::covers(h, &m.bounds));
         if free && !covered && power::idle() > Duration::from_secs(600) && window::find("LuxuryStudio").is_none() {
             update::start(false, true, false);
@@ -1007,6 +1009,9 @@ impl Host {
             Event::Window(c, h) => self.window_changed(c, h),
             Event::Dpi(_) if shape(&monitor::all()) == self.screens => {}
             Event::Display | Event::Dpi(_) | Event::Resume => {
+                if self.feeds.plan.is_some_and(|p| p.1 <= Instant::now()) {
+                    self.feeds.plan = None;
+                }
                 self.paper = None;
                 self.later(Job::Relayout, 500);
             }
@@ -1429,11 +1434,7 @@ impl Host {
                     self.open_preview();
                 }
             }
-            Some(Act::Slide(Slide::Volume)) => self.nudge(d * 0.05),
-            Some(Act::Slide(what)) => {
-                let level = self.feeds.brightness.1.unwrap_or(1.0);
-                self.slide(what, level + d * 0.05);
-            }
+            Some(Act::Slide(what)) => self.slide_by(what, d * 0.05),
             Some(Act::App { windows, .. }) if !windows.is_empty() => {
                 let Some(up) = notch(&mut self.turned, d) else { return };
                 let n = windows.len();
@@ -1658,8 +1659,9 @@ impl Host {
             Act::Microphone => {
                 let on = audio::hears() == Some(false);
                 audio::set_hears(on);
+                self.feeds.hears = audio::hears();
                 if let Some(p) = &mut self.popup {
-                    p.links.hears = audio::hears();
+                    p.links.hears = self.feeds.hears;
                     p.dirty = true;
                 }
             }
@@ -1719,15 +1721,16 @@ impl Host {
                     self.forget_line(&t.module, line);
                 }
             }
-            Act::Ask(words) => {
+            Act::Ask(words, id) => {
                 if self.launcher.is_none() {
                     self.toggle_launcher(false);
                 }
                 if let Some(l) = &mut self.launcher {
+                    l.part = id;
                     words.chars().for_each(|c| l.typed(c, &self.feeds));
                 }
             }
-            Act::Admin(id) => apps::launch_as_admin(&id),
+            Act::Admin(id) => win::thread("admin", move || apps::launch_as_admin(&id)),
             Act::Reveal(file) => win::thread("reveal", move || files::reveal(std::path::Path::new(&file))),
             Act::Habit(line, ago) => {
                 if let Some((_, t)) = from {
@@ -1796,14 +1799,20 @@ impl Host {
         self.keep_part();
     }
 
-    fn remember(&mut self, kind: &str, what: &str) {
-        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.kind == kind) else { return };
-        let key = if kind == "note" { "text" } else { "items" };
-        let items = format!("{}\n{what}", m.str(key).trim_end());
-        if self.editing || items.chars().count() > 4000 {
-            return;
+    fn room_for(&self, kind: &str, what: &str, id: &str) -> Result<(String, String), &'static str> {
+        if self.editing {
+            return Err("Save your changes in the Studio first");
         }
-        m.set(key, items.trim_start());
+        let all = self.profile.surfaces.iter().flat_map(|s| s.modules.iter().map(move |m| (s.enabled && m.enabled, m)));
+        let Some((_, m)) = all.filter(|(_, m)| m.kind == kind).min_by_key(|(on, m)| (m.id != id, !on)) else { return Err("There is no list for it") };
+        let items = format!("{}\n{what}", m.str(if kind == "note" { "text" } else { "items" }).trim_end());
+        if items.chars().count() > 4000 { Err("It is full. Remove something first") } else { Ok((m.id.clone(), items.trim_start().into())) }
+    }
+
+    fn remember(&mut self, kind: &str, what: &str, id: &str) {
+        let Ok((id, items)) = self.room_for(kind, what, id) else { return };
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == id) else { return };
+        m.set(if kind == "note" { "text" } else { "items" }, items);
         self.keep_part();
     }
 
@@ -2061,6 +2070,12 @@ impl Host {
         if let (Some(l), Pick::Type(words)) = (&mut self.launcher, &pick) {
             return l.try_out(words, &self.feeds);
         }
+        if let Pick::Remember(kind, what, id) = &pick
+            && let Err(why) = self.room_for(kind, what, id)
+            && let Some(l) = &mut self.launcher
+        {
+            return l.refuse(why);
+        }
         if let (Some(l), Pick::App(id)) = (&mut self.launcher, &pick) {
             l.count(id);
         }
@@ -2097,8 +2112,9 @@ impl Host {
             Pick::CancelPlan => {
                 self.feeds.plan = None;
                 self.jobs.retain(|j, _| !matches!(j, Job::Plan | Job::PlanSoon));
+                self.glance.take_if(|g| g.news == News::Plan);
             }
-            Pick::Remember(kind, what) => self.remember(kind, &what),
+            Pick::Remember(kind, what, id) => self.remember(kind, &what, &id),
             Pick::StopTimer(key) => {
                 self.feeds.timers.remove(&key);
                 self.feeds.save_timers();
@@ -2114,7 +2130,7 @@ impl Host {
                     l.count(&id);
                 }
                 self.close_launcher();
-                apps::launch_as_admin(&id);
+                win::thread("admin", move || apps::launch_as_admin(&id));
             }
             Pick::File(f) => {
                 let f = f.clone();
@@ -2322,13 +2338,16 @@ impl Host {
 
     fn run_job(&mut self, job: Job) {
         match job {
+            Job::PlanSoon if self.feeds.plan.is_none() => {}
             Job::PlanSoon => self.tell(News::Plan),
             Job::Seek => {
                 self.feeds.jump();
+                self.later(Job::Sought, 900);
             }
+            Job::Sought => self.feeds.control(win::media::Control::Timeline),
             Job::Plan => {
                 if let Some((what, at)) = self.feeds.plan.take()
-                    && at.elapsed() < Duration::from_secs(60)
+                    && at.elapsed() < Duration::from_secs(10)
                 {
                     what.run();
                 }

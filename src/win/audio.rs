@@ -96,16 +96,24 @@ pub fn use_output(id: &str) {
     }
 }
 
-fn microphone() -> Result<IAudioEndpointVolume> {
-    unsafe { CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)?.GetDefaultAudioEndpoint(eCapture, eCommunications)?.Activate(CLSCTX_ALL, None) }
+fn microphones() -> Result<Vec<IAudioEndpointVolume>> {
+    unsafe {
+        let list = CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)?.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)?;
+        (0..list.GetCount()?).map(|i| list.Item(i)?.Activate(CLSCTX_ALL, None)).collect()
+    }
 }
 
 pub fn hears() -> Option<bool> {
-    microphone().and_then(|m| unsafe { m.GetMute() }).ok().map(|m| !m.as_bool())
+    let all = microphones().inspect_err(|e| log("microphone", e)).ok()?;
+    (!all.is_empty()).then(|| all.iter().any(|m| !unsafe { m.GetMute() }.is_ok_and(|m| m.as_bool())))
 }
 
 pub fn set_hears(on: bool) {
-    let _ = microphone().and_then(|m| unsafe { m.SetMute(!on, std::ptr::null()) });
+    for m in microphones().unwrap_or_default() {
+        if let Err(e) = unsafe { m.SetMute(!on, std::ptr::null()) } {
+            log("microphone", e);
+        }
+    }
 }
 
 #[derive(Default)]

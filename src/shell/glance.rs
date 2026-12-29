@@ -46,7 +46,7 @@ impl News {
 
 pub struct Glance {
     pub dirty: bool,
-    news: News,
+    pub news: News,
     hwnd: HWND,
     until: Instant,
     anim: Anim,
@@ -221,7 +221,7 @@ impl Glance {
             }
             News::Hears | News::Awake => {
                 let mic = self.news == News::Hears;
-                let on = if mic { crate::win::audio::hears() != Some(false) } else { feeds.awake };
+                let on = if mic { feeds.hears == Some(true) } else { feeds.awake };
                 let glyph = if mic { "\u{E720}" } else { "\u{EC32}" };
                 let (disc, ink) = if on { (l.gradient(45.0), l.accent.readable()) } else { (l.text.with_alpha(0.16).into(), l.text) };
                 let badge = fixed(34.0, 34.0, move |g, r| {
@@ -229,6 +229,7 @@ impl Glance {
                     g.text_center(glyph, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
                 let (name, note) = match (mic, on) {
+                    _ if mic && feeds.hears.is_none() => ("No microphone", "Nothing to turn on or off"),
                     (true, true) => ("Microphone is on", "Others can hear you"),
                     (true, false) => ("Microphone is off", "Nobody can hear you"),
                     (false, true) => ("Staying awake", "The screen stays on"),

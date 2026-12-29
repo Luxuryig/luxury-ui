@@ -129,6 +129,7 @@ pub fn timer(q: &str) -> Option<(u32, String)> {
         let unit = if split < w.len() { Some(&w[split..]) } else { words.peek().copied().filter(|u| length(u).is_some()) };
         let each = match unit {
             Some(u) => length(u)?,
+            None if words.peek().is_some_and(|w| ["day", "days", "week", "weeks", "month", "months", "year", "years"].contains(w)) => return None,
             None => 60.0,
         };
         if split == w.len() && unit.is_some() {
@@ -223,7 +224,7 @@ mod tests {
         assert_eq!(ask("wake me at 7 am"), Some((13 * 3600 + 1800, "alarm".into())));
         assert_eq!(ask("wake me up at 7:15pm"), Some((6300, "alarm".into())));
         assert_eq!(ask("alarm 17:30"), Some((86_400, "alarm".into())));
-        for q in ["remind me", "remind me to call Mum", "remind me at 25:00", "alarm", "alarm clock", "reminders", "remind me at 7:5"] {
+        for q in ["remind me", "remind me to call Mum", "remind me at 25:00", "alarm", "alarm clock", "reminders", "remind me at 7:5", "remind me in 2 days to call", "timer 1 week"] {
             assert_eq!(ask(q), None, "{q}");
         }
         assert_eq!(timer("timer 10"), Some((600, String::new())));
