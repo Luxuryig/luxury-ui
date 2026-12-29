@@ -53,6 +53,19 @@ impl Color {
     pub fn luma(self) -> f32 {
         0.299 * self.r + 0.587 * self.g + 0.114 * self.b
     }
+    pub fn contrast(self, o: Color) -> f32 {
+        let light = |c: Color| {
+            let f = |v: f32| if v <= 0.04 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+            0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+        };
+        let (a, b) = (light(self), light(o));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+    pub fn clear_on(self, back: &[Color], goal: f32) -> Color {
+        let worst = |c: Color| back.iter().map(|b| c.contrast(*b)).fold(f32::MAX, f32::min);
+        let end = if worst(Color::WHITE) > worst(Color::rgb(0)) { Color::WHITE } else { Color::rgb(0) };
+        (0..=20).map(|n| self.mix(end, n as f32 / 20.0)).find(|c| worst(*c) >= goal).unwrap_or(end)
+    }
     pub fn readable(self) -> Color {
         if self.luma() > 0.55 { Color::rgb(0x1A1012) } else { Color::WHITE }
     }

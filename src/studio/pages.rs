@@ -76,6 +76,13 @@ const KEYS: [(&str, &str); 13] = [
     (PANIC_KEYS, "Turn everything off, anywhere"),
 ];
 
+fn clearer(t: &Theme) -> Option<(String, String)> {
+    let back = [Color::hex(&t.surface), Color::hex(&t.surface_end)];
+    let new = |c: &str, goal: f32| Some(Color::hex(c).clear_on(&back, goal)).filter(|n| t.opacity > 0.5 && n.to_hex() != Color::hex(c).to_hex());
+    let (text, muted) = (new(&t.text, 4.5), new(&t.muted, 2.6));
+    (text.is_some() || muted.is_some()).then(|| (text.map_or(t.text.clone(), Color::to_hex), muted.map_or(t.muted.clone(), Color::to_hex)))
+}
+
 fn matches_words(text: &str, words: &str) -> bool {
     let text = text.to_lowercase();
     words.to_lowercase().split_whitespace().all(|w| text.contains(w))
@@ -210,6 +217,12 @@ impl Studio {
         ui.color("Quiet text", &mut t.muted, false);
         ui.color("Accent", &mut t.accent, false);
         ui.color("Accent end", &mut t.accent_end, false);
+        if let Some((text, muted)) = clearer(t) {
+            ui.wrapped("Some text is hard to read on this background.", &body(12.0), INK);
+            if ui.buttons(&[("\u{E890}", "Make it readable", Tone::Plain)]).is_some() {
+                (t.text, t.muted) = (text, muted);
+            }
+        }
         ui.toggle("Accent follows the music", &mut t.music);
         if t.music {
             ui.wrapped("While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.", &body(12.0), FAINT);
@@ -1608,6 +1621,21 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hard_to_read_colours_are_noticed_and_fixed() {
+        for p in presets::all() {
+            assert!(clearer(&p.theme).is_none(), "{} {} {} {}", p.name, p.theme.surface, p.theme.text, p.theme.muted);
+            for i in 0..palettes::CURATED.len() {
+                let mut p = p.clone();
+                palettes::apply(&mut p, &palettes::curated(i));
+                assert!(clearer(&p.theme).is_none(), "{} {}", p.name, palettes::CURATED[i].0);
+            }
+        }
+        let mut t = Theme { text: "#4A3A40".into(), ..Theme::default() };
+        (t.text, t.muted) = clearer(&t).unwrap();
+        assert!(clearer(&t).is_none() && Color::hex(&t.text).contrast(Color::hex(&t.surface)) >= 4.4);
+    }
 
     #[test]
     fn every_part_is_in_a_group() {

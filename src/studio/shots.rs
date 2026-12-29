@@ -619,6 +619,9 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.state.shortcuts = [("Ctrl+Alt+M", ShortcutJob::App, app), ("Ctrl+Alt+N", ShortcutJob::Next, String::new())].map(|(keys, job, target)| Shortcut { keys: keys.into(), job, target }).to_vec();
     snap(&mut s, "studio-shortcuts");
     s.page = Page::Look;
+    let good = std::mem::replace(&mut s.profile.theme.text, "#5C474E".into());
+    snap(&mut s, "studio-readable");
+    s.profile.theme.text = good;
     s.kit.overlay = Some(Overlay::Color { id: 1, at: Rect::new(1290.0, 330.0, 44.0, 24.0), hsv: Color::hex("#F08CA6").to_hsv(), alpha: 1.0, with_alpha: false });
     snap(&mut s, "studio-colour");
     s.kit.overlay = None;
