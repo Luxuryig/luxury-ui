@@ -215,7 +215,24 @@ fn forecast(place: &Value) -> Option<Weather> {
     })
 }
 
+fn falls(code: u32) -> Option<&'static str> {
+    match code {
+        71..=77 | 85 | 86 => Some("Snow"),
+        51..=67 | 80..=82 => Some("Rain"),
+        95.. => Some("Storm"),
+        _ => None,
+    }
+}
+
 impl Weather {
+    pub fn soon(&self) -> Option<(&'static str, u32)> {
+        let ahead = || self.hours.iter().skip(1).take(12);
+        match falls(self.code) {
+            Some(_) => ahead().find(|h| falls(h.code).is_none()).map(|h| ("Dry", h.hour)),
+            None => ahead().find_map(|h| Some((falls(h.code)?, h.hour))),
+        }
+    }
+
     pub fn text(&self) -> &'static str {
         match self.code {
             0 => "Clear",
@@ -251,6 +268,15 @@ mod tests {
     fn reads_the_days_after_today() {
         let v = serde_json::json!({"time": ["2026-12-27", "2026-12-28"], "weather_code": [0, 61], "temperature_2m_max": [4.0, 6.5], "temperature_2m_min": [-1.0, 2.0]});
         assert_eq!(ahead(&v), Some(vec![Day { name: "Mon", code: 61, high: 6.5, low: 2.0 }]));
+    }
+
+    #[test]
+    fn says_when_the_rain_comes_and_goes() {
+        let day = |code: u32, codes: &[u32]| Weather { code, hours: codes.iter().zip(20..).map(|(c, h)| Hour { hour: h % 24, code: *c, celsius: 4.0, day: false }).collect(), ..Default::default() };
+        assert_eq!(day(2, &[2, 3, 61, 61]).soon(), Some(("Rain", 22)));
+        assert_eq!(day(0, &[0, 0, 1, 3, 71]).soon(), Some(("Snow", 0)));
+        assert_eq!(day(63, &[63, 63, 3]).soon(), Some(("Dry", 22)));
+        assert_eq!((day(3, &[3, 3, 45]).soon(), day(61, &[61, 80]).soon(), day(0, &[]).soon()), (None, None, None));
     }
 
     #[test]

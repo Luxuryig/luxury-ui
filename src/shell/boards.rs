@@ -23,6 +23,9 @@ pub fn weather(l: &Look, w: Option<&Weather>, fahrenheit: bool, hours24: bool, k
     if let Some((high, low)) = w.today {
         words.push(text(format!("High {}  Low {}", show(high), show(low)), small.clone(), muted));
     }
+    if let Some((what, hour)) = w.soon() {
+        words.push(text(format!("{what} from around {}", time_of(hour * 60, hours24)), small.clone(), l.accent));
+    }
     let now = (w.code, w.day);
     let face = fixed(46.0, 46.0, move |g, r| painted_sky(g, r, now, bright));
     let right = row(12.0, vec![face, text(show(w.celsius), l.number(40.0, Weight::Light), ink)]);

@@ -381,6 +381,7 @@ impl Launcher {
             for (city, w) in all {
                 let show = |c: f32| format!("{:.0}\u{B0}", if self.fahrenheit { c * 1.8 + 32.0 } else { c });
                 let feels = w.air.map_or(String::new(), |a| format!("Feels like {}", show(a.feels)));
+                let feels = w.soon().map_or(feels, |(what, hour)| format!("{what} from around {}", crate::board::time_of(hour * 60, self.hours24)));
                 self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place), note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
             }
         }
