@@ -876,7 +876,7 @@ impl Studio {
     }
 
     fn launcher(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "Launcher", "Type to open apps, jump to open windows, do a quick sum, lock or restart.");
+        self.head(ui, "Launcher", "Type to open apps, jump to open windows, do a quick sum, lock or restart. Type ? to see what else it can do.");
         let l = &mut p.launcher;
         ui.toggle("Launcher on", &mut l.enabled);
         if !l.enabled {

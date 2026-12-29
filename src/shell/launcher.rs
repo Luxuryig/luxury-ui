@@ -44,6 +44,7 @@ pub enum Pick {
     CancelPlan,
     Do(Act),
     Remember(&'static str, String),
+    Type(&'static str),
 }
 
 impl Pick {
@@ -105,6 +106,23 @@ const HEAD: f32 = 62.0;
 const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
+
+const IDEAS: [(&str, &str, &str); 14] = [
+    ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
+    ("\u{E916}", "timer 10 min tea", "Timer"),
+    ("\u{E8EF}", "18% of 240", "Sum"),
+    ("\u{E8EF}", "10 km to miles", "Units"),
+    ("\u{E787}", "days until christmas", "Days"),
+    ("\u{E774}", "time in tokyo", "Time somewhere else"),
+    ("\u{E76E}", ":heart", "Emoji and signs"),
+    ("\u{E790}", "#F08CA6", "Colour codes"),
+    ("\u{E8D7}", "password 20", "New password"),
+    ("\u{E721}", "yt lofi", "Search on a website"),
+    ("\u{E7E8}", "shut down in 30 min", "Plan a shutdown"),
+    ("\u{E77F}", "clipboard", "What you copied"),
+    ("\u{E73A}", "todo Water the plants", "Your to-do list"),
+    ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
+];
 
 fn usage_file() -> std::path::PathBuf {
     store::root().join("usage.json")
@@ -254,6 +272,10 @@ impl Launcher {
             self.rows = apps.into_iter().map(|a| app_row(&a.id, &a.name)).collect();
             return;
         }
+        if q == "?" || q == "help" {
+            self.rows = IDEAS.iter().map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: note.to_string(), pick: Pick::Type(words) }).collect();
+            return;
+        }
         if let Some(list) = emoji::find(&q).filter(|l| !l.is_empty()) {
             self.rows = list.into_iter().map(|(face, names)| Row { face: Face::Emoji(face), title: capital(names), note: "Copy".into(), pick: Pick::Copy(face.into()) }).collect();
             return;
@@ -384,6 +406,11 @@ impl Launcher {
             self.query.push(c);
             self.search(feeds);
         }
+    }
+
+    pub fn try_out(&mut self, words: &str, feeds: &Feeds) {
+        self.query = words.into();
+        self.search(feeds);
     }
 
     pub fn key(&mut self, vk: u16, mods: Mods, feeds: &Feeds) -> Option<Pick> {
@@ -625,7 +652,7 @@ impl Launcher {
             let ty = r.y + (HEAD - th) / 2.0;
             let mut end = x;
             if query.is_empty() {
-                c.text("Search apps, settings, files or type a sum", &font, x, ty, l.muted.fade(0.75));
+                c.text("Search apps, files or settings, or type ? for ideas", &font, x, ty, l.muted.fade(0.75));
             } else {
                 let room = w - 90.0;
                 let mut show = query.as_str();

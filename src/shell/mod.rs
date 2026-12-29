@@ -308,6 +308,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-days", launcher("days until 1 march")),
         ("launcher-password", launcher("password 24")),
         ("launcher-commands", launcher("mu")),
+        ("launcher-ideas", launcher("?")),
+        ("launcher-remind", launcher("remind me at 23:55 to go to bed")),
         ("popup-calendar", pop(PopKind::Calendar)),
         ("popup-quick", pop(PopKind::Quick)),
         ("popup-outputs", opened(PopKind::Quick, 1)),
@@ -2056,6 +2058,9 @@ impl Host {
     }
 
     fn choose(&mut self, pick: Pick) {
+        if let (Some(l), Pick::Type(words)) = (&mut self.launcher, &pick) {
+            return l.try_out(words, &self.feeds);
+        }
         if let (Some(l), Pick::App(id)) = (&mut self.launcher, &pick) {
             l.count(id);
         }
@@ -2064,6 +2069,7 @@ impl Host {
             Pick::App(id) => apps::launch(&id),
             Pick::Window(h) => wins::activate(wins::hwnd(h)),
             Pick::Copy(s) => drop(clipboard::write(self.msg, &s)),
+            Pick::Type(_) => {}
             Pick::Web(q) => win::shell_open(&format!("https://duckduckgo.com/?q={}", win::weather::escape(&q))),
             Pick::Power(p) => p.run(),
             Pick::Tile => self.perform(Act::Tile, None),
