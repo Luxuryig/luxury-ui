@@ -55,12 +55,13 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{F2B7}", "Nine languages", "The desktop and this window, in German, Spanish, French and more"),
 ];
 
-pub(super) const GROUPS: [(&str, &[&str]); 5] = [
+pub(super) const GROUPS: [(&str, &[&str]); 6] = [
+    ("New", &["agenda", "news", "games", "habits", "dates", "group", "rates", "devices", "watched", "busy"]),
     ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "news", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
-    ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
+    ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk", "games"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "devices", "watched", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
-    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "games", "rates", "custom", "script", "separator", "spacer"]),
+    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "rates", "custom", "script", "separator", "spacer"]),
 ];
 
 const KEYS: [(&str, &str); 14] = [
@@ -1456,8 +1457,15 @@ impl Studio {
             }
             let a = ui.k.accent;
             ui.glyph(d.icon, 21.0, Rect::new(b.x + 10.0, b.y + 10.0, 30.0, 34.0), a);
-            ui.line(d.name, &strong(12.5), Rect::new(b.x + 12.0, b.y + 50.0, b.w - 20.0, 20.0), INK);
-            ui.c.text_in(tr(d.about), &body(11.0), b.x + 12.0, b.y + 72.0, Some(b.w - 22.0), MUTED);
+            let (k, name) = (ui.c.scale, strong(12.5));
+            let line = text::measure(tr("Time"), &name, k, None).1;
+            let more = if text::measure(tr(d.name), &name, k, None).0 > b.w - 20.0 { text::measure(tr(d.name), &name, k, Some(b.w - 20.0)).1 - line } else { 0.0 };
+            if more > 0.0 {
+                ui.c.text_in(tr(d.name), &name, b.x + 12.0, b.y + 47.0, Some(b.w - 20.0), INK);
+            } else {
+                ui.line(d.name, &name, Rect::new(b.x + 12.0, b.y + 50.0, b.w - 20.0, 20.0), INK);
+            }
+            ui.c.text_in(tr(d.about), &body(11.0), b.x + 12.0, b.y + 72.0 + (more - 3.0).max(0.0), Some(b.w - 22.0), MUTED);
         }
         x
     }
@@ -1599,6 +1607,7 @@ impl Studio {
                 }
                 if ui.button_at(key_of("go"), right, "\u{E710}", "See the parts", Tone::Primary) || enter {
                     self.page = Page::Layout;
+                    self.group = 1;
                     self.sel = Selection { surface: None, module: None };
                     keep = false;
                 }
@@ -1777,7 +1786,7 @@ mod tests {
 
     #[test]
     fn every_part_is_in_a_group() {
-        let missing: Vec<&str> = catalog::ALL.iter().map(|d| d.kind).filter(|k| !GROUPS.iter().any(|g| g.1.contains(k))).collect();
+        let missing: Vec<&str> = catalog::ALL.iter().map(|d| d.kind).filter(|k| !GROUPS[1..].iter().any(|g| g.1.contains(k))).collect();
         assert!(missing.is_empty(), "{missing:?}");
         assert!(GROUPS.iter().flat_map(|g| g.1).all(|k| catalog::find(k).is_some()));
     }

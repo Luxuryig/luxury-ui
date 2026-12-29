@@ -953,3 +953,4 @@ Ile są warte inne waluty w twojej
 Waluty
 Kwota
 Twoja (puste: ta z Windows)
+Nowe

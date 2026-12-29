@@ -1567,7 +1567,7 @@ impl Studio {
         if shelf {
             let mut r = Rect::new(NAV, mid.bottom() + 12.0, mid.w, SHELF);
             if tabs {
-                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 480.0 } else { 420.0 });
+                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 540.0 } else { 420.0 });
                 let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
                 if n {
                     let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made"]).collect();

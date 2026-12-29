@@ -953,3 +953,4 @@ La valeur d'autres devises dans la vôtre
 Devises
 Montant
 La vôtre (vide : celle de Windows)
+Nouveau

@@ -953,3 +953,4 @@ Quanto valem outras moedas na sua
 Moedas
 Valor
 A sua (vazio: a do Windows)
+Novo

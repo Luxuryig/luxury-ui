@@ -953,3 +953,4 @@ What other money is worth in yours
 Currencies
 Amount
 Yours (empty for the one Windows uses)
+New

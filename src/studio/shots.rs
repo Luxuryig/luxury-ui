@@ -600,6 +600,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();
+    s.group = 1;
+    snap(&mut s, "studio-fresh");
     s.group = pages::GROUPS.len() + 1;
     snap(&mut s, "studio-ready");
     s.group = 0;

@@ -953,3 +953,4 @@ Diğer paraların seninkindeki değeri
 Para birimleri
 Tutar
 Seninki (boş: Windows'unki)
+Yeni

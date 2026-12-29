@@ -953,3 +953,4 @@ Was anderes Geld in deinem wert ist
 Währungen
 Betrag
 Deine (leer: die von Windows)
+Neu

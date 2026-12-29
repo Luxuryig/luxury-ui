@@ -953,3 +953,4 @@ Cuánto valen otras monedas en la tuya
 Monedas
 Cantidad
 La tuya (vacío: la de Windows)
+Nuevo

@@ -953,3 +953,4 @@ Quanto valgono le altre valute nella tua
 Valute
 Importo
 La tua (vuoto: quella di Windows)
+Novità
