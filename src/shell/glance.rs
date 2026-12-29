@@ -1,5 +1,6 @@
 use super::popup::floating;
 use super::seen::Seen;
+use crate::lang::{fill, tr};
 use crate::feeds::Feeds;
 use crate::gfx::glass::Behind;
 use crate::gfx::text::Weight;
@@ -265,12 +266,12 @@ impl Glance {
                     g.fill(r, 17.0, disc);
                     g.text_center(if plan.is_some() { "\u{E7E8}" } else { "\u{EA8F}" }, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
-                let name = if let Some((p, _)) = plan { format!("{} in a minute", super::tricks::deed(p)) } else if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
-                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, if plan.is_some() || feeds.naps { 200.0 } else { 250.0 }), text(if plan.is_some() { "Save your work first" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
+                let name = if let Some((p, _)) = plan { fill("{} in a minute", &[tr(super::tricks::deed(p))]) } else if feeds.rang.is_empty() { tr("Your timer").to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
+                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, if plan.is_some() || feeds.naps { 200.0 } else { 250.0 }), text(if plan.is_some() { tr("Save your work first") } else { tr("Time is up") }, l.font(size - 1.5, Weight::Regular), l.muted)];
                 let mut parts = vec![bell, column(1.0, Align::Start, words)];
                 match plan {
-                    Some(_) => parts.push(answer("Cancel", Act::CancelPlan)),
-                    None if feeds.naps => parts.push(answer("5 more min", Act::Snooze)),
+                    Some(_) => parts.push(answer(tr("Cancel"), Act::CancelPlan)),
+                    None if feeds.naps => parts.push(answer(tr("5 more min"), Act::Snooze)),
                     None => parts.push(fixed(10.0, 1.0, |_, _| {})),
                 }
                 row(12.0, parts).pad(10.0, 0.0)
@@ -282,7 +283,7 @@ impl Glance {
                     g.fill(r, 17.0, c);
                     g.stroke(r, 17.0, 1.0, edge);
                 });
-                let words = vec![text(feeds.color.clone(), l.font(size, Weight::SemiBold), l.text), text("Copied. Paste it anywhere", l.font(size - 1.5, Weight::Regular), l.muted)];
+                let words = vec![text(feeds.color.clone(), l.font(size, Weight::SemiBold), l.text), text(tr("Copied. Paste it anywhere"), l.font(size - 1.5, Weight::Regular), l.muted)];
                 row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
             News::Hears | News::Awake | News::Above | News::Below | News::Hidden | News::Busy | News::Stuck => {
@@ -297,19 +298,19 @@ impl Glance {
                     g.text_center(glyph, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
                 let (name, note) = match (mic, on) {
-                    _ if self.news == News::Busy => ("Close the Luxury UI window first", "Then click here again"),
-                    _ if self.news == News::Stuck => ("That did not work", "Click a window first, then try again"),
-                    _ if gone => ("Widget hidden", "Customize brings it back"),
-                    _ if mic && feeds.hears.is_none() => ("No microphone", "Nothing to turn on or off"),
-                    _ if pin && on => ("Stays on top", "Do it again to let it go"),
-                    _ if pin => ("No longer on top", "Other windows can cover it"),
-                    (true, true) => ("Microphone is on", "Others can hear you"),
-                    (true, false) => ("Microphone is off", "Nobody can hear you"),
-                    (false, true) => ("Staying awake", "The screen stays on"),
-                    (false, false) => ("Sleeps as usual", "The screen may turn off"),
+                    _ if self.news == News::Busy => (tr("Close the Luxury UI window first"), tr("Then click here again")),
+                    _ if self.news == News::Stuck => (tr("That did not work"), tr("Click a window first, then try again")),
+                    _ if gone => (tr("Widget hidden"), tr("Customize brings it back")),
+                    _ if mic && feeds.hears.is_none() => (tr("No microphone"), tr("Nothing to turn on or off")),
+                    _ if pin && on => (tr("Stays on top"), tr("Do it again to let it go")),
+                    _ if pin => (tr("No longer on top"), tr("Other windows can cover it")),
+                    (true, true) => (tr("Microphone is on"), tr("Others can hear you")),
+                    (true, false) => (tr("Microphone is off"), tr("Nobody can hear you")),
+                    (false, true) => (tr("Staying awake"), tr("The screen stays on")),
+                    (false, false) => (tr("Sleeps as usual"), tr("The screen may turn off")),
                 };
                 let words = vec![text(name, l.font(size, Weight::SemiBold), l.text), text(note, l.font(size - 1.5, Weight::Regular), l.muted)];
-                let last = if gone { answer("Undo", Act::Unhide) } else { fixed(10.0, 1.0, |_, _| {}) };
+                let last = if gone { answer(tr("Undo"), Act::Unhide) } else { fixed(10.0, 1.0, |_, _| {}) };
                 row(12.0, vec![badge, column(1.0, Align::Start, words), last]).pad(10.0, 0.0)
             }
             News::Power | News::Low => {
@@ -318,20 +319,20 @@ impl Glance {
                 let green = if light { Color::rgb(0x5BE08A) } else { Color::rgb(0x1E9E4A) };
                 let red = if light { Color::rgb(0xFF7A6B) } else { Color::rgb(0xC9352B) };
                 let low = !b.charging && b.level <= 0.2;
-                let (level, edge, fill) = (b.level.clamp(0.0, 1.0), l.text.with_alpha(0.5), if b.charging { green } else if low { red } else { l.text });
+                let (level, edge, ink) = (b.level.clamp(0.0, 1.0), l.text.with_alpha(0.5), if b.charging { green } else if low { red } else { l.text });
                 let cell = fixed(30.0, 16.0, move |g, r| {
                     let body = Rect::new(r.x, r.y + 1.0, 26.0, 14.0);
                     g.stroke(body, 4.5, 1.2, edge);
                     g.fill(Rect::new(body.right() + 1.2, r.cy() - 2.5, 1.8, 5.0), 0.9, edge);
                     let inner = body.inset(2.6);
-                    g.fill(Rect { w: (inner.w * level).max(2.0), ..inner }, 2.4, fill);
+                    g.fill(Rect { w: (inner.w * level).max(2.0), ..inner }, 2.4, ink);
                 });
                 let name = match b.charging {
-                    true => "Charging",
-                    false if self.news == News::Low => "Battery is low",
-                    false => "On battery",
+                    true => tr("Charging"),
+                    false if self.news == News::Low => tr("Battery is low"),
+                    false => tr("On battery"),
                 };
-                let left = b.minutes.filter(|m| self.news == News::Low && *m > 0).map_or(String::new(), |m| if m < 60 { format!(", {m} min left") } else { format!(", {} h {} min left", m / 60, m % 60) });
+                let left = b.minutes.filter(|m| self.news == News::Low && *m > 0).map_or(String::new(), |m| if m < 60 { format!(", {}", fill("{} min left", &[&m.to_string()])) } else { format!(", {}", fill("{} h {} min left", &[&(m / 60).to_string(), &(m % 60).to_string()])) });
                 row(14.0, vec![cell, text(name, l.font(size, Weight::SemiBold), l.text), text(format!("{:.0}%{left}", b.level * 100.0), l.number(size, Weight::SemiBold), l.muted)]).pad(20.0, 0.0)
             }
         }

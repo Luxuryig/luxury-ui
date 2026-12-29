@@ -2,6 +2,7 @@ use super::*;
 use crate::catalog::{self, Def};
 use crate::gfx::art;
 use crate::guard::PANIC_KEYS;
+use crate::lang;
 use crate::script;
 use crate::store::Parts;
 
@@ -41,15 +42,16 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
     }
 }
 
-const NEWS: [(&str, &str, &str); 8] = [
+const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
-    ("\u{E70F}", "Right on the desktop", "Click a note to write on it, hold Alt and drag to move a widget"),
-    ("\u{E721}", "The launcher does more", "Files, money, reminders, any colour on the screen. Type ? for ideas"),
+    ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
+    ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
     ("\u{E7C4}", "The dock remembers", "Right-click an app for its last files, or to keep its window on top"),
     ("\u{E787}", "Your dates and habits", "Two new widgets. Click a day in the calendar to add a date"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
-    ("\u{E8A1}", "A better Studio", "Ready-made widgets, copy and paste, search, and a backup of everything"),
+    ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
+    ("\u{F2B7}", "Nine languages on the desktop", "German, Spanish, French and more. Pick one on the This PC page"),
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
@@ -1114,6 +1116,16 @@ impl Studio {
             }
             self.save_at = Some(Instant::now());
         }
+        ui.rule();
+        ui.heading("Language");
+        let names: Vec<String> = std::iter::once("Same as Windows").chain(lang::ALL.iter().map(|l| l.2)).map(String::from).collect();
+        let mut at = lang::ALL.iter().position(|l| l.0 == self.state.language).map_or(0, |i| i + 1);
+        if ui.combo("On the desktop", &names, &mut at, false) {
+            self.state.language = if at == 0 { String::new() } else { lang::ALL[at - 1].0.into() };
+            lang::choose(&self.state.language);
+            self.todo.push(Todo::Standby(false));
+        }
+        ui.wrapped("For your bars, widgets, menus and the launcher. This window stays in English, and so do the words you type for a sum, a timer or a reminder.", &body(12.0), MUTED);
         if win::update::possible() {
             ui.rule();
             ui.heading("Updates");

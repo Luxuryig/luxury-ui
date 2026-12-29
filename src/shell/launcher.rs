@@ -1,6 +1,7 @@
 use super::page::{ICON, Page};
 use super::seen::Seen;
 use super::{asks, calc, emoji, finds, money, tricks, units};
+use crate::lang::{english, fill, tr};
 use crate::events::Mods;
 use crate::feeds::Feeds;
 use crate::gfx::text::{Weight, fit, has_rtl, measure, places, rtl};
@@ -54,9 +55,9 @@ pub enum Pick {
 impl Pick {
     fn other(&self) -> Option<&'static str> {
         match self {
-            Pick::App(_) => Some("Ctrl+Enter as administrator"),
-            Pick::File(_) => Some("Ctrl+Enter shows its folder"),
-            Pick::Window(_) => Some("Open window, Ctrl+Enter closes it"),
+            Pick::App(_) => Some(tr("Ctrl+Enter as administrator")),
+            Pick::File(_) => Some(tr("Ctrl+Enter shows its folder")),
+            Pick::Window(_) => Some(tr("Open window, Ctrl+Enter closes it")),
             _ => None,
         }
     }
@@ -157,6 +158,34 @@ fn recent() -> Vec<(String, PathBuf)> {
         .collect();
     list.sort_by_key(|f| std::cmp::Reverse(f.0));
     list.into_iter().take(200).filter_map(|(_, p)| Some((p.file_stem()?.to_string_lossy().into_owned(), p))).collect()
+}
+
+fn commands() -> [(&'static str, &'static str, Pick); 19] {
+    [
+        ("\u{E72E}", "Lock", Pick::Power(Power::Lock)),
+        ("\u{E708}", "Sleep", Pick::Power(Power::Sleep)),
+        ("\u{E777}", "Restart", Pick::Power(Power::Restart)),
+        ("\u{E7E8}", "Shut down", Pick::Power(Power::ShutDown)),
+        ("\u{F3B1}", "Sign out", Pick::Power(Power::SignOut)),
+        ("\u{E8A9}", "Arrange windows", Pick::Tile),
+        ("\u{E790}", "Customize Luxury UI", Pick::Studio),
+        ("\u{E713}", "Windows settings", Pick::Settings),
+        ("\u{E74F}", "Mute", Pick::Do(Act::Mute(0.05))),
+        ("\u{E720}", "Microphone on or off", Pick::Do(Act::Microphone)),
+        ("\u{E722}", "Screenshot", Pick::Do(Act::Screenshot)),
+        ("\u{EF3C}", "Pick a colour from the screen", Pick::Do(Act::PickColor)),
+        ("\u{E74A}", "Keep window on top, or let it go", Pick::Do(Act::Above(Vec::new()))),
+        ("\u{E793}", "Dark or light mode", Pick::Do(Act::Theme)),
+        ("\u{EC32}", "Stay awake", Pick::Do(Act::Awake)),
+        ("\u{E823}", "Standby clock", Pick::Do(Act::Standby)),
+        ("\u{E7F4}", "Show desktop", Pick::Do(Act::ShowDesktop)),
+        ("\u{E74D}", "Empty recycle bin", Pick::Do(Act::EmptyBin)),
+        ("\u{E9D9}", "Task Manager", Pick::Do(Act::TaskManager)),
+    ]
+}
+
+pub fn either(name: &str, query: &str) -> Option<i32> {
+    score(name, query).max(score(tr(name), query))
 }
 
 pub fn score(name: &str, query: &str) -> Option<i32> {
@@ -322,7 +351,7 @@ impl Launcher {
 
     fn ideas(&self) -> Vec<Row> {
         let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.dates || !words.starts_with("date ")) && (self.clips || words != "clipboard");
-        IDEAS.iter().filter(|i| can(i.1)).map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: note.to_string(), pick: Pick::Type(words) }).collect()
+        IDEAS.iter().filter(|i| can(i.1)).map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: tr(note).to_string(), pick: Pick::Type(words) }).collect()
     }
 
     pub fn search(&mut self, feeds: &Feeds) {
@@ -342,34 +371,34 @@ impl Launcher {
             return;
         }
         if let Some(list) = emoji::find(&q).filter(|l| !l.is_empty()) {
-            self.rows = list.into_iter().map(|(face, names)| Row { face: Face::Emoji(face), title: capital(names), note: "Copy".into(), pick: Pick::Copy(face.into()) }).collect();
+            self.rows = list.into_iter().map(|(face, names)| Row { face: Face::Emoji(face), title: capital(names), note: tr("Copy").into(), pick: Pick::Copy(face.into()) }).collect();
             return;
         }
         if let Some(v) = calc::eval(&q).or_else(|| units::convert(&q)) {
-            self.rows.push(Row { face: Face::Glyph("\u{E8EF}"), title: v.clone(), note: "Copy result".into(), pick: Pick::Copy(v) });
+            self.rows.push(Row { face: Face::Glyph("\u{E8EF}"), title: v.clone(), note: tr("Copy result").into(), pick: Pick::Copy(v) });
         }
         let money = if self.rows.is_empty() { money::ask(&q) } else { None };
         self.money = money.is_some();
         if let (Some(m), Some(r)) = (&money, &feeds.rates) {
             let day = clock::parse_date(&r.day).map_or(String::new(), |d| clock::date(&clock::system(d), "d MMMM"));
             for line in money::answer(m, r, &rates::home()) {
-                self.rows.push(Row { face: Face::Glyph("\u{E8C7}"), title: line.clone(), note: format!("{}, rate of {day}", m.words()), pick: Pick::Copy(line) });
+                self.rows.push(Row { face: Face::Glyph("\u{E8C7}"), title: line.clone(), note: fill("{}, rate of {}", &[&m.words(), &day]), pick: Pick::Copy(line) });
             }
         }
         if let Some((seconds, name)) = finds::timer(self.query.trim()) {
-            let what = if name.is_empty() { String::new() } else { format!(" for {name}") };
-            self.rows.push(Row { face: Face::Glyph("\u{E916}"), title: format!("Start a timer{what}"), note: finds::spell(seconds), pick: Pick::Timer(seconds, name) });
+            let title = if name.is_empty() { tr("Start a timer").to_string() } else { fill("Start a timer for {}", &[&name]) };
+            self.rows.push(Row { face: Face::Glyph("\u{E916}"), title, note: finds::spell(seconds), pick: Pick::Timer(seconds, name) });
         }
         if let Some((seconds, name)) = finds::remind(self.query.trim(), &clock::now()) {
             let at = clock::minute() * 60 + clock::now().wSecond as u32 + seconds + 30;
             let time = crate::board::time_of(at / 60, self.hours24);
-            self.rows.push(Row { face: Face::Glyph("\u{EA8F}"), title: format!("Remind me: {name}"), note: format!("{time}, in {}", finds::spell(seconds)), pick: Pick::Timer(seconds, name) });
+            self.rows.push(Row { face: Face::Glyph("\u{EA8F}"), title: fill("Remind me: {}", &[&name]), note: fill("{}, in {}", &[&time, &finds::spell(seconds)]), pick: Pick::Timer(seconds, name) });
         }
         let word = q.split(' ').next().unwrap_or_default();
         if word.len() > 3 && ["timers", "reminders", "alarms"].iter().any(|w| w.starts_with(word)) {
             for (key, name, left) in feeds.own_timers() {
-                let name = if name.is_empty() { "timer".to_string() } else { name };
-                self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: format!("Stop {name}"), note: format!("{} left", finds::spell(left)), pick: Pick::StopTimer(key) });
+                let name = if name.is_empty() { tr("timer").to_string() } else { name };
+                self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: fill("Stop {}", &[&name]), note: fill("{} left", &[&finds::spell(left)]), pick: Pick::StopTimer(key) });
             }
         }
         if self.luck.0 != q {
@@ -379,52 +408,53 @@ impl Launcher {
             self.rows.push(Row { face: Face::Glyph(if q.contains("day") || q.contains("week") { "\u{E787}" } else { "\u{E8B1}" }), title: title.clone(), note, pick: Pick::Copy(title) });
         }
         if let Some(word) = self.luck.2.clone() {
-            self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: "Copy a new password".into(), pick: Pick::Copy(word) });
+            self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: tr("Copy a new password").into(), pick: Pick::Copy(word) });
         }
-        if q.len() > 3 && "weather".starts_with(q.as_str()) {
+        if q.len() > 3 && ("weather".starts_with(q.as_str()) || tr("Weather").to_lowercase().starts_with(q.as_str())) {
             let mut all: Vec<_> = feeds.weather.iter().collect();
             all.sort_by(|a, b| a.0.cmp(b.0));
             for (city, w) in all {
                 let show = |c: f32| format!("{:.0}\u{B0}", if self.fahrenheit { c * 1.8 + 32.0 } else { c });
-                let feels = w.air.map_or(String::new(), |a| format!("Feels like {}", show(a.feels)));
-                let feels = w.soon(clock::unix() as i64).map_or(feels, |(what, hour)| format!("{what} from around {}", crate::board::time_of(hour * 60, self.hours24)));
-                self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place), note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
+                let feels = w.air.map_or(String::new(), |a| format!("{} {}", tr("Feels like"), show(a.feels)));
+                let feels = w.soon(clock::unix() as i64).map_or(feels, |(what, hour)| fill("{} from around {}", &[tr(what), &crate::board::time_of(hour * 60, self.hours24)]));
+                self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: if english() { format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place) } else { format!("{}: {}, {}", w.place, show(w.celsius), tr(w.text())) }, note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
             }
         }
-        match q.as_str() {
+        let own = [("disk", "Disk"), ("memory", "Memory"), ("battery", "Battery")].into_iter().find(|w| tr(w.1).to_lowercase() == q);
+        match own.map_or(q.as_str(), |w| w.0) {
             "ip" | "my ip" | "ip address" => {
                 if let Some(ip) = sensors::address() {
-                    self.rows.push(Row { face: Face::Glyph("\u{E968}"), title: ip.clone(), note: "This PC in your network. Copy".into(), pick: Pick::Copy(ip) });
+                    self.rows.push(Row { face: Face::Glyph("\u{E968}"), title: ip.clone(), note: tr("This PC in your network. Copy").into(), pick: Pick::Copy(ip) });
                 }
             }
             "disk" | "disks" | "drive" | "drives" | "storage" | "free space" => {
                 let drives = self.drives.get_or_insert_with(sensors::drives);
                 self.rows.extend(drives.clone().into_iter().map(|(d, free, total)| Row {
                     face: Face::Glyph("\u{EDA2}"),
-                    title: format!("{} has {free:.0} GB free", d.trim_end_matches('\\')),
-                    note: format!("of {total:.0} GB"),
+                    title: fill("{} has {} GB free", &[d.trim_end_matches('\\'), &format!("{free:.0}")]),
+                    note: fill("of {} GB", &[&format!("{total:.0}")]),
                     pick: Pick::Do(Act::Open(d)),
                 }));
             }
             "ram" | "memory" => {
                 let m = sensors::memory();
-                self.rows.push(Row { face: Face::Glyph("\u{E950}"), title: format!("{:.1} of {:.0} GB of memory in use", m.used, m.total.ceil()), note: "Task Manager".into(), pick: Pick::Do(Act::TaskManager) });
+                self.rows.push(Row { face: Face::Glyph("\u{E950}"), title: fill("{} of {} GB of memory in use", &[&format!("{:.1}", m.used), &format!("{:.0}", m.total.ceil())]), note: tr("Task Manager").into(), pick: Pick::Do(Act::TaskManager) });
             }
             "battery" => {
                 if let Some(b) = feeds.battery {
-                    let left = b.minutes.filter(|m| *m > 0).map_or(String::new(), |m| format!("{} left", specs::spell(m as u64)));
-                    self.rows.push(Row { face: Face::Glyph("\u{E83F}"), title: format!("Battery at {:.0}%", b.level * 100.0), note: if b.charging { "Charging".into() } else { left }, pick: Pick::Page("powersleep") });
+                    let left = b.minutes.filter(|m| *m > 0).map_or(String::new(), |m| fill("{} left", &[&specs::spell(m as u64)]));
+                    self.rows.push(Row { face: Face::Glyph("\u{E83F}"), title: fill("Battery at {}%", &[&format!("{:.0}", b.level * 100.0)]), note: if b.charging { tr("Charging").into() } else { left }, pick: Pick::Page("powersleep") });
                 }
             }
             _ => {}
         }
         if q == "uptime" {
             let on = specs::spell(specs::uptime());
-            self.rows.push(Row { face: Face::Glyph("\u{E823}"), title: format!("This PC has been on for {on}"), note: "Copy".into(), pick: Pick::Copy(on) });
+            self.rows.push(Row { face: Face::Glyph("\u{E823}"), title: fill("This PC has been on for {}", &[&on]), note: tr("Copy").into(), pick: Pick::Copy(on) });
         }
         if let Some((what, v)) = tricks::level(&q) {
-            let (glyph, name) = if what == Slide::Volume { ("\u{E767}", "Volume") } else { ("\u{E706}", "Brightness") };
-            self.rows.push(Row { face: Face::Glyph(glyph), title: format!("{name} to {:.0}%", v * 100.0), note: "Command".into(), pick: Pick::Level(what, v) });
+            let (glyph, name) = if what == Slide::Volume { ("\u{E767}", tr("Volume")) } else { ("\u{E706}", tr("Brightness")) };
+            self.rows.push(Row { face: Face::Glyph(glyph), title: fill("{} to {}%", &[name, &format!("{:.0}", v * 100.0)]), note: tr("Command").into(), pick: Pick::Level(what, v) });
         }
         if let Some(name) = ["quit ", "close ", "exit "].iter().find_map(|w| q.strip_prefix(w)).map(str::trim).filter(|n| !n.is_empty()) {
             let mut open: Vec<(i32, String, String, Vec<isize>)> = Vec::new();
@@ -438,51 +468,52 @@ impl Launcher {
             }
             open.sort_by_key(|o| std::cmp::Reverse(o.0));
             for (_, icon, title, list) in open {
-                let note = if list.len() == 1 { "1 window".to_string() } else { format!("{} windows", list.len()) };
-                self.rows.push(Row { face: Face::Icon(icon), title: format!("Close {title}"), note, pick: Pick::Quit(list) });
+                let note = if list.len() == 1 { tr("1 window").to_string() } else { fill("{} windows", &[&list.len().to_string()]) };
+                self.rows.push(Row { face: Face::Icon(icon), title: fill("Close {}", &[&title]), note, pick: Pick::Quit(list) });
             }
         }
         if let Some((what, seconds)) = tricks::later(&q) {
-            self.rows.push(Row { face: Face::Glyph("\u{E7E8}"), title: format!("{} in {}", tricks::deed(what), finds::spell(seconds)), note: "Command".into(), pick: Pick::Later(what, seconds) });
+            self.rows.push(Row { face: Face::Glyph("\u{E7E8}"), title: fill("{} in {}", &[tr(tricks::deed(what)), &finds::spell(seconds)]), note: tr("Command").into(), pick: Pick::Later(what, seconds) });
         }
         if let Some((what, at)) = feeds.plan.filter(|_| q.len() > 2 && ("cancel".starts_with(&q) || "shut down restart sleep lock".contains(&q))) {
             let left = at.saturating_duration_since(Instant::now()).as_secs() as u32;
-            self.rows.push(Row { face: Face::Glyph("\u{E711}"), title: format!("Cancel: {}", tricks::deed(what).to_lowercase()), note: format!("{} left", finds::spell(left / 60 * 60 + 60)), pick: Pick::CancelPlan });
+            self.rows.push(Row { face: Face::Glyph("\u{E711}"), title: fill("Cancel: {}", &[&if english() { tricks::deed(what).to_lowercase() } else { tr(tricks::deed(what)).into() }]), note: fill("{} left", &[&finds::spell(left / 60 * 60 + 60)]), pick: Pick::CancelPlan });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.list && k.eq_ignore_ascii_case("todo")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
-            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember("todo", what.into(), self.part.clone()) });
+            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: fill("Add \u{201C}{}\u{201D}", &[what]), note: tr("To-do list").into(), pick: Pick::Remember("todo", what.into(), self.part.clone()) });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.note && k.eq_ignore_ascii_case("note")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
-            self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into(), String::new()) });
+            self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: fill("Write \u{201C}{}\u{201D}", &[what]), note: tr("Your note").into(), pick: Pick::Remember("note", what.into(), String::new()) });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.dates && k.eq_ignore_ascii_case("date")).map(|(_, w)| w.trim())
             && let Some(d) = crate::dates::list(what, clock::today()).into_iter().next()
         {
             let when = crate::dates::spell(d.day);
+            let shown = if english() { when.clone() } else { clock::date(&clock::system(d.day), "d MMMM yyyy") };
             let mut add = |title: String, note: &str, pick: Pick| self.rows.push(Row { face: Face::Glyph("\u{E787}"), title, note: note.into(), pick });
             if d.name == what {
-                add(format!("What is on {when}?"), "Type a name", Pick::Type(""));
+                add(fill("What is on {}?", &[&shown]), tr("Type a name"), Pick::Type(""));
             } else {
                 let yearly = if d.years > 0 { what.to_string() } else { format!("{} {}", when.rsplit_once(' ').map_or("", |w| w.0), d.name) };
                 if d.years == 0 {
-                    add(format!("Add {}, {when}", d.name), "Your dates", Pick::Remember("dates", crate::dates::only(&format!("{when} {}", d.name)), String::new()));
+                    add(fill("Add {}, {}", &[&d.name, &shown]), tr("Your dates"), Pick::Remember("dates", crate::dates::only(&format!("{when} {}", d.name)), String::new()));
                 }
-                add(format!("Add {}, every year", d.name), "Your dates", Pick::Remember("dates", yearly, String::new()));
+                add(fill("Add {}, every year", &[&d.name]), tr("Your dates"), Pick::Remember("dates", yearly, String::new()));
             }
         }
         if let Some((c, names)) = asks::color(&q) {
-            self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));
+            self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: tr("Copy").into(), pick: Pick::Copy(n) }));
         }
         let mut found: Vec<(i32, Row)> = Vec::new();
         for (i, (line, time)) in asks::times(&q, self.hours24).into_iter().enumerate() {
             let first = if q == "time" { 900 } else { 2000 };
-            found.push((first - i as i32, Row { face: Face::Glyph("\u{E774}"), title: line, note: "Copy".into(), pick: Pick::Copy(time) }));
+            found.push((first - i as i32, Row { face: Face::Glyph("\u{E774}"), title: line, note: tr("Copy").into(), pick: Pick::Copy(time) }));
         }
         let (first, rest) = q.split_once(' ').unwrap_or((&q, ""));
         if first.len() > 3 && ("clipboard".starts_with(first) || first == "clips") {
             for (i, c) in feeds.clips.iter().enumerate().filter(|(_, c)| c.to_lowercase().contains(rest.trim())) {
                 let title = c.split_whitespace().take(40).collect::<Vec<_>>().join(" ").chars().take(120).collect();
-                found.push((3000 - i as i32, Row { face: Face::Glyph("\u{E77F}"), title, note: "Copy again".into(), pick: Pick::Copy(c.clone()) }));
+                found.push((3000 - i as i32, Row { face: Face::Glyph("\u{E77F}"), title, note: tr("Copy again").into(), pick: Pick::Copy(c.clone()) }));
             }
         }
         let mut known = false;
@@ -502,71 +533,50 @@ impl Launcher {
             }
             let show: String = text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect();
             let row = match finds::address(text) {
-                Some(url) => Row { face: Face::Glyph("\u{E774}"), title: format!("Open {show}"), note: w.word.trim().into(), pick: Pick::Link(url) },
-                None if finds::on_disk(text) => Row { face: Face::Glyph("\u{E8B7}"), title: format!("Open {show}"), note: w.word.trim().into(), pick: Pick::File(text.into()) },
-                None => Row { face: Face::Glyph("\u{E8C8}"), title: show, note: format!("Copy, {}", w.word.trim()), pick: Pick::Copy(w.text.clone()) },
+                Some(url) => Row { face: Face::Glyph("\u{E774}"), title: fill("Open {}", &[&show]), note: w.word.trim().into(), pick: Pick::Link(url) },
+                None if finds::on_disk(text) => Row { face: Face::Glyph("\u{E8B7}"), title: fill("Open {}", &[&show]), note: w.word.trim().into(), pick: Pick::File(text.into()) },
+                None => Row { face: Face::Glyph("\u{E8C8}"), title: show, note: format!("{}, {}", tr("Copy"), w.word.trim()), pick: Pick::Copy(w.text.clone()) },
             };
             found.push((if word == q { 6000 } else { 1700 }, row));
         }
         let web = if known { 950 } else { 5000 };
         if let Some((title, url)) = finds::site(&self.query) {
-            found.push((web, Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) }));
+            found.push((web, Row { face: Face::Glyph("\u{E721}"), title, note: tr("Website").into(), pick: Pick::Link(url) }));
         }
         if let Some(url) = finds::address(&self.query) {
-            found.push((web, Row { face: Face::Glyph("\u{E774}"), title: format!("Open {}", self.query.trim()), note: "Website".into(), pick: Pick::Link(url) }));
+            found.push((web, Row { face: Face::Glyph("\u{E774}"), title: fill("Open {}", &[self.query.trim()]), note: tr("Website").into(), pick: Pick::Link(url) }));
         }
         for w in &feeds.windows {
             if let Some(s) = score(&w.title, &q).filter(|s| *s > 900) {
                 let icon = feeds.owner(w).map_or(w.exe.clone(), |a| a.id.clone());
-                found.push((s - 60, Row { face: Face::Icon(icon), title: w.title.clone(), note: "Open window".into(), pick: Pick::Window(w.hwnd) }));
+                found.push((s - 60, Row { face: Face::Icon(icon), title: w.title.clone(), note: tr("Open window").into(), pick: Pick::Window(w.hwnd) }));
             }
         }
         for (name, path) in self.files.get_or_insert_with(recent) {
             if let Some(s) = score(name, &q).filter(|s| *s > 900) {
-                found.push((s - 120, Row { face: Face::Glyph("\u{E8A5}"), title: name.clone(), note: "Recent".into(), pick: Pick::File(path.clone()) }));
+                found.push((s - 120, Row { face: Face::Glyph("\u{E8A5}"), title: name.clone(), note: tr("Recent").into(), pick: Pick::File(path.clone()) }));
             }
         }
         if self.folder
-            && let Some(s) = score("Next wallpaper", &q).filter(|s| *s > 900)
+            && let Some(s) = either("Next wallpaper", &q).filter(|s| *s > 900)
         {
-            found.push((s - 150, Row { face: Face::Glyph("\u{E8B9}"), title: "Next wallpaper".into(), note: "Command".into(), pick: Pick::NextPaper }));
+            found.push((s - 150, Row { face: Face::Glyph("\u{E8B9}"), title: tr("Next wallpaper").into(), note: tr("Command").into(), pick: Pick::NextPaper }));
         }
-        let commands = [
-            ("\u{E72E}", "Lock", Pick::Power(Power::Lock)),
-            ("\u{E708}", "Sleep", Pick::Power(Power::Sleep)),
-            ("\u{E777}", "Restart", Pick::Power(Power::Restart)),
-            ("\u{E7E8}", "Shut down", Pick::Power(Power::ShutDown)),
-            ("\u{F3B1}", "Sign out", Pick::Power(Power::SignOut)),
-            ("\u{E8A9}", "Arrange windows", Pick::Tile),
-            ("\u{E790}", "Customize Luxury UI", Pick::Studio),
-            ("\u{E713}", "Windows settings", Pick::Settings),
-            ("\u{E74F}", "Mute", Pick::Do(Act::Mute(0.05))),
-            ("\u{E720}", "Microphone on or off", Pick::Do(Act::Microphone)),
-            ("\u{E722}", "Screenshot", Pick::Do(Act::Screenshot)),
-            ("\u{EF3C}", "Pick a colour from the screen", Pick::Do(Act::PickColor)),
-            ("\u{E74A}", "Keep window on top, or let it go", Pick::Do(Act::Above(Vec::new()))),
-            ("\u{E793}", "Dark or light mode", Pick::Do(Act::Theme)),
-            ("\u{EC32}", "Stay awake", Pick::Do(Act::Awake)),
-            ("\u{E823}", "Standby clock", Pick::Do(Act::Standby)),
-            ("\u{E7F4}", "Show desktop", Pick::Do(Act::ShowDesktop)),
-            ("\u{E74D}", "Empty recycle bin", Pick::Do(Act::EmptyBin)),
-            ("\u{E9D9}", "Task Manager", Pick::Do(Act::TaskManager)),
-        ];
         let songs = [("\u{E768}", "Play or pause", Act::PlayPause), ("\u{E893}", "Next song", Act::Next), ("\u{E892}", "Previous song", Act::Previous)];
         let songs = songs.into_iter().filter(|_| feeds.media.is_some()).map(|(g, name, act)| (g, name, Pick::Do(act)));
         let deep = Some(("\u{E823}", "Hibernate", Pick::Power(Power::Hibernate))).filter(|_| q.starts_with("hib") && may_hibernate());
-        for (g, name, pick) in commands.into_iter().chain(songs).chain(deep) {
-            if let Some(s) = score(name, &q).filter(|s| *s > 900) {
-                found.push((s - 150, Row { face: Face::Glyph(g), title: name.into(), note: "Command".into(), pick }));
+        for (g, name, pick) in commands().into_iter().chain(songs).chain(deep) {
+            if let Some(s) = either(name, &q).filter(|s| *s > 900) {
+                found.push((s - 150, Row { face: Face::Glyph(g), title: tr(name).into(), note: tr("Command").into(), pick }));
             }
         }
         for (s, glyph, name, page) in finds::pages(&q) {
-            found.push((s - 180, Row { face: Face::Glyph(glyph), title: name.into(), note: "Windows settings".into(), pick: Pick::Page(page) }));
+            found.push((s - 180, Row { face: Face::Glyph(glyph), title: tr(name).into(), note: tr("Windows settings").into(), pick: Pick::Page(page) }));
         }
         for (id, name) in &self.setups {
             let every = q.len() > 3 && "setups".starts_with(q.as_str());
             if let Some(s) = every.then_some(1000).or_else(|| score(name, &q)).filter(|s| *s > 900) {
-                found.push((s - 100, Row { face: Face::Glyph("\u{E790}"), title: name.clone(), note: "Switch setup".into(), pick: Pick::Setup(id.clone()) }));
+                found.push((s - 100, Row { face: Face::Glyph("\u{E790}"), title: name.clone(), note: tr("Switch setup").into(), pick: Pick::Setup(id.clone()) }));
             }
         }
         found.sort_by_key(|f| std::cmp::Reverse(f.0));
@@ -586,7 +596,7 @@ impl Launcher {
             })
             .collect();
         let at = if self.rows.is_empty() { 1 } else { self.rows.len() };
-        self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Search the web for \u{201C}{}\u{201D}", self.query.trim()), note: String::new(), pick: Pick::Web(self.query.trim().into()) });
+        self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: fill("Search the web for \u{201C}{}\u{201D}", &[self.query.trim()]), note: String::new(), pick: Pick::Web(self.query.trim().into()) });
         self.rows.splice(at..at, files);
     }
 
@@ -781,7 +791,7 @@ impl Launcher {
             let (x, y) = (f.x + 44.0, f.y + (f.h - th) / 2.0);
             let mut end = x;
             if query.is_empty() {
-                c.text("Search", &font, x, y, l.muted);
+                c.text(tr("Search"), &font, x, y, l.muted);
             } else {
                 let mut show = query.as_str();
                 while measure(show, &font, k, None).0 > f.w - 64.0 {
@@ -849,7 +859,7 @@ impl Launcher {
             let ty = r.y + (HEAD - th) / 2.0;
             let mut end = x;
             if query.is_empty() {
-                c.text("Search apps, files or settings, or type ? for ideas", &font, x, ty, l.muted.fade(0.75));
+                c.text(tr("Search apps, files or settings, or type ? for ideas"), &font, x, ty, l.muted.fade(0.75));
             } else {
                 let room = w - 90.0;
                 let mut show = query.as_str();
@@ -958,6 +968,12 @@ impl Drop for Launcher {
             window::destroy(h);
         }
     }
+}
+
+#[cfg(test)]
+pub fn said() -> Vec<String> {
+    let songs = ["Play or pause", "Next song", "Previous song", "Hibernate"];
+    commands().iter().map(|c| c.1).chain(songs).chain(IDEAS.iter().map(|i| i.2)).map(String::from).collect()
 }
 
 #[cfg(test)]

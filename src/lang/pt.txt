@@ -1,0 +1,343 @@
+Nenhuma data ainda
+Nenhum hábito ainda
+Procurando…
+Esta tela ajusta o próprio brilho
+Buscar
+Defina uma cidade
+Aguardando o céu
+O sol fica onde está hoje
+Clima
+Escolha uma cidade
+Mesmo horário
+Amanhã
+Ontem
+Máx. {}  Mín. {}
+Hoje
+em {} dias
+Offline
+Escreva algo
+Cidade não encontrada
+Nada
+tocando
+Nada tocando
+Baixa
+Envio
+Defina uma data
+Pronto
+Adicione algo
+Nada para fazer
+, amanhã
+, ontem
+Esta semana
+Este mês
+Este ano
+Lua cheia amanhã
+Lua cheia em {} dias
+d
+h
+min
+s
+Ligado há
+Bom dia
+Boa tarde
+Boa noite
+Acordado até tarde
+{} GB livres
+dia até {}
+dias até {}
+dia desde {}
+dias desde {}
+{} ano
+{} anos
+{} dia
+{} dias
+Aguardando o clima
+Sensação
+Vento
+Umidade
+Nascer do sol
+Pôr do sol
+Processador
+Gráficos
+Memória
+Disco
+Rede
+Bateria
+Na tomada
+Calor da GPU
+Dia
+Semana
+Mês
+Ano
+Mais memória
+{} por volta das {}
+{} threads
+{} telas
+Tempo seco
+Chuva
+Neve
+Tempestade
+Céu limpo
+Parcialmente nublado
+Encoberto
+Neblina
+Garoa fraca
+Garoa
+Chuva fraca
+Chuva forte
+Neve fraca
+Neve forte
+Tempo bom
+Não conectado
+Conectado
+Bluetooth
+Energia
+Modo escuro
+Desligado
+Ligado
+Microfone
+Manter ativo
+Tela
+Som
+Aplicativos
+Organizar janelas
+Relógio de espera
+Gerenciador de Tarefas
+Personalizar
+Captura de tela
+Configurações de vídeo
+Luz noturna
+Bloquear
+Suspender
+Hibernar
+Sair
+Reiniciar
+Desligar
+Nada tocando
+Buscar no {} por “{}”
+Seu timer
+Salve seu trabalho antes
+O tempo acabou
+Cancelar
+Mais 5 min
+Copiado. Cole onde quiser
+Feche antes a janela do Luxury UI
+Depois clique aqui de novo
+Não funcionou
+Clique antes em uma janela
+Widget oculto
+“Personalizar” traz de volta
+Sem microfone
+Nada para ligar ou desligar
+Fica sempre visível
+Repita para soltar
+Não fica mais sempre visível
+Outras janelas podem cobrir
+Microfone ligado
+Os outros ouvem você
+Microfone desligado
+Ninguém ouve você
+Fica ativo
+A tela fica ligada
+Suspende como sempre
+A tela pode apagar
+Desfazer
+Carregando
+Bateria fraca
+Na bateria
+{} em um minuto
+restam {} min
+restam {} h {} min
+Ctrl+Enter como administrador
+Ctrl+Enter mostra a pasta
+Janela aberta, Ctrl+Enter fecha
+Copiar
+Copiar resultado
+Copiar de novo
+Iniciar um timer
+timer
+Copiar uma senha nova
+Este PC na sua rede. Copiar
+Volume
+Brilho
+Comando
+1 janela
+Lista de tarefas
+Sua nota
+Digite um nome
+Suas datas
+Site
+Janela aberta
+Recente
+Próximo papel de parede
+Configurações do Windows
+Trocar de setup
+Busque apps, arquivos ou ajustes, ou digite ? para ideias
+{}, cotação de {}
+Iniciar um timer para {}
+Me lembre: {}
+{}, em {}
+Parar {}
+restam {}
+{} tem {} GB livres
+de {} GB
+{} de {} GB de memória em uso
+Bateria em {}%
+Este PC está ligado há {}
+{} em {}%
+{} janelas
+Fechar {}
+{} em {}
+Cancelar: {}
+Adicionar “{}”
+Escrever “{}”
+O que há em {}?
+Adicionar {}, {}
+Adicionar {}, todo ano
+Abrir {}
+Buscar “{}” na web
+Voltar para trás das janelas
+Manter acima das janelas
+Faça uma pausa
+A pausa acabou
+Configurações rápidas
+Notificações
+Bandeja do Windows
+Tocar ou pausar
+Próxima faixa
+Faixa anterior
+Sem som
+Idioma do teclado
+Mostrar a área de trabalho
+Escolher uma cor
+Clique para editar
+Como está o PC
+Sem bateria
+Não há lista para isso
+Está cheio. Remova algo antes
+Abrir
+Abrir nova janela
+Desafixar
+Manter aqui
+Manter sempre visível
+Fechar janela
+Lixeira, vazia
+Lixeira, 1 item
+Lixeira, {} itens
+Área de trabalho {}
+{}%, na tomada
+Fechar {} janelas
+Editar o texto
+Mover, ou segure Alt e arraste
+Ocultar este widget
+Desligar o Luxury UI
+Abrir como administrador
+Abrir a pasta
+Uma coisa por linha
+Um hábito por linha
+Um dia e um nome por linha
+Esc para salvar
+Escreva aqui
+Nada aqui ainda
+Abrir o Gerenciador de Tarefas
+Abrir no Explorador
+Cara
+Coroa
+Moeda
+Dado
+Personalizar o Luxury UI
+Silenciar
+Ligar ou desligar o microfone
+Escolher uma cor da tela
+Manter a janela visível, ou soltar
+Modo escuro ou claro
+Esvaziar a lixeira
+Próxima música
+Música anterior
+Lembrete
+Timer
+Conta
+Unidades
+Dinheiro
+Dias
+Hora em outro lugar
+Emojis e sinais
+Códigos de cor
+Senha nova
+Buscar em um site
+Agendar o desligamento
+Volume ou brilho
+Fechar um app
+O que você copiou
+Sua lista de tarefas
+Espaço livre. Ou ip, ram, uptime
+Moeda, ou “roll a dice”
+Wi-Fi
+Rede e internet
+VPN
+Hotspot móvel
+Modo avião
+Proxy
+Mixer de volume
+Configurações de notificação
+Foco
+Energia e bateria
+Economia de bateria
+Armazenamento
+Multitarefa
+Configurações da área de transferência
+Área de trabalho remota
+Sobre este PC
+Impressoras e scanners
+Mouse
+Touchpad
+Digitação
+Configurações da câmera
+USB
+Tela de fundo do Windows
+Cores do Windows
+Temas do Windows
+Tela de bloqueio
+Configurações da barra de tarefas
+Configurações do menu Iniciar
+Fontes
+Aplicativos instalados
+Aplicativos padrão
+Aplicativos de inicialização
+Sua conta
+Opções de entrada
+Outros usuários
+Data e hora
+Idioma e região
+Modo de jogo
+Game Bar
+Acessibilidade
+Tamanho do texto
+Configurações da lupa
+Filtros de cor
+Privacidade e segurança
+Privacidade do microfone
+Privacidade da localização
+Segurança do Windows
+Windows Update
+Recuperação
+Solução de problemas
+Para desenvolvedores
+Lua nova
+Lua crescente
+Quarto crescente
+Gibosa crescente
+Lua cheia
+Gibosa minguante
+Quarto minguante
+Lua minguante
+Escolha um arquivo de código para este widget
+Seu próprio código
+dddd, d 'de' MMMM
+dddd, d 'de' MMMM 'de' yyyy
+ddd d 'de' MMMM
+ddd d MMM
+d 'de' MMMM
+d 'de' MMMM 'de' yyyy
+d 'de' MMMM 'de' yyyy
+d MMM yyyy

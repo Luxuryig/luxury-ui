@@ -4,6 +4,7 @@ use crate::feeds::{Feeds, Msg, Post, bit};
 use crate::gfx::canvas::cover_rect;
 use crate::gfx::text::{Weight, measure};
 use crate::gfx::{Canvas, Color, Font, Image, Paint};
+use crate::lang::tr;
 use crate::model::{Align, Module, Profile, Rect};
 use crate::view::{Act, Cx, Look, Node, column, fixed, icon, key_of, text};
 use crate::{share, store, win};
@@ -137,7 +138,7 @@ pub struct Sky {
     pub degrees: f32,
     pub code: u32,
     pub day: bool,
-    pub ahead: Vec<(&'static str, u32, f32, f32)>,
+    pub ahead: Vec<(String, u32, f32, f32)>,
 }
 
 #[derive(Clone, Default, PartialEq)]
@@ -611,7 +612,7 @@ fn note(glyph: &str, words: String, act: Act, m: &Module, cx: &Cx) -> Node {
 
 pub fn build(m: &Module, cx: &Cx) -> Node {
     let Some(run) = cx.feeds.widgets.get(&m.id) else {
-        let words = if m.str("path").is_empty() && m.str("code").is_empty() { "Choose a code file for this widget" } else { "Your own code" };
+        let words = if m.str("path").is_empty() && m.str("code").is_empty() { tr("Choose a code file for this widget") } else { tr("Your own code") };
         return note("\u{E943}", words.into(), Act::Studio, m, cx);
     };
     match &run.state {
@@ -674,7 +675,7 @@ impl Feeds {
                 degrees: w.celsius,
                 code: w.code,
                 day: w.day,
-                ahead: w.ahead.iter().map(|d| (d.name, d.code, d.high, d.low)).collect(),
+                ahead: w.ahead.iter().map(|d| (d.name(), d.code, d.high, d.low)).collect(),
             });
         }
         d

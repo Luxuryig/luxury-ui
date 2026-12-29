@@ -1,3 +1,4 @@
+use crate::lang::tr;
 use crate::feeds::Feeds;
 use super::controls::{self, Links};
 use super::seen::Seen;
@@ -212,7 +213,7 @@ impl Popup {
             PopKind::Weather(city, fahrenheit) => super::boards::weather(l, feeds.weather.get(city), *fahrenheit, self.hours24, k),
             PopKind::Song => super::boards::song(l, feeds, k),
             PopKind::Pc => {
-                let last = menu_row(l, &MenuItem::new("\u{E9D9}", "Open Task Manager", Act::TaskManager), super::boards::WIDE + 20.0, k, 0);
+                let last = menu_row(l, &MenuItem::new("\u{E9D9}", tr("Open Task Manager"), Act::TaskManager), super::boards::WIDE + 20.0, k, 0);
                 column(6.0, Align::Center, vec![super::boards::pc(l, feeds, k), last]).pad(8.0, 8.0)
             }
             PopKind::Power => {
@@ -222,14 +223,14 @@ impl Popup {
                     face.pad((78.0 - w).max(0.0) / 2.0, (74.0 - h).max(0.0) / 2.0).press(key_of(name), Act::Power(p))
                 };
                 let mut list = vec![
-                    one("\u{E72E}", "Lock", Power::Lock),
-                    one("\u{E708}", "Sleep", Power::Sleep),
-                    one("\u{F3B1}", "Sign out", Power::SignOut),
-                    one("\u{E777}", "Restart", Power::Restart),
-                    one("\u{E7E8}", "Shut down", Power::ShutDown),
+                    one("\u{E72E}", tr("Lock"), Power::Lock),
+                    one("\u{E708}", tr("Sleep"), Power::Sleep),
+                    one("\u{F3B1}", tr("Sign out"), Power::SignOut),
+                    one("\u{E777}", tr("Restart"), Power::Restart),
+                    one("\u{E7E8}", tr("Shut down"), Power::ShutDown),
                 ];
                 if self.hibernates {
-                    list.insert(2, one("\u{E823}", "Hibernate", Power::Hibernate));
+                    list.insert(2, one("\u{E823}", tr("Hibernate"), Power::Hibernate));
                 }
                 row(4.0, list).pad(8.0, 8.0)
             }
@@ -260,10 +261,10 @@ impl Popup {
                 let title = std::path::Path::new(dir).file_name().map_or(dir.clone(), |n| n.to_string_lossy().into_owned());
                 let mut rows = vec![text(title, l.font(l.size + 1.0, Weight::SemiBold), l.text).pad(12.0, 6.0)];
                 if files.is_empty() {
-                    rows.push(text("Nothing in here yet", small.clone(), l.muted).pad(12.0, 10.0));
+                    rows.push(text(tr("Nothing in here yet"), small.clone(), l.muted).pad(12.0, 10.0));
                 }
                 rows.extend(files.chunks(4).map(|line| row(0.0, line.iter().map(one).collect())));
-                rows.push(menu_row(l, &MenuItem::new("\u{E838}", "Open in File Explorer", Act::Open(dir.clone())), 4.0 * cell + 12.0, k, 0));
+                rows.push(menu_row(l, &MenuItem::new("\u{E838}", tr("Open in File Explorer"), Act::Open(dir.clone())), 4.0 * cell + 12.0, k, 0));
                 column(2.0, Align::Start, rows).pad(6.0, 6.0)
             }
             PopKind::Menu(items) => {

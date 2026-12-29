@@ -20,6 +20,7 @@ pub mod standby;
 mod glance;
 mod units;
 
+use crate::lang::{self, fill, tr};
 use crate::events::{self, Button, Event, Mods, WinChange};
 use crate::feeds::{self, Feeds, Msg, bit};
 use crate::gfx::art::Palette;
@@ -436,21 +437,21 @@ fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
 }
 
 fn widget_menu(h: isize, note: Option<String>, above: bool) -> Vec<MenuItem> {
-    let edit = note.map(|id| MenuItem::new("\u{E70F}", "Edit the text", Act::Write(h, id)));
-    let top = MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { "Back behind windows" } else { "Keep above windows" }, Act::Float(h));
-    let rest = [MenuItem::new("\u{E7C2}", "Move, or hold Alt and drag", Act::Carry(h)), top, MenuItem::new("\u{ED1A}", "Hide this widget", Act::Hide(h)), MenuItem::line()];
+    let edit = note.map(|id| MenuItem::new("\u{E70F}", tr("Edit the text"), Act::Write(h, id)));
+    let top = MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { tr("Back behind windows") } else { tr("Keep above windows") }, Act::Float(h));
+    let rest = [MenuItem::new("\u{E7C2}", tr("Move, or hold Alt and drag"), Act::Carry(h)), top, MenuItem::new("\u{ED1A}", tr("Hide this widget"), Act::Hide(h)), MenuItem::line()];
     edit.into_iter().chain(rest).collect()
 }
 
 fn background_menu() -> Vec<MenuItem> {
     vec![
-        MenuItem::new("\u{E790}", "Customize", Act::Studio),
-        MenuItem::new("\u{E8A9}", "Arrange windows", Act::Tile),
-        MenuItem::new("\u{E823}", "Standby clock", Act::Standby),
-        MenuItem::new("\u{E9D9}", "Task Manager", Act::TaskManager),
-        MenuItem::new("\u{E713}", "Windows settings", Act::Settings("")),
+        MenuItem::new("\u{E790}", tr("Customize"), Act::Studio),
+        MenuItem::new("\u{E8A9}", tr("Arrange windows"), Act::Tile),
+        MenuItem::new("\u{E823}", tr("Standby clock"), Act::Standby),
+        MenuItem::new("\u{E9D9}", tr("Task Manager"), Act::TaskManager),
+        MenuItem::new("\u{E713}", tr("Windows settings"), Act::Settings("")),
         MenuItem::line(),
-        MenuItem::new("\u{E7E8}", "Turn off Luxury UI", Act::TurnOff),
+        MenuItem::new("\u{E7E8}", tr("Turn off Luxury UI"), Act::TurnOff),
     ]
 }
 
@@ -547,9 +548,18 @@ impl Host {
         self.jobs.insert(job, Instant::now() + Duration::from_millis(ms));
     }
 
+    fn speak(&mut self) {
+        if lang::choose(&self.state.language) {
+            self.panels.iter_mut().for_each(|p| p.1.dirty = true);
+            self.close_popup();
+            self.close_previews();
+        }
+    }
+
     fn reload(&mut self, force: bool) {
         self.editing = false;
         self.state = store::load_state();
+        self.speak();
         self.bind_shortcuts();
         view::set_calm(self.state.save_battery && sensors::saving());
         let p = self.pick();
@@ -906,8 +916,8 @@ impl Host {
         let mut said: Vec<String> = own.iter().filter_map(|o| o.strip_prefix(feeds::OWN_TIMER)).map(|o| o.replace('\u{200B}', "")).filter(|o| !o.is_empty()).collect();
         let last = parts.iter().rfind(|id| shows && part(id).is_some());
         match last.and_then(|id| self.feeds.timers.get(id)) {
-            Some(feeds::Timer::Rest(_)) => said.push("Take a break".into()),
-            Some(feeds::Timer::Idle) => said.push("Break is over".into()),
+            Some(feeds::Timer::Rest(_)) => said.push(tr("Take a break").into()),
+            Some(feeds::Timer::Idle) => said.push(tr("Break is over").into()),
             _ => {}
         }
         if last.is_some() || !own.is_empty() {
@@ -1218,7 +1228,12 @@ impl Host {
             Verb::Reload => self.reload(false),
             Verb::Stop => self.stop = true,
             Verb::Standby => {
-                self.state.standby = store::load_state().standby;
+                let now = store::load_state();
+                self.state.standby = now.standby;
+                if now.language != self.state.language {
+                    self.state.language = now.language;
+                    self.speak();
+                }
                 if body == "show" {
                     self.doze(true);
                 }
@@ -1348,48 +1363,48 @@ impl Host {
     fn hint(&self, act: &Act) -> String {
         let f = &self.feeds;
         match act {
-            Act::Launcher => "Search".into(),
-            Act::Weather(city, _) => f.weather.get(city).map_or(String::new(), |w| format!("{}, {}", w.text(), w.place)),
+            Act::Launcher => tr("Search").into(),
+            Act::Weather(city, _) => f.weather.get(city).map_or(String::new(), |w| format!("{}, {}", tr(w.text()), w.place)),
             Act::Song => f.media.as_ref().map_or(String::new(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{}, {}", t.title, t.artist) }),
             Act::Calendar => win::clock::date(&win::clock::now(), "dddd, d MMMM"),
-            Act::Quick => "Quick settings".into(),
-            Act::PowerMenu => "Power".into(),
-            Act::Notifications => "Notifications".into(),
-            Act::Tray => "Windows tray".into(),
-            Act::Tile => "Arrange windows".into(),
-            Act::PlayPause => "Play or pause".into(),
-            Act::Next => "Next track".into(),
-            Act::Previous => "Previous track".into(),
-            Act::Mute(_) if f.volume.muted => "Muted".into(),
-            Act::Mute(_) => format!("Volume {:.0}%", f.volume.level * 100.0),
-            Act::Language => "Keyboard language".into(),
-            Act::ShowDesktop => "Show desktop".into(),
-            Act::Awake if f.awake => "Staying awake".into(),
-            Act::Awake => "Sleeps as usual".into(),
+            Act::Quick => tr("Quick settings").into(),
+            Act::PowerMenu => tr("Power").into(),
+            Act::Notifications => tr("Notifications").into(),
+            Act::Tray => tr("Windows tray").into(),
+            Act::Tile => tr("Arrange windows").into(),
+            Act::PlayPause => tr("Play or pause").into(),
+            Act::Next => tr("Next track").into(),
+            Act::Previous => tr("Previous track").into(),
+            Act::Mute(_) if f.volume.muted => tr("Muted").into(),
+            Act::Mute(_) => format!("{} {:.0}%", tr("Volume"), f.volume.level * 100.0),
+            Act::Language => tr("Keyboard language").into(),
+            Act::ShowDesktop => tr("Show desktop").into(),
+            Act::Awake if f.awake => tr("Staying awake").into(),
+            Act::Awake => tr("Sleeps as usual").into(),
             Act::Microphone if self.popup.as_ref().is_some_and(|p| p.links.hears == Some(false)) => "Microphone is off".into(),
-            Act::Microphone => "Microphone is on".into(),
-            Act::Screenshot => "Screenshot".into(),
-            Act::PickColor => "Pick a colour".into(),
-            Act::Standby => "Standby clock".into(),
-            Act::Studio => "Customize".into(),
-            Act::Write(..) => "Click to edit".into(),
-            Act::Power(power::Power::Lock) => "Lock".into(),
-            Act::Settings("display") => "Display settings".into(),
-            Act::Settings("nightlight") => "Night light".into(),
-            Act::Bin if f.bin == 0 => "Recycle bin, empty".into(),
-            Act::Bin if f.bin == 1 => "Recycle bin, 1 item".into(),
-            Act::Bin => format!("Recycle bin, {} items", f.bin),
-            Act::Desktop(i) => format!("Desktop {}", i + 1),
-            Act::Pc => "How the PC is doing".into(),
-            Act::TaskManager => "Task Manager".into(),
-            Act::Settings("bluetooth") => "Bluetooth".into(),
-            Act::Settings("network") if !f.network.online => "Not connected".into(),
+            Act::Microphone => tr("Microphone is on").into(),
+            Act::Screenshot => tr("Screenshot").into(),
+            Act::PickColor => tr("Pick a colour").into(),
+            Act::Standby => tr("Standby clock").into(),
+            Act::Studio => tr("Customize").into(),
+            Act::Write(..) => tr("Click to edit").into(),
+            Act::Power(power::Power::Lock) => tr("Lock").into(),
+            Act::Settings("display") => tr("Display settings").into(),
+            Act::Settings("nightlight") => tr("Night light").into(),
+            Act::Bin if f.bin == 0 => tr("Recycle bin, empty").into(),
+            Act::Bin if f.bin == 1 => tr("Recycle bin, 1 item").into(),
+            Act::Bin => fill("Recycle bin, {} items", &[&f.bin.to_string()]),
+            Act::Desktop(i) => fill("Desktop {}", &[&(i + 1).to_string()]),
+            Act::Pc => tr("How the PC is doing").into(),
+            Act::TaskManager => tr("Task Manager").into(),
+            Act::Settings("bluetooth") => tr("Bluetooth").into(),
+            Act::Settings("network") if !f.network.online => tr("Not connected").into(),
             Act::Settings("network") => f.network.name.clone(),
             Act::Settings("powersleep") => match &f.battery {
-                Some(b) if b.charging => format!("{:.0}%, plugged in", b.level * 100.0),
-                Some(Battery { level, minutes: Some(m), .. }) => format!("{:.0}%, {} h {:02} min left", level * 100.0, m / 60, m % 60),
+                Some(b) if b.charging => fill("{}%, plugged in", &[&format!("{:.0}", b.level * 100.0)]),
+                Some(Battery { level, minutes: Some(m), .. }) => format!("{:.0}%, {}", level * 100.0, fill("{} h {} min left", &[&(m / 60).to_string(), &(m % 60).to_string()])),
                 Some(b) => format!("{:.0}%", b.level * 100.0),
-                None => "No battery".into(),
+                None => tr("No battery").into(),
             },
             _ => String::new(),
         }
@@ -2043,12 +2058,12 @@ impl Host {
 
     fn room_for(&self, kind: &str, what: &str, id: &str) -> Result<(String, String), &'static str> {
         if self.editing {
-            return Err("Close the Luxury UI window first");
+            return Err(tr("Close the Luxury UI window first"));
         }
         let all = self.profile.surfaces.iter().flat_map(|s| s.modules.iter().map(move |m| (s.enabled && m.enabled, m)));
-        let Some((_, m)) = all.filter(|(_, m)| m.kind == kind).min_by_key(|(on, m)| (m.id != id, !on)) else { return Err("There is no list for it") };
+        let Some((_, m)) = all.filter(|(_, m)| m.kind == kind).min_by_key(|(on, m)| (m.id != id, !on)) else { return Err(tr("There is no list for it")) };
         let items = format!("{}\n{what}", m.str(if kind == "note" { "text" } else { "items" }).trim_end());
-        if items.chars().count() > 4000 { Err("It is full. Remove something first") } else { Ok((m.id.clone(), items.trim_start().into())) }
+        if items.chars().count() > 4000 { Err(tr("It is full. Remove something first")) } else { Ok((m.id.clone(), items.trim_start().into())) }
     }
 
     fn remember(&mut self, kind: &str, what: &str, id: &str) {
@@ -2314,20 +2329,20 @@ impl Host {
         let recent = if id.is_empty() { Vec::new() } else { win::recent::of(&id) };
         items.extend(recent_rows(&id, &recent));
         if !id.is_empty() {
-            items.push(MenuItem::new("\u{E8A7}", if windows.is_empty() { "Open" } else { "Open new window" }, Act::Launch(id.clone())));
-            items.push(MenuItem::new("\u{E7EF}", "Open as administrator", Act::Admin(id.clone())));
+            items.push(MenuItem::new("\u{E8A7}", if windows.is_empty() { tr("Open") } else { tr("Open new window") }, Act::Launch(id.clone())));
+            items.push(MenuItem::new("\u{E7EF}", tr("Open as administrator"), Act::Admin(id.clone())));
             if let Some(file) = self.feeds.app(&id).map(|a| a.target.clone()).filter(|t| std::path::Path::new(t).is_file()) {
-                items.push(MenuItem::new("\u{E838}", "Open its folder", Act::Reveal(file)));
+                items.push(MenuItem::new("\u{E838}", tr("Open its folder"), Act::Reveal(file)));
             }
             if !self.editing {
                 let pinned = self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == hit.module && m.list("pinned").contains(&id));
-                items.push(MenuItem::new(if pinned { "\u{E77A}" } else { "\u{E718}" }, if pinned { "Unpin" } else { "Keep here" }, Act::Pin(id, hit.module.clone(), !pinned)));
+                items.push(MenuItem::new(if pinned { "\u{E77A}" } else { "\u{E718}" }, if pinned { tr("Unpin") } else { tr("Keep here") }, Act::Pin(id, hit.module.clone(), !pinned)));
             }
         }
         if !windows.is_empty() {
             let above = wins::floats(wins::hwnd(windows[0]));
-            items.push(MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { "No longer on top" } else { "Keep on top" }, Act::Above(windows.clone())));
-            let label = if windows.len() == 1 { "Close window".into() } else { format!("Close {} windows", windows.len()) };
+            items.push(MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { tr("No longer on top") } else { tr("Keep on top") }, Act::Above(windows.clone())));
+            let label = if windows.len() == 1 { tr("Close window").into() } else { fill("Close {} windows", &[&windows.len().to_string()]) };
             items.push(MenuItem::new("\u{E8BB}", label, Act::CloseAll(windows)));
         }
         self.toggle_popup(PopKind::Menu(items), Some((h, hit.clone())));
@@ -2345,7 +2360,7 @@ impl Host {
             own = widget_menu(h, note.map(|b| b.0.clone()), p.surface.above);
         }
         if matches!(self.profile.wallpaper.mode, PaperMode::Folder | PaperMode::Art) && !self.editing {
-            items.insert(1, MenuItem::new("\u{E8B9}", "Next wallpaper", Act::NextPaper));
+            items.insert(1, MenuItem::new("\u{E8B9}", tr("Next wallpaper"), Act::NextPaper));
         }
         own.append(&mut items);
         let items = own;
@@ -3028,6 +3043,18 @@ impl Host {
         safety::restore_all();
         window::destroy(self.msg);
     }
+}
+
+#[cfg(test)]
+pub fn said() -> Vec<String> {
+    let sky = ["Dry", "Rain", "Snow", "Storm", "Clear", "Partly cloudy", "Overcast", "Fog", "Light drizzle", "Drizzle", "Light rain", "Heavy rain", "Light snow", "Heavy snow", "Fair"];
+    let power = ["Lock", "Sleep", "Hibernate", "Sign out", "Restart", "Shut down"];
+    let gauges = ["Processor", "Graphics", "Memory", "Disk", "Network", "Battery", "Plugged in", "Volume", "Today", "This week", "This month", "This year", "Display", "GPU heat"];
+    let spans = ["Day", "Week", "Month", "Year", "Sunset", "Sunrise", "{} year", "{} years", "{} day", "{} days", "day since {}", "days since {}"];
+    let moon = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+    let days = ["dddd, d MMMM", "dddd, d MMMM yyyy", "ddd d MMMM", "ddd d MMM", "d MMMM", "d MMMM yyyy", "MMMM d, yyyy", "MMM d, yyyy"];
+    let all = sky.into_iter().chain(moon).chain(days).chain(power).chain(gauges).chain(spans).map(String::from);
+    all.chain(launcher::said()).chain(finds::said()).collect()
 }
 
 #[cfg(test)]

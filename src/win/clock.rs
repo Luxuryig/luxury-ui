@@ -1,6 +1,7 @@
 use super::{from_wide, wide};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::sync::RwLock;
 use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::Globalization::{ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx};
 use windows::Win32::System::SystemInformation::{GetLocalTime, GetSystemTime};
@@ -30,10 +31,20 @@ pub fn stamp() -> String {
     format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond)
 }
 
+static TONGUE: RwLock<Option<Vec<u16>>> = RwLock::new(None);
+
+pub fn speak(locale: Option<&str>) -> bool {
+    let (mut now, new) = (TONGUE.write().unwrap_or_else(|e| e.into_inner()), locale.map(wide));
+    let changed = *now != new;
+    *now = new;
+    changed
+}
+
 pub fn date(t: &SYSTEMTIME, format: &str) -> String {
-    let f = wide(format);
+    let f = wide(crate::lang::tr(format));
+    let own = TONGUE.read().unwrap_or_else(|e| e.into_inner());
     let mut buf = [0u16; 96];
-    let n = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), Some(t), PCWSTR(f.as_ptr()), Some(&mut buf), PCWSTR::null()) };
+    let n = unsafe { GetDateFormatEx(PCWSTR(own.as_ref().map_or(std::ptr::null(), |l| l.as_ptr())), ENUM_DATE_FORMATS_FLAGS(0), Some(t), PCWSTR(f.as_ptr()), Some(&mut buf), PCWSTR::null()) };
     if n > 0 { from_wide(&buf) } else { String::new() }
 }
 

@@ -1,0 +1,343 @@
+Aún no hay fechas
+Aún no hay hábitos
+Buscando…
+Esta pantalla ajusta su propio brillo
+Buscar
+Elige una ciudad
+Esperando al cielo
+El sol se queda hoy donde está
+Tiempo
+Elige una ciudad
+Misma hora
+Mañana
+Ayer
+Máx. {}  Mín. {}
+Hoy
+en {} días
+Sin conexión
+Escribe algo
+Ciudad no encontrada
+No suena
+nada
+No suena nada
+Bajada
+Subida
+Elige una fecha
+Listo
+Añade algo
+Nada que hacer
+, mañana
+, ayer
+Esta semana
+Este mes
+Este año
+Luna llena mañana
+Luna llena en {} días
+d
+h
+min
+s
+Encendido
+Buenos días
+Buenas tardes
+Buenas noches
+Aún despierto a estas horas
+{} GB libres
+día para {}
+días para {}
+día desde {}
+días desde {}
+{} año
+{} años
+{} día
+{} días
+Esperando el tiempo
+Sensación
+Viento
+Humedad
+Amanecer
+Atardecer
+Procesador
+Gráficos
+Memoria
+Disco
+Red
+Batería
+Enchufado
+Calor de la GPU
+Día
+Semana
+Mes
+Año
+Más memoria
+{} desde las {} aprox.
+{} hilos
+{} pantallas
+Seco
+Lluvia
+Nieve
+Tormenta
+Despejado
+Parcialmente nublado
+Cubierto
+Niebla
+Llovizna débil
+Llovizna
+Lluvia débil
+Lluvia fuerte
+Nieve débil
+Nieve fuerte
+Buen tiempo
+Sin conexión
+Conectado
+Bluetooth
+Apagar
+Modo oscuro
+No
+Sí
+Micrófono
+Mantener activo
+Pantalla
+Sonido
+Aplicaciones
+Ordenar ventanas
+Reloj en reposo
+Administrador de tareas
+Personalizar
+Captura de pantalla
+Ajustes de pantalla
+Luz nocturna
+Bloquear
+Suspender
+Hibernar
+Cerrar sesión
+Reiniciar
+Apagar
+Sin reproducción
+Buscar en {} «{}»
+Tu temporizador
+Guarda antes tu trabajo
+Se acabó el tiempo
+Cancelar
+5 min más
+Copiado. Pégalo donde quieras
+Cierra antes la ventana de Luxury UI
+Luego haz clic aquí otra vez
+No ha funcionado
+Haz clic antes en una ventana
+Widget oculto
+Vuelve desde «Personalizar»
+Sin micrófono
+Nada que activar o desactivar
+Siempre visible
+Repítelo para soltarla
+Ya no está siempre visible
+Otras ventanas pueden taparla
+Micrófono activado
+Los demás te oyen
+Micrófono desactivado
+Nadie te oye
+Se mantiene activo
+La pantalla sigue encendida
+Se suspende como siempre
+La pantalla puede apagarse
+Deshacer
+Cargando
+Batería baja
+Con batería
+{} en un minuto
+quedan {} min
+quedan {} h {} min
+Ctrl+Intro como administrador
+Ctrl+Intro muestra su carpeta
+Ventana abierta, Ctrl+Intro la cierra
+Copiar
+Copiar resultado
+Copiar otra vez
+Iniciar un temporizador
+temporizador
+Copiar una contraseña nueva
+Este PC en tu red. Copiar
+Volumen
+Brillo
+Comando
+1 ventana
+Lista de tareas
+Tu nota
+Escribe un nombre
+Tus fechas
+Sitio web
+Ventana abierta
+Reciente
+Siguiente fondo
+Configuración de Windows
+Cambiar de setup
+Busca apps, archivos o ajustes, o escribe ? para ver ideas
+{}, cambio del {}
+Iniciar un temporizador para {}
+Recuérdame: {}
+{}, en {}
+Parar {}
+quedan {}
+{} tiene {} GB libres
+de {} GB
+{} de {} GB de memoria en uso
+Batería al {}%
+Este PC lleva encendido {}
+{} al {}%
+{} ventanas
+Cerrar {}
+{} en {}
+Cancelar: {}
+Añadir «{}»
+Escribir «{}»
+¿Qué pasa el {}?
+Añadir {}, {}
+Añadir {}, cada año
+Abrir {}
+Buscar «{}» en la web
+Volver detrás de las ventanas
+Mantener sobre las ventanas
+Haz una pausa
+Se acabó la pausa
+Ajustes rápidos
+Notificaciones
+Bandeja de Windows
+Reproducir o pausar
+Pista siguiente
+Pista anterior
+Silenciado
+Idioma del teclado
+Mostrar el escritorio
+Elegir un color
+Clic para editar
+Cómo va el PC
+Sin batería
+No hay ninguna lista para eso
+Está lleno. Quita algo antes
+Abrir
+Abrir ventana nueva
+Desanclar
+Mantener aquí
+Mantener siempre visible
+Cerrar ventana
+Papelera, vacía
+Papelera, 1 elemento
+Papelera, {} elementos
+Escritorio {}
+{}%, enchufado
+Cerrar {} ventanas
+Editar el texto
+Mover, o mantén Alt y arrastra
+Ocultar este widget
+Desactivar Luxury UI
+Abrir como administrador
+Abrir su carpeta
+Una cosa por línea
+Un hábito por línea
+Un día y un nombre por línea
+Esc para guardar
+Escribe aquí
+Aquí no hay nada aún
+Abrir el Administrador de tareas
+Abrir en el Explorador
+Cara
+Cruz
+Moneda
+Dado
+Personalizar Luxury UI
+Silenciar
+Activar o desactivar el micrófono
+Elegir un color de la pantalla
+Mantener la ventana visible, o soltarla
+Modo oscuro o claro
+Vaciar la papelera
+Canción siguiente
+Canción anterior
+Recordatorio
+Temporizador
+Cálculo
+Unidades
+Dinero
+Días
+La hora en otro lugar
+Emojis y signos
+Códigos de color
+Contraseña nueva
+Buscar en un sitio web
+Programar el apagado
+Volumen o brillo
+Cerrar una app
+Lo que has copiado
+Tu lista de tareas
+Espacio libre. O ip, ram, uptime
+Moneda, o «roll a dice»
+Wi-Fi
+Red e internet
+VPN
+Zona con cobertura inalámbrica móvil
+Modo avión
+Proxy
+Mezclador de volumen
+Ajustes de notificaciones
+Concentración
+Energía y batería
+Ahorro de batería
+Almacenamiento
+Multitarea
+Ajustes del portapapeles
+Escritorio remoto
+Acerca de este PC
+Impresoras y escáneres
+Ratón
+Panel táctil
+Escritura
+Ajustes de la cámara
+USB
+Fondo de Windows
+Colores de Windows
+Temas de Windows
+Pantalla de bloqueo
+Ajustes de la barra de tareas
+Ajustes del menú Inicio
+Fuentes
+Aplicaciones instaladas
+Aplicaciones predeterminadas
+Aplicaciones de inicio
+Tu cuenta
+Opciones de inicio de sesión
+Otros usuarios
+Fecha y hora
+Idioma y región
+Modo de juego
+Game Bar
+Accesibilidad
+Tamaño del texto
+Ajustes de la lupa
+Filtros de color
+Privacidad y seguridad
+Privacidad del micrófono
+Privacidad de la ubicación
+Seguridad de Windows
+Windows Update
+Recuperación
+Solucionar problemas
+Para desarrolladores
+Luna nueva
+Luna creciente
+Cuarto creciente
+Gibosa creciente
+Luna llena
+Gibosa menguante
+Cuarto menguante
+Luna menguante
+Elige un archivo de código para este widget
+Tu propio código
+dddd, d 'de' MMMM
+dddd, d 'de' MMMM 'de' yyyy
+ddd d 'de' MMMM
+ddd d MMM
+d 'de' MMMM
+d 'de' MMMM 'de' yyyy
+d 'de' MMMM 'de' yyyy
+d MMM yyyy

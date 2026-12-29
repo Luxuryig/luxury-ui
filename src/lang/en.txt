@@ -1,0 +1,343 @@
+No dates yet
+No habits yet
+Looking…
+This screen sets its own brightness
+Search
+Set a city
+Waiting for the sky
+The sun stays where it is today
+Weather
+Choose a city
+Same time
+Tomorrow
+Yesterday
+High {}  Low {}
+Today
+in {} days
+Offline
+Write something
+City not found
+Nothing is
+playing
+Nothing is playing
+Down
+Up
+Set a date
+Done
+Add something
+Nothing to do
+, tomorrow
+, yesterday
+This week
+This month
+This year
+Full tomorrow
+Full in {} days
+d
+h
+min
+s
+Up for
+Good morning
+Good afternoon
+Good evening
+Up late
+{} GB free
+day until {}
+days until {}
+day since {}
+days since {}
+{} year
+{} years
+{} day
+{} days
+Waiting for the weather
+Feels like
+Wind
+Humidity
+Sunrise
+Sunset
+Processor
+Graphics
+Memory
+Disk
+Network
+Battery
+Plugged in
+GPU heat
+Day
+Week
+Month
+Year
+Most memory
+{} from around {}
+{} threads
+{} screens
+Dry
+Rain
+Snow
+Storm
+Clear
+Partly cloudy
+Overcast
+Fog
+Light drizzle
+Drizzle
+Light rain
+Heavy rain
+Light snow
+Heavy snow
+Fair
+Not connected
+Connected
+Bluetooth
+Power
+Dark mode
+Off
+On
+Microphone
+Stay awake
+Display
+Sound
+Apps
+Arrange windows
+Standby clock
+Task Manager
+Customize
+Screenshot
+Display settings
+Night light
+Lock
+Sleep
+Hibernate
+Sign out
+Restart
+Shut down
+Not playing
+Search {} for “{}”
+Your timer
+Save your work first
+Time is up
+Cancel
+5 more min
+Copied. Paste it anywhere
+Close the Luxury UI window first
+Then click here again
+That did not work
+Click a window first, then try again
+Widget hidden
+Customize brings it back
+No microphone
+Nothing to turn on or off
+Stays on top
+Do it again to let it go
+No longer on top
+Other windows can cover it
+Microphone is on
+Others can hear you
+Microphone is off
+Nobody can hear you
+Staying awake
+The screen stays on
+Sleeps as usual
+The screen may turn off
+Undo
+Charging
+Battery is low
+On battery
+{} in a minute
+{} min left
+{} h {} min left
+Ctrl+Enter as administrator
+Ctrl+Enter shows its folder
+Open window, Ctrl+Enter closes it
+Copy
+Copy result
+Copy again
+Start a timer
+timer
+Copy a new password
+This PC in your network. Copy
+Volume
+Brightness
+Command
+1 window
+To-do list
+Your note
+Type a name
+Your dates
+Website
+Open window
+Recent
+Next wallpaper
+Windows settings
+Switch setup
+Search apps, files or settings, or type ? for ideas
+{}, rate of {}
+Start a timer for {}
+Remind me: {}
+{}, in {}
+Stop {}
+{} left
+{} has {} GB free
+of {} GB
+{} of {} GB of memory in use
+Battery at {}%
+This PC has been on for {}
+{} to {}%
+{} windows
+Close {}
+{} in {}
+Cancel: {}
+Add “{}”
+Write “{}”
+What is on {}?
+Add {}, {}
+Add {}, every year
+Open {}
+Search the web for “{}”
+Back behind windows
+Keep above windows
+Take a break
+Break is over
+Quick settings
+Notifications
+Windows tray
+Play or pause
+Next track
+Previous track
+Muted
+Keyboard language
+Show desktop
+Pick a colour
+Click to edit
+How the PC is doing
+No battery
+There is no list for it
+It is full. Remove something first
+Open
+Open new window
+Unpin
+Keep here
+Keep on top
+Close window
+Recycle bin, empty
+Recycle bin, 1 item
+Recycle bin, {} items
+Desktop {}
+{}%, plugged in
+Close {} windows
+Edit the text
+Move, or hold Alt and drag
+Hide this widget
+Turn off Luxury UI
+Open as administrator
+Open its folder
+One thing per line
+One habit per line
+A day and a name per line
+Esc to save
+Type here
+Nothing in here yet
+Open Task Manager
+Open in File Explorer
+Heads
+Tails
+Coin
+Dice
+Customize Luxury UI
+Mute
+Microphone on or off
+Pick a colour from the screen
+Keep window on top, or let it go
+Dark or light mode
+Empty recycle bin
+Next song
+Previous song
+Reminder
+Timer
+Sum
+Units
+Money
+Days
+Time somewhere else
+Emoji and signs
+Colour codes
+New password
+Search on a website
+Plan a shutdown
+Volume, or brightness
+Close an app
+What you copied
+Your to-do list
+Free space. Or ip, ram, uptime
+Coin, or roll a dice
+Wi-Fi
+Network and internet
+VPN
+Mobile hotspot
+Airplane mode
+Proxy
+Volume mixer
+Notification settings
+Focus
+Power and battery
+Battery saver
+Storage
+Multitasking
+Clipboard settings
+Remote Desktop
+About this PC
+Printers and scanners
+Mouse
+Touchpad
+Typing
+Camera settings
+USB
+Windows background
+Windows colours
+Windows themes
+Lock screen
+Taskbar settings
+Start menu settings
+Fonts
+Installed apps
+Default apps
+Startup apps
+Your account
+Sign-in options
+Other users
+Date and time
+Language and region
+Game Mode
+Game Bar
+Accessibility
+Text size
+Magnifier settings
+Colour filters
+Privacy and security
+Microphone privacy
+Location privacy
+Windows Security
+Windows Update
+Recovery
+Troubleshoot
+For developers
+New moon
+Waxing crescent
+First quarter
+Waxing gibbous
+Full moon
+Waning gibbous
+Last quarter
+Waning crescent
+Choose a code file for this widget
+Your own code
+dddd, d MMMM
+dddd, d MMMM yyyy
+ddd d MMMM
+ddd d MMM
+d MMMM
+d MMMM yyyy
+MMMM d, yyyy
+MMM d, yyyy

@@ -24,6 +24,12 @@ pub struct Air {
     pub rain: Option<u32>,
 }
 
+impl Day {
+    pub fn name(&self) -> String {
+        clock::date(&clock::system(self.day), "ddd")
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hour {
     pub hour: u32,
@@ -34,22 +40,17 @@ pub struct Hour {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Day {
-    pub name: &'static str,
+    pub day: i32,
     pub code: u32,
     pub high: f32,
     pub low: f32,
-}
-
-fn weekday(date: &str) -> Option<&'static str> {
-    let n = clock::weekday(clock::parse_date(date)?);
-    Some(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n as usize])
 }
 
 fn ahead(daily: &Value) -> Option<Vec<Day>> {
     let list = |k: &str| daily.get(k).and_then(Value::as_array);
     let (dates, codes, highs, lows) = (list("time")?, list("weather_code")?, list("temperature_2m_max")?, list("temperature_2m_min")?);
     let days = dates.iter().zip(codes).zip(highs).zip(lows).skip(1);
-    days.map(|(((t, c), h), l)| Some(Day { name: weekday(t.as_str()?)?, code: c.as_u64()? as u32, high: h.as_f64()? as f32, low: l.as_f64()? as f32 })).collect()
+    days.map(|(((t, c), h), l)| Some(Day { day: clock::parse_date(t.as_str()?)?, code: c.as_u64()? as u32, high: h.as_f64()? as f32, low: l.as_f64()? as f32 })).collect()
 }
 
 fn minute(stamp: &str) -> Option<u32> {
@@ -274,16 +275,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn knows_weekdays() {
-        assert_eq!(weekday("2026-12-27"), Some("Sun"));
-        assert_eq!(weekday("2024-02-29"), Some("Thu"));
-        assert_eq!(weekday("soon"), None);
-    }
-
-    #[test]
     fn reads_the_days_after_today() {
         let v = serde_json::json!({"time": ["2026-12-27", "2026-12-28"], "weather_code": [0, 61], "temperature_2m_max": [4.0, 6.5], "temperature_2m_min": [-1.0, 2.0]});
-        assert_eq!(ahead(&v), Some(vec![Day { name: "Mon", code: 61, high: 6.5, low: 2.0 }]));
+        assert_eq!(ahead(&v), Some(vec![Day { day: 20815, code: 61, high: 6.5, low: 2.0 }]));
     }
 
     #[test]

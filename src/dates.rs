@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use crate::win::clock;
 
 pub const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -49,9 +50,9 @@ impl Date {
 
     pub fn wait(&self, today: i32) -> String {
         match self.day - today {
-            0 => "Today".into(),
-            1 => "Tomorrow".into(),
-            n => format!("in {n} days"),
+            0 => tr("Today").into(),
+            1 => tr("Tomorrow").into(),
+            n => fill("in {} days", &[&n.to_string()]),
         }
     }
 }

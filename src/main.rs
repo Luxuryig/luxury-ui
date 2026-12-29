@@ -10,6 +10,7 @@ mod gfx;
 mod guard;
 mod dates;
 mod habits;
+mod lang;
 mod layout;
 mod model;
 mod modules;
@@ -58,7 +59,10 @@ fn main() {
             guard::restore()
         }
         Some("--recover") => guard::recover(),
-        Some("--shots") => studio::export_shots(std::env::args_os().nth(2).unwrap_or_default().as_ref(), &std::env::args().nth(3).unwrap_or_default()),
+        Some("--shots") => {
+            lang::choose(&std::env::args().nth(4).unwrap_or("en".into()));
+            studio::export_shots(std::env::args_os().nth(2).unwrap_or_default().as_ref(), &std::env::args().nth(3).unwrap_or_default())
+        }
         Some("--update") => match std::env::args_os().nth(2).map(std::path::PathBuf::from).filter(|p| p.is_file()) {
             Some(target) => win::install::replace(&target, std::env::args().any(|a| a == "--on"), std::env::args().any(|a| a == "--open")),
             None => 1,

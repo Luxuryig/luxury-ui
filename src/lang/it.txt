@@ -1,0 +1,343 @@
+Ancora nessuna data
+Ancora nessuna abitudine
+Ricerca…
+Questo schermo regola da solo la luminosità
+Cerca
+Imposta una città
+In attesa del cielo
+Oggi il sole resta dov'è
+Meteo
+Scegli una città
+Stessa ora
+Domani
+Ieri
+Max {}  Min {}
+Oggi
+tra {} giorni
+Offline
+Scrivi qualcosa
+Città non trovata
+Nessun
+brano
+Nessun brano
+Giù
+Su
+Imposta una data
+Finito
+Aggiungi qualcosa
+Niente da fare
+, domani
+, ieri
+Questa settimana
+Questo mese
+Quest'anno
+Luna piena domani
+Luna piena tra {} giorni
+g
+h
+min
+s
+Acceso da
+Buongiorno
+Buon pomeriggio
+Buonasera
+Ancora in piedi
+{} GB liberi
+giorno a {}
+giorni a {}
+giorno da {}
+giorni da {}
+{} anno
+{} anni
+{} giorno
+{} giorni
+In attesa del meteo
+Percepita
+Vento
+Umidità
+Alba
+Tramonto
+Processore
+Grafica
+Memoria
+Disco
+Rete
+Batteria
+Collegato
+Calore GPU
+Giorno
+Settimana
+Mese
+Anno
+Più memoria
+{} dalle {} circa
+{} thread
+{} schermi
+Asciutto
+Pioggia
+Neve
+Temporale
+Sereno
+Parzialmente nuvoloso
+Coperto
+Nebbia
+Pioviggine leggera
+Pioviggine
+Pioggia leggera
+Pioggia forte
+Neve leggera
+Neve forte
+Bel tempo
+Non connesso
+Connesso
+Bluetooth
+Spegni
+Tema scuro
+Off
+On
+Microfono
+Resta attivo
+Schermo
+Audio
+App
+Disponi le finestre
+Orologio in standby
+Gestione attività
+Personalizza
+Screenshot
+Impostazioni schermo
+Luce notturna
+Blocca
+Sospendi
+Iberna
+Disconnetti
+Riavvia
+Arresta
+In pausa
+Cerca su {} “{}”
+Il tuo timer
+Prima salva il tuo lavoro
+Tempo scaduto
+Annulla
+Altri 5 min
+Copiato. Incollalo dove vuoi
+Prima chiudi la finestra di Luxury UI
+Poi fai di nuovo clic qui
+Non ha funzionato
+Prima fai clic su una finestra
+Widget nascosto
+Torna da “Personalizza”
+Nessun microfono
+Niente da attivare o disattivare
+Resta in primo piano
+Ripeti per lasciarla andare
+Non più in primo piano
+Altre finestre possono coprirla
+Microfono attivo
+Gli altri ti sentono
+Microfono disattivato
+Nessuno ti sente
+Resta attivo
+Lo schermo resta acceso
+Si sospende come sempre
+Lo schermo può spegnersi
+Annulla
+In carica
+Batteria scarica
+A batteria
+{} tra un minuto
+ancora {} min
+ancora {} h {} min
+Ctrl+Invio come amministratore
+Ctrl+Invio mostra la cartella
+Finestra aperta, Ctrl+Invio la chiude
+Copia
+Copia il risultato
+Copia di nuovo
+Avvia un timer
+timer
+Copia una nuova password
+Questo PC nella tua rete. Copia
+Volume
+Luminosità
+Comando
+1 finestra
+Lista di cose da fare
+La tua nota
+Scrivi un nome
+Le tue date
+Sito web
+Finestra aperta
+Recente
+Prossimo sfondo
+Impostazioni di Windows
+Cambia setup
+Cerca app, file o impostazioni, o scrivi ? per le idee
+{}, cambio del {}
+Avvia un timer per {}
+Ricordami: {}
+{}, tra {}
+Ferma {}
+ancora {}
+{} ha {} GB liberi
+di {} GB
+{} di {} GB di memoria in uso
+Batteria al {}%
+Questo PC è acceso da {}
+{} al {}%
+{} finestre
+Chiudi {}
+{} tra {}
+Annulla: {}
+Aggiungi “{}”
+Scrivi “{}”
+Cosa c'è il {}?
+Aggiungi {}, {}
+Aggiungi {}, ogni anno
+Apri {}
+Cerca “{}” sul web
+Torna dietro le finestre
+Tieni sopra le finestre
+Fai una pausa
+La pausa è finita
+Impostazioni rapide
+Notifiche
+Area di notifica di Windows
+Riproduci o pausa
+Brano successivo
+Brano precedente
+Audio disattivato
+Lingua della tastiera
+Mostra desktop
+Scegli un colore
+Clic per modificare
+Come sta il PC
+Nessuna batteria
+Non c'è una lista adatta
+È pieno. Prima togli qualcosa
+Apri
+Apri nuova finestra
+Rimuovi
+Tieni qui
+Tieni in primo piano
+Chiudi finestra
+Cestino, vuoto
+Cestino, 1 elemento
+Cestino, {} elementi
+Desktop {}
+{}%, collegato
+Chiudi {} finestre
+Modifica il testo
+Sposta, o tieni Alt e trascina
+Nascondi questo widget
+Disattiva Luxury UI
+Apri come amministratore
+Apri la cartella
+Una cosa per riga
+Un'abitudine per riga
+Un giorno e un nome per riga
+Esc per salvare
+Scrivi qui
+Qui non c'è ancora nulla
+Apri Gestione attività
+Apri in Esplora file
+Testa
+Croce
+Moneta
+Dado
+Personalizza Luxury UI
+Disattiva audio
+Microfono on o off
+Scegli un colore dallo schermo
+Tieni la finestra in primo piano, o lasciala
+Tema scuro o chiaro
+Svuota cestino
+Canzone successiva
+Canzone precedente
+Promemoria
+Timer
+Calcolo
+Unità
+Denaro
+Giorni
+L'ora altrove
+Emoji e simboli
+Codici colore
+Nuova password
+Cerca in un sito
+Programma lo spegnimento
+Volume o luminosità
+Chiudi un'app
+Ciò che hai copiato
+La tua lista di cose da fare
+Spazio libero. O ip, ram, uptime
+Moneta, o “roll a dice”
+Wi-Fi
+Rete e Internet
+VPN
+Hotspot mobile
+Modalità aereo
+Proxy
+Mixer volume
+Impostazioni notifiche
+Concentrazione
+Alimentazione e batteria
+Risparmia batteria
+Archiviazione
+Multitasking
+Impostazioni appunti
+Desktop remoto
+Informazioni sul PC
+Stampanti e scanner
+Mouse
+Touchpad
+Digitazione
+Impostazioni fotocamera
+USB
+Sfondo di Windows
+Colori di Windows
+Temi di Windows
+Schermata di blocco
+Impostazioni barra delle applicazioni
+Impostazioni menu Start
+Tipi di carattere
+App installate
+App predefinite
+App di avvio
+Il tuo account
+Opzioni di accesso
+Altri utenti
+Data e ora
+Lingua e area geografica
+Modalità gioco
+Game Bar
+Accessibilità
+Dimensioni testo
+Impostazioni lente di ingrandimento
+Filtri colore
+Privacy e sicurezza
+Privacy del microfono
+Privacy della posizione
+Sicurezza di Windows
+Windows Update
+Ripristino
+Risoluzione dei problemi
+Per sviluppatori
+Luna nuova
+Luna crescente
+Primo quarto
+Gibbosa crescente
+Luna piena
+Gibbosa calante
+Ultimo quarto
+Luna calante
+Scegli un file di codice per questo widget
+Il tuo codice
+dddd d MMMM
+dddd d MMMM yyyy
+ddd d MMMM
+ddd d MMM
+d MMMM
+d MMMM yyyy
+d MMMM yyyy
+d MMM yyyy

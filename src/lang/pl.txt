@@ -1,0 +1,343 @@
+Brak dat
+Brak nawyków
+Szukam…
+Ten ekran sam ustawia jasność
+Szukaj
+Ustaw miasto
+Czekam na niebo
+Słońce zostaje dziś tam, gdzie jest
+Pogoda
+Wybierz miasto
+Ta sama godzina
+Jutro
+Wczoraj
+Maks. {}  Min. {}
+Dziś
+za {} dni
+Offline
+Napisz coś
+Nie znaleziono miasta
+Nic nie
+gra
+Nic nie gra
+Pobieranie
+Wysyłanie
+Ustaw datę
+Gotowe
+Dodaj coś
+Nic do zrobienia
+, jutro
+, wczoraj
+Ten tydzień
+Ten miesiąc
+Ten rok
+Pełnia jutro
+Pełnia za {} dni
+d
+godz.
+min
+s
+Działa od
+Dzień dobry
+Dzień dobry
+Dobry wieczór
+Późna pora
+{} GB wolne
+dzień do: {}
+dni do: {}
+dzień od: {}
+dni od: {}
+{} rok
+lat: {}
+{} dzień
+{} dni
+Czekam na pogodę
+Odczuwalna
+Wiatr
+Wilgotność
+Wschód
+Zachód
+Procesor
+Grafika
+Pamięć
+Dysk
+Sieć
+Bateria
+Podłączony
+Temperatura GPU
+Dzień
+Tydzień
+Miesiąc
+Rok
+Najwięcej pamięci
+{} od około {}
+Wątki: {}
+ekrany: {}
+Sucho
+Deszcz
+Śnieg
+Burza
+Bezchmurnie
+Częściowe zachmurzenie
+Pochmurno
+Mgła
+Lekka mżawka
+Mżawka
+Lekki deszcz
+Ulewa
+Lekki śnieg
+Śnieżyca
+Pogodnie
+Brak połączenia
+Połączono
+Bluetooth
+Zasilanie
+Tryb ciemny
+Wył.
+Wł.
+Mikrofon
+Nie usypiaj
+Ekran
+Dźwięk
+Aplikacje
+Rozmieść okna
+Zegar czuwania
+Menedżer zadań
+Dostosuj
+Zrzut ekranu
+Ustawienia ekranu
+Światło nocne
+Zablokuj
+Uśpij
+Hibernuj
+Wyloguj
+Uruchom ponownie
+Zamknij
+Nic nie gra
+Szukaj w {}: „{}”
+Twój minutnik
+Najpierw zapisz swoją pracę
+Czas minął
+Anuluj
+Jeszcze 5 min
+Skopiowano. Wklej, gdzie chcesz
+Najpierw zamknij okno Luxury UI
+Potem kliknij tu ponownie
+Nie udało się
+Najpierw kliknij okno
+Widżet ukryty
+Przywrócisz go w „Dostosuj”
+Brak mikrofonu
+Nie ma czego włączyć ani wyłączyć
+Zostaje na wierzchu
+Powtórz, aby to cofnąć
+Już nie na wierzchu
+Inne okna mogą je zasłonić
+Mikrofon włączony
+Inni cię słyszą
+Mikrofon wyłączony
+Nikt cię nie słyszy
+Nie zaśnie
+Ekran pozostaje włączony
+Zasypia jak zwykle
+Ekran może się wyłączyć
+Cofnij
+Ładowanie
+Niski poziom baterii
+Na baterii
+{} za minutę
+jeszcze {} min
+jeszcze {} godz. {} min
+Ctrl+Enter jako administrator
+Ctrl+Enter pokazuje folder
+Otwarte okno, Ctrl+Enter je zamyka
+Kopiuj
+Kopiuj wynik
+Kopiuj ponownie
+Włącz minutnik
+minutnik
+Kopiuj nowe hasło
+Ten komputer w twojej sieci. Kopiuj
+Głośność
+Jasność
+Polecenie
+1 okno
+Lista zadań
+Twoja notatka
+Wpisz nazwę
+Twoje daty
+Strona
+Otwarte okno
+Ostatnie
+Następna tapeta
+Ustawienia systemu Windows
+Zmień setup
+Szukaj aplikacji, plików lub ustawień, ? pokaże pomysły
+{}, kurs z {}
+Włącz minutnik: {}
+Przypomnij mi: {}
+{}, za {}
+Zatrzymaj: {}
+zostało {}
+{} ma {} GB wolnego
+z {} GB
+Pamięć w użyciu: {} z {} GB
+Bateria: {}%
+Ten komputer działa od {}
+{} na {}%
+okna: {}
+Zamknij: {}
+{} za {}
+Anuluj: {}
+Dodaj „{}”
+Zapisz „{}”
+Co jest {}?
+Dodaj: {}, {}
+Dodaj: {}, co roku
+Otwórz {}
+Szukaj „{}” w internecie
+Z powrotem za oknami
+Trzymaj nad oknami
+Zrób przerwę
+Koniec przerwy
+Szybkie ustawienia
+Powiadomienia
+Zasobnik systemu Windows
+Odtwórz lub wstrzymaj
+Następny utwór
+Poprzedni utwór
+Wyciszono
+Język klawiatury
+Pokaż pulpit
+Pobierz kolor
+Kliknij, aby edytować
+Stan komputera
+Brak baterii
+Nie ma na to listy
+Pełne. Najpierw coś usuń
+Otwórz
+Otwórz nowe okno
+Odepnij
+Zostaw tutaj
+Zawsze na wierzchu
+Zamknij okno
+Kosz, pusty
+Kosz, 1 element
+Kosz, elementy: {}
+Pulpit {}
+{}%, podłączony
+Zamknij okna: {}
+Edytuj tekst
+Przesuń albo przeciągnij z Alt
+Ukryj ten widżet
+Wyłącz Luxury UI
+Otwórz jako administrator
+Otwórz folder
+Jedna rzecz w wierszu
+Jeden nawyk w wierszu
+Dzień i nazwa w wierszu
+Esc zapisuje
+Pisz tutaj
+Nic tu jeszcze nie ma
+Otwórz Menedżera zadań
+Otwórz w Eksploratorze
+Orzeł
+Reszka
+Moneta
+Kostka
+Dostosuj Luxury UI
+Wycisz
+Włącz lub wyłącz mikrofon
+Pobierz kolor z ekranu
+Trzymaj okno na wierzchu lub puść
+Tryb ciemny lub jasny
+Opróżnij kosz
+Następna piosenka
+Poprzednia piosenka
+Przypomnienie
+Minutnik
+Obliczenie
+Jednostki
+Pieniądze
+Dni
+Czas gdzie indziej
+Emoji i znaki
+Kody kolorów
+Nowe hasło
+Szukaj na stronie
+Zaplanuj wyłączenie
+Głośność lub jasność
+Zamknij aplikację
+Co skopiowano
+Twoja lista zadań
+Wolne miejsce. Albo ip, ram, uptime
+Moneta albo „roll a dice”
+Wi-Fi
+Sieć i internet
+VPN
+Hotspot mobilny
+Tryb samolotowy
+Serwer proxy
+Mikser głośności
+Ustawienia powiadomień
+Skupienie
+Zasilanie i bateria
+Oszczędzanie baterii
+Magazyn
+Wielozadaniowość
+Ustawienia schowka
+Pulpit zdalny
+O tym komputerze
+Drukarki i skanery
+Mysz
+Płytka dotykowa
+Pisanie
+Ustawienia kamery
+USB
+Tło systemu Windows
+Kolory systemu Windows
+Motywy systemu Windows
+Ekran blokady
+Ustawienia paska zadań
+Ustawienia menu Start
+Czcionki
+Zainstalowane aplikacje
+Aplikacje domyślne
+Aplikacje autostartu
+Twoje konto
+Opcje logowania
+Inni użytkownicy
+Data i godzina
+Język i region
+Tryb gry
+Game Bar
+Ułatwienia dostępu
+Rozmiar tekstu
+Ustawienia lupy
+Filtry kolorów
+Prywatność i zabezpieczenia
+Prywatność mikrofonu
+Prywatność lokalizacji
+Zabezpieczenia Windows
+Windows Update
+Odzyskiwanie
+Rozwiązywanie problemów
+Dla deweloperów
+Nów
+Przybywający sierp
+Pierwsza kwadra
+Przybywający garb
+Pełnia
+Ubywający garb
+Ostatnia kwadra
+Ubywający sierp
+Wybierz plik z kodem dla tego widżetu
+Twój własny kod
+dddd, d MMMM
+dddd, d MMMM yyyy
+ddd d MMMM
+ddd d MMM
+d MMMM
+d MMMM yyyy
+d MMMM yyyy
+d MMM yyyy

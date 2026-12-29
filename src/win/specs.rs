@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use super::registry::{self, MACHINE};
 use super::{monitor, sensors};
 use windows::Win32::System::SystemInformation::GetTickCount64;
@@ -10,9 +11,9 @@ pub fn uptime() -> u64 {
 
 pub fn spell(minutes: u64) -> String {
     match (minutes / 1440, minutes / 60 % 24, minutes % 60) {
-        (0, 0, m) => format!("{m} min"),
-        (0, h, m) => format!("{h} h {m} min"),
-        (d, h, _) => format!("{d} d {h} h"),
+        (0, 0, m) => format!("{m} {}", tr("min")),
+        (0, h, m) => format!("{h} {} {m} {}", tr("h"), tr("min")),
+        (d, h, _) => format!("{d} {} {h} {}", tr("d"), tr("h")),
     }
 }
 
@@ -32,7 +33,7 @@ pub fn read() -> Specs {
     out.push(("Memory", format!("{:.0} GB", sensors::memory().total.ceil())));
     let screens: Vec<String> = monitor::all().iter().map(|m| format!("{} \u{D7} {}", m.size().0, m.size().1)).collect();
     if let Some(first) = screens.first() {
-        out.push(("Display", if screens.len() > 1 { format!("{first}, {} screens", screens.len()) } else { first.clone() }));
+        out.push(("Display", if screens.len() > 1 { format!("{first}, {}", fill("{} screens", &[&screens.len().to_string()])) } else { first.clone() }));
     }
     out
 }

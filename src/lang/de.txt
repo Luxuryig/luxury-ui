@@ -1,0 +1,343 @@
+Noch keine Termine
+Noch keine Gewohnheiten
+Suche läuft…
+Dieser Bildschirm regelt seine Helligkeit selbst
+Suchen
+Stadt festlegen
+Warte auf den Himmel
+Die Sonne bleibt heute, wo sie ist
+Wetter
+Stadt auswählen
+Gleiche Zeit
+Morgen
+Gestern
+Max. {}  Min. {}
+Heute
+in {} Tagen
+Offline
+Schreib etwas
+Stadt nicht gefunden
+Keine
+Wiedergabe
+Keine Wiedergabe
+Down
+Up
+Datum festlegen
+Fertig
+Etwas hinzufügen
+Nichts zu tun
+, morgen
+, gestern
+Diese Woche
+Dieser Monat
+Dieses Jahr
+Morgen Vollmond
+Vollmond in {} Tagen
+T
+Std.
+Min.
+Sek.
+Läuft seit
+Guten Morgen
+Guten Tag
+Guten Abend
+Noch wach
+{} GB frei
+Tag bis {}
+Tage bis {}
+Tag seit {}
+Tage seit {}
+{} Jahr
+{} Jahre
+{} Tag
+{} Tage
+Warte auf das Wetter
+Gefühlt
+Wind
+Luftfeuchte
+Aufgang
+Untergang
+Prozessor
+Grafik
+Speicher
+Laufwerk
+Netzwerk
+Akku
+Am Strom
+GPU-Temperatur
+Tag
+Woche
+Monat
+Jahr
+Größter Speicherbedarf
+{} ab etwa {}
+{} Threads
+{} Bildschirme
+Trocken
+Regen
+Schnee
+Gewitter
+Klar
+Teils bewölkt
+Bedeckt
+Nebel
+Leichter Nieselregen
+Nieselregen
+Leichter Regen
+Starker Regen
+Leichter Schneefall
+Starker Schneefall
+Heiter
+Nicht verbunden
+Verbunden
+Bluetooth
+Ein/Aus
+Dunkler Modus
+Aus
+Ein
+Mikrofon
+Wach bleiben
+Anzeige
+Ton
+Apps
+Fenster anordnen
+Standby-Uhr
+Task-Manager
+Anpassen
+Bildschirmfoto
+Anzeigeeinstellungen
+Nachtmodus
+Sperren
+Energie sparen
+Ruhezustand
+Abmelden
+Neu starten
+Herunterfahren
+Keine Wiedergabe
+Auf {} nach „{}“ suchen
+Dein Timer
+Sichere zuerst deine Arbeit
+Die Zeit ist um
+Abbrechen
+Noch 5 Min.
+Kopiert. Füge es überall ein
+Schließe zuerst das Luxury UI-Fenster
+Klicke dann noch einmal hier
+Das hat nicht geklappt
+Klicke zuerst auf ein Fenster
+Widget ausgeblendet
+„Anpassen“ holt es zurück
+Kein Mikrofon
+Nichts zum Ein- oder Ausschalten
+Bleibt im Vordergrund
+Noch einmal löst es wieder
+Nicht mehr im Vordergrund
+Andere Fenster können es verdecken
+Mikrofon ist an
+Andere können dich hören
+Mikrofon ist aus
+Niemand kann dich hören
+Bleibt wach
+Der Bildschirm bleibt an
+Schläft wie gewohnt
+Der Bildschirm darf ausgehen
+Rückgängig
+Lädt
+Akku fast leer
+Akkubetrieb
+{} in einer Minute
+noch {} Min.
+noch {} Std. {} Min.
+Strg+Enter als Administrator
+Strg+Enter zeigt den Ordner
+Offenes Fenster, Strg+Enter schließt es
+Kopieren
+Ergebnis kopieren
+Noch einmal kopieren
+Timer starten
+Timer
+Neues Passwort kopieren
+Dieser PC in deinem Netzwerk. Kopieren
+Lautstärke
+Helligkeit
+Befehl
+1 Fenster
+Aufgabenliste
+Deine Notiz
+Gib einen Namen ein
+Deine Termine
+Website
+Offenes Fenster
+Zuletzt benutzt
+Nächster Hintergrund
+Windows-Einstellungen
+Setup wechseln
+Apps, Dateien oder Einstellungen suchen, ? zeigt Ideen
+{}, Kurs vom {}
+Timer für {} starten
+Erinnere mich: {}
+{}, in {}
+{} stoppen
+noch {}
+{} hat {} GB frei
+von {} GB
+{} von {} GB Speicher belegt
+Akku bei {}%
+Dieser PC läuft seit {}
+{} auf {}%
+{} Fenster
+{} schließen
+{} in {}
+Abbrechen: {}
+„{}“ hinzufügen
+„{}“ schreiben
+Was ist am {}?
+{} hinzufügen, {}
+{} hinzufügen, jedes Jahr
+{} öffnen
+Im Web nach „{}“ suchen
+Wieder hinter die Fenster
+Über den Fenstern halten
+Mach eine Pause
+Die Pause ist vorbei
+Schnelleinstellungen
+Benachrichtigungen
+Windows-Infobereich
+Wiedergabe oder Pause
+Nächster Titel
+Vorheriger Titel
+Stumm
+Tastatursprache
+Desktop anzeigen
+Farbe aufnehmen
+Zum Bearbeiten klicken
+So geht es dem PC
+Kein Akku
+Dafür gibt es keine Liste
+Voll. Entferne zuerst etwas
+Öffnen
+Neues Fenster öffnen
+Lösen
+Hier behalten
+Im Vordergrund halten
+Fenster schließen
+Papierkorb, leer
+Papierkorb, 1 Element
+Papierkorb, {} Elemente
+Desktop {}
+{}%, am Strom
+{} Fenster schließen
+Text bearbeiten
+Verschieben, oder Alt halten und ziehen
+Dieses Widget ausblenden
+Luxury UI ausschalten
+Als Administrator öffnen
+Ordner öffnen
+Eine Sache pro Zeile
+Eine Gewohnheit pro Zeile
+Ein Tag und ein Name pro Zeile
+Esc speichert
+Hier schreiben
+Hier ist noch nichts
+Task-Manager öffnen
+Im Explorer öffnen
+Kopf
+Zahl
+Münze
+Würfel
+Luxury UI anpassen
+Stummschalten
+Mikrofon an oder aus
+Farbe vom Bildschirm aufnehmen
+Fenster im Vordergrund halten oder lösen
+Dunkler oder heller Modus
+Papierkorb leeren
+Nächstes Lied
+Vorheriges Lied
+Erinnerung
+Timer
+Rechnung
+Einheiten
+Geld
+Tage
+Uhrzeit anderswo
+Emojis und Zeichen
+Farbcodes
+Neues Passwort
+Auf einer Website suchen
+Herunterfahren planen
+Lautstärke oder Helligkeit
+App schließen
+Was du kopiert hast
+Deine Aufgabenliste
+Freier Platz. Oder ip, ram, uptime
+Münze, oder „roll a dice“
+WLAN
+Netzwerk und Internet
+VPN
+Mobiler Hotspot
+Flugzeugmodus
+Proxy
+Lautstärkemixer
+Benachrichtigungseinstellungen
+Fokus
+Netzbetrieb und Akku
+Stromsparmodus
+Speicherplatz
+Multitasking
+Zwischenablage-Einstellungen
+Remotedesktop
+Info zu diesem PC
+Drucker und Scanner
+Maus
+Touchpad
+Eingabe
+Kameraeinstellungen
+USB
+Windows-Hintergrund
+Windows-Farben
+Windows-Designs
+Sperrbildschirm
+Taskleisten-Einstellungen
+Startmenü-Einstellungen
+Schriftarten
+Installierte Apps
+Standard-Apps
+Autostart-Apps
+Dein Konto
+Anmeldeoptionen
+Andere Benutzer
+Datum und Uhrzeit
+Sprache und Region
+Spielmodus
+Game Bar
+Barrierefreiheit
+Textgröße
+Lupen-Einstellungen
+Farbfilter
+Datenschutz und Sicherheit
+Mikrofon-Datenschutz
+Standort-Datenschutz
+Windows-Sicherheit
+Windows Update
+Wiederherstellung
+Problembehandlung
+Für Entwickler
+Neumond
+Zunehmende Sichel
+Erstes Viertel
+Zunehmender Mond
+Vollmond
+Abnehmender Mond
+Letztes Viertel
+Abnehmende Sichel
+Codedatei für dieses Widget wählen
+Dein eigener Code
+dddd, d. MMMM
+dddd, d. MMMM yyyy
+ddd d. MMMM
+ddd d. MMM
+d. MMMM
+d. MMMM yyyy
+d. MMMM yyyy
+d. MMM yyyy

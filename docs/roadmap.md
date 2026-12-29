@@ -7,10 +7,9 @@
 - Studio: check that holding an arrow key moves a widget evenly on slow PCs
 
 **Then**
-- The gallery inside Studio, as described in [setups](setups.md)
 - Screen reader support
 - Icon packs that travel with a setup
-- More languages
+- The settings window in more languages, and languages that read from right to left
 
 **Maybe**
 - Apps that always open on the same screen

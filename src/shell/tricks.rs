@@ -1,4 +1,5 @@
 use super::finds;
+use crate::lang::{fill, tr};
 use crate::view::Slide;
 use crate::dates::day_in;
 use crate::win::clock;
@@ -10,7 +11,7 @@ fn long(day: i32) -> String {
 }
 
 fn count(n: i32) -> String {
-    format!("{n} {}", if n == 1 { "day" } else { "days" })
+    fill(if n == 1 { "{} day" } else { "{} days" }, &[&n.to_string()])
 }
 
 pub fn dates(q: &str, today: i32) -> Option<(String, String)> {
@@ -70,11 +71,11 @@ pub fn password(q: &str) -> Option<String> {
 
 pub fn chance(q: &str) -> Option<(String, String)> {
     match q.trim() {
-        "coin" | "flip a coin" | "flip coin" | "heads or tails" => Some((if random(2)? == 0 { "Heads" } else { "Tails" }.into(), "Coin".into())),
+        "coin" | "flip a coin" | "flip coin" | "heads or tails" => Some((if random(2)? == 0 { tr("Heads") } else { tr("Tails") }.into(), "Coin".into())),
         "dice" | "roll" | "roll a dice" | "roll a die" | "roll dice" => Some(((random(6)? + 1).to_string(), "Dice".into())),
         q => {
             let n = q.strip_prefix("roll ").or_else(|| q.strip_prefix("random "))?.trim().trim_start_matches('d').parse::<u32>().ok().filter(|n| (2..=1_000_000).contains(n))?;
-            Some(((random(n)? + 1).to_string(), format!("1 to {n}")))
+            Some(((random(n)? + 1).to_string(), format!("1 - {n}")))
         }
     }
 }

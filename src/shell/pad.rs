@@ -1,4 +1,5 @@
 use super::popup::floating;
+use crate::lang::tr;
 use crate::events::{Button, Event};
 use crate::gfx::text::Weight;
 use crate::gfx::{Canvas, Image};
@@ -19,10 +20,10 @@ const MOST: usize = 4000;
 
 pub fn setting(kind: &str) -> Option<(&'static str, &'static str)> {
     match kind {
-        "note" => Some(("text", "Your note")),
-        "todo" => Some(("items", "One thing per line")),
-        "habits" => Some(("items", "One habit per line")),
-        "dates" => Some(("items", "A day and a name per line")),
+        "note" => Some(("text", tr("Your note"))),
+        "todo" => Some(("items", tr("One thing per line"))),
+        "habits" => Some(("items", tr("One habit per line"))),
+        "dates" => Some(("items", tr("A day and a name per line"))),
         _ => None,
     }
 }
@@ -175,12 +176,12 @@ impl Pad {
         let head = Rect::new(r.x + PAD + 4.0, r.y + 6.0, r.w - 2.0 * PAD - 8.0, 24.0);
         c.text_in(self.title, &l.font(13.0, Weight::SemiBold), head.x, head.y + 3.0, None, l.text);
         let hint = l.font(12.0, Weight::Regular);
-        let wide = crate::gfx::text::measure("Esc to save", &hint, self.monitor.scale, None).0;
-        c.text_in("Esc to save", &hint, head.right() - wide, head.y + 4.0, None, l.muted);
+        let wide = crate::gfx::text::measure(tr("Esc to save"), &hint, self.monitor.scale, None).0;
+        c.text_in(tr("Esc to save"), &hint, head.right() - wide, head.y + 4.0, None, l.muted);
         let field = Rect::new(r.x + PAD, r.y + HEAD + 4.0, r.w - 2.0 * PAD, r.h - HEAD - PAD - 4.0);
         let font = l.font(self.size, Weight::Regular);
         let mut ui = Ui::new(c, &mut self.kit, i);
-        ui.edit_at(FIELD, field, &mut self.text, "Type here", MOST, &font, false);
+        ui.edit_at(FIELD, field, &mut self.text, tr("Type here"), MOST, &font, false);
         ui.finish();
     }
 }

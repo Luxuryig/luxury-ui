@@ -1,0 +1,343 @@
+Henüz tarih yok
+Henüz alışkanlık yok
+Aranıyor…
+Bu ekran parlaklığını kendi ayarlar
+Ara
+Şehir seç
+Gökyüzü bekleniyor
+Güneş bugün yerinde kalıyor
+Hava durumu
+Bir şehir seç
+Aynı saat
+Yarın
+Dün
+En yüksek {}  En düşük {}
+Bugün
+{} gün sonra
+Çevrimdışı
+Bir şeyler yaz
+Şehir bulunamadı
+Hiçbir şey
+çalmıyor
+Hiçbir şey çalmıyor
+İndirme
+Yükleme
+Tarih seç
+Bitti
+Bir şey ekle
+Yapılacak bir şey yok
+, yarın
+, dün
+Bu hafta
+Bu ay
+Bu yıl
+Yarın dolunay
+Dolunaya {} gün
+g
+sa
+dk
+sn
+Açık
+Günaydın
+İyi günler
+İyi akşamlar
+Geç saat
+{} GB boş
+gün kaldı: {}
+gün kaldı: {}
+gün geçti: {}
+gün geçti: {}
+{} yıl
+{} yıl
+{} gün
+{} gün
+Hava durumu bekleniyor
+Hissedilen
+Rüzgâr
+Nem
+Gün doğumu
+Gün batımı
+İşlemci
+Grafik
+Bellek
+Disk
+Ağ
+Pil
+Prize takılı
+GPU ısısı
+Gün
+Hafta
+Ay
+Yıl
+En çok bellek
+{}, yaklaşık {}
+{} iş parçacığı
+{} ekran
+Kuru
+Yağmur
+Kar
+Fırtına
+Açık
+Parçalı bulutlu
+Kapalı
+Sisli
+Hafif çisenti
+Çisenti
+Hafif yağmur
+Şiddetli yağmur
+Hafif kar
+Yoğun kar
+Güzel hava
+Bağlı değil
+Bağlı
+Bluetooth
+Güç
+Koyu mod
+Kapalı
+Açık
+Mikrofon
+Uyanık kal
+Ekran
+Ses
+Uygulamalar
+Pencereleri düzenle
+Bekleme saati
+Görev Yöneticisi
+Özelleştir
+Ekran görüntüsü
+Ekran ayarları
+Gece ışığı
+Kilitle
+Uyku
+Hazırda beklet
+Oturumu kapat
+Yeniden başlat
+Kapat
+Çalmıyor
+{} içinde “{}” ara
+Zamanlayıcın
+Önce işini kaydet
+Süre doldu
+İptal
+5 dk daha
+Kopyalandı. İstediğin yere yapıştır
+Önce Luxury UI penceresini kapat
+Sonra buraya yeniden tıkla
+Bu olmadı
+Önce bir pencereye tıkla
+Widget gizlendi
+“Özelleştir” geri getirir
+Mikrofon yok
+Açılacak ya da kapatılacak bir şey yok
+Üstte kalıyor
+Bırakmak için yinele
+Artık üstte değil
+Başka pencereler üstünü örtebilir
+Mikrofon açık
+Başkaları seni duyabilir
+Mikrofon kapalı
+Kimse seni duyamaz
+Uyanık kalıyor
+Ekran açık kalır
+Her zamanki gibi uyur
+Ekran kapanabilir
+Geri al
+Şarj oluyor
+Pil azaldı
+Pilde
+{}: bir dakika sonra
+{} dk kaldı
+{} sa {} dk kaldı
+Ctrl+Enter ile yönetici olarak
+Ctrl+Enter klasörünü gösterir
+Açık pencere, Ctrl+Enter kapatır
+Kopyala
+Sonucu kopyala
+Yeniden kopyala
+Zamanlayıcı başlat
+zamanlayıcı
+Yeni parola kopyala
+Ağındaki bu bilgisayar. Kopyala
+Ses düzeyi
+Parlaklık
+Komut
+1 pencere
+Yapılacaklar
+Notun
+Bir ad yaz
+Tarihlerin
+Web sitesi
+Açık pencere
+Son kullanılan
+Sonraki duvar kâğıdı
+Windows ayarları
+Kurulum değiştir
+Uygulama, dosya veya ayar ara, fikirler için ? yaz
+{}, {} kuru
+{} için zamanlayıcı başlat
+Hatırlat: {}
+{}, {} sonra
+Durdur: {}
+{} kaldı
+{}: {} GB boş
+toplam {} GB
+Kullanılan bellek: {} / {} GB
+Pil: %{}
+Bu bilgisayar {} süredir açık
+{}: %{}
+{} pencere
+Kapat: {}
+{}: {} sonra
+İptal et: {}
+“{}” ekle
+“{}” yaz
+{} günü ne var?
+Ekle: {}, {}
+Ekle: {}, her yıl
+Aç: {}
+Web'de “{}” ara
+Yeniden pencerelerin arkasına
+Pencerelerin üstünde tut
+Mola ver
+Mola bitti
+Hızlı ayarlar
+Bildirimler
+Windows bildirim alanı
+Çal veya duraklat
+Sonraki parça
+Önceki parça
+Sessiz
+Klavye dili
+Masaüstünü göster
+Renk seç
+Düzenlemek için tıkla
+Bilgisayarın durumu
+Pil yok
+Bunun için liste yok
+Dolu. Önce bir şey kaldır
+Aç
+Yeni pencere aç
+Sabitlemeyi kaldır
+Burada tut
+Üstte tut
+Pencereyi kapat
+Geri dönüşüm kutusu, boş
+Geri dönüşüm kutusu, 1 öğe
+Geri dönüşüm kutusu, {} öğe
+Masaüstü {}
+%{}, prize takılı
+{} pencereyi kapat
+Metni düzenle
+Taşı ya da Alt ile sürükle
+Bu widget'ı gizle
+Luxury UI'yi kapat
+Yönetici olarak aç
+Klasörünü aç
+Her satıra bir şey
+Her satıra bir alışkanlık
+Her satıra bir gün ve bir ad
+Kaydetmek için Esc
+Buraya yaz
+Burada henüz bir şey yok
+Görev Yöneticisi'ni aç
+Dosya Gezgini'nde aç
+Tura
+Yazı
+Yazı tura
+Zar
+Luxury UI'yi özelleştir
+Sesi kapat
+Mikrofonu aç veya kapat
+Ekrandan renk seç
+Pencereyi üstte tut veya bırak
+Koyu veya açık mod
+Geri dönüşüm kutusunu boşalt
+Sonraki şarkı
+Önceki şarkı
+Hatırlatıcı
+Zamanlayıcı
+Hesap
+Birimler
+Para
+Günler
+Başka yerde saat
+Emoji ve işaretler
+Renk kodları
+Yeni parola
+Bir sitede ara
+Kapanmayı planla
+Ses veya parlaklık
+Bir uygulamayı kapat
+Kopyaladıkların
+Yapılacaklar listen
+Boş alan. Ya da ip, ram, uptime
+Yazı tura ya da “roll a dice”
+Wi-Fi
+Ağ ve internet
+VPN
+Mobil etkin nokta
+Uçak modu
+Ara sunucu
+Ses karıştırıcı
+Bildirim ayarları
+Odaklanma
+Güç ve pil
+Pil tasarrufu
+Depolama
+Çoklu görev
+Pano ayarları
+Uzak masaüstü
+Bu bilgisayar hakkında
+Yazıcılar ve tarayıcılar
+Fare
+Dokunmatik yüzey
+Yazma
+Kamera ayarları
+USB
+Windows arka planı
+Windows renkleri
+Windows temaları
+Kilit ekranı
+Görev çubuğu ayarları
+Başlat menüsü ayarları
+Yazı tipleri
+Yüklü uygulamalar
+Varsayılan uygulamalar
+Başlangıç uygulamaları
+Hesabın
+Oturum açma seçenekleri
+Diğer kullanıcılar
+Tarih ve saat
+Dil ve bölge
+Oyun modu
+Game Bar
+Erişilebilirlik
+Metin boyutu
+Büyüteç ayarları
+Renk filtreleri
+Gizlilik ve güvenlik
+Mikrofon gizliliği
+Konum gizliliği
+Windows Güvenliği
+Windows Update
+Kurtarma
+Sorun giderme
+Geliştiriciler için
+Yeni ay
+Büyüyen hilal
+İlk dördün
+Büyüyen şişkin ay
+Dolunay
+Küçülen şişkin ay
+Son dördün
+Küçülen hilal
+Bu widget için bir kod dosyası seç
+Kendi kodun
+d MMMM dddd
+d MMMM yyyy dddd
+d MMMM ddd
+d MMM ddd
+d MMMM
+d MMMM yyyy
+d MMMM yyyy
+d MMM yyyy

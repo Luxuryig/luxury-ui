@@ -1,3 +1,4 @@
+use crate::lang::tr;
 use super::popup::floating;
 use crate::feeds::Feeds;
 use crate::gfx::Color;
@@ -75,22 +76,22 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
 
     let net = &links.network;
     let (glyph, name) = if net.online && !net.wifi { ("\u{E839}", "Ethernet") } else { ("\u{E701}", "Wi-Fi") };
-    let state = if !net.online { "Not connected" } else if net.name.is_empty() || net.name == name { "Connected" } else { &net.name };
+    let state = if !net.online { tr("Not connected") } else if net.name.is_empty() || net.name == name { tr("Connected") } else { &net.name };
     let light = links.dark.map_or_else(|| registry::color_mode().0 == 1, |d| !d);
 
     let near = column(GAP, Align::Start, vec![
         capsule(glyph, name, state, net.online, Act::Settings(if name == "Wi-Fi" { "network-wifi" } else { "network" })),
         row(GAP, vec![
-            circle("\u{E702}", "Bluetooth", links.bluetooth, Act::Settings("bluetooth")),
-            circle("\u{E7E8}", "Power", false, Act::PowerMenu),
+            circle("\u{E702}", tr("Bluetooth"), links.bluetooth, Act::Settings("bluetooth")),
+            circle("\u{E7E8}", tr("Power"), false, Act::PowerMenu),
         ]),
     ]);
     let mut rows = vec![
         row(GAP, vec![near, song(l, feeds, k)]),
         row(GAP, vec![
-            capsule("\u{E708}", "Dark mode", if light { "Off" } else { "On" }, !light, Act::Theme),
-            circle(if links.hears == Some(false) { "\u{F781}" } else { "\u{E720}" }, "Microphone", links.hears == Some(true), if links.hears.is_some() { Act::Microphone } else { Act::Settings("privacy-microphone") }),
-            circle("\u{EC32}", "Stay awake", feeds.awake, Act::Awake),
+            capsule("\u{E708}", tr("Dark mode"), if light { tr("Off") } else { tr("On") }, !light, Act::Theme),
+            circle(if links.hears == Some(false) { "\u{F781}" } else { "\u{E720}" }, tr("Microphone"), links.hears == Some(true), if links.hears.is_some() { Act::Microphone } else { Act::Settings("privacy-microphone") }),
+            circle("\u{EC32}", tr("Stay awake"), feeds.awake, Act::Awake),
         ]),
     ];
 
@@ -114,13 +115,13 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
     let board = |name: &str, kid: Node| titled(text(name, l.font(12.5, Weight::SemiBold), l.text), kid);
     if let Some(b) = feeds.brightness.1 {
         let line = row(9.0, vec![icon("\u{E706}", 12.0, l.text).min(18.0), slider(Slide::Brightness, b, WIDE - 32.0 - 54.0), icon("\u{E706}", 17.0, l.text).min(18.0)]);
-        rows.push(board("Display", line));
+        rows.push(board(tr("Display"), line));
     }
     let v = feeds.volume;
     let mute = icon(if v.muted { "\u{E74F}" } else { "\u{E993}" }, 16.0, l.text).min(18.0).press(key_of("mute"), Act::Mute(0.0));
     let sound = row(9.0, vec![mute, slider(Slide::Volume, v.level, WIDE - 32.0 - 54.0), icon("\u{E767}", 17.0, l.text).min(18.0)]);
     let inside = WIDE - 32.0;
-    let name = text("Sound", l.font(12.5, Weight::SemiBold), l.text);
+    let name = text(tr("Sound"), l.font(12.5, Weight::SemiBold), l.text);
     match links.outputs.iter().find(|o| o.on) {
         Some(now) => {
             let tail = row(6.0, vec![text(short(&now.name), l.font(11.5, Weight::Regular), faint).capped(k, inside - 84.0), icon(if links.choosing { "\u{E70E}" } else { "\u{E70D}" }, 9.0, faint)]);
@@ -150,20 +151,20 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
             });
             row(11.0, vec![face, slider(Slide::App(i), s.level, WIDE - 32.0 - 31.0)])
         };
-        rows.push(board("Apps", column(4.0, Align::Start, feeds.mixer.iter().enumerate().map(one).collect())));
+        rows.push(board(tr("Apps"), column(4.0, Align::Start, feeds.mixer.iter().enumerate().map(one).collect())));
     }
     rows.push(row(GAP, vec![
-        circle("\u{E8A9}", "Arrange windows", false, Act::Tile),
-        circle("\u{E823}", "Standby clock", false, Act::Standby),
-        circle("\u{E9D9}", "Task Manager", false, Act::TaskManager),
-        circle("\u{E790}", "Customize", false, Act::Studio),
+        circle("\u{E8A9}", tr("Arrange windows"), false, Act::Tile),
+        circle("\u{E823}", tr("Standby clock"), false, Act::Standby),
+        circle("\u{E9D9}", tr("Task Manager"), false, Act::TaskManager),
+        circle("\u{E790}", tr("Customize"), false, Act::Studio),
     ]));
     if tall {
         rows.push(row(GAP, vec![
-            circle("\u{E722}", "Screenshot", false, Act::Screenshot),
-            circle("\u{E7F4}", "Display settings", false, Act::Settings("display")),
-            circle("\u{F08C}", "Night light", false, Act::Settings("nightlight")),
-            circle("\u{E72E}", "Lock", false, Act::Power(crate::win::power::Power::Lock)),
+            circle("\u{E722}", tr("Screenshot"), false, Act::Screenshot),
+            circle("\u{E7F4}", tr("Display settings"), false, Act::Settings("display")),
+            circle("\u{F08C}", tr("Night light"), false, Act::Settings("nightlight")),
+            circle("\u{E72E}", tr("Lock"), false, Act::Power(crate::win::power::Power::Lock)),
         ]));
     }
     column(GAP, Align::Start, rows)
@@ -195,7 +196,7 @@ fn song(l: &Look, feeds: &Feeds, k: f32) -> Node {
             modules::note(g, Rect::new(r.cx() - 7.0, r.cy() - 8.0, 14.0, 16.0), dim);
         }
     });
-    let (title, artist) = track.map_or(("Not playing", " "), |t| (t.title.as_str(), if t.artist.is_empty() { " " } else { t.artist.as_str() }));
+    let (title, artist) = track.map_or((tr("Not playing"), " "), |t| (t.title.as_str(), if t.artist.is_empty() { " " } else { t.artist.as_str() }));
     let ink = if track.is_some() { l.text } else { l.text.with_alpha(0.5) };
     let b = |g: &str, size: f32, act: Act, name: &str| boxed(icon(g, size, ink), k, 34.0, 28.0).press(key_of(&("quick", name)), act);
     let play = if track.is_some_and(|t| t.playing) { "\u{F8AE}" } else { "\u{F5B0}" };

@@ -307,6 +307,7 @@ impl Studio {
         let mut s = Self::bare(feeds, scale, store::load_active());
         s.hwnd = hwnd;
         s.state = store::load_state();
+        crate::lang::choose(&s.state.language);
         s.saved = s.state.clone();
         s.base = s.profile.clone();
         s.seen = store::stamps(&s.profile.id);
@@ -753,6 +754,7 @@ impl Studio {
         self.state = store::load_state();
         self.saved = self.state.clone();
         self.dirty = true;
+        crate::lang::choose(&self.state.language);
         let Some(p) = store::load_profile(&self.state.active).filter(|p| *p != self.profile) else { return };
         self.kit.stop_typing();
         if p.id != self.profile.id {

@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use crate::win::weather::escape;
 
 const PAGES: &[(&str, &str, &str, &str)] = &[
@@ -63,7 +64,7 @@ pub fn pages(q: &str) -> impl Iterator<Item = (i32, &'static str, &'static str, 
     let q = q.strip_suffix(" settings").unwrap_or(q).to_string();
     let long = q.chars().count() > 1;
     PAGES.iter().filter(move |_| long).filter_map(move |(glyph, name, page, words)| {
-        let by_name = super::launcher::score(name, &q).filter(|s| *s > 1100);
+        let by_name = super::launcher::either(name, &q).filter(|s| *s > 1100);
         let by_word = || words.split(' ').any(|w| w.starts_with(&q) && q.len() > 2).then_some(1000);
         Some((by_name.or_else(by_word)?, *glyph, *name, *page))
     })
@@ -85,7 +86,7 @@ pub fn site(q: &str) -> Option<(String, String)> {
     let (key, rest) = q.trim().split_once(' ')?;
     let rest = rest.trim();
     let (_, name, url) = SITES.iter().find(|s| s.0.contains(&key.to_lowercase().as_str()) && !rest.is_empty())?;
-    Some((format!("Search {name} for \u{201C}{rest}\u{201D}"), format!("{url}{}", escape(rest))))
+    Some((fill("Search {} for \u{201C}{}\u{201D}", &[name, rest]), format!("{url}{}", escape(rest))))
 }
 
 const ENDINGS: [&str; 30] = [
@@ -220,8 +221,13 @@ fn length(unit: &str) -> Option<f64> {
 
 pub fn spell(seconds: u32) -> String {
     let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
-    let parts: Vec<String> = [(h, "h"), (m, "min"), (s, "s")].iter().filter(|p| p.0 > 0).map(|(n, u)| format!("{n} {u}")).collect();
-    if parts.is_empty() { "0 s".into() } else { parts.join(" ") }
+    let parts: Vec<String> = [(h, "h"), (m, "min"), (s, "s")].iter().filter(|p| p.0 > 0).map(|(n, u)| format!("{n} {}", tr(u))).collect();
+    if parts.is_empty() { format!("0 {}", tr("s")) } else { parts.join(" ") }
+}
+
+#[cfg(test)]
+pub fn said() -> Vec<String> {
+    PAGES.iter().map(|p| p.1.to_string()).chain(["h", "min", "s"].map(String::from)).collect()
 }
 
 #[cfg(test)]

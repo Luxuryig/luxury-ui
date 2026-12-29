@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use crate::board;
 use crate::custom;
 use crate::feeds::{Timer, bit};
@@ -122,7 +123,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
             let glyph = if !n.online && !cx.preview { "\u{F384}" } else if n.wifi || !n.online { "\u{E701}" } else { "\u{E839}" };
             let mut kids = vec![icon(glyph, t.size + 2.0, t.text.fade(if n.online || cx.preview { 1.0 } else { 0.5 }))];
             if m.on("name") && !cx.vertical {
-                let name = if n.name.is_empty() { "Offline" } else { &n.name };
+                let name = if n.name.is_empty() { tr("Offline") } else { &n.name };
                 kids.push(text(name, t.font(t.size, Weight::Regular), t.text).capped(cx.scale, 160.0));
             }
             Some(row(6.0, kids).pad(6.0, 5.0).press(key_of(&m.id), Act::Settings("network")))
@@ -138,7 +139,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "photo" => Some(photo(m, cx)),
         "note" => {
             let words = m.str("text");
-            let (words, ink) = if words.trim().is_empty() { ("Write something", t.muted) } else { (words, t.text) };
+            let (words, ink) = if words.trim().is_empty() { (tr("Write something"), t.muted) } else if words == "Write something" { (tr(words), t.text) } else { (words, t.text) };
             Some(text(words, t.font(m.num("size"), Weight::Regular), ink).wrapped(cx.room).writes(&m.id))
         }
         "countdown" => Some(countdown(m, cx)),
@@ -716,7 +717,7 @@ fn forecast(w: &crate::win::weather::Weather, fahrenheit: bool, cx: &Cx) -> Node
         let wide = r.w / days.len() as f32;
         for (i, d) in days.iter().enumerate() {
             let line = |y: f32| Rect::new(r.x + wide * i as f32, r.y + y, wide, 18.0);
-            g.text_center(d.name, &font, line(0.0), muted);
+            g.text_center(&d.name(), &font, line(0.0), muted);
             sky(g, Rect::new(line(0.0).cx() - 9.0, r.y + 24.0, 18.0, 18.0), (d.code, true), text);
             g.text_center(&show(d.high), &font, line(50.0), text);
             g.text_center(&show(d.low), &font, line(70.0), muted);
@@ -731,14 +732,14 @@ fn weather(m: &Module, cx: &Cx) -> Node {
         Some(w) => {
             let v = if m.str("units") == "Fahrenheit" { w.celsius * 1.8 + 32.0 } else { w.celsius };
             let words = match (m.on("place"), cx.widget) {
-                (true, true) => format!("{}, {}", w.text(), w.place),
+                (true, true) => format!("{}, {}", tr(w.text()), w.place),
                 (true, false) => w.place.clone(),
-                _ => w.text().into(),
+                _ => tr(w.text()).into(),
             };
             ((w.code, w.day), format!("{v:.0}\u{B0}"), words)
         }
-        None if city.is_empty() => ((3, true), String::new(), "Set a city".into()),
-        None if cx.feeds.unknown.contains(city) => ((3, true), String::new(), "City not found".into()),
+        None if city.is_empty() => ((3, true), String::new(), tr("Set a city").into()),
+        None if cx.feeds.unknown.contains(city) => ((3, true), String::new(), tr("City not found").into()),
         None => ((3, true), "--".into(), city.into()),
     };
     if cx.widget && m.str("layout") == "Square" {
@@ -777,9 +778,9 @@ fn today(m: &Module, cx: &Cx, w: Option<&crate::win::weather::Weather>, glyph: (
     let (tinted, ink, bright) = (m.str("tone") == "Colour", t.text, t.text.luma() < 0.4);
     let face = fixed(26.0, 26.0, move |g, r| if tinted { painted_sky(g, r, glyph, bright) } else { sky(g, r, glyph, ink) });
     let show = |c: f32| format!("{:.0}\u{B0}", if m.str("units") == "Fahrenheit" { c * 1.8 + 32.0 } else { c });
-    let mut low = vec![face, line(w.text(), 15.0, Weight::SemiBold, t.text)];
+    let mut low = vec![face, line(tr(w.text()), 15.0, Weight::SemiBold, t.text)];
     if let Some(d) = w.ahead.first() {
-        low.push(line(&format!("{}  {} / {}", d.name, show(d.high), show(d.low)), 13.5, Weight::SemiBold, t.text.fade(0.75)));
+        low.push(line(&format!("{}  {} / {}", d.name(), show(d.high), show(d.low)), 13.5, Weight::SemiBold, t.text.fade(0.75)));
     }
     let top = column(-6.0, Align::Start, vec![line(&w.place, 17.0, Weight::SemiBold, t.text), text(temp, t.number(50.0, Weight::Light), t.text)]);
     let low = column(1.0, Align::Start, low);
@@ -912,7 +913,7 @@ fn chip(m: &Module, cx: &Cx, track: &crate::win::media::Track, idle: bool) -> No
     let room = 96.0;
     let font = t.font((side * 0.29).clamp(9.0, 14.0), Weight::SemiBold);
     let short = |s: &str| fit(s, &font, cx.scale, room - 14.0);
-    let lines = if idle { ["Nothing is".to_string(), "playing".into()] } else { [short(&track.title), short(&track.artist)] };
+    let lines = if idle { [tr("Nothing is").to_string(), tr("playing").into()] } else { [short(&track.title), short(&track.artist)] };
     let cover = cx.feeds.cover.clone().filter(|_| m.on("art"));
     let (tile, round, ink) = (t.tile(), t.tile_round(side), t.text);
     let (a, b) = (t.accent.mix(t.surface, 0.35), t.accent.mix(t.surface, 0.62));
@@ -942,7 +943,7 @@ fn chip(m: &Module, cx: &Cx, track: &crate::win::media::Track, idle: bool) -> No
 
 fn media(m: &Module, cx: &Cx) -> Option<Node> {
     let (t, big) = (cx.look, cx.widget);
-    let sample = crate::win::media::Track { title: "Nothing is playing".into(), ..Default::default() };
+    let sample = crate::win::media::Track { title: tr("Nothing is playing").into(), ..Default::default() };
     let track = match &cx.feeds.media {
         Some(x) => x,
         None if cx.preview || !m.on("hide") => &sample,
@@ -1099,7 +1100,7 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
         "GPU" => (&f.gpu, 1.0, percent(f.gpu.now)),
         "GPU heat" => (&f.heat, 100.0, heat(f.heat.now)),
         "Memory" => (&f.mem, 1.0, if big { format!("{:.1} / {:.0} GB", f.memory.used, f.memory.total) } else { percent(f.memory.load) }),
-        "Disk" => (&f.mem, 1.0, if big { format!("{:.0} GB free", f.disk.1) } else { percent(f.disk.0) }),
+        "Disk" => (&f.mem, 1.0, if big { fill("{} GB free", &[&format!("{:.0}", f.disk.1)]) } else { percent(f.disk.0) }),
         "Download" => (&f.down, f.down.peak().max(floor), rate(f.down.now)),
         "Upload" => (&f.up, f.up.peak().max(floor), rate(f.up.now)),
         _ => (&f.cpu, 1.0, percent(f.cpu.now)),
@@ -1142,11 +1143,11 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
         _ => None,
     };
     let label = match metric {
-        "Download" => "Down",
-        "Upload" => "Up",
+        "Download" => tr("Down"),
+        "Upload" => tr("Up"),
         "Memory" if !big => "RAM",
         "GPU heat" if !big => "GPU",
-        x => x,
+        x => tr(x),
     };
     let label = m.on("label").then(|| text(label, t.font((t.size - 1.0).max(10.0), Weight::Regular), t.muted));
     let wide = matches!(metric, "Download" | "Upload");
@@ -1203,11 +1204,11 @@ fn photo(m: &Module, cx: &Cx) -> Node {
 fn countdown(m: &Module, cx: &Cx) -> Node {
     let (t, s, what) = (cx.look, m.num("size"), m.str("title"));
     let (n, words) = match clock::parse_date(m.str("date")).map(|d| d - clock::today()) {
-        None => ("--".into(), "Set a date".into()),
-        Some(0) => ("Today".into(), what.to_string()),
-        Some(1) => ("1".into(), format!("day until {what}")),
-        Some(d) if d > 0 => (d.to_string(), format!("days until {what}")),
-        Some(d) => ((-d).to_string(), format!("{} since {what}", if d == -1 { "day" } else { "days" })),
+        None => ("--".into(), tr("Set a date").into()),
+        Some(0) => (tr("Today").into(), what.to_string()),
+        Some(1) => ("1".into(), fill("day until {}", &[what])),
+        Some(d) if d > 0 => (d.to_string(), fill("days until {}", &[what])),
+        Some(d) => ((-d).to_string(), fill(if d == -1 { "day since {}" } else { "days since {}" }, &[what])),
     };
     let n = text(n, t.number(s, Weight::SemiBold), t.text);
     let words = text(words, t.font((s * 0.4).clamp(11.0, 22.0), Weight::Regular), t.muted).capped(cx.scale, if cx.widget { cx.room } else { 260.0 });
@@ -1234,7 +1235,7 @@ fn timer(m: &Module, cx: &Cx) -> Node {
         Some(Timer::Rest(end)) => (clock(end.saturating_duration_since(Instant::now()).as_secs_f32().ceil()), true),
         Some(Timer::Running(end)) => (clock(end.saturating_duration_since(Instant::now()).as_secs_f32().ceil()), true),
         Some(Timer::Paused(left)) => (clock(left.as_secs_f32().ceil()), false),
-        Some(Timer::Done) => ("Done".into(), false),
+        Some(Timer::Done) => (tr("Done").into(), false),
         _ => (clock(minutes * 60.0), false),
     };
     let kids = vec![icon(if resting { "\u{EC32}" } else if running { "\u{E769}" } else { "\u{E768}" }, s * 0.8, t.gradient(45.0)), text(words, t.number(s, Weight::SemiBold), t.text)];
@@ -1313,11 +1314,11 @@ fn todo(m: &Module, cx: &Cx) -> Node {
     let more = m.on("more").then(|| {
         let plus = icon("\u{E710}", s * 0.8, t.muted);
         let (w, h) = plus.size(cx.scale);
-        let words = text("Add something", t.font(s, Weight::Regular), t.muted);
+        let words = text(tr("Add something"), t.font(s, Weight::Regular), t.muted);
         row(10.0, vec![plus.pad((d - w) / 2.0, ((d - h) / 2.0).max(0.0)), words]).pad(6.0, 4.0).press(key_of(&("more", &m.id)), Act::Ask("todo ", m.id.clone()))
     });
     if lines.is_empty() {
-        let none = text("Nothing to do", t.font(s, Weight::Regular), t.muted);
+        let none = text(tr("Nothing to do"), t.font(s, Weight::Regular), t.muted);
         return match more {
             Some(more) => column(2.0, Align::Start, vec![none.pad(6.0, 4.0), more]),
             None => none,
@@ -1349,8 +1350,8 @@ fn world(m: &Module, cx: &Cx) -> Node {
     let time = there.map_or("--:--".into(), |now| clock::time(&now, m.on("hours24"), false));
     let shift = there.map_or(0, |n| clock::days(n.wYear as i32, n.wMonth as i32, n.wDay as i32) - clock::today());
     let day = match shift {
-        1 => ", tomorrow",
-        -1 => ", yesterday",
+        1 => tr(", tomorrow"),
+        -1 => tr(", yesterday"),
         _ => "",
     };
     let time = text(time, t.number(s, Weight::SemiBold), t.text);
@@ -1424,7 +1425,13 @@ fn progress(m: &Module, cx: &Cx) -> Node {
         })
     };
     let value = text(format!("{:.0}%", (v * 100.0).floor()), t.number(if big { t.size + 2.0 } else { t.size }, Weight::SemiBold), t.text);
-    let name = if big && span != "Day" { format!("This {}", span.to_lowercase()) } else if big { "Today".into() } else { span.to_string() };
+    let name = match span {
+        _ if !big => tr(span),
+        "Day" => tr("Today"),
+        "Week" => tr("This week"),
+        "Month" => tr("This month"),
+        _ => tr("This year"),
+    };
     let name = text(name, t.font(t.size, Weight::Regular), t.muted);
     if big {
         let head = Node::Split { w: if ring { 0.0 } else { w }, left: Box::new(name), right: Box::new(value) };
@@ -1492,13 +1499,13 @@ fn moon(m: &Module, cx: &Cx) -> Node {
     let disc = fixed(d, d, move |g, r| g.image(&face, r, 0.0, 1.0, false));
     let next = match now.full_in {
         0 => String::new(),
-        1 => "Full tomorrow".into(),
-        n => format!("Full in {n} days"),
+        1 => tr("Full tomorrow").into(),
+        n => fill("Full in {} days", &[&n.to_string()]),
     };
     let size = if cx.widget { (d * 0.12).clamp(12.0, 22.0) } else { t.size };
     let mut words = Vec::new();
     if m.on("name") {
-        words.push(text(now.name, t.font(size, Weight::SemiBold), t.text));
+        words.push(text(tr(now.name), t.font(size, Weight::SemiBold), t.text));
     }
     if m.on("next") && !next.is_empty() {
         words.push(text(next, t.font(if cx.widget { size * 0.86 } else { size }, Weight::Regular), t.muted));
@@ -1513,7 +1520,7 @@ fn moon(m: &Module, cx: &Cx) -> Node {
     if cx.vertical {
         let mut kids = vec![disc];
         if m.on("next") && now.full_in > 0 {
-            kids.push(text(format!("{} d", now.full_in), t.font((t.size * 0.85).max(9.0), Weight::Regular), t.muted));
+            kids.push(text(format!("{} {}", now.full_in, tr("d")), t.font((t.size * 0.85).max(9.0), Weight::Regular), t.muted));
         }
         return stack(true, 2.0, kids).pad(4.0, 4.0);
     }
@@ -1524,13 +1531,13 @@ fn specs(m: &Module, cx: &Cx) -> Node {
     let (t, size) = (cx.look, m.num("size"));
     let mut lines: Vec<(&str, String)> = cx.feeds.specs.iter().filter(|(k, _)| m.on(&k.to_lowercase())).cloned().collect();
     if m.on("uptime") {
-        lines.push(("Up for", crate::win::specs::spell(cx.feeds.uptime)));
+        lines.push((tr("Up for"), crate::win::specs::spell(cx.feeds.uptime)));
     }
     if !cx.widget {
         let kids = lines.into_iter().map(|(_, v)| text(v, t.font(t.size, Weight::Regular), t.text)).collect();
         return stack(cx.vertical, 14.0, kids).pad(6.0, 3.0);
     }
-    let names = lines.iter().map(|(k, _)| text(*k, t.font(size, Weight::Regular), t.muted)).collect();
+    let names = lines.iter().map(|(k, _)| text(tr(k), t.font(size, Weight::Regular), t.muted)).collect();
     let values = lines.iter().map(|(_, v)| text(v.as_str(), t.font(size, Weight::SemiBold), t.text)).collect();
     let table = Node::Stack { vertical: false, gap: size * 1.4, align: Align::Start, kids: vec![column(size * 0.55, Align::Start, names), column(size * 0.55, Align::Start, values)] };
     let mut kids = vec![table];
@@ -1552,10 +1559,10 @@ fn specs(m: &Module, cx: &Cx) -> Node {
 
 fn greeting(m: &Module, cx: &Cx) -> Node {
     let words = match clock::now().wHour {
-        5..=11 => "Good morning",
-        12..=16 => "Good afternoon",
-        17..=22 => "Good evening",
-        _ => "Up late",
+        5..=11 => tr("Good morning"),
+        12..=16 => tr("Good afternoon"),
+        17..=22 => tr("Good evening"),
+        _ => tr("Up late"),
     };
     let name = m.str("name").trim();
     let line = if name.is_empty() { words.to_string() } else { format!("{words}, {name}") };

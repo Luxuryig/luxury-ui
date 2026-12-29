@@ -1,3 +1,4 @@
+use crate::lang::{fill, tr};
 use crate::gfx::text::Weight;
 use crate::gfx::{Canvas, Color};
 use crate::model::*;
@@ -88,7 +89,7 @@ pub fn dates(m: &Module, cx: &Cx) -> Node {
     let (t, s, today) = (cx.look, m.num("size"), clock::today());
     let list = crate::dates::list(m.str("items"), today);
     let (font, bold) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold));
-    let Some(first) = list.first() else { return text("No dates yet", font, t.muted) };
+    let Some(first) = list.first() else { return text(tr("No dates yet"), font, t.muted) };
     if !cx.widget {
         let words = vec![text(&first.name, bold, t.text).capped(cx.scale, 200.0), text(first.wait(today), font, t.muted)];
         return if cx.vertical { text((first.day - today).to_string(), t.number(s, Weight::SemiBold), t.text) } else { row(7.0, words).pad(6.0, 3.0) };
@@ -105,7 +106,7 @@ pub fn dates(m: &Module, cx: &Cx) -> Node {
         let name = crate::gfx::text::fit(&d.name, &bold, cx.scale, (cx.room - wide - 16.0).max(40.0));
         let mut date = clock::date(&clock::system(d.day), "ddd d MMMM");
         if d.years > 0 {
-            date.push_str(&format!(", {} {}", d.years, if d.years == 1 { "year" } else { "years" }));
+            date.push_str(&format!(", {}", fill(if d.years == 1 { "{} year" } else { "{} years" }, &[&d.years.to_string()])));
         }
         fixed(cx.room, step, move |g, r| {
             let line = s * 1.36;
@@ -124,7 +125,7 @@ pub fn habits(m: &Module, cx: &Cx) -> Node {
     let (t, s, today) = (cx.look, m.num("size"), clock::today());
     let names: Vec<&str> = crate::habits::names(m.str("items")).take(20).collect();
     if names.is_empty() {
-        return text("No habits yet", t.font(s, Weight::Regular), t.muted);
+        return text(tr("No habits yet"), t.font(s, Weight::Regular), t.muted);
     }
     let (d, side) = ((s * 1.25).round(), if m.on("streak") { s * 2.0 } else { 0.0 });
     let cell = d + (s * 0.36).round();
@@ -135,9 +136,9 @@ pub fn habits(m: &Module, cx: &Cx) -> Node {
     if m.on("letters") {
         let mut kids = vec![fixed(wide, 1.0, |_, _| {})];
         for ago in (0..fits).rev() {
-            let letter = ["S", "M", "T", "W", "T", "F", "S"][clock::weekday(today - ago).rem_euclid(7) as usize];
+            let letter = clock::date(&clock::system(today - ago), "ddd").chars().take(1).collect::<String>().to_uppercase();
             let (font, c) = (t.font((s * 0.78).max(9.0), if ago == 0 { Weight::Bold } else { Weight::Regular }), if ago == 0 { t.text } else { t.muted });
-            kids.push(fixed(cell, s * 1.3, move |g, r| g.text_center(letter, &font, r, c)));
+            kids.push(fixed(cell, s * 1.3, move |g, r| g.text_center(&letter, &font, r, c)));
         }
         kids.push(fixed(side, 1.0, |_, _| {}));
         rows.push(row(0.0, kids));
@@ -195,7 +196,7 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
         return Some(stack(cx.vertical, if cx.vertical { 1.0 } else { 6.0 }, vec![top, text(value(*v), number, t.text)]).pad(6.0, 3.0).press(key_of(&m.id), Act::Pc));
     }
     if list.is_empty() {
-        return Some(text("Looking\u{2026}", name, t.muted));
+        return Some(text(tr("Looking\u{2026}"), name, t.muted));
     }
     let most = list[0].1.max(0.001);
     let (w, accent, track) = (cx.room, t.gradient(0.0), t.text.with_alpha(0.14));
@@ -237,7 +238,7 @@ pub fn rings(m: &Module, cx: &Cx) -> Option<Node> {
         if words {
             let line = |y: f32, h: f32| Rect::new(r.x, r.y + d + y, r.w, h);
             let (big, small) = (t.number(t.size + 1.5, Weight::Bold), t.font((t.size - 1.5).max(10.0), Weight::Regular));
-            let name = crate::gfx::text::fit(a.name, &small, k, r.w - 4.0);
+            let name = crate::gfx::text::fit(tr(a.name), &small, k, r.w - 4.0);
             g.text_center(&a.value, &big, line(7.0, t.size * 1.45), t.text);
             g.text_center(&name, &small, line(6.0 + t.size * 1.45, t.size * 1.4), t.muted);
         }
@@ -279,7 +280,7 @@ pub fn levels(m: &Module, cx: &Cx) -> Node {
     if show != "Volume" {
         match f.brightness.1.or(cx.preview.then_some(0.7)) {
             Some(b) => kids.push(level(Slide::Brightness, "\u{E706}", b, size, false, cx)),
-            None if show == "Brightness" => kids.push(text("This screen sets its own brightness", cx.look.font(cx.look.size, Weight::Regular), cx.look.muted).wrapped(cx.room)),
+            None if show == "Brightness" => kids.push(text(tr("This screen sets its own brightness"), cx.look.font(cx.look.size, Weight::Regular), cx.look.muted).wrapped(cx.room)),
             None => {}
         }
     }
@@ -292,7 +293,8 @@ pub fn search(m: &Module, cx: &Cx) -> Node {
     if cx.vertical && !cx.widget {
         return icon("\u{E721}", t.size + 2.0, t.text).pad(6.0, 6.0).press(key_of(&m.id), Act::Launcher);
     }
-    let (words, inside) = (m.str("text").to_string(), cx.widget);
+    let words = m.str("text");
+    let (words, inside) = (if words == "Search" { tr("Search") } else { words }.to_string(), cx.widget);
     let key = key_of(&m.id);
     let lit = cx.anim.get(key).clamp(0.0, 1.0);
     let bar = fixed(w, h, move |g, r| {
@@ -327,17 +329,17 @@ pub fn sun(m: &Module, cx: &Cx) -> Node {
     let t = cx.look.clone();
     let quiet = |s: &str| text(s, t.font(t.size, Weight::Regular), t.muted).wrapped(cx.room);
     let Some(w) = known(m.str("city").trim(), cx) else {
-        return quiet(if m.str("city").trim().is_empty() && cx.feeds.weather.is_empty() { "Set a city" } else { "Waiting for the sky" });
+        return quiet(if m.str("city").trim().is_empty() && cx.feeds.weather.is_empty() { tr("Set a city") } else { tr("Waiting for the sky") });
     };
-    let Some((rise, set)) = w.sun else { return quiet("The sun stays where it is today") };
+    let Some((rise, set)) = w.sun else { return quiet(tr("The sun stays where it is today")) };
     let now = if cx.preview { 16 * 60 + 10 } else { clock::minute_at(w.shift) };
     let day = (rise..set).contains(&now);
     let (first, second) = if day { (("Sunset", set), ("Sunrise", rise)) } else { (("Sunrise", rise), ("Sunset", set)) };
     let hours24 = m.on("hours24");
     let small = |s: String| text(s, t.font((t.size - 1.0).max(10.0), Weight::SemiBold), t.text.fade(0.85));
     let big = (cx.room * 0.24).clamp(18.0, 54.0) * if hours24 { 1.0 } else { 0.8 };
-    let top = column(-2.0, Align::Start, vec![small(first.0.into()), text(time_of(first.1, hours24), t.number(big, Weight::Bold), t.text)]);
-    let foot = small(format!("{} {}", second.0, time_of(second.1, hours24)));
+    let top = column(-2.0, Align::Start, vec![small(tr(first.0).into()), text(time_of(first.1, hours24), t.number(big, Weight::Bold), t.text)]);
+    let foot = small(format!("{} {}", tr(second.0), time_of(second.1, hours24)));
     let k = cx.scale;
     let alone = cx.surface.modules.iter().filter(|m| m.enabled).count() < 2;
     let rest = (high(cx) - top.size(k).1 - foot.size(k).1 - 10.0).clamp(20.0, if alone { 160.0 } else { 64.0 });
@@ -362,7 +364,7 @@ pub fn hours(m: &Module, cx: &Cx, w: &Weather) -> Node {
     let t = cx.look.clone();
     let (tinted, bright, f) = (m.str("tone") == "Colour", t.text.luma() < 0.4, m.str("units") == "Fahrenheit");
     let show = move |c: f32| format!("{:.0}\u{B0}", if f { c * 1.8 + 32.0 } else { c });
-    let (now, place, words, today) = (show(w.celsius), if m.on("place") { w.place.clone() } else { "Weather".into() }, w.text(), w.today);
+    let (now, place, words, today) = (show(w.celsius), if m.on("place") { w.place.clone() } else { tr("Weather").into() }, tr(w.text()), w.today);
     let (code, list) = ((w.code, w.day), w.coming(clock::unix() as i64).iter().filter(|h| h.hour % 3 == 0).take(6).cloned().collect::<Vec<_>>());
     let (wide, tall) = (cx.room, high(cx));
     let paint = move |g: &mut Canvas, r: Rect, sky: (u32, bool), c: Color| if tinted { crate::modules::painted_sky(g, r, sky, bright) } else { crate::modules::sky(g, r, sky, c) };
@@ -375,7 +377,7 @@ pub fn hours(m: &Module, cx: &Cx, w: &Weather) -> Node {
         let low = r.y + 9.0 * k + h * 0.8;
         g.text(words, &t.font(12.5 * k, Weight::SemiBold), x, low - 35.0 * k, t.text);
         if let Some((up, down)) = today {
-            g.text(&format!("High {}  Low {}", show(up), show(down)), &t.font(11.0 * k, Weight::Regular), x, low - 18.0 * k, t.muted);
+            g.text(&fill("High {}  Low {}", &[&show(up), &show(down)]), &t.font(11.0 * k, Weight::Regular), x, low - 18.0 * k, t.muted);
         }
         let i = 42.0 * k;
         paint(g, Rect::new(r.right() - i - 2.0, r.y + 6.0 * k, i, i), code, t.text);
@@ -398,7 +400,7 @@ pub fn clocks(m: &Module, cx: &Cx) -> Node {
     let list: Vec<_> = ["first", "second", "third"].iter().map(|k| m.str(k)).filter_map(|c| Some((c.to_string(), clock::there(c)?))).collect();
     let n = list.len();
     if n == 0 {
-        return text("Choose a city", t.font(t.size, Weight::Regular), t.muted);
+        return text(tr("Choose a city"), t.font(t.size, Weight::Regular), t.muted);
     }
     let foot = t.size * 2.8 + 6.0;
     let d = (cx.room / n as f32 - 14.0).min(high(cx) - foot).clamp(30.0, 220.0);
@@ -430,14 +432,14 @@ pub fn clocks(m: &Module, cx: &Cx) -> Node {
         let apart = ((at(now) - at(&here)) as f32 / 15.0).round() as i32 * 15;
         let (sign, h, m) = (if apart < 0 { "\u{2212}" } else { "+" }, apart.abs() / 60, apart.abs() % 60);
         let apart = match (h, m) {
-            (0, 0) => "Same time".into(),
+            (0, 0) => tr("Same time").into(),
             (h, 0) => format!("{sign}{h} h"),
             (h, m) => format!("{sign}{h}:{m:02} h"),
         };
         let turned = clock::days(now.wYear as i32, now.wMonth as i32, now.wDay as i32) - clock::days(here.wYear as i32, here.wMonth as i32, here.wDay as i32);
         let line = match turned {
-            1 => format!("Tomorrow, {apart}"),
-            -1 => format!("Yesterday, {apart}"),
+            1 => format!("{}, {apart}", tr("Tomorrow")),
+            -1 => format!("{}, {apart}", tr("Yesterday")),
             _ => apart,
         };
         let row = |y: f32, h: f32| Rect::new(r.x, r.y + d + y, r.w, h);

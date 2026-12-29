@@ -1,0 +1,343 @@
+Pas encore de dates
+Pas encore d'habitudes
+Recherche…
+Cet écran règle lui-même sa luminosité
+Rechercher
+Choisir une ville
+En attente du ciel
+Le soleil ne bouge pas aujourd'hui
+Météo
+Choisir une ville
+Même heure
+Demain
+Hier
+Max. {}  Min. {}
+Aujourd'hui
+dans {} jours
+Hors ligne
+Écrivez quelque chose
+Ville introuvable
+Aucune
+lecture
+Aucune lecture
+Réception
+Envoi
+Choisir une date
+Terminé
+Ajouter quelque chose
+Rien à faire
+, demain
+, hier
+Cette semaine
+Ce mois-ci
+Cette année
+Pleine lune demain
+Pleine lune dans {} jours
+j
+h
+min
+s
+Allumé depuis
+Bonjour
+Bon après-midi
+Bonsoir
+Encore debout
+{} Go libres
+jour avant {}
+jours avant {}
+jour depuis {}
+jours depuis {}
+{} an
+{} ans
+{} jour
+{} jours
+En attente de la météo
+Ressenti
+Vent
+Humidité
+Lever
+Coucher
+Processeur
+Graphismes
+Mémoire
+Disque
+Réseau
+Batterie
+Sur secteur
+Chaleur GPU
+Jour
+Semaine
+Mois
+Année
+Plus de mémoire
+{} vers {}
+{} threads
+{} écrans
+Temps sec
+Pluie
+Neige
+Orage
+Dégagé
+Partiellement nuageux
+Couvert
+Brouillard
+Bruine légère
+Bruine
+Pluie légère
+Forte pluie
+Neige légère
+Forte neige
+Beau temps
+Non connecté
+Connecté
+Bluetooth
+Alimentation
+Mode sombre
+Désactivé
+Activé
+Micro
+Rester éveillé
+Écran
+Son
+Applications
+Ranger les fenêtres
+Horloge de veille
+Gestionnaire des tâches
+Personnaliser
+Capture d'écran
+Paramètres d'affichage
+Éclairage nocturne
+Verrouiller
+Veille
+Veille prolongée
+Se déconnecter
+Redémarrer
+Arrêter
+Aucune lecture
+Chercher sur {} « {} »
+Votre minuteur
+Enregistrez d'abord votre travail
+C'est l'heure
+Annuler
+5 min de plus
+Copié. Collez-le où vous voulez
+Fermez d'abord la fenêtre Luxury UI
+Puis cliquez de nouveau ici
+Cela n'a pas marché
+Cliquez d'abord sur une fenêtre
+Widget masqué
+« Personnaliser » le ramène
+Pas de micro
+Rien à activer ni à couper
+Reste au premier plan
+Recommencez pour la libérer
+Plus au premier plan
+D'autres fenêtres peuvent la couvrir
+Micro activé
+On vous entend
+Micro coupé
+Personne ne vous entend
+Reste éveillé
+L'écran reste allumé
+Se met en veille comme d'habitude
+L'écran peut s'éteindre
+Annuler
+En charge
+Batterie faible
+Sur batterie
+{} dans une minute
+encore {} min
+encore {} h {} min
+Ctrl+Entrée en administrateur
+Ctrl+Entrée montre son dossier
+Fenêtre ouverte, Ctrl+Entrée la ferme
+Copier
+Copier le résultat
+Copier de nouveau
+Lancer un minuteur
+minuteur
+Copier un nouveau mot de passe
+Ce PC sur votre réseau. Copier
+Volume
+Luminosité
+Commande
+1 fenêtre
+Liste de tâches
+Votre note
+Tapez un nom
+Vos dates
+Site web
+Fenêtre ouverte
+Récent
+Fond d'écran suivant
+Paramètres Windows
+Changer de setup
+Applis, fichiers ou paramètres, ou tapez ? pour des idées
+{}, taux du {}
+Lancer un minuteur pour {}
+Rappelle-moi : {}
+{}, dans {}
+Arrêter {}
+encore {}
+{} a {} Go libres
+sur {} Go
+{} sur {} Go de mémoire utilisés
+Batterie à {}%
+Ce PC est allumé depuis {}
+{} à {}%
+{} fenêtres
+Fermer {}
+{} dans {}
+Annuler : {}
+Ajouter « {} »
+Écrire « {} »
+Qu'y a-t-il le {} ?
+Ajouter {}, {}
+Ajouter {}, chaque année
+Ouvrir {}
+Chercher « {} » sur le Web
+Remettre derrière les fenêtres
+Garder au-dessus des fenêtres
+Faites une pause
+La pause est finie
+Paramètres rapides
+Notifications
+Zone de notification Windows
+Lecture ou pause
+Piste suivante
+Piste précédente
+Son coupé
+Langue du clavier
+Afficher le bureau
+Choisir une couleur
+Cliquer pour modifier
+État du PC
+Pas de batterie
+Aucune liste pour cela
+C'est plein. Retirez d'abord quelque chose
+Ouvrir
+Ouvrir une nouvelle fenêtre
+Détacher
+Garder ici
+Garder au premier plan
+Fermer la fenêtre
+Corbeille, vide
+Corbeille, 1 élément
+Corbeille, {} éléments
+Bureau {}
+{}%, sur secteur
+Fermer {} fenêtres
+Modifier le texte
+Déplacer, ou Alt et glisser
+Masquer ce widget
+Désactiver Luxury UI
+Ouvrir en administrateur
+Ouvrir son dossier
+Une chose par ligne
+Une habitude par ligne
+Un jour et un nom par ligne
+Échap pour enregistrer
+Écrivez ici
+Rien ici pour l'instant
+Ouvrir le Gestionnaire des tâches
+Ouvrir dans l'Explorateur
+Face
+Pile
+Pièce
+Dé
+Personnaliser Luxury UI
+Couper le son
+Activer ou couper le micro
+Choisir une couleur à l'écran
+Garder la fenêtre au premier plan, ou la libérer
+Mode sombre ou clair
+Vider la corbeille
+Chanson suivante
+Chanson précédente
+Rappel
+Minuteur
+Calcul
+Unités
+Argent
+Jours
+L'heure ailleurs
+Émojis et signes
+Codes couleur
+Nouveau mot de passe
+Chercher sur un site
+Planifier un arrêt
+Volume ou luminosité
+Fermer une appli
+Ce que vous avez copié
+Votre liste de tâches
+Espace libre. Ou ip, ram, uptime
+Pièce, ou « roll a dice »
+Wi-Fi
+Réseau et Internet
+VPN
+Point d'accès mobile
+Mode avion
+Proxy
+Mélangeur de volume
+Paramètres de notification
+Concentration
+Alimentation et batterie
+Économiseur de batterie
+Stockage
+Multitâche
+Paramètres du presse-papiers
+Bureau à distance
+À propos de ce PC
+Imprimantes et scanners
+Souris
+Pavé tactile
+Saisie
+Paramètres de la caméra
+USB
+Arrière-plan Windows
+Couleurs Windows
+Thèmes Windows
+Écran de verrouillage
+Paramètres de la barre des tâches
+Paramètres du menu Démarrer
+Polices
+Applications installées
+Applications par défaut
+Applications au démarrage
+Votre compte
+Options de connexion
+Autres utilisateurs
+Date et heure
+Langue et région
+Mode jeu
+Game Bar
+Accessibilité
+Taille du texte
+Paramètres de la loupe
+Filtres de couleur
+Confidentialité et sécurité
+Confidentialité du micro
+Confidentialité de la position
+Sécurité Windows
+Windows Update
+Récupération
+Résolution des problèmes
+Pour les développeurs
+Nouvelle lune
+Premier croissant
+Premier quartier
+Gibbeuse croissante
+Pleine lune
+Gibbeuse décroissante
+Dernier quartier
+Dernier croissant
+Choisissez un fichier de code pour ce widget
+Votre propre code
+dddd d MMMM
+dddd d MMMM yyyy
+ddd d MMMM
+ddd d MMM
+d MMMM
+d MMMM yyyy
+d MMMM yyyy
+d MMM yyyy
