@@ -42,14 +42,14 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
 }
 
 const NEWS: [(&str, &str, &str); 8] = [
-    ("\u{E8A1}", "Three new setups", "Lagoon, one glass board with everything on it, and two that look like Linux"),
-    ("\u{EA3A}", "Rings, sliders and more", "World clocks, sunrise, a search bar, volume and brightness you can drag"),
-    ("\u{E943}", "Write your own widgets", "Clocks, games, anything. Add the Code part and write it in Lua"),
-    ("\u{E790}", "Liquid Glass", "Clear glass that bends what is behind it, and three Mac setups made for it"),
-    ("\u{E71D}", "All apps, full screen", "One page with every app. Turn it on under Launcher"),
-    ("\u{E7C2}", "A dock that feels alive", "Icons bounce when they open, and you can drag them to a new place"),
-    ("\u{E995}", "Pop-ups in your style", "For the volume keys, a new song and the charger. Pick a place under Windows"),
-    ("\u{E777}", "Updates by itself", "New versions arrive on their own. You can turn that off under This PC"),
+    ("\u{E753}", "Click the weather or the song", "The next hours and days, or a big cover with a bar you can drag"),
+    ("\u{EA8F}", "Reminders", "Type \u{201C}remind me at 18:30 to call Mum\u{201D} in the launcher"),
+    ("\u{E787}", "Your dates and habits", "Two new widgets. Your dates also get a dot in the calendar"),
+    ("\u{E823}", "Flip and Ring", "Two new clock faces, on the desktop and on the standby clock"),
+    ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
+    ("\u{E9D9}", "Graphics card and busiest apps", "Its load and heat in any graph, and a list of what uses the most"),
+    ("\u{E721}", "A faster Studio", "Search, copy and paste, more shortcuts. Press F1 to see them all"),
+    ("\u{E74E}", "Backup", "All your setups in one file. You find it under This PC"),
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
@@ -1410,8 +1410,9 @@ impl Studio {
                     ui.line(name, &strong(13.5), Rect::new(q.x + 44.0, q.y, q.w - 44.0, 20.0), INK);
                     ui.line(text, &body(12.5), Rect::new(q.x + 44.0, q.y + 20.0, q.w - 44.0, 18.0), MUTED);
                 }
-                if ui.button_at(key_of("go"), right, "\u{E771}", "See the setups", Tone::Primary) || enter {
-                    self.page = Page::Setups;
+                if ui.button_at(key_of("go"), right, "\u{E710}", "See the parts", Tone::Primary) || enter {
+                    self.page = Page::Layout;
+                    self.sel = Selection { surface: None, module: None };
                     keep = false;
                 }
             }
