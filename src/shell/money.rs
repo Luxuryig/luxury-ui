@@ -62,8 +62,22 @@ pub fn ask(q: &str) -> Option<Question> {
     Some(Question { amount, from, to })
 }
 
+pub fn amount(text: &str) -> Option<f64> {
+    let mut t: String = text.chars().filter(|c| !c.is_whitespace() && !matches!(c, '\'' | '\u{2019}')).collect();
+    let many = |t: &str, c: char| t.matches(c).count() > 1;
+    match (t.rfind('.'), t.rfind(',')) {
+        (Some(dot), Some(comma)) if dot < comma => t = t.replace('.', "").replace(',', "."),
+        (Some(_), Some(_)) => t = t.replace(',', ""),
+        (Some(_), None) if many(&t, '.') => t = t.replace('.', ""),
+        (None, Some(_)) if many(&t, ',') => t = t.replace(',', ""),
+        _ => t = super::calc::plain(&t),
+    }
+    t.parse::<f64>().ok().filter(|a| *a > 0.0 && *a < 1e12)
+}
+
 pub fn spell(v: f64) -> String {
-    let whole = if v < 0.1 { format!("{v:.4}") } else { format!("{v:.2}") };
+    let small = if v > 0.0 && v < 0.1 { (2 - v.log10().floor() as i32).clamp(4, 12) as usize } else { 2 };
+    let whole = format!("{v:.small$}");
     let (int, part) = whole.split_once('.').unwrap_or((&whole, "00"));
     let mut out = String::new();
     for (i, c) in int.chars().enumerate() {
@@ -108,5 +122,14 @@ mod tests {
         for q in ["10 km to mi", "100", "usd", "usd to eur", "5 pounds to kg", "$5 usd to eur", "5 in 6", "1 eur to the moon"] {
             assert!(ask(q).is_none(), "{q}");
         }
+    }
+
+    #[test]
+    fn amounts_are_read_the_way_people_write_them() {
+        for (text, v) in [("1", 1.0), ("1,000", 1000.0), ("1 000", 1000.0), ("1,250.50", 1250.5), ("1.250,50", 1250.5), ("1.250.000", 1_250_000.0), ("12,5", 12.5), ("0.5", 0.5), ("1'000", 1000.0)] {
+            assert_eq!(amount(text), Some(v), "{text}");
+        }
+        assert!(["", "0", "-5", "many", "1e40"].iter().all(|t| amount(t).is_none()));
+        assert_eq!((spell(0.000051).as_str(), spell(0.05).as_str(), spell(1234.5).as_str(), spell(0.0).as_str()), ("0.0000510", "0.0500", "1,234.50", "0"));
     }
 }

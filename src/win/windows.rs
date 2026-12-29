@@ -37,6 +37,19 @@ pub fn style(h: HWND) -> u32 {
 }
 
 pub fn is_app(h: HWND) -> bool {
+    looks_like_app(h) && !cloaked(h)
+}
+
+pub fn elsewhere(h: HWND) -> bool {
+    looks_like_app(h) && cloaked(h)
+}
+
+fn cloaked(h: HWND) -> bool {
+    let mut on = 0u32;
+    unsafe { DwmGetWindowAttribute(h, DWMWA_CLOAKED, &mut on as *mut u32 as _, 4) }.is_ok() && on != 0
+}
+
+fn looks_like_app(h: HWND) -> bool {
     unsafe {
         if h.is_invalid() || !IsWindowVisible(h).as_bool() {
             return false;
@@ -44,10 +57,6 @@ pub fn is_app(h: HWND) -> bool {
         let ex = WINDOW_EX_STYLE(GetWindowLongPtrW(h, GWL_EXSTYLE) as u32);
         let owned = GetWindow(h, GW_OWNER).is_ok_and(|o| !o.is_invalid());
         if !ex.contains(WS_EX_APPWINDOW) && (ex.contains(WS_EX_TOOLWINDOW) || ex.contains(WS_EX_NOACTIVATE) || owned) {
-            return false;
-        }
-        let mut cloaked = 0u32;
-        if DwmGetWindowAttribute(h, DWMWA_CLOAKED, &mut cloaked as *mut u32 as _, 4).is_ok() && cloaked != 0 {
             return false;
         }
         GetWindowTextLengthW(h) > 0 && !matches!(class(h).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Windows.UI.Core.CoreWindow")

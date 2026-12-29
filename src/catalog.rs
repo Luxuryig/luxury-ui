@@ -241,6 +241,8 @@ pub static ALL: &[Def] = &[
         slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
         toggle("sink", "Move finished lines down", true),
         toggle("more", "A line to add more", false),
+        toggle("fresh", "Start fresh every day", false),
+        of("day", "", Input::Hidden, ""),
     ])),
     widget_only(def("habits", "Habits", "Tick off each day and watch the row grow", "\u{E9D5}", (300.0, 190.0), &[
         of("items", "One habit per line", Input::Lines, "Drink water\nRead a page\nGo outside"),

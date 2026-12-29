@@ -345,7 +345,7 @@ pub fn rates(m: &Module, cx: &Cx) -> Node {
         own => money::code(&own.to_lowercase()).unwrap_or("EUR").to_string(),
     };
     let mine = if r.of(&mine).is_some() { mine } else { "EUR".into() };
-    let amount = m.str("amount").trim().replace(',', ".").parse::<f64>().ok().filter(|a| *a > 0.0 && *a < 1e12).unwrap_or(1.0);
+    let amount = money::amount(m.str("amount")).unwrap_or(1.0);
     let mut seen: Vec<&str> = Vec::new();
     for c in m.str("codes").split([',', ' ', '\n']).filter_map(|c| money::code(&c.to_lowercase())) {
         if c != mine && !seen.contains(&c) && r.of(c).is_some() {
@@ -375,7 +375,8 @@ pub fn rates(m: &Module, cx: &Cx) -> Node {
 
 pub fn games(m: &Module, cx: &Cx) -> Node {
     let (t, s, names, gap) = (cx.look, m.num("size"), m.on("names"), 12.0);
-    let list = &cx.feeds.games;
+    let example = m.on("example").then(crate::win::games::sample);
+    let list = example.as_ref().unwrap_or(&cx.feeds.games);
     if list.is_empty() {
         return crate::script::note("\u{E7FC}", tr("No Steam games found on this PC").into(), Act::None, m, cx);
     }

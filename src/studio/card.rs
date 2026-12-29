@@ -30,7 +30,17 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
         m.set("second", "");
         m.set("third", "");
     }
-    shown.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "watched").for_each(|m| m.set("names", false));
+    for m in shown.surfaces.iter_mut().flat_map(|s| &mut s.modules) {
+        match m.kind.as_str() {
+            "watched" => m.set("names", false),
+            "games" => m.set("example", true),
+            "rates" => {
+                m.set("mine", "EUR");
+                m.set("amount", "1");
+            }
+            _ => {}
+        }
+    }
     let (shot, _) = stage::compose(&shown, sw, sh, screen, feeds, wall.as_ref(), blur.as_ref(), None, screen);
     let mut img = Image::blank(w, h);
     let t = &p.theme;

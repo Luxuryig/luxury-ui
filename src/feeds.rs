@@ -252,6 +252,7 @@ pub struct Feeds {
     agenda_at: Instant,
     pub papers: HashMap<String, Paper>,
     paper_at: Instant,
+    papers_at: Instant,
     marks: Vec<String>,
     pub due: Due,
     pub devices: Vec<Device>,
@@ -282,6 +283,7 @@ pub struct Feeds {
     finding: bool,
     wanted_files: String,
     pub new_rates: bool,
+    pub new_games: bool,
     rates_at: Instant,
     spends: bool,
     pub color: String,
@@ -378,6 +380,7 @@ impl Feeds {
             agenda_at: now,
             papers: HashMap::new(),
             paper_at: now,
+            papers_at: now,
             marks: Vec::new(),
             due: Default::default(),
             devices: Vec::new(),
@@ -408,6 +411,7 @@ impl Feeds {
             finding: false,
             wanted_files: String::new(),
             new_rates: false,
+            new_games: false,
             rates_at: now,
             spends: false,
             color: String::new(),
@@ -635,7 +639,7 @@ impl Feeds {
             }
             self.paper_at = Instant::now() + Duration::from_millis(1500);
         }
-        if self.spends && self.rates.is_none() {
+        if self.spends && self.rates.is_none() && !self.asked_rates {
             self.rates_at = Instant::now();
         }
         if self.plays && self.games.is_empty() {
@@ -798,7 +802,7 @@ impl Feeds {
         let changed = if order != self.windows { bit::WINDOWS } else { 0 };
         self.windows = order;
         let here = &self.windows;
-        self.wanting.retain(|h| here.iter().any(|w| w.hwnd == *h));
+        self.wanting.retain(|h| here.iter().any(|w| w.hwnd == *h) || wins::elsewhere(wins::hwnd(*h)));
         changed | self.scan_front()
     }
 
@@ -823,7 +827,7 @@ impl Feeds {
     }
 
     pub fn find_games(&mut self) {
-        self.games_at = Instant::now() + Duration::from_secs(300);
+        self.games_at = Instant::now() + Duration::from_secs(20 * 60);
         let post = self.post.clone();
         thread("games", move || {
             post.send(Msg::Games(games::list()));
@@ -844,7 +848,7 @@ impl Feeds {
     }
 
     pub fn calls(&mut self, h: isize) -> bool {
-        let new = h != self.active && !self.wanting.contains(&h) && (self.windows.iter().any(|w| w.hwnd == h) || wins::is_app(wins::hwnd(h)));
+        let new = h != self.active && !self.wanting.contains(&h) && (self.windows.iter().any(|w| w.hwnd == h) || wins::is_app(wins::hwnd(h)) || wins::elsewhere(wins::hwnd(h)));
         if new {
             self.wanting.push(h);
         }
@@ -1006,7 +1010,6 @@ impl Feeds {
         }
         if self.spends && now >= self.rates_at {
             self.rates_at = now + Duration::from_secs(6 * 3600 + 60);
-            self.asked_rates = false;
             self.want_rates();
         }
         if self.plays && now >= self.games_at {
@@ -1023,8 +1026,12 @@ impl Feeds {
             }
         }
         if now >= self.paper_at && !self.papers.is_empty() {
-            self.paper_at = now + Duration::from_secs(30 * 60);
-            for link in self.papers.keys().cloned() {
+            let all = now >= self.papers_at;
+            if all {
+                self.papers_at = now + Duration::from_secs(30 * 60);
+            }
+            self.paper_at = self.papers_at;
+            for link in self.papers.iter().filter(|(_, p)| all || !p.known || p.lost > 0).map(|(l, _)| l.clone()) {
                 let post = self.post.clone();
                 thread("headlines", move || {
                     let paper = headlines::fetch(&link);
@@ -1284,7 +1291,7 @@ impl Feeds {
                     0
                 }
                 Msg::Games(list) => {
-                    if self.games == list { 0 } else { self.games = list; bit::PICTURE }
+                    if self.games == list { 0 } else { self.games = list; self.new_games = true; bit::PICTURE }
                 }
                 Msg::Watched(n) => {
                     let Some(w) = &self.watch else { continue };
@@ -1301,9 +1308,9 @@ impl Feeds {
                     if self.devices == list { 0 } else { self.devices = list; bit::DEVICES }
                 }
                 Msg::Rates(r) => {
-                    if r.is_none() {
-                        self.rates_at = self.rates_at.min(Instant::now() + Duration::from_secs(600));
-                    }
+                    let old = r.as_ref().map_or(rates::FRESH, |r| unix().saturating_sub(r.at)).min(rates::FRESH);
+                    self.rates_at = Instant::now() + Duration::from_secs(if old == rates::FRESH { 600 } else { rates::FRESH - old + 60 });
+                    self.asked_rates = false;
                     self.rates = r.or(self.rates.take()).filter(|_| self.searching || self.spends);
                     self.new_rates = true;
                     if self.spends { bit::CLOCK } else { 0 }

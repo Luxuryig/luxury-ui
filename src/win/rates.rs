@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use windows::Win32::Globalization::{GetLocaleInfoEx, LOCALE_SINTLSYMBOL};
 use windows::core::PCWSTR;
 
-const FRESH: u64 = 6 * 3600;
+pub const FRESH: u64 = 6 * 3600;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Rates {

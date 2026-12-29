@@ -83,7 +83,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Languages | The desktop, the settings window and the installer in English, German, Spanish, French, Italian, Polish, Portuguese, Russian and Turkish |
 | Laptops | In battery saver everything moves less and the music bars slow down. If you like, it also moves less when animations are off in Windows |
 | Pop-ups | The volume keys, a new song and the charger show a small note in the style of your setup instead of the grey Windows one |
-| Standby | One big clock over your wallpaper, with your music and the weather, when nobody uses the PC or when you ask. It moves a little every minute to protect the screen |
+| Standby | One big clock over your wallpaper, with your music, the weather and your next appointment, when nobody uses the PC or when you ask. It moves a little every minute to protect the screen |
 | Shortcuts | Your own keys to open an app, a file or a website, change setup, skip to the next wallpaper, switch the microphone off, put a window in a half, a third or a quarter, and more |
 | Click for more | The weather shows the next hours and days, a song shows its cover and lets you jump inside it, a graph shows how the PC is doing |
 | Quick settings | Volume for each app, which speaker plays, microphone, dark mode, stay awake, brightness and music |

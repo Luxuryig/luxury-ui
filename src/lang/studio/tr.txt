@@ -959,3 +959,4 @@ Son oyunların, ses ve parlaklık
 Seyahat
 Üç şehir ve paranın değeri
 Sıradaki randevuyu göster
+Her gün yeniden başla

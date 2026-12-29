@@ -2,7 +2,9 @@ use windows::Win32::Networking::WinHttp::*;
 use std::time::{Duration, Instant};
 use windows::core::{HSTRING, PCWSTR, Result, w};
 
-const LONGEST: Duration = Duration::from_secs(300);
+fn longest(most: usize) -> Duration {
+    Duration::from_secs((most as u64 / 4096).clamp(300, 7200))
+}
 
 struct Handle(*mut core::ffi::c_void);
 
@@ -60,7 +62,7 @@ fn fetch(host: &str, path: &str, most: usize, moves: bool) -> Result<(Vec<u8>, S
                 let known = WinHttpQueryOption(req.0, WINHTTP_OPTION_URL, Some(from.as_mut_ptr() as _), &mut size).is_ok();
                 return Ok((out, if known { super::from_wide(&from) } else { String::new() }));
             }
-            if started.elapsed() > LONGEST {
+            if started.elapsed() > longest(most) {
                 return Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, "the answer takes too long"));
             }
             if out.len() + n as usize > most {

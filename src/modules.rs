@@ -63,6 +63,7 @@ pub fn needs(m: &Module) -> u32 {
         "rates" => bit::CLOCK,
         "timer" => bit::TIMER,
         "habits" | "dates" | "agenda" | "news" => bit::CLOCK,
+        "todo" if m.on("fresh") => bit::CLOCK,
         "busy" => bit::BUSY,
         "photo" => bit::PICTURE,
         "monitor" => match m.str("metric") {
@@ -1345,14 +1346,30 @@ fn shortcut(m: &Module, cx: &Cx) -> Node {
 
 pub const TICK: &str = "[x] ";
 
+fn yesterdays(m: &Module) -> bool {
+    m.on("fresh") && m.str("day") != clock::today().to_string()
+}
+
+pub fn tick(m: &mut Module, line: usize) -> bool {
+    let old = yesterdays(m);
+    let mut lines: Vec<String> = m.str("items").lines().map(|l| if old { l.strip_prefix(TICK).unwrap_or(l) } else { l }.to_string()).collect();
+    let Some(l) = lines.get_mut(line) else { return false };
+    *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
+    m.set("items", lines.join("\n"));
+    if m.on("fresh") {
+        m.set("day", clock::today().to_string());
+    }
+    true
+}
+
 fn todo(m: &Module, cx: &Cx) -> Node {
-    let (t, s) = (cx.look, m.num("size"));
+    let (t, s, old) = (cx.look, m.num("size"), yesterdays(m));
     let mut lines: Vec<(usize, bool, &str)> = m
         .str("items")
         .lines()
         .enumerate()
         .filter(|(_, l)| !l.trim().is_empty())
-        .map(|(i, l)| l.strip_prefix(TICK).map_or((i, false, l), |rest| (i, true, rest)))
+        .map(|(i, l)| l.strip_prefix(TICK).map_or((i, false, l), |rest| (i, !old, rest)))
         .collect();
     if m.on("sink") {
         lines.sort_by_key(|l| l.1);
@@ -1383,8 +1400,11 @@ fn todo(m: &Module, cx: &Cx) -> Node {
                     g.stroke(r, d * 0.3, 1.4, edge);
                 }
             });
-            let words = text(line, t.font(s, Weight::Regular), if done { t.muted.fade(0.7) } else { t.text }).capped(cx.scale, cx.room - d - 22.0);
-            alt(row(10.0, vec![tick, words]).pad(6.0, 4.0).press(key_of(&("todo", &m.id, i)), Act::Check(i)), Act::Forget(i))
+            let (font, ink, w) = (t.font(s, Weight::Regular), if done { t.muted.fade(0.7) } else { t.text }, (cx.room - d - 22.0).max(s * 3.0));
+            let one = measure(line, &font, cx.scale, None);
+            let words = if one.0 > w { text(line, font, ink).wrapped(w) } else { text(line, font, ink) };
+            let tick = tick.pad(0.0, ((one.1 - d) / 2.0).max(0.0));
+            alt(Node::Stack { vertical: false, gap: 10.0, align: Align::Start, kids: vec![tick, words] }.pad(6.0, 4.0).press(key_of(&("todo", &m.id, i)), Act::Check(i)), Act::Forget(i))
         })
         .chain(more)
         .collect();
@@ -1805,4 +1825,22 @@ pub fn has_tiles(m: &Module) -> bool {
 
 pub fn magnifies(m: &Module) -> bool {
     m.kind == "apps" && m.num("magnify") > 0.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_list_forgets_the_ticks_of_yesterday() {
+        let mut m = Module::new("todo");
+        m.set("items", "[x] Vitamins\n[x] Walk\nRead");
+        assert!(tick(&mut m, 1));
+        assert_eq!(m.str("items"), "[x] Vitamins\nWalk\nRead");
+        m.set("fresh", true);
+        assert!(yesterdays(&m) && tick(&mut m, 1));
+        assert_eq!(m.str("items"), "Vitamins\n[x] Walk\nRead");
+        assert!(!yesterdays(&m) && tick(&mut m, 2) && !tick(&mut m, 9));
+        assert_eq!(m.str("items"), "Vitamins\n[x] Walk\n[x] Read");
+    }
 }

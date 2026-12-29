@@ -32,7 +32,7 @@ use crate::layout;
 use crate::model::*;
 use crate::script::{Ask, Deed, Life};
 use crate::store::{self, log};
-use crate::modules::TICK;
+use crate::modules::tick;
 use crate::view::{self, Act, Hit, Look, Slide};
 use crate::win::ipc::{self, HOST_CLASS, Verb};
 use crate::win::media::Control;
@@ -2123,11 +2123,9 @@ impl Host {
             return;
         }
         let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == id) else { return };
-        let mut lines: Vec<String> = m.str("items").lines().map(String::from).collect();
-        let Some(l) = lines.get_mut(line) else { return };
-        *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
-        m.set("items", lines.join("\n"));
-        self.keep_part();
+        if tick(m, line) {
+            self.keep_part();
+        }
     }
 
     fn forget_line(&mut self, id: &str, line: usize) {
@@ -3027,6 +3025,11 @@ impl Host {
             && let Some(l) = self.launcher.as_mut().filter(|l| l.money)
         {
             l.search(&self.feeds);
+        }
+        if std::mem::take(&mut self.feeds.new_games)
+            && let Some(l) = self.launcher.as_mut().filter(|l| !l.empty())
+        {
+            l.show_files(&self.feeds);
         }
         if std::mem::take(&mut self.feeds.news_found)
             && let Some(l) = &mut self.launcher

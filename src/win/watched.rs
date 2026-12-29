@@ -131,7 +131,10 @@ impl Watch {
 
     fn on(paths: impl IntoIterator<Item = String>, tell: impl Fn(usize) + Clone + Send + 'static) -> Option<Self> {
         let keys = paths.into_iter().filter_map(|p| Key::open(HKEY_CURRENT_USER, &p, KEY_NOTIFY));
-        let all: Vec<One> = keys.enumerate().filter_map(|(n, k)| One::new(k, (Box::new(tell.clone()), n))).collect();
+        let mut all = Vec::new();
+        for k in keys {
+            all.extend(One::new(k, (Box::new(tell.clone()), all.len())));
+        }
         (!all.is_empty()).then_some(Self(all))
     }
 

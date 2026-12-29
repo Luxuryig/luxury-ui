@@ -959,3 +959,4 @@ Tus últimos juegos, volumen y brillo
 Viaje
 Tres ciudades y cuánto vale el dinero
 Mostrar la próxima cita
+Empezar de cero cada día
