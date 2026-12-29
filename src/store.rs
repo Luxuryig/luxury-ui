@@ -333,7 +333,7 @@ pub fn normalize(p: &mut Profile) -> Result<(), String> {
                 match set.input {
                     Input::Slider { min, max, .. } => *raw = v.clamp(min, max).to_string(),
                     Input::Choice(o) if !o.contains(&raw.as_str()) => *raw = set.default.into(),
-                    Input::Text => short(raw, if set.key == "target" { 2000 } else { 200 }),
+                    Input::Text => short(raw, if matches!(set.key, "target" | "link" | "second" | "third") { 2000 } else { 200 }),
                     Input::Lines => short(raw, 4000),
                     Input::Hidden => short(raw, crate::script::LONGEST as usize),
                     _ => short(raw, 4000),
@@ -460,6 +460,16 @@ fn pinned(p: &Profile) -> Option<String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn long_calendar_links_stay_whole() {
+        let link = format!("https://calendar.example/{}/basic.ics", "a".repeat(400));
+        let mut m = Module::new("agenda");
+        m.set("link", &link);
+        let mut p = Profile { surfaces: vec![Surface { modules: vec![m], ..Default::default() }], ..Default::default() };
+        normalize(&mut p).unwrap();
+        assert_eq!(p.surfaces[0].modules[0].str("link"), link);
+    }
 
     #[test]
     fn a_backup_never_writes_over_a_setup() {

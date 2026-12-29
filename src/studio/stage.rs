@@ -385,3 +385,77 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod odd {
+    use super::*;
+    use crate::catalog::{self, Input};
+    use crate::model::{Kind, Module, Surface};
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
+    fn variants(d: &catalog::Def) -> Vec<Vec<(&'static str, String)>> {
+        let odd = ["", " ", "0", "-5", "NaN", "inf", "1e400", "\u{1F600}\u{200D}\u{1F525}", "\u{5E9}\u{5DC}\u{5D5}\u{5DD}\n\u{645}", "2027-02-31", "29 February 23:59", "a,b;c|d\n[x] e\n\n[ ]", "://", "C:\\gone\\nothing.png"];
+        let long = ["w".repeat(3000), "word \u{E9}\u{1F600} ".repeat(400), "1 May x\n".repeat(300)];
+        let ends = |low: bool| d.settings.iter().filter_map(|s| match s.input {
+            Input::Slider { min, max, .. } => Some((s.key, if low { min } else { max }.to_string())),
+            Input::Toggle => Some((s.key, (!low).to_string())),
+            _ => None,
+        }).collect::<Vec<_>>();
+        let mut all = vec![Vec::new(), ends(true), ends(false)];
+        for s in d.settings {
+            match s.input {
+                Input::Choice(list) => all.extend(list.iter().map(|c| vec![(s.key, c.to_string())])),
+                Input::Slider { .. } => all.extend(["NaN", "-1e9", "1e9", "x"].map(|v| vec![(s.key, v.to_string())])),
+                Input::Toggle => {}
+                _ => all.extend(odd.iter().map(|t| t.to_string()).chain(long.clone()).map(|t| vec![(s.key, t)])),
+            }
+        }
+        all
+    }
+
+    #[test]
+    fn no_setting_breaks_a_part() {
+        std::panic::set_hook(Box::new(|_| {}));
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let wrong = std::sync::Mutex::new(Vec::new());
+        std::thread::scope(|t| {
+            for _ in 0..6 {
+                t.spawn(|| {
+                    let known = [Feeds::sample(), Feeds::new(0)];
+                    let screen = Rect::new(0.0, 0.0, 420.0, 260.0);
+                    while let Some(d) = catalog::ALL.get(next.fetch_add(1, std::sync::atomic::Ordering::SeqCst)) {
+                        for set in variants(d) {
+                            let mut m = Module::new(d.kind);
+                            m.id = "part".into();
+                            set.iter().for_each(|(k, v)| m.set(k, v));
+                            let base = Surface { id: "s".into(), modules: vec![m], ..Default::default() };
+                            let mut places = Vec::new();
+                            if d.in_widgets {
+                                for (w, h) in [(40.0, 40.0), (300.0, 180.0)] {
+                                    places.push(Surface { kind: Kind::Widget, width: w, height: h, ..base.clone() });
+                                }
+                            }
+                            if d.in_bars {
+                                places.push(Surface { edge: Edge::Bottom, ..base.clone() });
+                                places.push(Surface { edge: Edge::Left, ..base.clone() });
+                            }
+                            for (n, s) in places.into_iter().enumerate() {
+                                let mut p = Profile { surfaces: vec![s], ..Default::default() };
+                                crate::store::normalize(&mut p).unwrap();
+                                for (k, feeds) in known.iter().enumerate() {
+                                    if catch_unwind(AssertUnwindSafe(|| compose(&p, 420, 260, screen, feeds, None, None, None, screen))).is_err() {
+                                        let short: Vec<_> = set.iter().map(|(k, v)| format!("{k}={}", v.chars().take(30).collect::<String>())).collect();
+                                        wrong.lock().unwrap().push(format!("{} {short:?} place {n} feeds {k}", d.kind));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+        let _ = std::panic::take_hook();
+        let wrong = wrong.into_inner().unwrap();
+        assert!(wrong.is_empty(), "{} broke: {:#?}", wrong.len(), &wrong[..wrong.len().min(40)]);
+    }
+}
