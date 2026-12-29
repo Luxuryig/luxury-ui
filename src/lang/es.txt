@@ -359,3 +359,11 @@ Leyendo tu calendario
 Agenda
 Lo próximo en tu calendario
 Ninguna batería Bluetooth
+Titulares
+Los últimos titulares
+hace {} min
+hace {} h
+Añade un sitio que sigas
+Nada nuevo
+El sitio no respondió
+Buscando titulares

@@ -359,3 +359,11 @@ Lecture de votre agenda
 Agenda
 La suite de votre agenda
 Aucune batterie Bluetooth
+Actualités
+Les dernières actualités
+il y a {} min
+il y a {} h
+Ajoutez un site que vous suivez
+Rien de nouveau
+Le site n'a pas répondu
+Recherche des actualités

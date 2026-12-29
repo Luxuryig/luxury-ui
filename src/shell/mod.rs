@@ -384,6 +384,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-level", launcher("volume 40")),
         ("launcher-weather", launcher("weather")),
         ("launcher-agenda", launcher("agenda")),
+        ("launcher-news", launcher("news")),
         ("launcher-uptime", launcher("uptime")),
         ("launcher-disk", launcher("disk")),
         ("launcher-day", launcher("date 14 march 2027 ")),

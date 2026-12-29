@@ -359,3 +359,11 @@ Czytanie kalendarza
 Terminarz
 Co dalej w kalendarzu
 Brak baterii Bluetooth
+Nagłówki
+Najnowsze nagłówki
+{} min temu
+{} godz. temu
+Dodaj stronę, którą śledzisz
+Nic nowego
+Strona nie odpowiedziała
+Szukam nagłówków

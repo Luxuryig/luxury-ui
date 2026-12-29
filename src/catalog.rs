@@ -191,6 +191,15 @@ pub static ALL: &[Def] = &[
         toggle("mark", "Mark them in the calendar", true),
         toggle("hours24", "24-hour time", true),
     ]),
+    def("news", "Headlines", "The latest from the sites you follow", "\u{E8A1}", (340.0, 300.0), &[
+        text("link", "Website or feed", ""),
+        text("second", "Another one", ""),
+        text("third", "And another", ""),
+        slider("count", "How many (widgets)", "6", 1.0, 20.0, 1.0, ""),
+        slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
+        slider("width", "Width (bars)", "300", 100.0, 700.0, 10.0, "px"),
+        toggle("age", "Show where and when", true),
+    ]),
     def("timer", "Focus timer", "Click to start or pause, right-click to reset", "\u{E916}", (220.0, 120.0), &[
         choice("mode", "Kind", &["Timer", "Stopwatch"]),
         slider("minutes", "Minutes", "25", 1.0, 180.0, 1.0, "min"),

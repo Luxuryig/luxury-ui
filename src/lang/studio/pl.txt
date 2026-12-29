@@ -282,8 +282,6 @@ Launcher potrafi więcej
 Pliki, pieniądze, przypomnienia, twoje własne słowa. Wpisz ?, a zobaczysz pomysły
 Dock potrafi więcej
 Grupy aplikacji pod jedną ikoną i ostatnie pliki pod prawym przyciskiem
-Twój kalendarz, daty i nawyki
-Terminarz czyta Google, Outlook lub Apple i przypomina
 Dźwięk, mikrofon, nie usypiaj
 Wybierz głośnik i wyłącz mikrofon w szybkich ustawieniach
 Nowe zegary i wykresy
@@ -927,3 +925,15 @@ Dziewięć języków
 Pulpit i to okno po niemiecku, hiszpańsku, francusku i nie tylko
 Mój widżet
 Normalne
+Najnowsze ze stron, które śledzisz
+Strona lub kanał
+Jeszcze jedna
+I jeszcze jedna
+Pokaż źródło i czas
+Na przykład nasa.gov
+Połączono z {}.
+Pod adresem {} nie znaleziono kanału. Spróbuj adresu kanału RSS.
+Szukam kanału…
+Większość serwisów i blogów ma kanał. Jest czytany co pół godziny, prosto ze strony. Kliknij nagłówek, aby go otworzyć.
+Kalendarz, nawyki i wiadomości
+Terminarz przypomina, nagłówki są z twoich stron

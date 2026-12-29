@@ -10,6 +10,7 @@ use crate::win::sensors::{self, Battery, Memory, Network};
 use crate::win::update::{self, Status};
 use crate::win::specs::{self, Specs};
 use crate::agenda::{self, Agenda};
+use crate::headlines::{self, Paper};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
@@ -97,6 +98,7 @@ pub enum Msg {
     Rates(Option<Rates>),
     Devices(Vec<Device>),
     Agenda(String, Option<Vec<agenda::Event>>),
+    Paper(String, Option<Paper>),
     Color(Option<String>),
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
@@ -245,6 +247,8 @@ pub struct Feeds {
     weather_at: Instant,
     pub agendas: HashMap<String, Agenda>,
     agenda_at: Instant,
+    pub papers: HashMap<String, Paper>,
+    paper_at: Instant,
     marks: Vec<String>,
     pub due: Due,
     pub devices: Vec<Device>,
@@ -361,6 +365,8 @@ impl Feeds {
             weather_at: now,
             agendas: HashMap::new(),
             agenda_at: now,
+            papers: HashMap::new(),
+            paper_at: now,
             marks: Vec::new(),
             due: Default::default(),
             devices: Vec::new(),
@@ -462,6 +468,7 @@ impl Feeds {
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
         f.agendas.insert(String::new(), Agenda { events: agenda::sample(), known: true, lost: 0 });
+        f.papers.insert(String::new(), headlines::sample());
         f.due = ("Call with Mia".into(), agenda::wait(10), "\u{E787}");
         f.devices = devices::sample();
         f.rang = "Tea".into();
@@ -521,7 +528,7 @@ impl Feeds {
         self.dates.clear();
         self.marks.clear();
         self.warns = false;
-        let mut links = HashSet::new();
+        let (mut links, mut sites) = (HashSet::new(), HashSet::new());
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
             self.needs |= crate::modules::needs(m);
@@ -548,6 +555,9 @@ impl Feeds {
                     self.marks.extend(new);
                 }
                 links.extend(own);
+            }
+            if m.kind == "news" {
+                sites.extend(headlines::links(m));
             }
             if m.kind == "script" {
                 self.wanted_widgets.push(m.clone());
@@ -582,6 +592,13 @@ impl Feeds {
                 self.agendas.entry(l).or_default();
             }
             self.agenda_at = Instant::now() + Duration::from_millis(1500);
+        }
+        if !self.still && (sites.len() != self.papers.len() || sites.iter().any(|l| !self.papers.contains_key(l))) {
+            self.papers.retain(|l, _| sites.contains(l));
+            for l in sites {
+                self.papers.entry(l).or_default();
+            }
+            self.paper_at = Instant::now() + Duration::from_millis(1500);
         }
         if cities != self.cities {
             self.weather.retain(|c, _| cities.contains(c));
@@ -915,6 +932,16 @@ impl Feeds {
                 });
             }
         }
+        if now >= self.paper_at && !self.papers.is_empty() {
+            self.paper_at = now + Duration::from_secs(30 * 60);
+            for link in self.papers.keys().cloned() {
+                let post = self.post.clone();
+                thread("headlines", move || {
+                    let paper = headlines::fetch(&link);
+                    post.send(Msg::Paper(link, paper));
+                });
+            }
+        }
         if self.needs & bit::SPECTRUM != 0 && audio::playing() {
             changed |= bit::SPECTRUM;
         }
@@ -956,6 +983,9 @@ impl Feeds {
         }
         if !self.agendas.is_empty() {
             at = at.min(self.agenda_at);
+        }
+        if !self.papers.is_empty() {
+            at = at.min(self.paper_at);
         }
         if self.needs & bit::SPECTRUM != 0 {
             at = at.min(now + if audio::playing() { FRAME * if crate::view::calm() { 3 } else { 1 } } else { Duration::from_millis(400) });
@@ -1136,6 +1166,20 @@ impl Feeds {
                         a.lost = a.lost.saturating_add(1);
                         if a.lost < 4 {
                             self.agenda_at = self.agenda_at.min(Instant::now() + Duration::from_secs(90 << a.lost));
+                        }
+                        bit::CLOCK | bit::SHARED
+                    }
+                    _ => 0,
+                },
+                Msg::Paper(link, paper) => match (self.papers.get_mut(&link), paper) {
+                    (Some(p), Some(paper)) => {
+                        *p = paper;
+                        bit::CLOCK | bit::SHARED
+                    }
+                    (Some(p), None) => {
+                        p.lost = p.lost.saturating_add(1);
+                        if p.lost < 4 {
+                            self.paper_at = self.paper_at.min(Instant::now() + Duration::from_secs(120 << p.lost));
                         }
                         bit::CLOCK | bit::SHARED
                     }

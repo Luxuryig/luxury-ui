@@ -282,8 +282,6 @@ Başlatıcı daha çok şey yapıyor
 Dosyalar, para, hatırlatıcılar, kendi kelimelerin. Fikirler için ? yaz
 Dock daha çok şey yapıyor
 Tek simgenin arkasında uygulama grupları, sağ tıkta son dosyalar
-Takvimin, tarihlerin ve alışkanlıkların
-Ajanda; Google, Outlook veya Apple takvimini okur ve sana hatırlatır
 Ses, mikrofon, uyanık kalma
 Hızlı ayarlardan hoparlör seç ve mikrofonu kapat
 Yeni saatler ve grafikler
@@ -927,3 +925,15 @@ Dokuz dil
 Masaüstü ve bu pencere Almanca, İspanyolca, Fransızca ve daha fazlasıyla
 Widget'ım
 Normal
+Takip ettiğin sitelerden en yeniler
+Web sitesi veya akış
+Bir tane daha
+Ve bir tane daha
+Kaynağı ve zamanı göster
+Örneğin nasa.gov
+Bağlandı: {}.
+{} adresinde haber akışı bulunamadı. RSS akışının adresini dene.
+Haber akışı aranıyor…
+Çoğu haber sitesinin ve blogun bir akışı vardır. Yarım saatte bir doğrudan siteden okunur. Açmak için bir başlığa tıkla.
+Takvimin, alışkanlıkların ve haberler
+Ajanda hatırlatır, haberler takip ettiğin sitelerden gelir

@@ -121,7 +121,7 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 20] = [
+const IDEAS: [(&str, &str, &str); 21] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
@@ -139,6 +139,7 @@ const IDEAS: [(&str, &str, &str); 20] = [
     ("\u{E77F}", "clipboard", "What you copied"),
     ("\u{E73A}", "todo Water the plants", "Your to-do list"),
     ("\u{E787}", "date 14 march Dentist", "Your dates"),
+    ("\u{E8A1}", "news", "The latest headlines"),
     ("\u{E8BF}", "agenda", "What comes next in your calendar"),
     ("\u{EDA2}", "disk", "Free space. Or ip, ram, uptime"),
     ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
@@ -428,6 +429,12 @@ impl Launcher {
             all.dedup();
             let row = |e: &&crate::agenda::Event| Row { face: Face::Glyph("\u{E787}"), title: e.title().into(), note: e.when(now, self.hours24), pick: Pick::Do(Act::Calendar) };
             self.rows.extend(all.iter().take(8).map(row));
+        }
+        if q.chars().count() > 3 && ["headlines", &tr("Headlines").to_lowercase()].iter().any(|w| w.starts_with(q.as_str())) || q == "news" {
+            let now = clock::unix() as i64;
+            let mut all: Vec<_> = feeds.papers.values().flat_map(|p| p.items.iter().map(|i| (&p.name, i))).filter(|(_, i)| !i.link.is_empty()).collect();
+            all.sort_by_key(|(_, i)| std::cmp::Reverse(i.at));
+            self.rows.extend(all.iter().take(8).map(|(site, i)| Row { face: Face::Glyph("\u{E8A1}"), title: i.title.clone(), note: [site.as_str(), &i.age(now)].iter().filter(|w| !w.is_empty()).copied().collect::<Vec<_>>().join(" \u{B7} "), pick: Pick::Do(Act::Open(i.link.clone())) }));
         }
         let own = [("disk", "Disk"), ("memory", "Memory"), ("battery", "Battery")].into_iter().find(|w| tr(w.1).to_lowercase() == q);
         match own.map_or(q.as_str(), |w| w.0) {

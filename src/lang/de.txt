@@ -359,3 +359,11 @@ Kalender wird gelesen
 Termine
 Was als Nächstes im Kalender steht
 Kein Bluetooth-Akku gefunden
+Schlagzeilen
+Die neuesten Schlagzeilen
+vor {} Min.
+vor {} Std.
+Füge eine Seite hinzu, der du folgst
+Nichts Neues
+Die Seite hat nicht geantwortet
+Suche nach Schlagzeilen

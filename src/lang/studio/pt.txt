@@ -282,8 +282,6 @@ O launcher faz mais
 Arquivos, dinheiro, lembretes, suas próprias palavras. Digite ? para ideias
 O dock faz mais
 Grupos de apps atrás de um ícone e os últimos arquivos no botão direito
-Sua agenda, datas e hábitos
-A agenda lê Google, Outlook ou Apple e lembra você
 Som, microfone, manter ativo
 Escolha um alto-falante e desligue o microfone nas configurações rápidas
 Novos relógios e gráficos
@@ -927,3 +925,15 @@ Nove idiomas
 A área de trabalho e esta janela, em alemão, espanhol, francês e mais
 Meu widget
 Normal
+O mais recente dos sites que você acompanha
+Site ou feed
+Mais um
+E outro
+Mostrar fonte e hora
+Por exemplo, nasa.gov
+Conectado a {}.
+Nenhum feed encontrado em {}. Tente o endereço do feed RSS.
+Procurando o feed…
+A maioria dos sites de notícias e blogs tem um feed. Ele é lido a cada meia hora, direto do site. Clique em uma manchete para abri-la.
+Sua agenda, hábitos e notícias
+A agenda avisa você, e as manchetes vêm dos seus sites

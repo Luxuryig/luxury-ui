@@ -159,6 +159,46 @@ pub fn agenda(m: &Module, cx: &Cx) -> Node {
     column(0.0, Align::Start, kids).press(key_of(&m.id), Act::Calendar)
 }
 
+pub fn news(m: &Module, cx: &Cx) -> Node {
+    let (t, s, now) = (cx.look, m.num("size"), clock::unix() as i64);
+    let mut found: Vec<_> = crate::headlines::links(m).iter().filter_map(|l| cx.feeds.papers.get(l)).collect();
+    if found.is_empty() {
+        found.extend(cx.feeds.papers.get(""));
+    }
+    if found.is_empty() {
+        return crate::script::note("\u{E8A1}", tr("Add a site you follow").into(), Act::Studio, m, cx);
+    }
+    let mut list: Vec<_> = found.iter().flat_map(|p| p.items.iter().map(|i| (p.name.as_str(), i))).collect();
+    list.sort_by_key(|(_, i)| std::cmp::Reverse(i.at));
+    let (font, bold, small) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold), t.font((s * 0.8).max(9.5), Weight::Regular));
+    if list.is_empty() {
+        let words = if found.iter().any(|p| p.known) { "Nothing new" } else if found.iter().any(|p| p.lost > 0) { "The site did not answer" } else { "Looking for headlines" };
+        return text(tr(words), font, t.muted).capped(cx.scale, if cx.widget { cx.room } else { 260.0 });
+    }
+    if !cx.widget {
+        let (_, i) = list[(now / 60) as usize % list.len().min(6)];
+        let act = Act::Open(i.link.clone());
+        return if cx.vertical { icon("\u{E8A1}", s + 3.0, t.text).pad(5.0, 4.0).press(key_of(&m.id), act) } else { text(&i.title, font, t.text).capped(cx.scale, m.num("width")).pad(6.0, 3.0).press(key_of(&m.id), act) };
+    }
+    let (w, line, mut left, mut kids) = (cx.room - 12.0, s * 1.36, high(cx), Vec::new());
+    for (n, (site, i)) in list.into_iter().take(m.num("count") as usize).enumerate() {
+        let age = i.age(now);
+        let note = if site.is_empty() || age.is_empty() { format!("{site}{age}") } else { format!("{site} \u{B7} {age}") };
+        let tall = crate::gfx::text::measure(&i.title, &bold, cx.scale, Some(w)).1.max(line);
+        let need = tall + if m.on("age") { line } else { 0.0 } + 12.0;
+        if need > left && !kids.is_empty() {
+            break;
+        }
+        left -= need;
+        let mut rows = vec![text(&i.title, bold.clone(), t.text).wrapped(w)];
+        if m.on("age") {
+            rows.push(text(note, small.clone(), t.muted).capped(cx.scale, w));
+        }
+        kids.push(column(2.0, Align::Start, rows).pad(6.0, 5.0).press(key_of(&(&m.id, n)), Act::Open(i.link.clone())));
+    }
+    column(0.0, Align::Start, kids)
+}
+
 pub fn dates(m: &Module, cx: &Cx) -> Node {
     let (t, s, today) = (cx.look, m.num("size"), clock::today());
     let list = crate::dates::list(m.str("items"), today);

@@ -53,6 +53,7 @@ fn scrub(p: &mut Profile) {
                 "note" => &["text"],
                 "todo" | "dates" => &["items"],
                 "agenda" => &["link", "second"],
+                "news" => &["link", "second", "third"],
                 "habits" => &["items", "done"],
                 "greeting" | "user" => &["name"],
                 "shortcut" => &["target", "label"],
@@ -286,7 +287,7 @@ mod tests {
     fn sample() -> Profile {
         let mut p = Profile::default();
         let mut s = Surface::default();
-        for (kind, key, value) in [("apps", "pinned", r"\\example\share\a.exe"), ("todo", "items", "Call the bank"), ("dates", "items", "3 May Mum"), ("agenda", "link", "https://example.com/private/basic.ics"), ("agenda", "second", r"C:\\Users\\someone\\work.ics"), ("habits", "done", "Call the bank\t20450"), ("shortcut", "target", r"C:\Users\sam"), ("folder", "path", r"D:\sam"), ("custom", "path", r"C:\Users\sam\a.txt"), ("countdown", "title", "Our wedding")] {
+        for (kind, key, value) in [("apps", "pinned", r"\\example\share\a.exe"), ("todo", "items", "Call the bank"), ("dates", "items", "3 May Mum"), ("agenda", "link", "https://example.com/private/basic.ics"), ("agenda", "second", r"C:\\Users\\someone\\work.ics"), ("news", "third", "https://example.com/private/feed"), ("habits", "done", "Call the bank\t20450"), ("shortcut", "target", r"C:\Users\sam"), ("folder", "path", r"D:\sam"), ("custom", "path", r"C:\Users\sam\a.txt"), ("countdown", "title", "Our wedding")] {
             let mut m = Module::new(kind);
             m.set(key, value);
             s.modules.push(m);

@@ -282,8 +282,6 @@ El lanzador hace más cosas
 Archivos, dinero, avisos, tus palabras. Escribe ? para ver ideas
 El dock hace más cosas
 Grupos de apps tras un icono y los últimos archivos con clic derecho
-Tu calendario, fechas y hábitos
-La agenda lee Google, Outlook o Apple, y te avisa
 Sonido, micrófono, mantener activo
 Elige un altavoz y apaga el micrófono en los ajustes rápidos
 Relojes y gráficos nuevos
@@ -927,3 +925,15 @@ Nueve idiomas
 El escritorio y esta ventana, en alemán, español, francés y más
 Mi widget
 Normal
+Lo último de los sitios que sigues
+Sitio web o feed
+Otro más
+Y otro
+Mostrar fuente y hora
+Por ejemplo, nasa.gov
+Conectado a {}.
+No se encontró ningún feed en {}. Prueba con la dirección de su feed RSS.
+Buscando el feed…
+La mayoría de los sitios de noticias y blogs tienen un feed. Se lee cada media hora, directamente del sitio. Haz clic en un titular para abrirlo.
+Tu calendario, hábitos y noticias
+La agenda te avisa y los titulares vienen de tus sitios

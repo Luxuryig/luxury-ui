@@ -48,7 +48,7 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
     ("\u{E7C4}", "The dock does more", "App groups behind one icon, and the last files on a right-click"),
-    ("\u{E787}", "Your calendar, dates and habits", "The agenda reads Google, Outlook or Apple, and reminds you"),
+    ("\u{E787}", "Your calendar, habits and news", "The agenda reminds you. Headlines come from sites you follow"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
     ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
@@ -56,7 +56,7 @@ const NEWS: [(&str, &str, &str); 9] = [
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
-    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
+    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "news", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "devices", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
@@ -605,8 +605,9 @@ impl Studio {
                 catalog::Input::Text => {
                     let mut v = m.str(s.key).to_string();
                     let link = m.kind == "agenda" && matches!(s.key, "link" | "second");
-                    let hint = if s.key == "city" { "For example Lisbon" } else if link { "https://\u{2026}/basic.ics" } else { "" };
-                    if ui.field(s.label, &mut v, hint, if link || s.key == "target" { 2000 } else { 200 }) {
+                    let feed = m.kind == "news" && s.input == catalog::Input::Text;
+                    let hint = if feed { "For example nasa.gov" } else if s.key == "city" { "For example Lisbon" } else if link { "https://\u{2026}/basic.ics" } else { "" };
+                    if ui.field(s.label, &mut v, hint, if link || feed || s.key == "target" { 2000 } else { 200 }) {
                         m.set(s.key, v);
                     }
                 }
@@ -642,6 +643,17 @@ impl Studio {
         }
         if matches!(d.kind, "weather" | "sun") {
             ui.wrapped("Weather comes from Open-Meteo. Only the city you type is sent.", &body(12.0), FAINT);
+        }
+        if d.kind == "news" {
+            for link in crate::headlines::links(m) {
+                let words = match self.feeds.papers.get(&link) {
+                    Some(p) if p.known => fill("Connected to {}.", &[if p.name.is_empty() { &link } else { &p.name }]),
+                    Some(p) if p.lost > 0 => fill("No news feed was found at {}. Try the address of its RSS feed.", &[&link]),
+                    _ => "Looking for the news feed\u{2026}".to_string(),
+                };
+                ui.wrapped(&words, &body(12.5), MUTED);
+            }
+            ui.wrapped("Most news sites and blogs have a feed. It is read every half hour, straight from the site. Click a headline to open it.", &body(12.0), FAINT);
         }
         if d.kind == "agenda" {
             for link in agenda::links(m) {

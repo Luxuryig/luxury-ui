@@ -359,3 +359,11 @@ Takvimin okunuyor
 Ajanda
 Takvimindeki sıradakiler
 Bluetooth pili bulunamadı
+Haberler
+En son haberler
+{} dk önce
+{} sa önce
+Takip ettiğin bir site ekle
+Yeni bir şey yok
+Site yanıt vermedi
+Haberler aranıyor

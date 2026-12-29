@@ -359,3 +359,11 @@ Lendo sua agenda
 Agenda
 O que vem na sua agenda
 Nenhuma bateria Bluetooth
+Manchetes
+As últimas manchetes
+há {} min
+há {} h
+Adicione um site que você acompanha
+Nada de novo
+O site não respondeu
+Procurando manchetes

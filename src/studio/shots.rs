@@ -366,6 +366,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         put("dates", (1040.0, 60.0, 400.0, 250.0), &[("size", "16"), ("items", "Mum 2 January 1970\nDentist 14 January\n30 December Trip to the coast\nExam 2027-03-01\nChristmas")]);
         put("agenda", (1040.0, 340.0, 400.0, 300.0), &[("size", "16")]);
         put("devices", (1040.0, 660.0, 230.0, 170.0), &[]);
+        put("news", (1500.0, 60.0, 400.0, 420.0), &[("size", "16")]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
         put("apps", (60.0, 660.0, 460.0, 170.0), &[("icon", "64"), ("indicator", "One for each window"), ("pinned", "Files|Browser"), ("split", "true")]);
@@ -379,7 +380,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let now = std::time::Instant::now();
         feeds.timers.insert(watch.clone(), crate::feeds::Timer::Held(std::time::Duration::from_secs(754)));
         feeds.timers.insert(rest.clone(), crate::feeds::Timer::Rest(now + std::time::Duration::from_secs(278)));
-        let (img, _) = stage::compose(&p, 1500, 890, Rect::new(0.0, 0.0, 1500.0, 890.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1500.0, 890.0));
+        let (img, _) = stage::compose(&p, 1940, 890, Rect::new(0.0, 0.0, 1940.0, 890.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1940.0, 890.0));
         write(dir, "fresh-widgets", &img);
         feeds.timers.clear();
     }
@@ -642,6 +643,16 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.feeds.agendas.insert(own.str("link").into(), crate::agenda::Agenda { events: crate::agenda::sample(), known: true, lost: 0 });
     s.stage.stale = true;
     snap(&mut s, "studio-agenda");
+    s.profile.surfaces.pop();
+    s.sel = Selection { surface: None, module: None };
+    let mut own = Module::new("news");
+    own.set("link", "https://news.example.com");
+    let card = Surface { id: "own-news".into(), kind: Kind::Widget, name: "Headlines".into(), width: 380.0, height: 330.0, modules: vec![own.clone()], ..Default::default() };
+    s.sel = Selection { surface: Some(card.id.clone()), module: Some(own.id.clone()) };
+    s.profile.surfaces.push(card);
+    s.feeds.papers.insert(own.str("link").into(), crate::headlines::sample());
+    s.stage.stale = true;
+    snap(&mut s, "studio-headlines");
     s.profile.surfaces.pop();
     s.sel = Selection { surface: None, module: None };
     s.page = Page::Wallpaper;

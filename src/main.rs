@@ -11,6 +11,7 @@ mod gfx;
 mod guard;
 mod dates;
 mod habits;
+mod headlines;
 mod lang;
 mod layout;
 mod model;

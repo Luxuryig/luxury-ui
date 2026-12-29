@@ -282,8 +282,6 @@ Der Launcher kann mehr
 Dateien, Geld, Erinnerungen, deine eigenen Wörter. ? zeigt Ideen
 Das Dock kann mehr
 App-Gruppen hinter einem Symbol und die letzten Dateien per Rechtsklick
-Dein Kalender, Termine und Gewohnheiten
-Die Termine kommen aus Google, Outlook oder Apple, mit Erinnerung
 Ton, Mikrofon, wach bleiben
 Wähle in den Schnelleinstellungen einen Lautsprecher und schalte das Mikrofon aus
 Neue Uhren und Graphen
@@ -927,3 +925,15 @@ Neun Sprachen
 Der Desktop und dieses Fenster, auf Deutsch, Spanisch, Französisch und mehr
 Mein Widget
 Normal
+Das Neueste von den Seiten, denen du folgst
+Website oder Feed
+Noch eine
+Und noch eine
+Quelle und Zeit anzeigen
+Zum Beispiel nasa.gov
+Verbunden mit {}.
+Unter {} wurde kein News-Feed gefunden. Probiere die Adresse des RSS-Feeds.
+Suche den News-Feed …
+Die meisten Nachrichtenseiten und Blogs haben einen Feed. Er wird jede halbe Stunde direkt von der Seite gelesen. Klicke auf eine Schlagzeile, um sie zu öffnen.
+Kalender, Gewohnheiten und Nachrichten
+Termine erinnern dich, Schlagzeilen kommen von deinen Seiten

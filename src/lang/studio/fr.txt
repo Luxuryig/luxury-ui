@@ -282,8 +282,6 @@ Le lanceur en fait plus
 Fichiers, argent, rappels, vos propres mots. Tapez ? pour des idées
 Le dock en fait plus
 Des groupes d'applis derrière une icône, et les derniers fichiers d'un clic droit
-Votre agenda, vos dates et vos habitudes
-L'agenda lit Google, Outlook ou Apple, et vous rappelle vos rendez-vous
 Son, micro, rester éveillé
 Choisissez un haut-parleur et coupez le micro dans les paramètres rapides
 Nouvelles horloges et nouveaux graphiques
@@ -927,3 +925,15 @@ Neuf langues
 Le bureau et cette fenêtre, en allemand, espagnol, français et plus
 Mon widget
 Normal
+Les dernières nouvelles des sites que vous suivez
+Site web ou flux
+Un autre
+Et un autre
+Afficher la source et l'heure
+Par exemple nasa.gov
+Connecté à {}.
+Aucun flux trouvé sur {}. Essayez l'adresse de son flux RSS.
+Recherche du flux…
+La plupart des sites d'actualité et des blogs ont un flux. Il est lu toutes les demi-heures, directement sur le site. Cliquez sur un titre pour l'ouvrir.
+Agenda, habitudes et actualités
+L'agenda vous prévient, les actualités viennent de vos sites

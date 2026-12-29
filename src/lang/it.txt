@@ -359,3 +359,11 @@ Lettura del calendario
 Agenda
 I prossimi impegni
 Nessuna batteria Bluetooth
+Notizie
+Le ultime notizie
+{} min fa
+{} h fa
+Aggiungi un sito che segui
+Niente di nuovo
+Il sito non ha risposto
+Ricerca delle notizie

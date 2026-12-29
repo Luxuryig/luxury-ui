@@ -359,3 +359,11 @@ Looking at your calendar
 Agenda
 What comes next in your calendar
 No Bluetooth battery to show
+Headlines
+The latest headlines
+{} min ago
+{} h ago
+Add a site you follow
+Nothing new
+The site did not answer
+Looking for headlines

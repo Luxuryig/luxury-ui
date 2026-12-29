@@ -282,8 +282,6 @@ The launcher does more
 Files, money, reminders, your own words. Type ? for ideas
 The dock does more
 App groups behind one icon, and the last files on a right-click
-Your calendar, dates and habits
-The agenda reads Google, Outlook or Apple, and reminds you
 Sound, microphone, stay awake
 Pick a speaker and switch the microphone off in quick settings
 New clocks and graphs
@@ -927,3 +925,15 @@ Nine languages
 The desktop and this window, in German, Spanish, French and more
 My widget
 Normal
+The latest from the sites you follow
+Website or feed
+Another one
+And another
+Show where and when
+For example nasa.gov
+Connected to {}.
+No news feed was found at {}. Try the address of its RSS feed.
+Looking for the news feed…
+Most news sites and blogs have a feed. It is read every half hour, straight from the site. Click a headline to open it.
+Your calendar, habits and news
+The agenda reminds you. Headlines come from sites you follow
