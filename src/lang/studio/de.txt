@@ -958,3 +958,4 @@ Spieleabend
 Deine letzten Spiele, Lautstärke und Helligkeit
 Reise
 Drei Städte und was Geld wert ist
+Nächsten Termin zeigen

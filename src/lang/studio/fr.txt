@@ -958,3 +958,4 @@ Soirée jeux
 Vos derniers jeux, volume et luminosité
 Voyage
 Trois villes et la valeur de l'argent
+Afficher le prochain rendez-vous

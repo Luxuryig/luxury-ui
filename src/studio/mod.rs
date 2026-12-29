@@ -1756,7 +1756,7 @@ impl Studio {
         match self.page {
             Page::Launcher if self.profile.launcher.enabled => Some(Extra::Launcher),
             Page::Windows if self.profile.glance.place != GlancePlace::Off => Some(Extra::Volume),
-            Page::Computer if self.facing => Some(Extra::Standby(self.state.standby.face)),
+            Page::Computer if self.facing => Some(Extra::Standby(self.state.standby)),
             _ => None,
         }
     }

@@ -1189,7 +1189,7 @@ impl Studio {
         ui.rule();
         ui.heading("Standby clock");
         ui.wrapped("Fills the screen with one big clock, your music and the weather when nobody uses the PC. Move the mouse or press a key to come back.", &body(12.0), MUTED);
-        let before = self.state.standby.clone();
+        let before = self.state.standby;
         let times = [0, 2, 5, 10, 20, 30];
         let mut at = times.iter().position(|t| *t == self.state.standby.after).unwrap_or(0);
         let names: Vec<String> = times.iter().map(|t| if *t == 0 { "Only when I ask".into() } else { fill("After {} minutes", &[&t.to_string()]) }).collect();
@@ -1197,6 +1197,11 @@ impl Studio {
             self.state.standby.after = times[at];
         }
         choose!(ui, "Clock face", Face, self.state.standby.face);
+        if self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "agenda") {
+            let mut next = !self.state.standby.discreet;
+            ui.toggle("Show the next appointment", &mut next);
+            self.state.standby.discreet = !next;
+        }
         if self.state.standby != before {
             self.facing = true;
             self.todo.push(Todo::Standby(false));

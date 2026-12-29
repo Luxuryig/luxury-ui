@@ -276,15 +276,15 @@ pub fn group_panel(p: &Profile, name: &str, apps: Vec<String>, feeds: &Feeds, mo
 pub enum Extra {
     Launcher,
     Volume,
-    Standby(Face),
+    Standby(crate::model::Standby),
 }
 
 pub fn draw_extra(img: &mut Image, what: Extra, p: &Profile, feeds: &Feeds, wall: Option<&Image>, k: f32, area: crate::model::Rect) {
     let (w, h) = (img.w as i32, img.h as i32);
-    if let Extra::Standby(face) = what {
+    if let Extra::Standby(how) = what {
         let Some(mut b) = Bitmap::new(w, h) else { return };
         let base = standby::backdrop(&mut b, wall, k);
-        b.draw_over(&base, k, |c| standby::paint(c, &base, p, face, feeds, 0));
+        b.draw_over(&base, k, |c| standby::paint(c, &base, p, how, feeds, 0));
         *img = b.copy();
         return;
     }
@@ -319,12 +319,19 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     let mut dated = p.clone();
     dated.surfaces.extend(crate::ready::all().into_iter().map(|r| Surface { enabled: false, ..r.0 }));
     let launcher = |query: &str| Launcher::picture(&dated, monitor.clone(), feeds, names.clone(), query, |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0);
-    let doze = |face: Face| {
+    let mut busy = p.clone();
+    let mut own = Module::new("agenda");
+    own.set("link", "sample");
+    busy.surfaces.push(Surface { modules: vec![own], ..Default::default() });
+    let mut full = Feeds::sample();
+    full.agendas.insert("sample".into(), agenda::Agenda { events: agenda::sample(), known: true, lost: 0 });
+    let doze_of = |p: &Profile, feeds: &Feeds, face: Face| {
         let mut b = Bitmap::new(size.0, size.1)?;
         let base = standby::backdrop(&mut b, art::preview(&p.wallpaper, size.0 as u32, size.1 as u32).as_ref(), monitor.scale);
-        b.draw_over(&base, monitor.scale, |c| standby::paint(c, &base, p, face, feeds, 0));
+        b.draw_over(&base, monitor.scale, |c| standby::paint(c, &base, p, crate::model::Standby { face, ..Default::default() }, feeds, 0));
         Some(b.copy())
     };
+    let doze = |face: Face| doze_of(p, feeds, face);
     let mut many = Feeds::sample();
     many.apps = apps::list().unwrap_or_default().into_iter().filter(|a| a.id.contains("Microsoft.") && COMMON.contains(&a.name.as_str())).collect();
     many.battery = Some(sensors::Battery { level: 0.82, charging: true, minutes: None });
@@ -357,6 +364,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-full", whole("", &many)),
         ("launcher-full-search", whole("s", &many)),
         ("standby-digits", doze(Face::Digits)),
+        ("standby-agenda", doze_of(&busy, &full, Face::Digits)),
         ("standby-glass", doze(Face::Glass)),
         ("standby-analog", doze(Face::Analog)),
         ("standby-words", doze(Face::Words)),
@@ -3099,7 +3107,7 @@ impl Host {
         }
         if let Some(s) = &mut self.standby {
             if s.dirty {
-                s.render(&self.profile, self.state.standby.face, &self.feeds, self.minute, now);
+                s.render(&self.profile, self.state.standby, &self.feeds, self.minute, now);
             } else {
                 s.settle(now);
             }

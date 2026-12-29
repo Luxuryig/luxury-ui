@@ -1,3 +1,4 @@
+use crate::agenda;
 use crate::feeds::Feeds;
 use crate::gfx::{Canvas, Color, Image, Paint};
 use crate::layout;
@@ -58,11 +59,11 @@ impl Standby {
         Some(Self { hwnd, dirty: true, others, monitor, base, bitmap, opened: Instant::now(), leaving: None, settled: false, shown: false, focused: false, asked, early: false, pointer: window::cursor_pos(), front: unsafe { GetForegroundWindow() } })
     }
 
-    pub fn render(&mut self, p: &Profile, face: Face, feeds: &Feeds, minute: u32, now: Instant) {
+    pub fn render(&mut self, p: &Profile, how: crate::model::Standby, feeds: &Feeds, minute: u32, now: Instant) {
         let first = !std::mem::replace(&mut self.shown, true);
         self.dirty = false;
         let (base, k) = (&self.base, self.monitor.scale);
-        self.bitmap.draw_over(base, k, |c| paint(c, base, p, face, feeds, minute));
+        self.bitmap.draw_over(base, k, |c| paint(c, base, p, how, feeds, minute));
         if first {
             self.opened = Instant::now();
         }
@@ -164,7 +165,17 @@ fn card(x: Align, y: Align, (w, h): (f32, f32), offset: (f32, f32), mut m: Modul
     Surface { kind: Kind::Widget, anchor_x: x, anchor_y: y, offset_x: offset.0, offset_y: offset.1, width: w, height: h, modules: vec![m], ..Default::default() }
 }
 
-fn cards(p: &Profile, face: Face, feeds: &Feeds, (w, h): (f32, f32), minute: u32) -> Vec<Surface> {
+fn next(p: &Profile, feeds: &Feeds) -> Option<(String, String)> {
+    let mine = part(p, "agenda");
+    let now = agenda::now();
+    let links = agenda::links(&mine);
+    let events = feeds.agendas.iter().filter(|(l, _)| links.contains(l)).flat_map(|(_, a)| a.left(now));
+    let first = events.filter(|e| !e.whole && (now..now + agenda::DAY).contains(&e.start)).min_by_key(|e| e.start)?;
+    Some((first.title().chars().take(60).collect(), first.when(now, part(p, "clock").on("hours24"))))
+}
+
+fn cards(p: &Profile, how: crate::model::Standby, feeds: &Feeds, (w, h): (f32, f32), minute: u32) -> Vec<Surface> {
+    let face = how.face;
     let drift = (((minute % 7) as f32 - 3.0) * 6.0, ((minute % 5) as f32 - 2.0) * 5.0);
     let tall = h.min(w * 0.6);
     let mut clock = Module::new("clock");
@@ -188,6 +199,12 @@ fn cards(p: &Profile, face: Face, feeds: &Feeds, (w, h): (f32, f32), minute: u32
         m.set("width", 220);
         all.push(card(Align::Start, Align::End, (350.0, 104.0), (56.0 + drift.0, 48.0 + drift.1), m));
     }
+    if let Some((name, when)) = next(p, feeds).filter(|_| !how.discreet) {
+        let mut m = Module::new("text");
+        m.set("text", format!("{name}  \u{B7}  {when}"));
+        m.set("size", 17);
+        all.push(card(Align::Center, Align::End, ((w - 860.0).clamp(240.0, 640.0), 40.0), (drift.0, 56.0 + drift.1), m));
+    }
     let weather = part(p, "weather");
     if feeds.weather.contains_key(weather.str("city").trim()) {
         let mut s = card(Align::End, Align::End, (300.0, 210.0), (56.0 - drift.0, 48.0 + drift.1), weather);
@@ -199,13 +216,13 @@ fn cards(p: &Profile, face: Face, feeds: &Feeds, (w, h): (f32, f32), minute: u32
     all
 }
 
-pub fn paint(c: &mut Canvas, base: &Image, p: &Profile, face: Face, feeds: &Feeds, minute: u32) {
+pub fn paint(c: &mut Canvas, base: &Image, p: &Profile, how: crate::model::Standby, feeds: &Feeds, minute: u32) {
     let k = c.scale;
     let screen = Rect::new(0.0, 0.0, base.w as f32 / k, base.h as f32 / k);
     let mut theme = p.theme.clone();
     (theme.text, theme.muted) = ("#FFFFFF".into(), "#D9DAE0".into());
     let anim = Anim::default();
-    for (i, s) in cards(p, face, feeds, (screen.w, screen.h), minute).iter().enumerate() {
+    for (i, s) in cards(p, how, feeds, (screen.w, screen.h), minute).iter().enumerate() {
         let mut look = Look::of(s, &theme);
         let bare = i == 0 || look.blur != Blur::Liquid;
         if bare {
@@ -218,5 +235,26 @@ pub fn paint(c: &mut Canvas, base: &Image, p: &Profile, face: Face, feeds: &Feed
             look.paint_panel(c, r);
         }
         view.paint(c, r, &look, &anim);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_calendar_on_the_desktop_is_shown() {
+        let mut own = Module::new("agenda");
+        own.set("link", "mine");
+        let mut p = Profile { surfaces: vec![Surface { modules: vec![own], ..Default::default() }], ..Default::default() };
+        let mut f = Feeds::sample();
+        let now = agenda::now();
+        let one = |start: i64, whole: bool, name: &str| agenda::Event { start, end: start + 30, whole, name: name.into(), place: String::new() };
+        assert!(next(&p, &f).is_none());
+        let events = vec![one(now - 5, false, "Running"), one(now + 1, true, "Holiday"), one(now + 90, false, "Later"), one(now + 20, false, "Soon"), one(now + 3000, false, "Far")];
+        f.agendas.insert("mine".into(), agenda::Agenda { events, known: true, lost: 0 });
+        assert_eq!(next(&p, &f).unwrap().0, "Soon");
+        p.surfaces[0].enabled = false;
+        assert!(next(&p, &f).is_none());
     }
 }

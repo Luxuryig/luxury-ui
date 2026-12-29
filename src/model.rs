@@ -592,11 +592,12 @@ pub struct State {
     pub allowed: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Standby {
     pub after: u32,
     pub face: Face,
+    pub discreet: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

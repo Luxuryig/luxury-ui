@@ -958,3 +958,4 @@ Game night
 Your last games, volume and brightness
 Travel
 Three cities and what money is worth
+Show the next appointment

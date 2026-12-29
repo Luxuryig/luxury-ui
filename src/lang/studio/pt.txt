@@ -958,3 +958,4 @@ Noite de jogos
 Seus últimos jogos, volume e brilho
 Viagem
 Três cidades e quanto vale o dinheiro
+Mostrar o próximo compromisso
