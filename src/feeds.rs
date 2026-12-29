@@ -90,6 +90,7 @@ pub enum Msg {
     Text(String, Option<(Option<(u64, u64)>, String)>),
     Files(String, Vec<(String, std::path::PathBuf)>),
     Rates(Option<Rates>),
+    Color(Option<String>),
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
     Update(Status),
@@ -244,6 +245,9 @@ pub struct Feeds {
     pub rates: Option<Rates>,
     pub asked_rates: bool,
     pub new_rates: bool,
+    pub color: String,
+    pub new_color: Option<Option<String>>,
+    picking: bool,
     minute: u32,
     second: u16,
     pub paused: bool,
@@ -347,6 +351,9 @@ impl Feeds {
             rates: None,
             asked_rates: false,
             new_rates: false,
+            color: String::new(),
+            new_color: None,
+            picking: false,
             minute: u32::MAX,
             second: u16::MAX,
             paused: false,
@@ -371,6 +378,7 @@ impl Feeds {
         f.paused = true;
         f.still = true;
         f.hears = Some(true);
+        f.color = "#F08CA6".into();
         f.fonts = ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into());
         for i in 0..HISTORY {
             let t = i as f32 * 0.31;
@@ -901,6 +909,15 @@ impl Feeds {
         }
     }
 
+    pub fn pick_color(&mut self) {
+        if !std::mem::replace(&mut self.picking, true) {
+            let post = self.post.clone();
+            thread("colour", move || {
+                post.send(Msg::Color(crate::win::dropper::pick()));
+            });
+        }
+    }
+
     pub fn find_files(&self, q: String) {
         let post = self.post.clone();
         thread("find", move || {
@@ -1009,6 +1026,11 @@ impl Feeds {
                 Msg::Rates(r) => {
                     self.rates = r.filter(|_| self.searching);
                     self.new_rates = true;
+                    0
+                }
+                Msg::Color(c) => {
+                    self.picking = false;
+                    self.new_color = Some(c);
                     0
                 }
                 Msg::Found(q, list) => {

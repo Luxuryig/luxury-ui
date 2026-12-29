@@ -33,6 +33,7 @@ pub enum News {
     Awake,
     Above,
     Below,
+    Color,
 }
 
 impl News {
@@ -220,6 +221,16 @@ impl Glance {
                 let name = if let Some((p, _)) = plan { format!("{} in a minute", super::tricks::deed(p)) } else if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
                 let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text(if plan.is_some() { "Type cancel in the launcher to stop it" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
                 row(12.0, vec![bell, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
+            }
+            News::Color => {
+                let c = Color::hex(&feeds.color);
+                let edge = l.text.with_alpha(0.3);
+                let badge = fixed(34.0, 34.0, move |g, r| {
+                    g.fill(r, 17.0, c);
+                    g.stroke(r, 17.0, 1.0, edge);
+                });
+                let words = vec![text(feeds.color.clone(), l.font(size, Weight::SemiBold), l.text), text("Copied. Paste it anywhere", l.font(size - 1.5, Weight::Regular), l.muted)];
+                row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
             News::Hears | News::Awake | News::Above | News::Below => {
                 let mic = self.news == News::Hears;

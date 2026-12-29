@@ -371,6 +371,24 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let (img, _) = stage::compose(&p, 1070, 910, Rect::new(0.0, 0.0, 1070.0, 910.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 910.0));
         write(dir, "fresh-sound", &img);
     }
+    if only == "dropper" {
+        let near = wall.as_ref().map(|w| {
+            let mut n = Image::blank(11, 11);
+            for y in 0..11 {
+                for x in 0..11 {
+                    let (from, to) = (((40 + y * 30) * w.w as usize + 1000 + x * 30) * 4, (y * 11 + x) * 4);
+                    n.data[to..to + 4].copy_from_slice(&w.data[from..from + 4]);
+                }
+            }
+            n
+        });
+        let (w, h) = crate::win::dropper::SIZE;
+        let mut img = Image::blank((w * 2.0) as u32, (h * 2.0) as u32);
+        if let (Some(near), Some(mut c)) = (near, Canvas::new(&mut img.data, (w * 2.0) as u32, (h * 2.0) as u32, 2.0)) {
+            crate::win::dropper::draw(&mut c, &near);
+        }
+        write(dir, "dropper", &img);
+    }
     if only == "ready" {
         let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
         let mut ends = [40.0f32; 5];
@@ -601,6 +619,9 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.state.shortcuts = [("Ctrl+Alt+M", ShortcutJob::App, app), ("Ctrl+Alt+N", ShortcutJob::Next, String::new())].map(|(keys, job, target)| Shortcut { keys: keys.into(), job, target }).to_vec();
     snap(&mut s, "studio-shortcuts");
     s.page = Page::Look;
+    s.kit.overlay = Some(Overlay::Color { id: 1, at: Rect::new(1290.0, 330.0, 44.0, 24.0), hsv: Color::hex("#F08CA6").to_hsv(), alpha: 1.0, with_alpha: false });
+    snap(&mut s, "studio-colour");
+    s.kit.overlay = None;
     s.dialog = Some(Dialog::Welcome);
     snap(&mut s, "studio-welcome");
     s.dialog = Some(Dialog::News);

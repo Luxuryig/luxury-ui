@@ -1388,6 +1388,15 @@ impl Studio {
             self.stage.stale = true;
             self.dirty = true;
         }
+        if let Some(c) = self.feeds.new_color.take() {
+            if let Some(((id, alpha), c)) = self.kit.dropper.take().zip(c) {
+                self.kit.show_color(id, Color::hex(&c).with_alpha(alpha));
+            }
+            self.dirty = true;
+        }
+        if self.kit.dropper.is_some() {
+            self.feeds.pick_color();
+        }
         if changed & crate::feeds::bit::UPDATE != 0 {
             self.looking = false;
             self.dirty = true;

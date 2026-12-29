@@ -461,6 +461,7 @@ impl Launcher {
             ("\u{E74F}", "Mute", Pick::Do(Act::Mute(0.05))),
             ("\u{E720}", "Microphone on or off", Pick::Do(Act::Microphone)),
             ("\u{E722}", "Screenshot", Pick::Do(Act::Screenshot)),
+            ("\u{EF3C}", "Pick a colour from the screen", Pick::Do(Act::PickColor)),
             ("\u{E74A}", "Keep window on top, or let it go", Pick::Do(Act::Above(Vec::new()))),
             ("\u{E793}", "Dark or light mode", Pick::Do(Act::Theme)),
             ("\u{EC32}", "Stay awake", Pick::Do(Act::Awake)),

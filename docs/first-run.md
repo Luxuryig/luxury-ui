@@ -28,6 +28,10 @@ A list for trying Luxury UI on a real machine. Save your work first.
 7. Plan a shutdown in the launcher, then cancel it.
 8. Make a scene for today and one for the weekend. Only the first should start.
 
+9. In the launcher, type `pick`. A magnifier follows the mouse, a click copies the colour, Esc stops it. Try it on a second screen too.
+10. Keep a window on top from the dock's right-click menu, then turn Luxury UI off. The window should behave normally again.
+11. In the launcher, type part of a file name, then `100 usd to eur`.
+
 **Memory**
 
 Leave the desktop alone for five minutes. In Task Manager, open Details and add up every `luxury.exe` (use the same memory column each time). Do it once with Studio open and once with it closed, and write both numbers down with the name of the setup.

@@ -61,6 +61,7 @@ pub enum Act {
     Outputs,
     Output(String),
     Screenshot,
+    PickColor,
     NextPaper,
     Bin,
     EmptyBin,

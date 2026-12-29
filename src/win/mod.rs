@@ -8,6 +8,7 @@ pub mod clock;
 pub mod desktops;
 pub mod keyboard;
 pub mod dialog;
+pub mod dropper;
 pub mod files;
 pub mod hotkey;
 pub mod icons;

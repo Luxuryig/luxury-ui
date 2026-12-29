@@ -86,6 +86,7 @@ pub struct Kit {
     pub scroll: HashMap<u64, f32>,
     pub tall: HashMap<u64, f32>,
     pub again: bool,
+    pub dropper: Option<(u64, f32)>,
     pub cursor: PCWSTR,
     pub tip: Option<(String, Rect)>,
     pub reveal: bool,
@@ -113,6 +114,7 @@ impl Default for Kit {
             scroll: HashMap::new(),
             tall: HashMap::new(),
             again: false,
+            dropper: None,
             cursor: IDC_ARROW,
             tip: None,
             reveal: false,
@@ -137,6 +139,14 @@ impl Kit {
     }
     pub fn settled(&self, x: f32, y: f32) -> bool {
         self.overlay.is_none() && self.anim.hovered == self.zones.iter().rev().find(|z| z.1.contains(x, y)).map(|z| z.0)
+    }
+    pub fn show_color(&mut self, of: u64, c: Color) {
+        if let Some(Overlay::Color { id, hsv, .. }) = &mut self.overlay
+            && *id == of
+        {
+            *hsv = c.to_hsv();
+        }
+        self.picked = Some((of, Picked::Color(c)));
     }
     pub fn type_in(&mut self, id: u64) {
         self.stop_typing();
@@ -946,7 +956,7 @@ impl<'u, 'c> Ui<'u, 'c> {
                 r
             }
             Overlay::Color { id, at, hsv, alpha, with_alpha } => {
-                let h = if *with_alpha { 236.0 } else { 210.0 };
+                let h = if *with_alpha { 244.0 } else { 218.0 };
                 let r = Rect::new((at.right() - 232.0).max(8.0), if at.bottom() + 6.0 + h < room.bottom() { at.bottom() + 6.0 } else { (at.y - h - 6.0).max(8.0) }, 232.0, h);
                 self.panel(r, 14.0);
                 let before = (*hsv, *alpha);
@@ -993,6 +1003,9 @@ impl<'u, 'c> Ui<'u, 'c> {
                 let row = Rect::new(sq.x, r.bottom() - 32.0, sq.w, 22.0);
                 self.c.fill(Rect::new(row.x, row.y, 36.0, 22.0), 6.0, now.with_alpha(*alpha));
                 self.line(&now.with_alpha(*alpha).to_hex(), &digits(13.0), Rect::new(row.x + 46.0, row.y, 110.0, 22.0), MUTED);
+                if self.button_at(key_of(&(*id, "dropper")), Rect::new(row.right() - 30.0, row.y - 4.0, 30.0, 30.0), "\u{EF3C}", "", Tone::Quiet) {
+                    self.k.dropper = Some((*id, *alpha));
+                }
                 if before != (*hsv, *alpha) {
                     self.k.picked = Some((*id, Picked::Color(now.with_alpha(*alpha))));
                     self.k.again = true;

@@ -350,6 +350,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-hears", glance(News::Hears, feeds)),
         ("glance-awake", glance(News::Awake, feeds)),
         ("glance-above", glance(News::Above, feeds)),
+        ("glance-colour", glance(News::Color, feeds)),
         ("launcher-later", launcher("shut down in 30 min")),
         ("launcher-days", launcher("days until 1 march")),
         ("launcher-password", launcher("password 24")),
@@ -543,6 +544,7 @@ impl Host {
                 return self.tell(News::Hears);
             }
             ShortcutJob::Shot => Act::Screenshot,
+            ShortcutJob::Color => Act::PickColor,
             ShortcutJob::Above => Act::Above(vec![unsafe { GetForegroundWindow() }.0 as isize]),
             ShortcutJob::Awake => {
                 self.perform(Act::Awake, None);
@@ -1269,6 +1271,7 @@ impl Host {
             Act::Microphone if self.popup.as_ref().is_some_and(|p| p.links.hears == Some(false)) => "Microphone is off".into(),
             Act::Microphone => "Microphone is on".into(),
             Act::Screenshot => "Screenshot".into(),
+            Act::PickColor => "Pick a colour".into(),
             Act::Standby => "Standby clock".into(),
             Act::Studio => "Customize".into(),
             Act::Power(power::Power::Lock) => "Lock".into(),
@@ -1764,6 +1767,7 @@ impl Host {
                 self.touch(bit::VOLUME);
             }
             Act::Screenshot => win::shell_open("ms-screenclip:"),
+            Act::PickColor => self.feeds.pick_color(),
             Act::NextPaper => self.next_paper(),
             Act::Bin => bin::open(),
             Act::EmptyBin => self.feeds.empty_bin(),
@@ -2590,6 +2594,12 @@ impl Host {
             self.behind = Some(Rc::new(img));
             self.beside = others.into_iter().map(|(at, img)| (at, Rc::new(img))).collect();
             self.back_panels();
+        }
+        if let Some(c) = self.feeds.new_color.take().flatten() {
+            let _ = clipboard::write(self.msg, &c);
+            self.feeds.color = c;
+            self.tell(News::Color);
+            self.later(Job::Settle, 4000);
         }
         if std::mem::take(&mut self.feeds.new_rates)
             && let Some(l) = self.launcher.as_mut().filter(|l| l.money)
