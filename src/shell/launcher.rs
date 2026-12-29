@@ -8,7 +8,7 @@ use crate::gfx::glass::Behind;
 use crate::gfx::{Canvas, Color, Font, Image};
 use crate::model::*;
 use crate::store;
-use crate::view::{Act, ICONS, Look};
+use crate::view::{Act, ICONS, Look, Slide};
 use crate::win::clipboard;
 use crate::win::monitor::Monitor;
 use crate::win::clock;
@@ -45,6 +45,8 @@ pub enum Pick {
     Do(Act),
     Remember(&'static str, String, String),
     Type(&'static str),
+    Level(Slide, f32),
+    Quit(Vec<isize>),
 }
 
 impl Pick {
@@ -108,7 +110,7 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 14] = [
+const IDEAS: [(&str, &str, &str); 16] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
@@ -120,6 +122,8 @@ const IDEAS: [(&str, &str, &str); 14] = [
     ("\u{E8D7}", "password 20", "New password"),
     ("\u{E721}", "yt lofi", "Search on a website"),
     ("\u{E7E8}", "shut down in 30 min", "Plan a shutdown"),
+    ("\u{E767}", "volume 40", "Volume, or brightness"),
+    ("\u{E711}", "close chrome", "Close an app"),
     ("\u{E77F}", "clipboard", "What you copied"),
     ("\u{E73A}", "todo Water the plants", "Your to-do list"),
     ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
@@ -311,6 +315,27 @@ impl Launcher {
         if let Some(word) = tricks::password(&q) {
             self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: "Copy a new password".into(), pick: Pick::Copy(word) });
         }
+        if let Some((what, v)) = tricks::level(&q) {
+            let (glyph, name) = if what == Slide::Volume { ("\u{E767}", "Volume") } else { ("\u{E706}", "Brightness") };
+            self.rows.push(Row { face: Face::Glyph(glyph), title: format!("{name} to {:.0}%", v * 100.0), note: "Command".into(), pick: Pick::Level(what, v) });
+        }
+        if let Some(name) = ["quit ", "close ", "exit "].iter().find_map(|w| q.strip_prefix(w)).map(str::trim).filter(|n| !n.is_empty()) {
+            let mut open: Vec<(String, String, Vec<isize>)> = Vec::new();
+            for w in &feeds.windows {
+                let (icon, title) = feeds.owner(w).map_or_else(|| (w.exe.clone(), w.title.clone()), |a| (a.id.clone(), a.name.clone()));
+                if score(&title, name).is_none_or(|s| s < 900) {
+                    continue;
+                }
+                match open.iter_mut().find(|o| o.0 == icon) {
+                    Some(o) => o.2.push(w.hwnd),
+                    None => open.push((icon, title, vec![w.hwnd])),
+                }
+            }
+            for (icon, title, list) in open {
+                let note = if list.len() == 1 { "1 window".to_string() } else { format!("{} windows", list.len()) };
+                self.rows.push(Row { face: Face::Icon(icon), title: format!("Close {title}"), note, pick: Pick::Quit(list) });
+            }
+        }
         if let Some((what, seconds)) = tricks::later(&q) {
             self.rows.push(Row { face: Face::Glyph("\u{E7E8}"), title: format!("{} in {}", tricks::deed(what), finds::spell(seconds)), note: "Command".into(), pick: Pick::Later(what, seconds) });
         }
@@ -345,6 +370,9 @@ impl Launcher {
                 known |= s > 1000;
                 found.push((s + self.usage.get(&a.id).copied().unwrap_or(0).min(40) as i32 * 12, app_row(&a.id, &a.name)));
             }
+        }
+        if !known {
+            found.extend(feeds.apps.iter().filter(|a| tricks::alike(&a.name, &q) && score(&a.name, &q).is_none()).map(|a| (880, app_row(&a.id, &a.name))));
         }
         let web = if known { 950 } else { 5000 };
         if let Some((title, url)) = finds::site(&self.query) {
@@ -797,6 +825,7 @@ mod tests {
         };
         assert_eq!(first("google chrome"), "Google Chrome");
         assert_eq!(first("paint.net"), "Paint.NET");
+        assert_eq!(first("chorme"), "Google Chrome");
         assert_eq!(first("google cats"), "Search Google for \u{201C}cats\u{201D}");
         assert_eq!(first("luxury-ui.com"), "Open luxury-ui.com");
     }

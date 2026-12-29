@@ -1,4 +1,5 @@
 use super::finds;
+use crate::view::Slide;
 use crate::dates::day_in;
 use crate::win::clock;
 use crate::win::power::Power;
@@ -78,6 +79,47 @@ pub fn chance(q: &str) -> Option<(String, String)> {
     }
 }
 
+pub fn level(q: &str) -> Option<(Slide, f32)> {
+    let (word, rest) = q.trim().split_once(' ')?;
+    let what = match word {
+        "volume" | "vol" | "sound" => Slide::Volume,
+        "brightness" | "bright" => Slide::Brightness,
+        _ => return None,
+    };
+    let n = rest.trim().trim_start_matches("to ").trim_end_matches('%').trim().parse::<u32>().ok().filter(|n| *n <= 100)?;
+    Some((what, n as f32 / 100.0))
+}
+
+pub fn alike(name: &str, q: &str) -> bool {
+    let q: Vec<char> = q.chars().collect();
+    let allowed = if q.len() < 4 { return false } else if q.len() < 8 { 1 } else { 2 };
+    let name = name.to_lowercase();
+    std::iter::once(name.as_str()).chain(name.split(' ')).any(|w| {
+        let w: Vec<char> = w.chars().collect();
+        w.len() > 2 && (apart(&w, &q) <= allowed || w.len() > q.len() && apart(&w[..q.len()], &q) <= allowed)
+    })
+}
+
+fn apart(a: &[char], b: &[char]) -> usize {
+    if a.len().abs_diff(b.len()) > 2 {
+        return 3;
+    }
+    let mut rows = [vec![0; b.len() + 1], (0..=b.len()).collect::<Vec<usize>>(), vec![0; b.len() + 1]];
+    for i in 1..=a.len() {
+        rows[2][0] = i;
+        for j in 1..=b.len() {
+            let same = a[i - 1] == b[j - 1];
+            let mut best = (rows[1][j] + 1).min(rows[2][j - 1] + 1).min(rows[1][j - 1] + usize::from(!same));
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                best = best.min(rows[0][j - 2] + 1);
+            }
+            rows[2][j] = best;
+        }
+        rows.rotate_left(1);
+    }
+    rows[1][b.len()]
+}
+
 pub fn later(q: &str) -> Option<(Power, u32)> {
     let names = [("shut down in ", Power::ShutDown), ("shutdown in ", Power::ShutDown), ("turn off in ", Power::ShutDown), ("restart in ", Power::Restart), ("reboot in ", Power::Restart), ("sleep in ", Power::Sleep), ("lock in ", Power::Lock)];
     let (rest, what) = names.iter().find_map(|(n, p)| Some((q.trim().strip_prefix(n)?, *p)))?;
@@ -99,6 +141,24 @@ pub fn deed(p: Power) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn small_typos_are_forgiven() {
+        for (name, q) in [("Google Chrome", "chorme"), ("Spotify", "spotfy"), ("Discord", "dicsord"), ("Visual Studio Code", "visaul"), ("Calculator", "calcualtr"), ("Notepad", "notpead")] {
+            assert!(alike(name, q), "{q}");
+        }
+        for (name, q) in [("Google Chrome", "steam"), ("Paint", "pai"), ("Discord", "record"), ("Notepad", "weather")] {
+            assert!(!alike(name, q), "{q}");
+        }
+    }
+
+    #[test]
+    fn levels_in_plain_words() {
+        assert_eq!(level("volume 40"), Some((Slide::Volume, 0.4)));
+        assert_eq!(level("vol to 5%"), Some((Slide::Volume, 0.05)));
+        assert_eq!(level("brightness 100"), Some((Slide::Brightness, 1.0)));
+        assert!(["volume", "volume 140", "volume mixer", "40 volume"].iter().all(|q| level(q).is_none()));
+    }
 
     #[test]
     fn counts_days_both_ways() {

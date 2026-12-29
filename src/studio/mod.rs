@@ -1609,6 +1609,9 @@ impl Studio {
             if ui.press(id, r) && self.page != page {
                 self.page = page;
                 self.facing = false;
+                if page == Page::Windows {
+                    self.feeds.volume = win::audio::volume();
+                }
                 self.open_apps.clear();
                 ui.k.again = true;
             }

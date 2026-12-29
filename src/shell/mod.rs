@@ -348,6 +348,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-password", launcher("password 24")),
         ("launcher-commands", launcher("mu")),
         ("launcher-ideas", launcher("?")),
+        ("launcher-level", launcher("volume 40")),
+        ("launcher-quit", launcher("close mus")),
         ("launcher-remind", launcher("remind me at 23:55 to go to bed")),
         ("popup-calendar", pop(PopKind::Calendar)),
         ("popup-quick", pop(PopKind::Quick)),
@@ -2123,6 +2125,17 @@ impl Host {
             Pick::Window(h) => wins::activate(wins::hwnd(h)),
             Pick::Copy(s) => drop(clipboard::write(self.msg, &s)),
             Pick::Type(_) => {}
+            Pick::Level(what, v) => {
+                if what == Slide::Brightness {
+                    let (x, y) = window::cursor_pos();
+                    self.feeds.brightness.0 = monitor::at(x, y).map_or(0, |m| m.handle);
+                }
+                self.slide(what, v);
+                if what == Slide::Volume {
+                    self.tell(News::Volume);
+                }
+            }
+            Pick::Quit(list) => list.into_iter().for_each(|h| wins::close(wins::hwnd(h))),
             Pick::Web(q) => win::shell_open(&format!("https://duckduckgo.com/?q={}", win::weather::escape(&q))),
             Pick::Power(p) => p.run(),
             Pick::Tile => self.perform(Act::Tile, None),
