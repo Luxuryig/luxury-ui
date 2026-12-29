@@ -405,7 +405,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             write(dir, name, &img);
         }
     }
-    if want("studio") || only == "setup" {
+    if (want("studio") && !name.contains('/')) || name == "0/3" || only == "setup" {
         for (name, img) in setup::Setup::pictures(scale) {
             write(dir, name, &img);
         }
@@ -420,7 +420,12 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.size = (w, h);
     s.presets = samples();
     s.monitors = vec![sample];
+    let share = name.split_once('/').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok().filter(|b| *b > 0)?)));
+    let turn = std::cell::Cell::new(0);
     let snap = |s: &mut Studio, name: &str| {
+        if share.is_some_and(|(a, b)| turn.replace(turn.get() + 1) % b != a) {
+            return;
+        }
         let mut img = Image::blank(w as u32, h as u32);
         for _ in 0..10 {
             while let Some(p) = s.thumb_todo.pop() {
