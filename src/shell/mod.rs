@@ -302,7 +302,9 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     let size = monitor.size();
     let paper = page.or_else(|| art::preview(&p.wallpaper, 1280, 720)).map(Rc::new);
     let behind = |x: i32, y: i32| Some(Rc::new(Behind::new(paper.clone()?, size, (x, y))));
-    let launcher = |query: &str| Launcher::picture(p, monitor.clone(), feeds, names.clone(), query, |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0);
+    let mut dated = p.clone();
+    dated.surfaces.extend(crate::ready::all().into_iter().map(|r| Surface { enabled: false, ..r.0 }));
+    let launcher = |query: &str| Launcher::picture(&dated, monitor.clone(), feeds, names.clone(), query, |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0);
     let doze = |face: Face| {
         let mut b = Bitmap::new(size.0, size.1)?;
         let base = standby::backdrop(&mut b, art::preview(&p.wallpaper, size.0 as u32, size.1 as u32).as_ref(), monitor.scale);
@@ -366,6 +368,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-weather", launcher("weather")),
         ("launcher-uptime", launcher("uptime")),
         ("launcher-disk", launcher("disk")),
+        ("launcher-day", launcher("date 14 march 2027 ")),
+        ("launcher-date", launcher("date 14 march 2027 Dentist")),
         ("launcher-quit", launcher("close mus")),
         ("launcher-remind", launcher("remind me at 23:55 to go to bed")),
         ("popup-calendar", pop(PopKind::Calendar)),
@@ -1694,6 +1698,12 @@ impl Host {
             }
             Act::Focus(w) => wins::activate(wins::hwnd(w)),
             Act::Launch(id) => apps::launch(&id),
+            Act::Day(day) => {
+                self.toggle_launcher(false);
+                if let Some(l) = &mut self.launcher {
+                    l.ask_day(day, &self.feeds);
+                }
+            }
             Act::Carry(h) => self.loose = Some(h),
             Act::Hide(h) => self.hide_widget(h),
             Act::Write(h, id) => match from {
@@ -2346,7 +2356,9 @@ impl Host {
 
     fn choose(&mut self, pick: Pick) {
         if let (Some(l), Pick::Type(words)) = (&mut self.launcher, &pick) {
-            l.try_out(words, &self.feeds);
+            if !words.is_empty() {
+                l.try_out(words, &self.feeds);
+            }
             return self.look_for_files();
         }
         if let Pick::Remember(kind, what, id) = &pick

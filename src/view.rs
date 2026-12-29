@@ -49,6 +49,7 @@ pub enum Act {
     Forget(usize),
     Write(isize, String),
     Carry(isize),
+    Day(i32),
     Hide(isize),
     Ask(&'static str, String),
     Admin(String),

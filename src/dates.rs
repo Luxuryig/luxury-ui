@@ -1,6 +1,6 @@
 use crate::win::clock;
 
-const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+pub const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 pub fn day_in(words: &str, today: i32) -> Option<i32> {
     match words {

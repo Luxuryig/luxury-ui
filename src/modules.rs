@@ -84,7 +84,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "clock" => Some(digital(m, cx)),
         "calendar" if m.str("layout") == "Compact" => Some(month(t, m.str("start") == "Sunday", m.num("cell"))),
         "calendar" if m.str("layout") == "Day" => Some(board::day(cx, m.str("start") == "Sunday")),
-        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), (m.str("start") == "Sunday", m.on("weeks")), m.num("cell"), cx.feeds.marked())),
+        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), (m.str("start") == "Sunday", m.on("weeks")), m.num("cell"), &cx.feeds.marked(), false)),
         "weather" => Some(weather(m, cx)),
         "apps" => Some(apps(m, cx)),
         "launcher" => Some(launcher(m, cx)),
@@ -554,7 +554,7 @@ fn analog(m: &Module, cx: &Cx) -> Node {
     })
 }
 
-pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32, marks: Vec<crate::dates::Date>) -> Node {
+pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32, marks: &[crate::dates::Date], opens: bool) -> Node {
     let today = clock::today();
     let (y, mo, _) = clock::civil(today);
     let index = y * 12 + mo - 1 + offset;
@@ -573,34 +573,44 @@ pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32,
         left: Box::new(text(clock::date(&clock::system(first), "MMMM yyyy"), t.font(fs + 3.0, Weight::SemiBold), t.text)),
         right: Box::new(row(2.0, keys)),
     };
-    let look = t.clone();
-    let grid = fixed(cell * 7.0 + side, cell * 6.8, move |g, r| {
-        let at = |i: i32, row: f32| Rect::new(r.x + side + (i % 7) as f32 * cell, r.y + row * cell, cell, cell);
+    let look = Rc::new(t.clone());
+    let l = look.clone();
+    let mut rows = vec![fixed(cell * 7.0 + side, cell * 0.8, move |g, r| {
         for i in 0..7 {
             let name = clock::date(&clock::system(first - lead + i), "ddd");
             let short: String = name.chars().take(2).collect();
-            g.text_center(&short, &look.font(fs - 1.0, Weight::Regular), at(i, -0.1), look.muted);
+            g.text_center(&short, &l.font(fs - 1.0, Weight::Regular), Rect::new(r.x + side + i as f32 * cell, r.y - cell * 0.1, cell, cell), l.muted);
         }
-        for w in 0..if weeks { 6 } else { 0 } {
-            let b = Rect::new(r.x, r.y + (w as f32 + 0.8) * cell, side * 0.8, cell);
-            g.text_center(&clock::week(first - lead + w * 7 + 3).to_string(), &look.number(fs - 2.5, Weight::Regular), b, look.muted.fade(0.6));
+    })];
+    for w in 0..6 {
+        let monday = first - lead + w * 7;
+        let l = look.clone();
+        let mut line = Vec::with_capacity(8);
+        if weeks {
+            line.push(fixed(side, cell, move |g, r| {
+                g.text_center(&clock::week(monday + 3).to_string(), &l.number(fs - 2.5, Weight::Regular), Rect::new(r.x, r.y, side * 0.8, cell), l.muted.fade(0.6));
+            }));
         }
-        for i in 0..42 {
-            let day = first - lead + i;
-            let (_, m, d) = clock::civil(day);
-            let b = at(i, 0.8 + (i / 7) as f32);
-            let is_today = day == today;
-            if is_today {
-                g.fill(b.inset(2.0), look.radius.min(cell / 2.0), look.gradient(45.0));
-            }
-            let c = if is_today { look.accent.readable() } else if m == mo { look.text } else { look.muted.fade(0.45) };
-            g.text_center(&d.to_string(), &look.number(fs, if is_today { Weight::Bold } else { Weight::Regular }), b, c);
-            if marks.iter().any(|x| x.falls_on(day)) {
-                let dot = Rect::new(b.cx() - 2.0, b.bottom() - cell * 0.2, 4.0, 4.0);
-                g.fill(dot, 2.0, if is_today { c } else if m == mo { look.accent } else { look.accent.fade(0.45) });
-            }
+        for day in monday..monday + 7 {
+            let (l, marked) = (look.clone(), marks.iter().any(|x| x.falls_on(day)));
+            let face = fixed(cell, cell, move |g, b| {
+                let (_, m, d) = clock::civil(day);
+                let is_today = day == today;
+                if is_today {
+                    g.fill(b.inset(2.0), l.radius.min(cell / 2.0), l.gradient(45.0));
+                }
+                let c = if is_today { l.accent.readable() } else if m == mo { l.text } else { l.muted.fade(0.45) };
+                g.text_center(&d.to_string(), &l.number(fs, if is_today { Weight::Bold } else { Weight::Regular }), b, c);
+                if marked {
+                    let dot = Rect::new(b.cx() - 2.0, b.bottom() - cell * 0.2, 4.0, 4.0);
+                    g.fill(dot, 2.0, if is_today { c } else if m == mo { l.accent } else { l.accent.fade(0.45) });
+                }
+            });
+            line.push(if opens { face.press(key_of(&("day", day)), Act::Day(day)) } else { face });
         }
-    });
+        rows.push(row(0.0, line));
+    }
+    let grid = column(0.0, Align::Start, rows);
     column(4.0, Align::Center, vec![head, grid])
 }
 

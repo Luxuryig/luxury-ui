@@ -191,6 +191,12 @@ impl Launcher {
         Some(l)
     }
 
+    pub fn ask_day(&mut self, day: i32, feeds: &Feeds) {
+        let name = clock::civil(day);
+        let words = format!("{} {} {}", name.2, crate::dates::MONTHS[name.1 as usize - 1], name.0);
+        self.try_out(&if self.dates { format!("date {words} ") } else { format!("days {} {words}", if day < clock::today() { "since" } else { "until" }) }, feeds);
+    }
+
     pub fn picture(p: &Profile, monitor: Monitor, feeds: &Feeds, setups: Vec<(String, String)>, query: &str, behind: impl Fn((i32, i32)) -> Option<Rc<Behind>>, soft: Option<Image>) -> Option<(Image, (i32, i32))> {
         let usage = if feeds.still { HashMap::new() } else { store::read_json(&usage_file()).unwrap_or_default() };
         let mut l = Self::with(HWND::default(), p, monitor, usage, setups);
@@ -432,9 +438,10 @@ impl Launcher {
             self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into(), String::new()) });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.dates && k.eq_ignore_ascii_case("date")).map(|(_, w)| w.trim())
-            && let Some(d) = crate::dates::list(what, clock::today()).into_iter().next().filter(|d| d.name != what)
+            && let Some(d) = crate::dates::list(what, clock::today()).into_iter().next()
         {
-            self.rows.push(Row { face: Face::Glyph("\u{E787}"), title: format!("Add {}, {}", d.name, clock::date(&clock::system(d.day), "d MMMM yyyy")), note: "Your dates".into(), pick: Pick::Remember("dates", what.into(), String::new()) });
+            let (bare, when) = (d.name == what, clock::date(&clock::system(d.day), "d MMMM yyyy"));
+            self.rows.push(Row { face: Face::Glyph("\u{E787}"), title: if bare { format!("What is on {when}?") } else { format!("Add {}, {when}", d.name) }, note: if bare { "Type a name" } else { "Your dates" }.into(), pick: if bare { Pick::Type("") } else { Pick::Remember("dates", what.into(), String::new()) } });
         }
         if let Some((c, names)) = asks::color(&q) {
             self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));

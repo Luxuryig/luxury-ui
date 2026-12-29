@@ -199,7 +199,7 @@ impl Popup {
                     ],
                 );
                 let (marks, today) = (feeds.marked(), crate::win::clock::today());
-                let mut rows = vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0, marks.clone())];
+                let mut rows = vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0, &marks, true)];
                 let soon: Vec<Node> = marks.iter().filter(|d| d.day - today < 60).take(3).map(|d| {
                     let left = text(&d.name, l.font(l.size, Weight::Regular), l.text).capped(k, 150.0);
                     Node::Split { w: 244.0, left: Box::new(left), right: Box::new(text(d.wait(today), l.font(l.size, Weight::Regular), l.muted)) }
