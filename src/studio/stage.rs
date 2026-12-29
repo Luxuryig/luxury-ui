@@ -338,3 +338,43 @@ impl Stage {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::{ALL, Input};
+    use crate::model::{Edge, Kind, Module, Surface};
+
+    #[test]
+    fn wild_settings_are_drawn_without_a_crash() {
+        let long = "x\u{5D0}\u{1F600} ".repeat(700);
+        let wild = ["", "-1", "0", "1e30", "-1e30", "NaN", "inf", "99999999999", "0.0001", "true", "false", "\u{1F468}\u{200D}\u{1F469}\u{202E}\u{0}", "a\nb|c\n\n[x]\n[x] ", "2027-13-45", "31 February\n0 January x\n9999-12-31 y", &long];
+        let feeds = Feeds::sample();
+        let area = Rect::new(0.0, 0.0, 640.0, 360.0);
+        let mut n = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = |most: usize| {
+            n ^= n << 13;
+            n ^= n >> 7;
+            n ^= n << 17;
+            n as usize % most
+        };
+        for turn in 0..600 {
+            let def = &ALL[turn % ALL.len()];
+            let mut m = Module::new(def.kind);
+            for s in def.settings.iter().filter(|_| def.kind != "script") {
+                match s.input {
+                    Input::Choice(all) if next(5) > 0 => m.set(s.key, all[next(all.len())]),
+                    _ => m.set(s.key, wild[next(wild.len())]),
+                }
+            }
+            let kind = [Kind::Bar, Kind::Dock, Kind::Widget][next(3)];
+            let edge = [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right][next(4)];
+            let odd = [0.0, -5.0, 40.0, 1e9, f32::NAN, f32::INFINITY];
+            let s = Surface { kind, edge, width: odd[next(6)], height: odd[next(6)], thickness: odd[next(6)], offset_x: odd[next(6)], offset_y: odd[next(6)], modules: vec![m], ..Default::default() };
+            let mut p = Profile { surfaces: vec![s], ..Default::default() };
+            (p.theme.radius, p.theme.font_size, p.theme.padding, p.theme.gap) = (odd[next(6)], odd[next(6)], odd[next(6)], odd[next(6)]);
+            crate::store::normalize(&mut p).unwrap();
+            compose(&p, 640, 360, area, &feeds, None, None, None, area);
+        }
+    }
+}

@@ -894,6 +894,33 @@ mod tests {
     }
 
     #[test]
+    fn nothing_you_type_breaks_it() {
+        const BITS: &[&str] = &[
+            "remind me", "at", "in", "to", "tomorrow", "timer", "alarm", "wake me up", "volume", "brightness", "close", "quit", "todo", "note", "password", "roll", "random", "days until", "days since", "week", "time in", "time", "clip", "shut down in", "cancel", "help", "?", ":", ":heart", "#", "#f0", "#ff8800",
+            "rgb(", "255, 1, 1)", "hsl(", "yt", "g", "http://", "www.", ".com", "km", "to miles", "usd", "in", "%", "of", "^", "**", "(", ")", "/", "/0", "-", "+", "*", "e", "pi", "sqrt", "sqrt(-1)", "1e999", "99999999999999999999", "0", "0.", ".5", "7", "18:30", "25:61", "am", "pm", "min", "h", "days", "2027-02-30", "31 february", "christmas",
+            "\u{5E9}\u{5DC}\u{5D5}\u{5DD}", "\u{645}\u{631}\u{62D}\u{628}\u{627}", "\u{1F600}", "\u{1F468}\u{200D}\u{1F469}", "\u{130}", "\u{DF}", "e\u{301}", "\u{FF11}\u{FF12}", "\u{0}", "\t", "\u{202E}", "\u{FEFF}", "\"", "'", "\\", "chrome", "Notepad",
+        ];
+        let feeds = Feeds::sample();
+        let area = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let screen = Monitor { handle: 0, device: String::new(), primary: true, bounds: area, work: area, scale: 1.0 };
+        let mut l = Launcher::with(HWND::default(), &Profile::default(), screen, HashMap::new(), Vec::new());
+        let mut n = 0x2545_F491_4F6C_DD1Du64;
+        let mut next = |most: usize| {
+            n ^= n << 13;
+            n ^= n >> 7;
+            n ^= n << 17;
+            n as usize % most
+        };
+        for _ in 0..6000 {
+            let q: Vec<&str> = (0..=next(5)).map(|_| BITS[next(BITS.len())]).collect();
+            let q = q.join(if next(4) == 0 { "" } else { " " });
+            let cut: String = q.chars().take(1 + next(40)).collect();
+            l.try_out(&cut, &feeds);
+            assert!(!l.rows.is_empty(), "{cut:?}");
+        }
+    }
+
+    #[test]
     fn prefers_starts_and_words() {
         let start = score("Firefox", "fire").unwrap();
         let word = score("Mozilla Firefox", "fire").unwrap();
