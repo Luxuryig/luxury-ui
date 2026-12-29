@@ -46,6 +46,8 @@ pub enum Act {
     Desktop(usize),
     Check(usize),
     Habit(usize, i32),
+    Weather(String, bool),
+    Song,
     Language,
     ShowDesktop,
     Awake,
@@ -66,6 +68,7 @@ pub enum Slide {
     Volume,
     Brightness,
     App(usize),
+    Song,
 }
 
 #[derive(Clone)]
@@ -325,6 +328,18 @@ pub fn stack(vertical: bool, gap: f32, kids: Vec<Node>) -> Node {
 
 pub fn column(gap: f32, align: Align, kids: Vec<Node>) -> Node {
     Node::Stack { vertical: true, gap, align, kids }
+}
+
+pub fn seek_bar(l: &Look, done: f32, w: f32, key: u64) -> Node {
+    let (back, ink) = (l.text.with_alpha(0.24), l.text);
+    let bar = fixed(w, 16.0, move |g, r| {
+        g.fill(Rect::new(r.x, r.cy() - 2.5, r.w, 5.0), 2.5, back);
+        if done > 0.0 {
+            g.fill(Rect::new(r.x, r.cy() - 2.5, (r.w * done).max(5.0), 5.0), 2.5, ink);
+            g.fill(Rect::new(r.x + (r.w - 11.0) * done, r.cy() - 5.5, 11.0, 11.0), 5.5, ink);
+        }
+    });
+    Node::Press { act: Act::Slide(Slide::Song), alt: Act::None, key, plain: true, kid: Box::new(bar) }
 }
 
 pub fn key_of(v: &(impl Hash + ?Sized)) -> u64 {

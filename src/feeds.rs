@@ -184,6 +184,7 @@ pub struct Feeds {
     pub brightness: (isize, Option<f32>),
     pub mixer: Vec<audio::Source>,
     pub searching: bool,
+    pub watching: bool,
     pub clips: Vec<String>,
     pub specs: Specs,
     pub busy: sensors::Busy,
@@ -272,6 +273,7 @@ impl Feeds {
             brightness: (0, None),
             mixer: Vec::new(),
             searching: false,
+            watching: false,
             clips: Vec::new(),
             specs: Vec::new(),
             busy: Default::default(),
@@ -738,7 +740,7 @@ impl Feeds {
     }
 
     fn follows_track(&self) -> bool {
-        self.needs & bit::TRACK != 0 && self.media.as_ref().is_some_and(Track::moves)
+        (self.watching || self.needs & bit::TRACK != 0) && self.media.as_ref().is_some_and(Track::moves)
     }
 
     pub fn next(&self, now: Instant) -> Option<Instant> {
@@ -959,6 +961,12 @@ impl Feeds {
             let r = media::start(self.post.clone());
             let _ = r.send(c);
             self.remote = Some(r);
+        }
+    }
+
+    pub fn seek(&mut self, part: f32) {
+        if let Some(t) = self.media.as_mut().filter(|t| t.span.length > 0.0) {
+            (t.span.at, t.span.read) = (t.span.length * part.clamp(0.0, 1.0), Some(Instant::now()));
         }
     }
 

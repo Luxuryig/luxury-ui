@@ -2,6 +2,7 @@ mod asks;
 mod emoji;
 mod finds;
 mod tricks;
+mod boards;
 mod calc;
 mod controls;
 mod launcher;
@@ -79,6 +80,7 @@ enum Job {
     Clip,
     Glass,
     PlanSoon,
+    Seek,
     Plan,
 }
 
@@ -307,6 +309,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("popup-quick", pop(PopKind::Quick)),
         ("popup-outputs", opened(PopKind::Quick, 1)),
         ("popup-weeks", opened(PopKind::Calendar, 1)),
+        ("popup-weather", pop(PopKind::Weather(String::new(), false))),
+        ("popup-song", pop(PopKind::Song)),
         ("popup-power", pop(PopKind::Power)),
         ("popup-files", pop(PopKind::Files("Downloads".into(), sample_files()))),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
@@ -323,7 +327,7 @@ const COMMON: [&str; 24] = [
 
 fn has_hint(act: &Act) -> bool {
     use Act::*;
-    matches!(act, Launcher | Calendar | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
+    matches!(act, Launcher | Calendar | Weather(..) | Song | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
 }
 
 fn sample_files() -> Vec<(String, std::path::PathBuf)> {
@@ -1160,6 +1164,8 @@ impl Host {
         let f = &self.feeds;
         match act {
             Act::Launcher => "Search".into(),
+            Act::Weather(city, _) => f.weather.get(city).map_or(String::new(), |w| format!("{}, {}", w.text(), w.place)),
+            Act::Song => f.media.as_ref().map_or(String::new(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{}, {}", t.title, t.artist) }),
             Act::Calendar => win::clock::date(&win::clock::now(), "dddd, d MMMM"),
             Act::Quick => "Quick settings".into(),
             Act::PowerMenu => "Power".into(),
@@ -1377,6 +1383,7 @@ impl Host {
     fn slide_by(&mut self, what: Slide, by: f32) {
         match what {
             Slide::Volume => self.nudge(by),
+            Slide::Song => self.slide(what, self.feeds.media.as_ref().map_or(0.0, |t| t.progress()) + by),
             Slide::Brightness => self.slide(what, self.feeds.brightness.1.unwrap_or(1.0) + by),
             Slide::App(i) => self.slide(what, self.feeds.mixer.get(i).map_or(1.0, |s| s.level) + by),
         }
@@ -1442,6 +1449,11 @@ impl Host {
     fn slide(&mut self, what: Slide, v: f32) {
         match what {
             Slide::Volume => self.set_volume(v),
+            Slide::Song => {
+                self.feeds.seek(v);
+                self.later(Job::Seek, 150);
+                self.touch(bit::TRACK);
+            }
             Slide::Brightness => {
                 let v = v.clamp(0.05, 1.0);
                 self.feeds.brightness.1 = Some(v);
@@ -1489,6 +1501,8 @@ impl Host {
                 PopKind::Quick => bits & (bit::VOLUME | bit::APPS | bit::MEDIA) != 0,
                 PopKind::Files(..) => bits & bit::ICONS != 0,
                 PopKind::Calendar => bits & bit::CLOCK != 0,
+                PopKind::Song => bits & (bit::MEDIA | bit::TRACK) != 0,
+                PopKind::Weather(..) => bits & bit::WEATHER != 0,
                 _ => false,
             };
         }
@@ -1535,6 +1549,8 @@ impl Host {
                 self.toggle_launcher(full);
             }
             Act::Calendar => self.toggle_popup(PopKind::Calendar, from),
+            Act::Weather(city, f) => self.toggle_popup(PopKind::Weather(city, f), from),
+            Act::Song => self.toggle_popup(PopKind::Song, from),
             Act::Quick => {
                 self.feeds.read_volume();
                 self.toggle_popup(PopKind::Quick, from);
@@ -1917,6 +1933,10 @@ impl Host {
             if let Some((_, t)) = &from {
                 p.hours24 = parts().find(|m| m.id == t.module).is_none_or(|m| m.kind != "clock" || m.on("hours24"));
             }
+            self.feeds.watching = p.kind == PopKind::Song;
+            if matches!(p.kind, PopKind::Weather(..)) {
+                p.hours24 = parts().find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24"));
+            }
             p.sunday = parts().any(|m| m.kind == "calendar" && m.str("start") == "Sunday");
             p.weeks = parts().any(|m| m.kind == "calendar" && m.on("weeks"));
             p.hibernates = p.kind == PopKind::Power && power::may_hibernate();
@@ -1937,6 +1957,7 @@ impl Host {
         }
         if let Some(p) = self.popup.take() {
             self.popup_closed = (p.key, Instant::now());
+            self.feeds.watching = false;
             if matches!(p.kind, PopKind::Quick | PopKind::Files(..)) {
                 self.feeds.mixer = Vec::new();
                 self.later(Job::Settle, 400);
@@ -2232,6 +2253,11 @@ impl Host {
     fn run_job(&mut self, job: Job) {
         match job {
             Job::PlanSoon => self.tell(News::Plan),
+            Job::Seek => {
+                if let Some(at) = self.feeds.media.as_ref().map(|t| t.at()) {
+                    self.feeds.control(Control::Seek((at * 1000.0) as u32));
+                }
+            }
             Job::Plan => {
                 if let Some((what, at)) = self.feeds.plan.take()
                     && at.elapsed() < Duration::from_secs(60)

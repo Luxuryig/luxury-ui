@@ -82,6 +82,7 @@ pub enum Control {
     Session,
     Refresh,
     Timeline,
+    Seek(u32),
 }
 
 impl Control {
@@ -175,6 +176,12 @@ fn run(post: Post, tx: Sender<Control>, rx: Receiver<Control>) -> Result<()> {
             }
             Control::Next => drop(current.map(|s| s.TrySkipNextAsync())),
             Control::Previous => drop(current.map(|s| s.TrySkipPreviousAsync())),
+            Control::Seek(ms) => {
+                if let Some(s) = current {
+                    let start = s.GetTimelineProperties().and_then(|t| t.StartTime()).map_or(0, |t| t.Duration);
+                    drop(s.TryChangePlaybackPositionAsync(start + ms as i64 * 10_000));
+                }
+            }
             Control::Session => {
                 if let Some((s, a, b, c)) = session.take() {
                     let _ = s.RemoveMediaPropertiesChanged(a);

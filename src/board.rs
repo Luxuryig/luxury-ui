@@ -272,7 +272,7 @@ pub fn search(m: &Module, cx: &Cx) -> Node {
     Node::Press { act: Act::Launcher, alt: Act::None, key, plain: true, kid: Box::new(bar) }
 }
 
-fn time_of(minute: u32, hours24: bool) -> String {
+pub fn time_of(minute: u32, hours24: bool) -> String {
     let (h, m) = (minute / 60 % 24, minute % 60);
     if hours24 { format!("{h:02}:{m:02}") } else { format!("{}:{m:02} {}", (h + 11) % 12 + 1, if h < 12 { "AM" } else { "PM" }) }
 }

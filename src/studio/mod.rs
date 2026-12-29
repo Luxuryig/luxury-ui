@@ -927,7 +927,8 @@ impl Studio {
                     let note = format!("{} added to your setups", p.name);
                     let next = self.trust_for(&p.name, script::strangers(&p, &self.state.allowed));
                     self.adopt(p, &note);
-                    self.dialog = next.map(|t| Dialog::Trust(Box::new(t)));
+                    let asking = self.dialog.take().filter(|d| matches!(d, Dialog::Trust(_)));
+                    self.dialog = asking.or(next.map(|t| Dialog::Trust(Box::new(t))));
                 }
                 Err(e) => self.say(e),
             },

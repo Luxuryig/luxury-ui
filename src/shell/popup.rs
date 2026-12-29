@@ -36,6 +36,8 @@ impl MenuItem {
 #[derive(Clone, PartialEq, Debug)]
 pub enum PopKind {
     Calendar,
+    Weather(String, bool),
+    Song,
     Quick,
     Power,
     Menu(Vec<MenuItem>),
@@ -197,6 +199,8 @@ impl Popup {
                 );
                 column(14.0, Align::Center, vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0)]).pad(16.0, 16.0)
             }
+            PopKind::Weather(city, fahrenheit) => super::boards::weather(l, feeds.weather.get(city), *fahrenheit, self.hours24, k),
+            PopKind::Song => super::boards::song(l, feeds, k),
             PopKind::Power => {
                 let one = |g: &'static str, name: &str, p: Power| {
                     let face = column(8.0, Align::Center, vec![icon(g, 20.0, l.text), text(name, l.font(l.size - 1.0, Weight::Regular), l.muted)]);

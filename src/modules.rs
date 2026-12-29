@@ -684,7 +684,8 @@ fn weather(m: &Module, cx: &Cx) -> Node {
     if !cx.vertical {
         top.push(words);
     }
-    stack(cx.vertical, 6.0, top).pad(6.0, 3.0)
+    let node = stack(cx.vertical, 6.0, top).pad(6.0, 3.0);
+    if w.is_some() { node.press(key_of(&m.id), Act::Weather(city.into(), m.str("units") == "Fahrenheit")) } else { node }
 }
 
 fn today(m: &Module, cx: &Cx, w: Option<&crate::win::weather::Weather>, glyph: (u32, bool), temp: String) -> Node {
@@ -813,17 +814,10 @@ fn player(m: &Module, cx: &Cx, track: &crate::win::media::Track, idle: bool) -> 
     let (from, left) = if length > 0.0 { (stamp(at), format!("-{}", stamp(length - at))) } else { (" ".into(), " ".into()) };
     let small = t.number(12.0, Weight::SemiBold);
     let times = Node::Split { w: wide, left: Box::new(text(from, small.clone(), t.text.fade(0.85))), right: Box::new(text(left, small, t.text.fade(0.85))) };
-    let (done, back, ink) = (track.progress(), t.text.with_alpha(0.28), t.text);
-    let bar = fixed(wide, 12.0, move |g, r| {
-        g.fill(Rect::new(r.x, r.cy() - 2.5, r.w, 5.0), 2.5, back);
-        if done > 0.0 {
-            g.fill(Rect::new(r.x, r.cy() - 2.5, (r.w * done).max(5.0), 5.0), 2.5, ink);
-            g.fill(Rect::new(r.x + (r.w - 11.0) * done, r.cy() - 5.5, 11.0, 11.0), 5.5, ink);
-        }
-    });
+    let bar = seek_bar(t, track.progress(), wide, key_of(&("seek", &m.id)));
     let ink = if idle { t.text.fade(0.5) } else { t.text };
     let b = |g: &str, size: f32, act: Act, name: &str| icon(g, size, ink).pad(13.0, 5.0).press(key_of(&(name, &m.id)), act);
-    let mut rows = vec![Node::Split { w: wide, left: Box::new(row(16.0, vec![picture, words])), right: Box::new(row(0.0, Vec::new())) }, column(3.0, Align::Center, vec![times, bar])];
+    let mut rows = vec![Node::Split { w: wide, left: Box::new(row(16.0, vec![picture, words])), right: Box::new(row(0.0, Vec::new())) }, column(1.0, Align::Center, vec![times, bar])];
     if m.on("controls") {
         rows.push(row(8.0, vec![b("\u{F8AC}", 20.0, Act::Previous, "prev"), b(if track.playing { "\u{F8AE}" } else { "\u{F5B0}" }, 26.0, Act::PlayPause, "play"), b("\u{F8AD}", 20.0, Act::Next, "next")]));
     }
@@ -910,6 +904,9 @@ fn media(m: &Module, cx: &Cx) -> Option<Node> {
     }
     if !cx.vertical {
         kids.push(row(6.0, words));
+    }
+    if !idle && !kids.is_empty() {
+        kids = vec![row(8.0, kids).pad(4.0, 2.0).press(key_of(&("song", &m.id)), Act::Song)];
     }
     kids.extend(controls);
     Some(stack(cx.vertical, 8.0, kids).pad(4.0, 0.0))

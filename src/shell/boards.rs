@@ -1,0 +1,112 @@
+use crate::board::time_of;
+use crate::feeds::Feeds;
+use crate::gfx::text::Weight;
+use crate::gfx::{Canvas, Font, Paint};
+use crate::model::{Align, Rect};
+use crate::modules::{note, painted_sky};
+use crate::view::*;
+use crate::win::weather::Weather;
+
+const WIDE: f32 = 316.0;
+
+fn line(l: &Look) -> Node {
+    let c = l.text.with_alpha(0.12);
+    fixed(WIDE, 1.0, move |g, r| g.fill(r, 0.0, c))
+}
+
+pub fn weather(l: &Look, w: Option<&Weather>, fahrenheit: bool, hours24: bool, k: f32) -> Node {
+    let Some(w) = w else { return text("Waiting for the weather", l.font(l.size, Weight::Regular), l.muted).pad(16.0, 14.0) };
+    let show = move |c: f32| format!("{:.0}\u{B0}", if fahrenheit { c * 1.8 + 32.0 } else { c });
+    let bright = l.text.luma() < 0.4;
+    let (small, muted, ink) = (l.font(l.size - 1.0, Weight::Regular), l.muted, l.text);
+    let mut words = vec![text(&w.place, l.font(l.size + 2.0, Weight::SemiBold), ink).capped(k, WIDE - 150.0), text(w.text(), l.font(l.size, Weight::Regular), muted)];
+    if let Some((high, low)) = w.today {
+        words.push(text(format!("High {}  Low {}", show(high), show(low)), small.clone(), muted));
+    }
+    let now = (w.code, w.day);
+    let face = fixed(46.0, 46.0, move |g, r| painted_sky(g, r, now, bright));
+    let right = row(12.0, vec![face, text(show(w.celsius), l.number(40.0, Weight::Light), ink)]);
+    let mut rows = vec![Node::Split { w: WIDE, left: Box::new(column(1.0, Align::Start, words)), right: Box::new(right) }];
+
+    let hours: Vec<_> = w.hours.iter().take(6).cloned().collect();
+    if !hours.is_empty() {
+        let (one, two) = (l.number(l.size - 2.0, Weight::Regular), l.number(l.size, Weight::SemiBold));
+        rows.push(line(l));
+        rows.push(fixed(WIDE, 70.0, move |g, r| {
+            let step = r.w / hours.len() as f32;
+            for (i, h) in hours.iter().enumerate() {
+                let at = |y: f32, tall: f32| Rect::new(r.x + step * i as f32, r.y + y, step, tall);
+                let name = if hours24 { format!("{:02}:00", h.hour) } else { format!("{} {}", (h.hour + 11) % 12 + 1, if h.hour < 12 { "AM" } else { "PM" }) };
+                g.text_center(&name, &one, at(0.0, 16.0), muted);
+                painted_sky(g, Rect::new(at(0.0, 0.0).cx() - 11.0, r.y + 22.0, 22.0, 22.0), (h.code, h.day), bright);
+                g.text_center(&show(h.celsius), &two, at(50.0, 20.0), ink);
+            }
+        }));
+    }
+
+    if !w.ahead.is_empty() {
+        let least = w.ahead.iter().map(|d| d.low).fold(f32::MAX, f32::min);
+        let most = w.ahead.iter().map(|d| d.high).fold(f32::MIN, f32::max).max(least + 1.0);
+        let days = w.ahead.clone();
+        let (name, number) = (l.font(l.size, Weight::Regular), l.number(l.size, Weight::SemiBold));
+        let (track, warm) = (l.text.with_alpha(0.12), Paint::Linear(l.accent, l.accent_end, 0.0));
+        rows.push(line(l));
+        rows.push(fixed(WIDE, days.len() as f32 * 27.0, move |g, r| {
+            for (i, d) in days.iter().enumerate() {
+                let y = r.y + i as f32 * 27.0;
+                let mid = |g: &mut Canvas, s: &str, f: &Font, x: f32, c, end: bool| {
+                    let (tw, th) = crate::gfx::text::measure(s, f, g.scale, None);
+                    g.text(s, f, if end { x - tw } else { x }, y + 13.5 - th / 2.0, c);
+                };
+                mid(g, d.name, &name, r.x, ink, false);
+                painted_sky(g, Rect::new(r.x + 54.0, y + 3.5, 20.0, 20.0), (d.code, true), bright);
+                mid(g, &show(d.low), &number, r.x + 124.0, muted, true);
+                mid(g, &show(d.high), &number, r.right(), ink, true);
+                let bar = Rect::new(r.x + 138.0, y + 11.5, r.w - 138.0 - 44.0, 4.0);
+                g.fill(bar, 2.0, track);
+                let at = |v: f32| bar.w * (v - least) / (most - least);
+                g.fill(Rect::new(bar.x + at(d.low), bar.y, (at(d.high) - at(d.low)).max(4.0), 4.0), 2.0, warm);
+            }
+        }));
+    }
+
+    if let Some((up, down)) = w.sun {
+        let one = |name: &str, at: u32| row(7.0, vec![text(name, small.clone(), muted), text(time_of(at, hours24), l.number(l.size, Weight::SemiBold), ink)]);
+        rows.push(line(l));
+        rows.push(Node::Split { w: WIDE, left: Box::new(one("Sunrise", up)), right: Box::new(one("Sunset", down)) });
+    }
+    column(12.0, Align::Start, rows).pad(18.0, 16.0)
+}
+
+pub fn song(l: &Look, feeds: &Feeds, k: f32) -> Node {
+    let side = 236.0;
+    let (cover, blank, dim) = (feeds.cover.clone(), l.text.with_alpha(0.1), l.text.with_alpha(0.45));
+    let round = l.radius.min(16.0);
+    let picture = fixed(side, side, move |g, r| match &cover {
+        Some(i) => g.image(i, r, round, 1.0, true),
+        None => {
+            g.fill(r, round, blank);
+            note(g, Rect::new(r.cx() - 26.0, r.cy() - 31.0, 52.0, 62.0), dim);
+        }
+    });
+    let Some(t) = &feeds.media else {
+        return column(14.0, Align::Center, vec![picture, text("Nothing is playing", l.font(l.size, Weight::Regular), l.muted)]).pad(16.0, 16.0);
+    };
+    let words = column(2.0, Align::Center, vec![
+        text(&t.title, l.font(l.size + 2.5, Weight::SemiBold), l.text).capped(k, side),
+        text(if t.artist.is_empty() { " " } else { &t.artist }, l.font(l.size, Weight::Regular), l.muted).capped(k, side),
+    ]);
+    let mut rows = vec![picture, words];
+    if t.span.length > 0.0 {
+        let stamp = |s: f32| format!("{}:{:02}", s as u32 / 60, s as u32 % 60);
+        let small = l.number(l.size - 2.0, Weight::Regular);
+        let (at, length) = (t.at(), t.span.length);
+        rows.push(column(0.0, Align::Center, vec![
+            seek_bar(l, t.progress(), side, key_of("seek")),
+            Node::Split { w: side, left: Box::new(text(stamp(at), small.clone(), l.muted)), right: Box::new(text(format!("-{}", stamp(length - at)), small, l.muted)) },
+        ]));
+    }
+    let b = |g: &str, size: f32, act: Act| icon(g, size, l.text).pad(14.0, 8.0).press(key_of(&(g, "song")), act);
+    rows.push(row(6.0, vec![b("\u{F8AC}", 18.0, Act::Previous), b(if t.playing { "\u{F8AE}" } else { "\u{F5B0}" }, 26.0, Act::PlayPause), b("\u{F8AD}", 18.0, Act::Next)]));
+    column(12.0, Align::Center, rows).pad(16.0, 16.0)
+}
