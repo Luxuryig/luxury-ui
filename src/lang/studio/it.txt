@@ -149,7 +149,6 @@ Conto alla rovescia
 I giorni che mancano a qualcosa
 Cosa
 Capodanno
-Data (AAAA-MM-GG)
 Compleanni e altri giorni, il prossimo per primo
 Mostra la data
 Segnali nel calendario
@@ -948,3 +947,9 @@ Quanti
 Gruppi di app, ultimi file col clic destro, un segno quando un'app chiama
 Giochi, orologi e grafici
 Gli ultimi giochi Steam con copertina, nuovi orologi, app più attive
+Data, e ora se vuoi
+Cambi
+Quanto valgono le altre valute nella tua
+Valute
+Importo
+La tua (vuoto: quella di Windows)

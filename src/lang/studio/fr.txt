@@ -149,7 +149,6 @@ Compte à rebours
 Les jours avant un événement
 Quoi
 Nouvel An
-Date (AAAA-MM-JJ)
 Anniversaires et autres jours, le plus proche en premier
 Afficher la date
 Les marquer dans le calendrier
@@ -948,3 +947,9 @@ Combien
 Groupes d'applis, derniers fichiers au clic droit, un repère quand une appli appelle
 Jeux, horloges et graphiques
 Vos derniers jeux Steam avec jaquette, nouvelles horloges, applis les plus actives
+Date, et heure si vous voulez
+Taux de change
+La valeur d'autres devises dans la vôtre
+Devises
+Montant
+La vôtre (vide : celle de Windows)

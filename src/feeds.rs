@@ -282,6 +282,8 @@ pub struct Feeds {
     finding: bool,
     wanted_files: String,
     pub new_rates: bool,
+    rates_at: Instant,
+    spends: bool,
     pub color: String,
     pub new_color: Option<Option<String>>,
     picking: bool,
@@ -406,6 +408,8 @@ impl Feeds {
             finding: false,
             wanted_files: String::new(),
             new_rates: false,
+            rates_at: now,
+            spends: false,
             color: String::new(),
             new_color: None,
             picking: false,
@@ -488,6 +492,7 @@ impl Feeds {
         f.devices = devices::sample();
         f.watched = watched::sample();
         f.games = games::sample();
+        f.rates = Some(rates::sample());
         for (g, (from, to, glyph)) in f.games.iter().zip([(0x1B2A49, 0xD98E73, "\u{E708}"), (0xE8C872, 0xB5473C, "\u{E826}"), (0x2B1B4E, 0x5FA8D3, "\u{E909}"), (0x234E52, 0xE9D8A6, "\u{E7E3}")]) {
             let mut img = Image::blank(192, 288);
             if let Some(mut c) = Canvas::new(&mut img.data, 192, 288, 1.0) {
@@ -555,6 +560,7 @@ impl Feeds {
         self.marks.clear();
         self.warns = false;
         self.plays = false;
+        self.spends = false;
         let (mut links, mut sites) = (HashSet::new(), HashSet::new());
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
@@ -576,6 +582,7 @@ impl Feeds {
             }
             self.warns |= m.kind == "devices" && m.on("warn");
             self.plays |= m.kind == "games";
+            self.spends |= m.kind == "rates";
             if m.kind == "agenda" {
                 let own = agenda::links(m);
                 if m.on("mark") {
@@ -627,6 +634,9 @@ impl Feeds {
                 self.papers.entry(l).or_default();
             }
             self.paper_at = Instant::now() + Duration::from_millis(1500);
+        }
+        if self.spends && self.rates.is_none() {
+            self.rates_at = Instant::now();
         }
         if self.plays && self.games.is_empty() {
             self.games_at = Instant::now();
@@ -820,6 +830,13 @@ impl Feeds {
         });
     }
 
+    pub fn forget_rates(&mut self) {
+        self.asked_rates = false;
+        if !self.spends {
+            self.rates = None;
+        }
+    }
+
     pub fn forget_games(&mut self) {
         if !self.plays {
             self.games = Vec::new();
@@ -987,6 +1004,11 @@ impl Feeds {
                 });
             }
         }
+        if self.spends && now >= self.rates_at {
+            self.rates_at = now + Duration::from_secs(6 * 3600 + 60);
+            self.asked_rates = false;
+            self.want_rates();
+        }
         if self.plays && now >= self.games_at {
             self.find_games();
         }
@@ -1051,6 +1073,9 @@ impl Feeds {
         }
         if !self.agendas.is_empty() {
             at = at.min(self.agenda_at);
+        }
+        if self.spends {
+            at = at.min(self.rates_at);
         }
         if self.plays {
             at = at.min(self.games_at);
@@ -1276,9 +1301,12 @@ impl Feeds {
                     if self.devices == list { 0 } else { self.devices = list; bit::DEVICES }
                 }
                 Msg::Rates(r) => {
-                    self.rates = r.filter(|_| self.searching);
+                    if r.is_none() {
+                        self.rates_at = self.rates_at.min(Instant::now() + Duration::from_secs(600));
+                    }
+                    self.rates = r.or(self.rates.take()).filter(|_| self.searching || self.spends);
                     self.new_rates = true;
-                    0
+                    if self.spends { bit::CLOCK } else { 0 }
                 }
                 Msg::Color(c) => {
                     self.picking = false;

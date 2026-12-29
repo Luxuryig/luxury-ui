@@ -375,3 +375,7 @@ A câmera está ligada
 Jogos da Steam
 Jogo da Steam
 Nenhum jogo da Steam neste PC
+até {}
+Aguardando as cotações
+Moeda desconhecida
+Cotações de {}

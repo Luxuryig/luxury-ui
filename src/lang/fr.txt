@@ -375,3 +375,7 @@ La caméra est active
 Jeux Steam
 Jeu Steam
 Aucun jeu Steam trouvé sur ce PC
+avant {}
+En attente des taux
+Devise inconnue
+Taux du {}

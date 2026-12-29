@@ -375,3 +375,7 @@ Kamera açık
 Steam oyunları
 Steam oyunu
 Bu bilgisayarda Steam oyunu bulunamadı
+{} için kalan
+Kurlar bekleniyor
+Böyle bir para birimi yok
+{} kurları

@@ -149,7 +149,6 @@ Odliczanie
 Dni do wydarzenia
 Co
 Nowy Rok
-Data (RRRR-MM-DD)
 Urodziny i inne dni, najbliższe na początku
 Pokaż datę
 Zaznacz je w kalendarzu
@@ -948,3 +947,9 @@ Ile
 Grupy aplikacji, ostatnie pliki pod prawym przyciskiem, znak, gdy aplikacja woła
 Gry, zegary i wykresy
 Ostatnie gry ze Steama z okładkami, nowe zegary, najaktywniejsze aplikacje
+Data, a jeśli chcesz, to i godzina
+Kursy walut
+Ile są warte inne waluty w twojej
+Waluty
+Kwota
+Twoja (puste: ta z Windows)

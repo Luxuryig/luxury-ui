@@ -41,7 +41,7 @@ pub struct Question {
     to: Option<&'static str>,
 }
 
-fn code(word: &str) -> Option<&'static str> {
+pub fn code(word: &str) -> Option<&'static str> {
     let word = word.trim();
     NAMES.iter().find(|n| n.0.eq_ignore_ascii_case(word) || n.1.contains(&word)).map(|n| n.0)
 }
@@ -62,8 +62,8 @@ pub fn ask(q: &str) -> Option<Question> {
     Some(Question { amount, from, to })
 }
 
-fn spell(v: f64) -> String {
-    let whole = format!("{v:.2}");
+pub fn spell(v: f64) -> String {
+    let whole = if v < 0.1 { format!("{v:.4}") } else { format!("{v:.2}") };
     let (int, part) = whole.split_once('.').unwrap_or((&whole, "00"));
     let mut out = String::new();
     for (i, c) in int.chars().enumerate() {
@@ -72,7 +72,7 @@ fn spell(v: f64) -> String {
         }
         out.push(c);
     }
-    if part == "00" { out } else { format!("{out}.{part}") }
+    if part.bytes().all(|b| b == b'0') { out } else { format!("{out}.{part}") }
 }
 
 pub fn answer(q: &Question, rates: &Rates, home: &str) -> Vec<String> {

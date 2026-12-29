@@ -35,6 +35,19 @@ pub fn day_in(words: &str, today: i32) -> Option<i32> {
     }
 }
 
+pub fn moment(words: &str, today: i32) -> Option<(i32, Option<i32>)> {
+    let words = words.trim().to_lowercase();
+    let time = words.rsplit_once([' ', 't']).and_then(|(rest, t)| {
+        let (h, m) = t.split_once(':')?;
+        let (h, m) = (h.parse::<i32>().ok()?, m.parse::<i32>().ok()?);
+        ((0..24).contains(&h) && (0..60).contains(&m)).then(|| (rest.to_string(), h * 60 + m))
+    });
+    match time {
+        Some((rest, at)) => Some((day_in(rest.trim(), today)?, Some(at))),
+        None => Some((day_in(&words, today)?, None)),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Date {
     pub name: String,
@@ -114,6 +127,15 @@ pub fn list(text: &str, today: i32) -> Vec<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_date_can_have_a_time() {
+        let today = clock::days(2026, 12, 30);
+        let new = clock::days(2027, 1, 1);
+        for (words, want) in [("1 January 00:00", Some((new, Some(0)))), ("2027-01-01 18:30", Some((new, Some(1110)))), ("2027-01-01T18:30", Some((new, Some(1110)))), ("2027-01-01", Some((new, None))), ("30 December", Some((today, None))), ("1 January 25:00", None), ("18:30", None), ("", None)] {
+            assert_eq!(moment(words, today), want, "{words}");
+        }
+    }
 
     #[test]
     fn months_in_other_languages() {

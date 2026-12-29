@@ -375,3 +375,7 @@ Camera is on
 Steam games
 Steam game
 No Steam games found on this PC
+until {}
+Waiting for the rates
+No such currency
+Rates of {}

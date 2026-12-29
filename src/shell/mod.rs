@@ -6,7 +6,7 @@ mod boards;
 mod calc;
 mod controls;
 mod launcher;
-mod money;
+pub mod money;
 pub mod order;
 mod page;
 pub mod panel;
@@ -332,7 +332,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     weak.plan = Some((power::Power::ShutDown, Instant::now()));
     weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
     weak.found = Some(("holiday".into(), [r"C:\Me\Documents\Holiday plan.docx", r"C:\Me\Pictures\Holiday 2026", r"C:\Me\Downloads\holiday-tickets.pdf"].iter().map(std::path::PathBuf::from).map(|p| (p.file_name().unwrap_or_default().to_string_lossy().into_owned(), p)).collect()));
-    weak.rates = Some(win::rates::Rates { day: "2026-12-29".into(), at: 0, per: vec![("USD".into(), 1.0662), ("GBP".into(), 0.83415), ("JPY".into(), 173.57)] });
+    weak.rates = Some(win::rates::sample());
     let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, |_| None, paper.as_deref().map(Image::blurred)).map(|l| l.0);
     whole("", &many);
     many.fetch_now();
@@ -2542,7 +2542,7 @@ impl Host {
             self.feeds.searching = false;
             self.feeds.found = None;
             self.feeds.forget_games();
-            (self.feeds.rates, self.feeds.asked_rates) = (None, false);
+            self.feeds.forget_rates();
             self.jobs.remove(&Job::Files);
             self.list_changed();
             self.later(Job::Settle, 4000);

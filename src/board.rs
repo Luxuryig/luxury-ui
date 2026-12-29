@@ -335,6 +335,44 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
     Some(column(if m.on("bars") { 9.0 } else { 5.0 }, Align::Start, rows.collect()))
 }
 
+pub fn rates(m: &Module, cx: &Cx) -> Node {
+    use crate::shell::money;
+    let (t, s) = (cx.look, m.num("size"));
+    let (font, bold, number) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold), t.number(s, Weight::SemiBold));
+    let Some(r) = &cx.feeds.rates else { return text(tr("Waiting for the rates"), font, t.muted).capped(cx.scale, if cx.widget { cx.room } else { 200.0 }) };
+    let mine = match m.str("mine").trim() {
+        "" => crate::win::rates::home(),
+        own => money::code(&own.to_lowercase()).unwrap_or("EUR").to_string(),
+    };
+    let mine = if r.of(&mine).is_some() { mine } else { "EUR".into() };
+    let amount = m.str("amount").trim().replace(',', ".").parse::<f64>().ok().filter(|a| *a > 0.0 && *a < 1e12).unwrap_or(1.0);
+    let mut seen: Vec<&str> = Vec::new();
+    for c in m.str("codes").split([',', ' ', '\n']).filter_map(|c| money::code(&c.to_lowercase())) {
+        if c != mine && !seen.contains(&c) && r.of(c).is_some() {
+            seen.push(c);
+        }
+    }
+    let worth = |c: &str| Some(format!("{} {mine}", money::spell(amount / r.of(c)? * r.of(&mine)?)));
+    if !cx.widget {
+        let Some(c) = seen.get((clock::unix() / 60) as usize % seen.len().max(1)) else { return text(tr("No such currency"), font, t.muted) };
+        let kids = vec![text(format!("{} {c}", money::spell(amount)), font, t.muted), text(worth(c).unwrap_or_default(), number, t.text)];
+        return if cx.vertical { column(0.0, Align::Center, kids) } else { row(7.0, kids).pad(6.0, 3.0) };
+    }
+    if seen.is_empty() {
+        return text(tr("No such currency"), font, t.muted).wrapped(cx.room);
+    }
+    let small = t.font((s * 0.8).max(9.5), Weight::Regular);
+    let step = s * 1.36 + 8.0;
+    let fits = (((portion(cx) - s * 1.4) / step) as usize).max(1);
+    let mut kids: Vec<Node> = seen.into_iter().take(fits).filter_map(|c| {
+        let left = row(6.0, vec![text(money::spell(amount), font.clone(), t.muted), text(c, bold.clone(), t.text)]);
+        Some(Node::Split { w: cx.room, left: Box::new(left), right: Box::new(text(worth(c)?, number.clone(), t.text)) })
+    }).collect();
+    let day = clock::parse_date(&r.day).map_or(String::new(), |d| clock::date(&clock::system(d), "d MMMM"));
+    kids.push(text(fill("Rates of {}", &[&day]), small, t.muted).capped(cx.scale, cx.room));
+    column(8.0, Align::Start, kids)
+}
+
 pub fn games(m: &Module, cx: &Cx) -> Node {
     let (t, s, names, gap) = (cx.look, m.num("size"), m.on("names"), 12.0);
     let list = &cx.feeds.games;

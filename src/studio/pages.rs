@@ -60,7 +60,7 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "devices", "watched", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
-    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "games", "custom", "script", "separator", "spacer"]),
+    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "games", "rates", "custom", "script", "separator", "spacer"]),
 ];
 
 const KEYS: [(&str, &str); 14] = [

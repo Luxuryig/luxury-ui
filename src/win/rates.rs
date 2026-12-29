@@ -45,6 +45,10 @@ pub fn today(now: u64) -> Option<Rates> {
     Some(new)
 }
 
+pub fn sample() -> Rates {
+    Rates { day: "2026-12-29".into(), at: 0, per: vec![("USD".into(), 1.0662), ("GBP".into(), 0.83415), ("JPY".into(), 173.57)] }
+}
+
 pub fn home() -> String {
     let mut b = [0u16; 9];
     unsafe { GetLocaleInfoEx(PCWSTR::null(), LOCALE_SINTLSYMBOL, Some(&mut b)) };

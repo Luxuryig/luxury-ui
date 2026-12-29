@@ -149,7 +149,6 @@ Geri sayım
 Bir şeye kalan günler
 Ne için
 Yeni yıl
-Tarih (YYYY-AA-GG)
 Doğum günleri ve diğer günler, en yakını önce
 Tarihi göster
 Takvimde işaretle
@@ -948,3 +947,9 @@ Kaç tane
 Uygulama grupları, sağ tıkla son dosyalar, bir uygulama çağırınca işaret
 Oyunlar, saatler ve grafikler
 Kapaklarıyla son Steam oyunların, yeni saatler, en yoğun uygulamalar
+Tarih, istersen saat
+Döviz kurları
+Diğer paraların seninkindeki değeri
+Para birimleri
+Tutar
+Seninki (boş: Windows'unki)

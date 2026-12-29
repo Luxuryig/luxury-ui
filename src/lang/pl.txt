@@ -375,3 +375,7 @@ Kamera jest włączona
 Gry ze Steama
 Gra ze Steama
 Nie znaleziono gier ze Steama na tym PC
+do: {}
+Czekam na kursy
+Nie ma takiej waluty
+Kursy z {}

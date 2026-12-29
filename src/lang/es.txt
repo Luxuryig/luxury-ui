@@ -375,3 +375,7 @@ La cámara está activa
 Juegos de Steam
 Juego de Steam
 No hay juegos de Steam en este PC
+hasta {}
+Esperando los tipos de cambio
+No existe esa moneda
+Tipos del {}

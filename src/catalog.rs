@@ -185,8 +185,14 @@ pub static ALL: &[Def] = &[
     ])),
     def("countdown", "Countdown", "Days until something", "\u{E787}", (240.0, 150.0), &[
         text("title", "What", "New year"),
-        text("date", "Date (YYYY-MM-DD)", "2027-01-01"),
+        text("date", "Date, and a time if you like", "1 January 00:00"),
         slider("size", "Size", "14", 10.0, 160.0, 1.0, "px"),
+    ]),
+    def("rates", "Exchange rates", "What other money is worth in yours", "\u{E8C7}", (240.0, 150.0), &[
+        text("codes", "Currencies", "USD, EUR, GBP, CHF"),
+        text("amount", "Amount", "1"),
+        text("mine", "Yours (empty for the one Windows uses)", ""),
+        slider("size", "Size", "14", 10.0, 60.0, 1.0, "px"),
     ]),
     def("dates", "Your dates", "Birthdays and other days, the next one first", "\u{E787}", (300.0, 200.0), &[
         of("items", "A day and a name per line", Input::Lines, "1 January New year\n14 February Valentine\n31 October Halloween\n25 December Christmas"),

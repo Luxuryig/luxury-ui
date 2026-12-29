@@ -149,7 +149,6 @@ Countdown
 Tage bis zu einem Ereignis
 Was
 Neujahr
-Datum (JJJJ-MM-TT)
 Geburtstage und andere Tage, der nächste zuerst
 Datum anzeigen
 Im Kalender markieren
@@ -948,3 +947,9 @@ Wie viele
 App-Gruppen, letzte Dateien per Rechtsklick, eine Marke, wenn eine App ruft
 Spiele, Uhren und Graphen
 Deine letzten Steam-Spiele mit Cover, neue Uhren, aktivste Apps
+Datum, gern mit Uhrzeit
+Wechselkurse
+Was anderes Geld in deinem wert ist
+Währungen
+Betrag
+Deine (leer: die von Windows)

@@ -60,6 +60,7 @@ pub fn needs(m: &Module) -> u32 {
         "devices" => bit::DEVICES,
         "watched" => bit::WATCHED,
         "games" => bit::PICTURE,
+        "rates" => bit::CLOCK,
         "timer" => bit::TIMER,
         "habits" | "dates" | "agenda" | "news" => bit::CLOCK,
         "busy" => bit::BUSY,
@@ -134,6 +135,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "devices" => board::devices(m, cx),
         "watched" => board::watched(m, cx),
         "games" => Some(board::games(m, cx)),
+        "rates" => Some(board::rates(m, cx)),
         "quick" => button(if m.str("icon") == "Sliders" { "\u{E9E9}" } else { "\u{E713}" }, Act::Quick),
         "tray" if m.str("icon") == "Circle" => Some(circled_arrow(t.size + 2.0, t.text).pad(6.0, 5.0).press(key_of(&m.id), Act::Tray)),
         "tray" => button("\u{E70E}", Act::Tray),
@@ -1244,8 +1246,12 @@ fn photo(m: &Module, cx: &Cx) -> Node {
 
 fn countdown(m: &Module, cx: &Cx) -> Node {
     let (t, s, what) = (cx.look, m.num("size"), m.str("title"));
-    let (n, words) = match clock::parse_date(m.str("date")).map(|d| d - clock::today()) {
+    let today = clock::today();
+    let when = crate::dates::moment(m.str("date"), today);
+    let left = when.and_then(|(d, at)| Some((d - today) * 1440 + at? - clock::minute() as i32)).filter(|l| (1..1440).contains(l));
+    let (n, words) = match when.map(|w| w.0 - today) {
         None => ("--".into(), tr("Set a date").into()),
+        _ if left.is_some() => (left.map_or(String::new(), |l| format!("{}:{:02}", l / 60, l % 60)), fill("until {}", &[what])),
         Some(0) => (tr("Today").into(), what.to_string()),
         Some(1) => ("1".into(), fill("day until {}", &[what])),
         Some(d) if d > 0 => (d.to_string(), fill("days until {}", &[what])),

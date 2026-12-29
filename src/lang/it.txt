@@ -375,3 +375,7 @@ La fotocamera è attiva
 Giochi di Steam
 Gioco di Steam
 Nessun gioco di Steam su questo PC
+a {}
+In attesa dei cambi
+Valuta sconosciuta
+Cambi del {}

@@ -375,3 +375,7 @@ Kamera ist an
 Steam-Spiele
 Steam-Spiel
 Keine Steam-Spiele auf diesem PC gefunden
+bis {}
+Warte auf die Kurse
+Diese Währung gibt es nicht
+Kurse vom {}

@@ -149,7 +149,6 @@ Contagem regressiva
 Dias que faltam para algo
 O quê
 Ano novo
-Data (AAAA-MM-DD)
 Aniversários e outros dias, o próximo primeiro
 Mostrar a data
 Marcar no calendário
@@ -948,3 +947,9 @@ Quantos
 Grupos de apps, últimos arquivos no clique direito, um sinal quando um app chama
 Jogos, relógios e gráficos
 Seus últimos jogos da Steam com capa, novos relógios, apps mais ativos
+Data, e hora se quiser
+Câmbio
+Quanto valem outras moedas na sua
+Moedas
+Valor
+A sua (vazio: a do Windows)

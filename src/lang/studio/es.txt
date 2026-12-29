@@ -149,7 +149,6 @@ Cuenta atrás
 Días que faltan para algo
 Qué
 Año nuevo
-Fecha (AAAA-MM-DD)
 Cumpleaños y otros días, el próximo primero
 Mostrar la fecha
 Marcarlos en el calendario
@@ -948,3 +947,9 @@ Cuántos
 Grupos de apps, últimos archivos con clic derecho y una marca si una app te llama
 Juegos, relojes y gráficos
 Tus últimos juegos de Steam con portada, nuevos relojes, apps más activas
+Fecha, y hora si quieres
+Tipos de cambio
+Cuánto valen otras monedas en la tuya
+Monedas
+Cantidad
+La tuya (vacío: la de Windows)

@@ -149,7 +149,6 @@ Countdown
 Days until something
 What
 New year
-Date (YYYY-MM-DD)
 Birthdays and other days, the next one first
 Show the date
 Mark them in the calendar
@@ -948,3 +947,9 @@ How many
 App groups, last files on a right-click, a mark when an app calls
 Games, clocks and graphs
 Your last Steam games with covers, new clocks, busiest apps
+Date, and a time if you like
+Exchange rates
+What other money is worth in yours
+Currencies
+Amount
+Yours (empty for the one Windows uses)
