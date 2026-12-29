@@ -31,6 +31,9 @@ Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11
 <td width="50%" align="center"><img src="docs/images/moss-rice.webp" alt="Moss Rice setup"><br>Moss Rice</td>
 <td width="50%" align="center"><img src="docs/images/atlas.webp" alt="Atlas setup"><br>Atlas</td>
 </tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/images/clean.webp" width="50%" alt="Clean setup"><br>Clean</td>
+</tr>
 </table>
 
 ## Make it yours
