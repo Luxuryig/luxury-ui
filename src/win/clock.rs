@@ -88,26 +88,66 @@ pub fn parse_date(s: &str) -> Option<i32> {
 }
 
 const ZONES: &[(&str, &str)] = &[
-    ("Los Angeles", "Pacific Standard Time"),
-    ("Denver", "Mountain Standard Time"),
-    ("Chicago", "Central Standard Time"),
-    ("New York", "Eastern Standard Time"),
-    ("S\u{E3}o Paulo", "E. South America Standard Time"),
-    ("London", "GMT Standard Time"),
-    ("Paris", "Romance Standard Time"),
-    ("Berlin", "W. Europe Standard Time"),
-    ("Cairo", "Egypt Standard Time"),
-    ("Istanbul", "Turkey Standard Time"),
-    ("Dubai", "Arabian Standard Time"),
-    ("Karachi", "Pakistan Standard Time"),
-    ("Delhi", "India Standard Time"),
-    ("Bangkok", "SE Asia Standard Time"),
-    ("Singapore", "Singapore Standard Time"),
-    ("Shanghai", "China Standard Time"),
-    ("Tokyo", "Tokyo Standard Time"),
-    ("Seoul", "Korea Standard Time"),
-    ("Sydney", "AUS Eastern Standard Time"),
+    ("Amsterdam", "W. Europe Standard Time"),
+    ("Anchorage", "Alaskan Standard Time"),
+    ("Athens", "GTB Standard Time"),
     ("Auckland", "New Zealand Standard Time"),
+    ("Bangkok", "SE Asia Standard Time"),
+    ("Beijing", "China Standard Time"),
+    ("Berlin", "W. Europe Standard Time"),
+    ("Bogot\u{E1}", "SA Pacific Standard Time"),
+    ("Brisbane", "E. Australia Standard Time"),
+    ("Buenos Aires", "Argentina Standard Time"),
+    ("Cairo", "Egypt Standard Time"),
+    ("Cape Town", "South Africa Standard Time"),
+    ("Chicago", "Central Standard Time"),
+    ("Copenhagen", "Romance Standard Time"),
+    ("Delhi", "India Standard Time"),
+    ("Denver", "Mountain Standard Time"),
+    ("Dhaka", "Bangladesh Standard Time"),
+    ("Dubai", "Arabian Standard Time"),
+    ("Dublin", "GMT Standard Time"),
+    ("Helsinki", "FLE Standard Time"),
+    ("Hong Kong", "China Standard Time"),
+    ("Honolulu", "Hawaiian Standard Time"),
+    ("Istanbul", "Turkey Standard Time"),
+    ("Jakarta", "SE Asia Standard Time"),
+    ("Jerusalem", "Israel Standard Time"),
+    ("Karachi", "Pakistan Standard Time"),
+    ("Kyiv", "FLE Standard Time"),
+    ("Lagos", "W. Central Africa Standard Time"),
+    ("Lima", "SA Pacific Standard Time"),
+    ("Lisbon", "GMT Standard Time"),
+    ("London", "GMT Standard Time"),
+    ("Los Angeles", "Pacific Standard Time"),
+    ("Madrid", "Romance Standard Time"),
+    ("Manila", "Singapore Standard Time"),
+    ("Mexico City", "Central Standard Time (Mexico)"),
+    ("Montreal", "Eastern Standard Time"),
+    ("Moscow", "Russian Standard Time"),
+    ("Nairobi", "E. Africa Standard Time"),
+    ("New York", "Eastern Standard Time"),
+    ("Oslo", "W. Europe Standard Time"),
+    ("Paris", "Romance Standard Time"),
+    ("Perth", "W. Australia Standard Time"),
+    ("Prague", "Central Europe Standard Time"),
+    ("Riyadh", "Arab Standard Time"),
+    ("Rome", "W. Europe Standard Time"),
+    ("Santiago", "Pacific SA Standard Time"),
+    ("S\u{E3}o Paulo", "E. South America Standard Time"),
+    ("Seoul", "Korea Standard Time"),
+    ("Shanghai", "China Standard Time"),
+    ("Singapore", "Singapore Standard Time"),
+    ("Stockholm", "W. Europe Standard Time"),
+    ("Sydney", "AUS Eastern Standard Time"),
+    ("Taipei", "Taipei Standard Time"),
+    ("Tehran", "Iran Standard Time"),
+    ("Tokyo", "Tokyo Standard Time"),
+    ("Toronto", "Eastern Standard Time"),
+    ("Vancouver", "Pacific Standard Time"),
+    ("Vienna", "W. Europe Standard Time"),
+    ("Warsaw", "Central European Standard Time"),
+    ("Zurich", "W. Europe Standard Time"),
     ("UTC", "UTC"),
 ];
 
@@ -122,12 +162,12 @@ fn zone(key: &'static str) -> Option<DYNAMIC_TIME_ZONE_INFORMATION> {
         if unsafe { EnumDynamicTimeZoneInformation(i, &mut z) } != 0 {
             break;
         }
-        if from_wide(&z.TimeZoneKeyName) == key {
-            KNOWN.with_borrow_mut(|k| k.insert(key, z));
-            return Some(z);
+        let name = from_wide(&z.TimeZoneKeyName);
+        if let Some(k) = ZONES.iter().map(|z| z.1).find(|k| *k == name) {
+            KNOWN.with_borrow_mut(|known| known.insert(k, z));
         }
     }
-    None
+    KNOWN.with_borrow(|k| k.get(key).copied())
 }
 
 pub fn words(hour: u16, minute: u16) -> String {
@@ -233,5 +273,7 @@ mod tests {
         let crate::catalog::Input::Choice(cities) = def.settings[0].input else { panic!() };
         assert!(cities.iter().all(|c| ZONES.iter().any(|z| z.0 == *c)));
         assert_eq!(cities.len(), ZONES.len());
+        let lost: Vec<_> = cities.iter().filter(|c| there(c).is_none()).collect();
+        assert!(lost.is_empty(), "{lost:?}");
     }
 }

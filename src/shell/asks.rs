@@ -41,7 +41,7 @@ pub fn times(q: &str, hours24: bool) -> Vec<(String, String)> {
     let Some(place) = q.strip_prefix("time").filter(|r| r.is_empty() || r.starts_with(' ')) else { return Vec::new() };
     let place = place.trim();
     let place = place.strip_prefix("in ").unwrap_or(place).trim();
-    let plain = |name: &str| name.to_lowercase().replace('\u{E3}', "a");
+    let plain = |name: &str| name.to_lowercase().replace(['\u{E1}', '\u{E3}'], "a");
     let here = clock::now().wDay;
     clock::cities()
         .filter(|c| plain(c).split(' ').any(|w| w.starts_with(place)) || plain(c).starts_with(place))

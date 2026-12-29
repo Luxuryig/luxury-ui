@@ -209,9 +209,7 @@ pub static ALL: &[Def] = &[
         of("done", "", Input::Hidden, ""),
     ])),
     def("world", "World clock", "The time somewhere else", "\u{E774}", (200.0, 110.0), &[
-        choice("city", "City", &[
-            "New York", "Los Angeles", "Denver", "Chicago", "S\u{E3}o Paulo", "London", "Paris", "Berlin", "Cairo", "Istanbul", "Dubai", "Karachi", "Delhi", "Bangkok", "Singapore", "Shanghai", "Tokyo", "Seoul", "Sydney", "Auckland", "UTC",
-        ]),
+        of("city", "City", Input::Choice(PLACES), "New York"),
         toggle("hours24", "24-hour time", true),
         slider("size", "Size", "14", 10.0, 120.0, 1.0, "px"),
     ]),
@@ -324,8 +322,17 @@ pub static ALL: &[Def] = &[
     def("spacer", "Spacer", "Empty space", "\u{E740}", (100.0, 40.0), &[slider("size", "Size", "16", 2.0, 400.0, 1.0, "px")]),
 ];
 
+const PLACES: &[&str] = match CITIES.split_last() {
+    Some((_, rest)) => rest,
+    None => CITIES,
+};
+
 const CITIES: &[&str] = &[
-    "New York", "Los Angeles", "Denver", "Chicago", "S\u{E3}o Paulo", "London", "Paris", "Berlin", "Cairo", "Istanbul", "Dubai", "Karachi", "Delhi", "Bangkok", "Singapore", "Shanghai", "Tokyo", "Seoul", "Sydney", "Auckland", "UTC", "None",
+    "Amsterdam", "Anchorage", "Athens", "Auckland", "Bangkok", "Beijing", "Berlin", "Bogot\u{E1}", "Brisbane", "Buenos Aires", "Cairo", "Cape Town",
+    "Chicago", "Copenhagen", "Delhi", "Denver", "Dhaka", "Dubai", "Dublin", "Helsinki", "Hong Kong", "Honolulu", "Istanbul", "Jakarta", "Jerusalem",
+    "Karachi", "Kyiv", "Lagos", "Lima", "Lisbon", "London", "Los Angeles", "Madrid", "Manila", "Mexico City", "Montreal", "Moscow", "Nairobi", "New York",
+    "Oslo", "Paris", "Perth", "Prague", "Riyadh", "Rome", "Santiago", "S\u{E3}o Paulo", "Seoul", "Shanghai", "Singapore", "Stockholm", "Sydney", "Taipei",
+    "Tehran", "Tokyo", "Toronto", "Vancouver", "Vienna", "Warsaw", "Zurich", "UTC", "None",
 ];
 
 pub fn find(kind: &str) -> Option<&'static Def> {
