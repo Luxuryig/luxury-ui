@@ -4,7 +4,7 @@ use windows::Wdk::Graphics::Direct3D::*;
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, LUID};
 use windows::Win32::NetworkManagement::IpHelper::*;
 use windows::Win32::NetworkManagement::Ndis::IfOperStatusUp;
-use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives};
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::SystemInformation::{GetTickCount64, GlobalMemoryStatusEx, MEMORYSTATUSEX};
@@ -47,13 +47,28 @@ pub fn memory() -> Memory {
     Memory { load: m.dwMemoryLoad as f32 / 100.0, used: gb(m.ullTotalPhys - m.ullAvailPhys), total: gb(m.ullTotalPhys) }
 }
 
-pub fn disk() -> (f32, f32) {
+fn space(drive: &str) -> Option<(f32, f32)> {
     let (mut free, mut total) = (0u64, 0u64);
-    let drive = HSTRING::from(std::env::var("SystemDrive").unwrap_or("C:".into()) + "\\");
-    if unsafe { GetDiskFreeSpaceExW(&drive, None, Some(&mut total), Some(&mut free)) }.is_err() || total == 0 {
-        return (0.0, 0.0);
-    }
-    (1.0 - free as f32 / total as f32, free as f32 / (1u64 << 30) as f32)
+    unsafe { GetDiskFreeSpaceExW(&HSTRING::from(drive), None, Some(&mut total), Some(&mut free)) }.ok()?;
+    let gb = |v: u64| v as f32 / (1u64 << 30) as f32;
+    (total > 0).then(|| (gb(free), gb(total)))
+}
+
+pub fn disk() -> (f32, f32) {
+    space(&(std::env::var("SystemDrive").unwrap_or("C:".into()) + "\\")).map_or((0.0, 0.0), |(free, total)| (1.0 - free / total, free))
+}
+
+pub fn drives() -> Vec<(String, f32, f32)> {
+    const FIXED: u32 = 3;
+    let mask = unsafe { GetLogicalDrives() };
+    let all = (0..26u8).filter(|n| mask & 1 << n != 0).map(|n| format!("{}:\\", (b'A' + n) as char));
+    all.filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) } == FIXED).filter_map(|d| space(&d).map(|(free, total)| (d, free, total))).collect()
+}
+
+pub fn address() -> Option<String> {
+    let s = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    s.connect("9.9.9.9:53").ok()?;
+    s.local_addr().ok().map(|a| a.ip().to_string()).filter(|a| a != "0.0.0.0")
 }
 
 pub fn bluetooth() -> bool {

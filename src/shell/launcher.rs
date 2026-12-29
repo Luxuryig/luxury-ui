@@ -14,7 +14,7 @@ use crate::win::monitor::Monitor;
 use crate::win::clock;
 use crate::win::rates;
 use crate::win::power::{Power, may_hibernate};
-use crate::win::specs;
+use crate::win::{sensors, specs};
 use crate::win::surface::Bitmap;
 use crate::window;
 use std::collections::HashMap;
@@ -99,6 +99,7 @@ pub struct Launcher {
     list: bool,
     clips: bool,
     note: bool,
+    dates: bool,
     hours24: bool,
     opened: Instant,
     origin: (i32, i32),
@@ -116,7 +117,7 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 17] = [
+const IDEAS: [(&str, &str, &str); 19] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
@@ -133,6 +134,8 @@ const IDEAS: [(&str, &str, &str); 17] = [
     ("\u{E711}", "close chrome", "Close an app"),
     ("\u{E77F}", "clipboard", "What you copied"),
     ("\u{E73A}", "todo Water the plants", "Your to-do list"),
+    ("\u{E787}", "date 14 march Dentist", "Your dates"),
+    ("\u{EDA2}", "disk", "Free space. Or ip, ram, uptime"),
     ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
 ];
 
@@ -234,6 +237,7 @@ impl Launcher {
             clips: p.launcher.clips,
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
+            dates: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "dates"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
             origin: (0, 0),
@@ -298,7 +302,7 @@ impl Launcher {
     }
 
     fn ideas(&self) -> Vec<Row> {
-        let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.clips || words != "clipboard");
+        let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.dates || !words.starts_with("date ")) && (self.clips || words != "clipboard");
         IDEAS.iter().filter(|i| can(i.1)).map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: note.to_string(), pick: Pick::Type(words) }).collect()
     }
 
@@ -364,6 +368,32 @@ impl Launcher {
                 self.rows.push(Row { face: Face::Glyph("\u{E753}"), title: format!("{}, {} in {}", show(w.celsius), w.text().to_lowercase(), w.place), note: feels, pick: Pick::Do(Act::Weather(city.clone(), self.fahrenheit)) });
             }
         }
+        match q.as_str() {
+            "ip" | "my ip" | "ip address" => {
+                if let Some(ip) = sensors::address() {
+                    self.rows.push(Row { face: Face::Glyph("\u{E968}"), title: ip.clone(), note: "This PC in your network. Copy".into(), pick: Pick::Copy(ip) });
+                }
+            }
+            "disk" | "disks" | "drive" | "drives" | "storage" | "free space" => {
+                self.rows.extend(sensors::drives().into_iter().map(|(d, free, total)| Row {
+                    face: Face::Glyph("\u{EDA2}"),
+                    title: format!("{} has {free:.0} GB free", d.trim_end_matches('\\')),
+                    note: format!("of {total:.0} GB"),
+                    pick: Pick::Do(Act::Open(d)),
+                }));
+            }
+            "ram" | "memory" => {
+                let m = sensors::memory();
+                self.rows.push(Row { face: Face::Glyph("\u{E950}"), title: format!("{:.1} of {:.0} GB of memory in use", m.used, m.total.ceil()), note: "Task Manager".into(), pick: Pick::Do(Act::TaskManager) });
+            }
+            "battery" => {
+                if let Some(b) = feeds.battery {
+                    let left = b.minutes.filter(|m| *m > 0).map_or(String::new(), |m| format!("{} left", specs::spell(m as u64)));
+                    self.rows.push(Row { face: Face::Glyph("\u{E83F}"), title: format!("Battery at {:.0}%", b.level * 100.0), note: if b.charging { "Charging".into() } else { left }, pick: Pick::Page("powersleep") });
+                }
+            }
+            _ => {}
+        }
         if q == "uptime" {
             let on = specs::spell(specs::uptime());
             self.rows.push(Row { face: Face::Glyph("\u{E823}"), title: format!("This PC has been on for {on}"), note: "Copy".into(), pick: Pick::Copy(on) });
@@ -400,6 +430,11 @@ impl Launcher {
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.note && k.eq_ignore_ascii_case("note")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
             self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into(), String::new()) });
+        }
+        if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.dates && k.eq_ignore_ascii_case("date")).map(|(_, w)| w.trim())
+            && let Some(d) = crate::dates::list(what, clock::today()).into_iter().next().filter(|d| d.name != what)
+        {
+            self.rows.push(Row { face: Face::Glyph("\u{E787}"), title: format!("Add {}, {}", d.name, clock::date(&clock::system(d.day), "d MMMM yyyy")), note: "Your dates".into(), pick: Pick::Remember("dates", what.into(), String::new()) });
         }
         if let Some((c, names)) = asks::color(&q) {
             self.rows.extend(names.map(|n| Row { face: Face::Swatch(c), title: n.clone(), note: "Copy".into(), pick: Pick::Copy(n) }));
@@ -910,7 +945,7 @@ mod tests {
     #[test]
     fn nothing_you_type_breaks_it() {
         const BITS: &[&str] = &[
-            "remind me", "at", "in", "to", "tomorrow", "timer", "alarm", "wake me up", "volume", "brightness", "close", "quit", "todo", "note", "password", "roll", "random", "days until", "days since", "week", "time in", "time", "clip", "shut down in", "cancel", "help", "?", ":", ":heart", "#", "#f0", "#ff8800",
+            "remind me", "at", "in", "to", "tomorrow", "timer", "alarm", "wake me up", "volume", "brightness", "close", "quit", "todo", "note", "password", "roll", "random", "days until", "days since", "week", "time in", "time", "clip", "shut down in", "cancel", "help", "disk", "ram", "battery", "date 14 march", "date", "pick a colour", "?", ":", ":heart", "#", "#f0", "#ff8800",
             "rgb(", "255, 1, 1)", "hsl(", "yt", "g", "http://", "www.", ".com", "km", "to miles", "usd", "in", "%", "of", "^", "**", "(", ")", "/", "/0", "-", "+", "*", "e", "pi", "sqrt", "sqrt(-1)", "1e999", "99999999999999999999", "0", "0.", ".5", "7", "18:30", "25:61", "am", "pm", "min", "h", "days", "2027-02-30", "31 february", "christmas",
             "\u{5E9}\u{5DC}\u{5D5}\u{5DD}", "\u{645}\u{631}\u{62D}\u{628}\u{627}", "\u{1F600}", "\u{1F468}\u{200D}\u{1F469}", "\u{130}", "\u{DF}", "e\u{301}", "\u{FF11}\u{FF12}", "\u{0}", "\t", "\u{202E}", "\u{FEFF}", "\"", "'", "\\", "chrome", "Notepad",
         ];
