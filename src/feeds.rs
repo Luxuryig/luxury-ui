@@ -46,6 +46,7 @@ pub mod bit {
     pub const FILES: u32 = 1 << 23;
     pub const UPDATE: u32 = 1 << 24;
     pub const WIDGET: u32 = 1 << 25;
+    pub const BUSY: u32 = 1 << 26;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -118,7 +119,19 @@ pub enum Timer {
     Idle,
     Running(Instant),
     Paused(Duration),
+    Rest(Instant),
+    Up(Instant),
+    Held(Duration),
     Done,
+}
+
+impl Timer {
+    pub fn end(&self) -> Option<Instant> {
+        if let Timer::Running(end) | Timer::Rest(end) = self { Some(*end) } else { None }
+    }
+    fn moves(&self) -> bool {
+        self.end().is_some() || matches!(self, Timer::Up(_))
+    }
 }
 
 pub const OWN_TIMER: &str = "own:";
@@ -169,6 +182,7 @@ pub struct Feeds {
     pub searching: bool,
     pub clips: Vec<String>,
     pub specs: Specs,
+    pub busy: sensors::Busy,
     pub uptime: u64,
     pub awake: bool,
     pub palette: Option<Palette>,
@@ -196,6 +210,7 @@ pub struct Feeds {
     slow: Instant,
     weather_at: Instant,
     bin_at: Instant,
+    busy_at: Instant,
     pub texts: HashMap<String, (Option<(u64, u64)>, Rc<str>)>,
     reading: HashSet<String>,
     pub wall: Option<Option<Image>>,
@@ -252,6 +267,7 @@ impl Feeds {
             searching: false,
             clips: Vec::new(),
             specs: Vec::new(),
+            busy: Default::default(),
             uptime: specs::uptime(),
             awake: false,
             palette: None,
@@ -279,6 +295,7 @@ impl Feeds {
             slow: now,
             weather_at: now,
             bin_at: now,
+            busy_at: now,
             texts: HashMap::new(),
             reading: HashSet::new(),
             wall: None,
@@ -350,6 +367,10 @@ impl Feeds {
         f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600 });
         f.uptime = 134;
         f.specs = [("Processor", "Ryzen 7 9800X3D"), ("Graphics", "GeForce RTX 5080"), ("Memory", "32 GB"), ("Display", "2560 \u{D7} 1440")].map(|(k, v)| (k, v.to_string())).to_vec();
+        f.busy = [
+            [("Chrome", 1840.0), ("Discord", 612.0), ("Spotify", 388.0), ("VS Code", 356.0), ("File Explorer", 214.0), ("Steam", 180.0)].map(|(n, v)| (n.to_string(), v)).to_vec(),
+            [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
+        ];
         f.rang = "Tea".into();
         f.title = "Weekend plans".into();
         f
@@ -492,7 +513,7 @@ impl Feeds {
     }
 
     pub fn timing(&self) -> bool {
-        self.timers.values().any(|t| matches!(t, Timer::Running(_)))
+        self.timers.values().any(|t| t.end().is_some())
     }
 
     pub fn copied(&mut self, text: String) {
@@ -601,8 +622,8 @@ impl Feeds {
     fn ring(&mut self, now: Instant) -> u32 {
         let mut changed = 0;
         for (id, t) in &mut self.timers {
-            if matches!(t, Timer::Running(end) if *end <= now) {
-                *t = Timer::Done;
+            if t.end().is_some_and(|end| end <= now) {
+                *t = if matches!(t, Timer::Rest(_)) { Timer::Idle } else { Timer::Done };
                 self.rung.push(id.clone());
                 changed = bit::TIMER;
                 unsafe {
@@ -631,7 +652,7 @@ impl Feeds {
             if self.follows_track() {
                 changed |= bit::TRACK;
             }
-            if self.timers.values().any(|t| matches!(t, Timer::Running(_))) {
+            if self.timers.values().any(Timer::moves) {
                 changed |= bit::TIMER;
             }
         }
@@ -669,6 +690,11 @@ impl Feeds {
                 changed |= self.read_battery();
             }
         }
+        if self.needs & bit::BUSY != 0 && now >= self.busy_at {
+            self.busy_at = now + Duration::from_secs(5);
+            self.busy = sensors::busy();
+            changed |= bit::BUSY;
+        }
         if self.needs & bit::BIN != 0 && now >= self.bin_at {
             self.bin_at = now + Duration::from_secs(60);
             let post = self.post.clone();
@@ -698,13 +724,13 @@ impl Feeds {
     }
 
     pub fn next(&self, now: Instant) -> Option<Instant> {
-        let rings = self.timers.values().filter_map(|t| if let Timer::Running(end) = t { Some(*end) } else { None }).min();
+        let rings = self.timers.values().filter_map(Timer::end).min();
         if self.paused {
             return rings;
         }
         let t = clock::now();
         let to_second = Duration::from_millis(1005 - t.wMilliseconds.min(999) as u64);
-        let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || (rings.is_some() && self.needs & bit::TIMER != 0);
+        let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || (self.needs & bit::TIMER != 0 && self.timers.values().any(Timer::moves));
         let at = now + if ticking { to_second } else { to_second + Duration::from_secs(59 - t.wSecond.min(59) as u64) };
         let mut at = rings.map_or(at, |r| r.min(at));
         if self.needs & (bit::CPU | bit::NET | bit::VOLUME | bit::DESKTOPS | bit::KEYBOARD | bit::FILES) != 0 {
@@ -715,6 +741,9 @@ impl Feeds {
         }
         if self.needs & bit::BIN != 0 {
             at = at.min(self.bin_at);
+        }
+        if self.needs & bit::BUSY != 0 {
+            at = at.min(self.busy_at);
         }
         if !self.cities.is_empty() {
             at = at.min(self.weather_at);
@@ -1059,9 +1088,13 @@ impl Feeds {
 
     pub fn click_timer(&mut self, id: &str, minutes: f32, reset: bool) {
         let now = Instant::now();
-        let full = Duration::from_secs_f32(minutes * 60.0);
+        let full = Duration::from_secs_f32(minutes.max(0.0) * 60.0);
         let next = match self.timers.get(id).copied().unwrap_or(Timer::Idle) {
             _ if reset => Timer::Idle,
+            Timer::Up(from) => Timer::Held(now.saturating_duration_since(from)),
+            Timer::Held(spent) => Timer::Up(now.checked_sub(spent).unwrap_or(now)),
+            _ if minutes == 0.0 => Timer::Up(now),
+            Timer::Rest(_) => Timer::Idle,
             Timer::Idle => Timer::Running(now + full),
             Timer::Running(end) => Timer::Paused(end.saturating_duration_since(now)),
             Timer::Paused(left) => Timer::Running(now + left),

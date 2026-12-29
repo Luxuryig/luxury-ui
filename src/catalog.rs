@@ -170,7 +170,9 @@ pub static ALL: &[Def] = &[
         slider("size", "Size", "14", 10.0, 160.0, 1.0, "px"),
     ]),
     def("timer", "Focus timer", "Click to start or pause, right-click to reset", "\u{E916}", (220.0, 120.0), &[
+        choice("mode", "Kind", &["Timer", "Stopwatch"]),
         slider("minutes", "Minutes", "25", 1.0, 180.0, 1.0, "min"),
+        slider("rest", "Break after it (0 for none)", "0", 0.0, 60.0, 1.0, "min"),
         slider("size", "Size", "14", 10.0, 120.0, 1.0, "px"),
     ]),
     def("text", "Text", "Your name, a quote, anything", "\u{E8D2}", (300.0, 100.0), &[
@@ -189,6 +191,13 @@ pub static ALL: &[Def] = &[
         of("items", "One thing per line", Input::Lines, "Water the plants\nCall home\nBack up photos"),
         slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
         toggle("sink", "Move finished lines down", true),
+    ])),
+    widget_only(def("habits", "Habits", "Tick off each day and watch the row grow", "\u{E9D5}", (300.0, 190.0), &[
+        of("items", "One habit per line", Input::Lines, "Drink water\nRead a page\nGo outside"),
+        slider("size", "Size", "14", 10.0, 32.0, 1.0, "px"),
+        toggle("streak", "Days in a row", true),
+        toggle("letters", "Letters of the week", true),
+        of("done", "", Input::Hidden, ""),
     ])),
     def("world", "World clock", "The time somewhere else", "\u{E774}", (200.0, 110.0), &[
         choice("city", "City", &[
@@ -225,7 +234,7 @@ pub static ALL: &[Def] = &[
     ]),
     def("progress", "Time gone by", "How much of the day, week, month or year has passed", "\u{E823}", (260.0, 100.0), &[
         choice("span", "Measure", &["Year", "Month", "Week", "Day"]),
-        choice("style", "Display", &["Bar", "Ring"]),
+        choice("style", "Display", &["Bar", "Ring", "Dots"]),
         slider("width", "Width", "90", 30.0, 480.0, 2.0, "px"),
     ]),
     def("moon", "Moon", "Tonight's moon and the days until it is full", "\u{E708}", (220.0, 220.0), &[
@@ -234,6 +243,12 @@ pub static ALL: &[Def] = &[
         toggle("next", "Days until full", true),
         toggle("south", "Seen from the southern half", false),
         choice("tone", "Colour", &["Moonlight", "Accent"]),
+    ]),
+    def("busy", "Busiest apps", "What uses the most of your PC right now", "\u{E9D9}", (280.0, 210.0), &[
+        choice("by", "Measure", &["Memory", "Processor"]),
+        slider("count", "How many (widgets)", "5", 1.0, 8.0, 1.0, ""),
+        toggle("bars", "Bars (widgets)", true),
+        slider("size", "Size", "13", 10.0, 30.0, 1.0, "px"),
     ]),
     def("specs", "My PC", "Processor, graphics, memory and more", "\u{E977}", (340.0, 210.0), &[
         toggle("processor", "Processor", true),

@@ -32,6 +32,9 @@ fn every(base: &Profile, parts: &[catalog::Def]) -> Profile {
         if d.in_widgets {
             let mut m = Module::new(d.kind);
             roomy(&mut m);
+            if d.kind == "habits" {
+                m.set("done", some_habits());
+            }
             let (x, y) = ((i % 5) as f32 * 314.0 + 20.0, (i / 5) as f32 * 268.0 + 20.0);
             p.surfaces.push(Surface {
                 id: new_id(),
@@ -51,6 +54,12 @@ fn every(base: &Profile, parts: &[catalog::Def]) -> Profile {
     }
     p.surfaces.push(bar);
     p
+}
+
+fn some_habits() -> String {
+    let today = crate::win::clock::today();
+    let row = |name: &str, ago: &[i32]| format!("{name}\t{}", ago.iter().map(|a| (today - a).to_string()).collect::<Vec<_>>().join(" "));
+    [row("Drink water", &[0, 1, 2, 3, 4, 5, 6, 7, 8]), row("Read a page", &[1, 2, 4, 5]), row("Go outside", &[0, 1, 3, 6])].join("\n")
 }
 
 fn samples() -> Vec<Profile> {
@@ -306,6 +315,33 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     for (n, parts) in catalog::ALL.chunks(15).enumerate().filter(|_| want("parts")) {
         let (img, _) = stage::compose(&every(&first, parts), 1600, 900, screen, &feeds, wall.as_ref(), None, None, screen);
         write(dir, &format!("parts-{}", n + 1), &img);
+    }
+    if want("fresh") {
+        let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
+        let mut put = |kind: &str, (x, y, w, h): (f32, f32, f32, f32), set: &[(&str, &str)]| {
+            let mut m = Module::new(kind);
+            roomy(&mut m);
+            set.iter().for_each(|(k, v)| m.set(k, v));
+            if kind == "habits" {
+                m.set("done", some_habits());
+            }
+            let id = m.id.clone();
+            p.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: x, offset_y: y, width: w, height: h, modules: vec![m], ..Default::default() });
+            id
+        };
+        put("habits", (60.0, 60.0, 460.0, 250.0), &[("size", "19")]);
+        put("busy", (60.0, 340.0, 460.0, 300.0), &[("size", "16"), ("count", "6")]);
+        put("progress", (550.0, 60.0, 460.0, 250.0), &[("style", "Dots"), ("width", "420")]);
+        put("progress", (550.0, 340.0, 220.0, 140.0), &[("style", "Dots"), ("span", "Month"), ("width", "190")]);
+        put("progress", (790.0, 340.0, 220.0, 140.0), &[("style", "Dots"), ("span", "Day"), ("width", "190")]);
+        let watch = put("timer", (550.0, 510.0, 220.0, 130.0), &[("mode", "Stopwatch")]);
+        let rest = put("timer", (790.0, 510.0, 220.0, 130.0), &[("rest", "5")]);
+        let now = std::time::Instant::now();
+        feeds.timers.insert(watch.clone(), crate::feeds::Timer::Held(std::time::Duration::from_secs(754)));
+        feeds.timers.insert(rest.clone(), crate::feeds::Timer::Rest(now + std::time::Duration::from_secs(278)));
+        let (img, _) = stage::compose(&p, 1070, 700, Rect::new(0.0, 0.0, 1070.0, 700.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 700.0));
+        write(dir, "fresh-widgets", &img);
+        feeds.timers.clear();
     }
     for art in ArtStyle::ALL.iter().filter(|a| only == "art" && format!("{a:?}").starts_with(name)) {
         let other = Wallpaper { seed: 3, ..presets::mac(true, true).wallpaper };

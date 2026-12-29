@@ -77,6 +77,98 @@ fn dial(g: &mut Canvas, r: Rect, a: &Gauge, t: &Look) {
     if a.glyph.is_empty() { stick(g, b, t.text) } else { g.text_center(a.glyph, &crate::gfx::Font::new(ICONS, i), b, t.text) }
 }
 
+pub fn habits(m: &Module, cx: &Cx) -> Node {
+    let (t, s, today) = (cx.look, m.num("size"), clock::today());
+    let names: Vec<&str> = crate::habits::names(m.str("items")).take(20).collect();
+    if names.is_empty() {
+        return text("No habits yet", t.font(s, Weight::Regular), t.muted);
+    }
+    let (d, side) = ((s * 1.25).round(), if m.on("streak") { s * 2.0 } else { 0.0 });
+    let cell = d + (s * 0.36).round();
+    let fits = (((cx.room - side - s * 5.0) / cell) as i32).clamp(1, 7);
+    let wide = (cx.room - side - cell * fits as f32 - 8.0).max(s * 3.0);
+    let (fill, off, ink, ring) = (t.gradient(45.0), t.text.with_alpha(0.12), t.accent.readable(), t.text.with_alpha(0.45));
+    let mut rows = Vec::with_capacity(names.len() + 1);
+    if m.on("letters") {
+        let mut kids = vec![fixed(wide, 1.0, |_, _| {})];
+        for ago in (0..fits).rev() {
+            let letter = ["S", "M", "T", "W", "T", "F", "S"][clock::weekday(today - ago).rem_euclid(7) as usize];
+            let (font, c) = (t.font((s * 0.78).max(9.0), if ago == 0 { Weight::Bold } else { Weight::Regular }), if ago == 0 { t.text } else { t.muted });
+            kids.push(fixed(cell, s * 1.3, move |g, r| g.text_center(letter, &font, r, c)));
+        }
+        kids.push(fixed(side, 1.0, |_, _| {}));
+        rows.push(row(0.0, kids));
+    }
+    for (i, name) in names.into_iter().enumerate() {
+        let days = crate::habits::days(m.str("done"), name);
+        let words = crate::gfx::text::fit(name, &t.font(s, Weight::Regular), cx.scale, wide - 8.0);
+        let (font, c) = (t.font(s, Weight::Regular), t.text);
+        let mut kids = vec![fixed(wide, cell, move |g, r| {
+            let h = crate::gfx::text::measure(&words, &font, g.scale, None).1;
+            g.text(&words, &font, r.x, r.cy() - h / 2.0, c);
+        })];
+        for ago in (0..fits).rev() {
+            let done = days.contains(&(today - ago));
+            let dot = fixed(cell, cell, move |g, r| {
+                let b = Rect::new(r.cx() - d / 2.0, r.cy() - d / 2.0, d, d);
+                if done {
+                    g.fill(b, d / 2.0, fill);
+                    g.text_center("\u{E73E}", &crate::gfx::Font::new(ICONS, d * 0.55), b, ink);
+                } else {
+                    g.fill(b, d / 2.0, off);
+                    if ago == 0 {
+                        g.stroke(b, d / 2.0, 1.4, ring);
+                    }
+                }
+            });
+            kids.push(dot.press(key_of(&("habit", &m.id, i, ago)), Act::Habit(i, ago)));
+        }
+        if side > 0.0 {
+            let n = crate::habits::streak(&days, today);
+            let (font, c) = (t.number(s, Weight::SemiBold), if n > 0 { t.text } else { t.muted.fade(0.6) });
+            kids.push(fixed(side, cell, move |g, r| {
+                let n = n.to_string();
+                let (w, h) = crate::gfx::text::measure(&n, &font, g.scale, None);
+                g.text(&n, &font, r.right() - w, r.cy() - h / 2.0, c);
+            }));
+        }
+        rows.push(row(0.0, kids));
+    }
+    column(2.0, Align::Start, rows)
+}
+
+pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
+    let (t, s, load) = (cx.look, m.num("size"), m.str("by") == "Processor");
+    let list = &cx.feeds.busy[load as usize];
+    let value = |v: f32| match v {
+        _ if load => format!("{:.0}%", v * 100.0),
+        v if v >= 1000.0 => format!("{:.1} GB", v / 1024.0),
+        v => format!("{v:.0} MB"),
+    };
+    let (name, number) = (t.font(s, Weight::Regular), t.number(s, Weight::SemiBold));
+    if !cx.widget {
+        let (app, v) = list.first()?;
+        let top = text(app.clone(), name, t.muted).capped(cx.scale, if cx.vertical { cx.room - 8.0 } else { 140.0 });
+        return Some(stack(cx.vertical, if cx.vertical { 1.0 } else { 6.0 }, vec![top, text(value(*v), number, t.text)]).pad(6.0, 3.0).press(key_of(&m.id), Act::TaskManager));
+    }
+    if list.is_empty() {
+        return Some(text("Looking\u{2026}", name, t.muted));
+    }
+    let most = list[0].1.max(0.001);
+    let (w, accent, track) = (cx.room, t.gradient(0.0), t.text.with_alpha(0.14));
+    let rows = list.iter().take(m.num("count") as usize).map(|(app, v)| {
+        let app = text(app.clone(), name.clone(), t.text).capped(cx.scale, w - s * 5.0);
+        let line = Node::Split { w, left: Box::new(app), right: Box::new(text(value(*v), number.clone(), t.muted)) };
+        let part = (v / most).clamp(0.0, 1.0);
+        let bar = fixed(w, 4.0, move |g, r| {
+            g.fill(r, 2.0, track);
+            g.fill(Rect::new(r.x, r.y, (r.w * part).max(4.0), r.h), 2.0, accent);
+        });
+        column(4.0, Align::Start, if m.on("bars") { vec![line, bar] } else { vec![line] })
+    });
+    Some(column(if m.on("bars") { 9.0 } else { 5.0 }, Align::Start, rows.collect()))
+}
+
 pub fn rings(m: &Module, cx: &Cx) -> Option<Node> {
     let all: Vec<Gauge> = ["first", "second", "third", "fourth"].iter().filter_map(|k| gauge(m.str(k), cx)).collect();
     if all.is_empty() {

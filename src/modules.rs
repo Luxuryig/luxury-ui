@@ -55,6 +55,8 @@ pub fn needs(m: &Module) -> u32 {
         "battery" => bit::BATTERY,
         "network" => bit::NET,
         "timer" => bit::TIMER,
+        "habits" => bit::CLOCK,
+        "busy" => bit::BUSY,
         "photo" => bit::PICTURE,
         "monitor" => match m.str("metric") {
             "Memory" => bit::MEMORY,
@@ -175,6 +177,8 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "specs" => Some(specs(m, cx)),
         "shortcut" => Some(shortcut(m, cx)),
         "todo" => Some(todo(m, cx)),
+        "habits" => Some(board::habits(m, cx)),
+        "busy" => board::busy(m, cx),
         "world" => Some(world(m, cx)),
         "progress" => Some(progress(m, cx)),
         "moon" => Some(moon(m, cx)),
@@ -1068,14 +1072,25 @@ fn countdown(m: &Module, cx: &Cx) -> Node {
 
 fn timer(m: &Module, cx: &Cx) -> Node {
     let (t, s, minutes) = (cx.look, m.num("size"), m.num("minutes"));
-    let clock = |secs: f32| format!("{}:{:02}", secs as u32 / 60, secs as u32 % 60);
-    let (words, running) = match cx.feeds.timers.get(&m.id) {
+    let clock = |secs: f32| match secs as u32 {
+        n if n >= 3600 => format!("{}:{:02}:{:02}", n / 3600, n / 60 % 60, n % 60),
+        n => format!("{}:{:02}", n / 60, n % 60),
+    };
+    let state = cx.feeds.timers.get(&m.id);
+    let counts = m.str("mode") == "Stopwatch";
+    let resting = matches!(state, Some(Timer::Rest(_)));
+    let minutes = if counts { 0.0 } else { minutes };
+    let (words, running) = match state {
+        Some(Timer::Up(from)) => (clock(from.elapsed().as_secs_f32()), true),
+        Some(Timer::Held(spent)) => (clock(spent.as_secs_f32()), false),
+        _ if counts => (clock(0.0), false),
+        Some(Timer::Rest(end)) => (clock(end.saturating_duration_since(Instant::now()).as_secs_f32().ceil()), true),
         Some(Timer::Running(end)) => (clock(end.saturating_duration_since(Instant::now()).as_secs_f32().ceil()), true),
         Some(Timer::Paused(left)) => (clock(left.as_secs_f32().ceil()), false),
         Some(Timer::Done) => ("Done".into(), false),
         _ => (clock(minutes * 60.0), false),
     };
-    let kids = vec![icon(if running { "\u{E769}" } else { "\u{E768}" }, s * 0.8, t.gradient(45.0)), text(words, t.number(s, Weight::SemiBold), t.text)];
+    let kids = vec![icon(if resting { "\u{EC32}" } else if running { "\u{E769}" } else { "\u{E768}" }, s * 0.8, t.gradient(45.0)), text(words, t.number(s, Weight::SemiBold), t.text)];
     alt(stack(cx.vertical, 8.0, kids).pad(7.0, 4.0).press(key_of(&m.id), Act::Timer(minutes)), Act::Timer(-1.0))
 }
 
@@ -1203,13 +1218,41 @@ pub fn passed(span: &str) -> f32 {
     }
 }
 
+fn dots(span: &str, v: f32, w: f32, big: bool, cx: &Cx) -> Node {
+    let now = clock::now();
+    let (y, mo) = (now.wYear as i32, now.wMonth as i32);
+    let next = if mo == 12 { clock::days(y + 1, 1, 1) } else { clock::days(y, mo + 1, 1) };
+    let (n, across) = match span {
+        "Day" => (24, 12),
+        "Week" => (7, 7),
+        "Month" => ((next - clock::days(y, mo, 1)) as usize, 11),
+        _ if big => ((clock::days(y + 1, 1, 1) - clock::days(y, 1, 1)) as usize, (w / 9.5).round().clamp(12.0, 53.0) as usize),
+        _ => (12, 12),
+    };
+    let tall = if cx.vertical { 6 } else { n };
+    let across = if big { across } else { tall.min(n) };
+    let w = if big { w } else { w.min(across as f32 * 9.0).max(across as f32 * 4.0) };
+    let step = w / across as f32;
+    let (full, soft, off) = (cx.look.accent, cx.look.accent.with_alpha(0.5), cx.look.text.with_alpha(0.16));
+    let gone = (v * n as f32) as usize;
+    fixed(w, step * n.div_ceil(across) as f32, move |g, r| {
+        let d = (step * 0.62).min(13.0);
+        for i in 0..n {
+            let (x, y) = (r.x + step * ((i % across) as f32 + 0.5), r.y + step * ((i / across) as f32 + 0.5));
+            g.fill(Rect::new(x - d / 2.0, y - d / 2.0, d, d), d / 2.0, if i < gone { full } else if i == gone { soft } else { off });
+        }
+    })
+}
+
 fn progress(m: &Module, cx: &Cx) -> Node {
     let (t, span, big) = (cx.look, m.str("span"), cx.widget);
     let v = passed(span).clamp(0.0, 1.0);
     let (accent, track) = (t.gradient(0.0), t.text.with_alpha(0.16));
     let ring = m.str("style") == "Ring";
     let w = m.num("width").min(if cx.vertical { cx.surface.thickness - 16.0 } else if big { cx.room } else { 480.0 });
-    let graphic = if ring {
+    let graphic = if m.str("style") == "Dots" {
+        dots(span, v, w, big, cx)
+    } else if ring {
         let d = if big { w.min(140.0) } else { (cx.surface.thickness * 0.5).clamp(14.0, 34.0) };
         fixed(d, d, move |g, r| {
             let s = (d / 10.0).max(2.5);

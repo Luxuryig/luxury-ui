@@ -734,11 +734,21 @@ impl Host {
 
     fn check_timers(&mut self) {
         let part = |id: &String| self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == *id);
+        for id in &self.feeds.rung {
+            let rest = self.profile.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.id == *id).map_or(0.0, |m| m.num("rest"));
+            if rest >= 1.0 && self.feeds.timers.get(id) == Some(&feeds::Timer::Done) {
+                self.feeds.timers.insert(id.clone(), feeds::Timer::Rest(Instant::now() + Duration::from_secs_f32(rest * 60.0)));
+            }
+        }
         let Some(done) = self.feeds.rung.pop() else { return };
         self.feeds.rung.clear();
         let own = done.starts_with(feeds::OWN_TIMER);
         if own || (part(&done) && self.profile.glance.place != GlancePlace::Off && self.profile.glance.timers) {
-            self.feeds.rang = done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().trim_end_matches('\u{200B}').into();
+            self.feeds.rang = match self.feeds.timers.get(&done) {
+                Some(feeds::Timer::Rest(_)) => "Take a break".into(),
+                Some(feeds::Timer::Idle) => "Break is over".into(),
+                _ => done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().trim_end_matches('\u{200B}').into(),
+            };
             self.tell(News::Timer);
         }
         if own {
@@ -1542,7 +1552,7 @@ impl Host {
             }
             Act::Timer(minutes) => {
                 if let Some((_, t)) = from {
-                    self.feeds.click_timer(&t.module, minutes.max(1.0), minutes < 0.0);
+                    self.feeds.click_timer(&t.module, minutes, minutes < 0.0);
                     self.touch(bit::TIMER);
                 }
             }
@@ -1640,6 +1650,11 @@ impl Host {
                     self.tick_off(&t.module, line);
                 }
             }
+            Act::Habit(line, ago) => {
+                if let Some((_, t)) = from {
+                    self.keep_habit(&t.module, line, ago);
+                }
+            }
         }
     }
 
@@ -1688,6 +1703,21 @@ impl Host {
         let Some(l) = lines.get_mut(line) else { return };
         *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
         m.set("items", lines.join("\n"));
+        self.keep_part();
+    }
+
+    fn keep_habit(&mut self, id: &str, line: usize, ago: i32) {
+        if self.editing {
+            return;
+        }
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == id) else { return };
+        let today = crate::win::clock::today();
+        let Some(done) = crate::habits::names(m.str("items")).nth(line).map(|n| crate::habits::flip(m.str("done"), n, today - ago, today)) else { return };
+        m.set("done", done);
+        self.keep_part();
+    }
+
+    fn keep_part(&mut self) {
         if let Err(e) = store::save_profile(&self.plain()) {
             log("shell", e);
         }

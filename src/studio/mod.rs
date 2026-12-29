@@ -1833,7 +1833,7 @@ fn roomy(m: &mut Module) {
         _ => &[],
     };
     larger.iter().for_each(|(k, v)| m.set(k, v));
-    let reads = ["clock", "weather", "monitor", "countdown", "text", "note", "todo", "world", "progress", "greeting", "media", "specs", "sun"];
+    let reads = ["clock", "weather", "monitor", "countdown", "text", "note", "todo", "habits", "busy", "world", "progress", "greeting", "media", "specs", "sun"];
     if !reads.contains(&m.kind.as_str()) {
         m.zone = Align::Center;
     }

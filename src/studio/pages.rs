@@ -53,11 +53,11 @@ const NEWS: [(&str, &str, &str); 8] = [
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
-    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "countdown", "timer", "progress", "greeting"]),
+    ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "countdown", "timer", "progress", "greeting", "habits"]),
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "folder", "bin", "desktops", "tile", "desk"]),
-    ("PC", &["quick", "volume", "network", "bluetooth", "battery", "monitor", "rings", "levels", "specs", "tray", "notifications", "power", "language", "awake"]),
+    ("PC", &["quick", "volume", "network", "bluetooth", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
-    ("Yours", &["user", "text", "note", "todo", "photo", "custom", "script", "separator", "spacer"]),
+    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "custom", "script", "separator", "spacer"]),
 ];
 
 const KEYS: [(&str, &str); 13] = [

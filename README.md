@@ -52,7 +52,7 @@ Studio shows a live copy of your screen. Click anything to change it, drag to mo
 </table>
 
 - **Bars and docks** on any edge and any screen, floating or full width
-- **46 parts** for bars and widgets: clocks, weather, music, system graphs, notes, photos and more
+- **48 parts** for bars and widgets: clocks, weather, music, system graphs, notes, photos and more
 - **Your own widgets** in Lua, shared with a code. [How it works](docs/code.md)
 - **A launcher** for apps, open windows, sums, units, emoji and files
 - **Glass, blur and gradients**, and colours that can follow your wallpaper or your music
@@ -68,7 +68,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | | |
 |---|---|
 | Bars and docks | Any edge, any screen, full width or floating, auto-hide, least important parts step aside when space runs out, magnifying icons, window previews, virtual desktops, icons in your own colours, your own pictures or a whole icon pack |
-| Widgets | 46 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, to-do list, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more |
+| Widgets | 48 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, to-do list, habits, busiest apps, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more |
 | Your own widget | A part you write in Lua: draw anything, react to clicks, read the song, weather or PC, and share it as a code. It can't open files or start programs, and asks before it goes online |
 | Your own part | A part that shows a text file, with big numbers, bars and charts. Any script can feed it |
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |

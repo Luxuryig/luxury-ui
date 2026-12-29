@@ -131,6 +131,85 @@ pub fn on_battery() -> bool {
     battery().is_some_and(|b| !b.charging)
 }
 
+pub type Busy = [Vec<(String, f32)>; 2];
+
+fn app_name(exe: &str) -> Option<String> {
+    let name = exe.strip_suffix(".exe").or(exe.strip_suffix(".EXE")).unwrap_or(exe);
+    let known = match name.to_ascii_lowercase().as_str() {
+        "" | "system" | "registry" | "memory compression" | "secure system" => return None,
+        "svchost" => "Windows services",
+        "dwm" => "Windows effects",
+        "explorer" => "File Explorer",
+        "msedge" => "Edge",
+        "msedgewebview2" => "Web views",
+        "code" => "VS Code",
+        "msmpeng" => "Windows Security",
+        "steamwebhelper" => "Steam",
+        "searchhost" | "searchindexer" => "Windows Search",
+        "luxury" => "Luxury UI",
+        _ => {
+            let mut c = name.chars();
+            return c.next().map(|f| f.to_uppercase().chain(c).collect());
+        }
+    };
+    Some(known.into())
+}
+
+pub fn busy() -> Busy {
+    #[link(name = "ntdll", kind = "raw-dylib")]
+    unsafe extern "system" {
+        fn NtQuerySystemInformation(class: u32, to: *mut u8, size: u32, needed: *mut u32) -> i32;
+    }
+    thread_local!(static SPENT: RefCell<(u64, Vec<(u32, u64)>)> = const { RefCell::new((0, Vec::new())) });
+    let mut buf: Vec<u64> = Vec::new();
+    let mut needed = 640 << 10;
+    for _ in 0..4 {
+        buf = vec![0; (needed as usize + (64 << 10)).div_ceil(8)];
+        let size = (buf.len() * 8) as u32;
+        match unsafe { NtQuerySystemInformation(5, buf.as_mut_ptr().cast(), size, &mut needed) } {
+            0 => break,
+            _ => buf.clear(),
+        }
+    }
+    let base = buf.as_ptr().cast::<u8>();
+    let end = buf.len() * 8;
+    let now = unsafe { GetTickCount64() };
+    let (then, last) = SPENT.take();
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get()) as f32;
+    let whole = now.saturating_sub(then) as f32 * 10_000.0 * cores;
+    let (mut seen, mut all): (Vec<(u32, u64)>, Vec<(String, f32, f32)>) = (Vec::new(), Vec::new());
+    let mut at = 0usize;
+    while at + 96 <= end {
+        let long = |o: usize| unsafe { base.add(at + o).cast::<u64>().read_unaligned() };
+        let (next, memory, spent, pid) = (long(0) as u32, long(8), long(40) + long(48), long(80) as u32);
+        let (bytes, chars) = (long(56) as u16 as usize, long(64) as usize);
+        let inside = chars >= base as usize && chars + bytes <= base as usize + end;
+        if pid != 0 && inside && chars.is_multiple_of(2) {
+            let exe = String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(chars as *const u16, bytes / 2) });
+            let before = last.iter().find(|l| l.0 == pid).map_or(spent, |l| l.1);
+            seen.push((pid, spent));
+            if let Some(name) = app_name(&exe) {
+                let load = if then == 0 || whole <= 0.0 { 0.0 } else { spent.saturating_sub(before) as f32 / whole };
+                let memory = memory as f32 / (1 << 20) as f32;
+                match all.iter_mut().find(|a| a.0 == name) {
+                    Some(a) => (a.1, a.2) = (a.1 + memory, a.2 + load),
+                    None => all.push((name, memory, load)),
+                }
+            }
+        }
+        if next == 0 {
+            break;
+        }
+        at += next as usize;
+    }
+    SPENT.set((now, seen));
+    let mut top = |by: fn(&(String, f32, f32)) -> f32| {
+        all.sort_by(|a, b| by(b).total_cmp(&by(a)));
+        all.iter().take(8).map(|a| (a.0.clone(), by(a))).collect()
+    };
+    [top(|a| a.1), top(|a| a.2)]
+}
+
 pub fn process_memory(pid: u32) -> Option<usize> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX};
@@ -141,5 +220,27 @@ pub fn process_memory(pid: u32) -> Option<usize> {
         let ok = GetProcessMemoryInfo(p, &mut c as *mut _ as *mut PROCESS_MEMORY_COUNTERS, c.cb).is_ok();
         let _ = CloseHandle(p);
         ok.then_some(c.PrivateUsage)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_busiest_apps_come_first() {
+        let [memory, _] = busy();
+        assert!(!memory.is_empty() && memory.len() <= 8);
+        assert!(memory.windows(2).all(|w| w[0].1 >= w[1].1) && memory[0].1 > 1.0 && memory[0].1 < 4e6);
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        let [_, load] = busy();
+        assert!(load.iter().all(|a| (0.0..=1.5).contains(&a.1)), "{load:?}");
+    }
+
+    #[test]
+    fn apps_have_readable_names() {
+        assert_eq!(app_name("chrome.exe").as_deref(), Some("Chrome"));
+        assert_eq!(app_name("svchost.exe").as_deref(), Some("Windows services"));
+        assert_eq!(app_name("Registry"), None);
     }
 }
