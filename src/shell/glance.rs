@@ -29,6 +29,8 @@ pub enum News {
     Low,
     Timer,
     Plan,
+    Hears,
+    Awake,
 }
 
 impl News {
@@ -216,6 +218,24 @@ impl Glance {
                 let name = if let Some((p, _)) = plan { format!("{} in a minute", super::tricks::deed(p)) } else if feeds.rang.is_empty() { "Your timer".to_string() } else { feeds.rang.chars().take(1).flat_map(char::to_uppercase).chain(feeds.rang.chars().skip(1)).collect() };
                 let words = vec![text(name, l.font(size, Weight::SemiBold), l.text).capped(k, 250.0), text(if plan.is_some() { "Type cancel in the launcher to stop it" } else { "Time is up" }, l.font(size - 1.5, Weight::Regular), l.muted)];
                 row(12.0, vec![bell, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
+            }
+            News::Hears | News::Awake => {
+                let mic = self.news == News::Hears;
+                let on = if mic { crate::win::audio::hears() != Some(false) } else { feeds.awake };
+                let glyph = if mic { "\u{E720}" } else { "\u{EC32}" };
+                let (disc, ink) = if on { (l.gradient(45.0), l.accent.readable()) } else { (l.text.with_alpha(0.16).into(), l.text) };
+                let badge = fixed(34.0, 34.0, move |g, r| {
+                    g.fill(r, 17.0, disc);
+                    g.text_center(glyph, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
+                });
+                let (name, note) = match (mic, on) {
+                    (true, true) => ("Microphone is on", "Others can hear you"),
+                    (true, false) => ("Microphone is off", "Nobody can hear you"),
+                    (false, true) => ("Staying awake", "The screen stays on"),
+                    (false, false) => ("Sleeps as usual", "The screen may turn off"),
+                };
+                let words = vec![text(name, l.font(size, Weight::SemiBold), l.text), text(note, l.font(size - 1.5, Weight::Regular), l.muted)];
+                row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
             News::Power | News::Low => {
                 let Some(b) = feeds.battery else { return row(0.0, Vec::new()) };

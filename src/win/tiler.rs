@@ -18,6 +18,36 @@ pub enum Snap {
     Center,
 }
 
+type Cell = [f32; 4];
+
+fn next_cell(now: Option<Cell>, s: Snap) -> Cell {
+    let near = |a: f32, b: f32| (a - b).abs() < 0.01;
+    let turned = |size: f32| if near(size, 0.5) { 1.0 / 3.0 } else if near(size, 1.0 / 3.0) { 2.0 / 3.0 } else { 0.5 };
+    let [l, t, r, b] = now.unwrap_or([0.0, 0.0, 1.0, 1.0]);
+    let (whole_w, whole_h) = (near(r - l, 1.0), near(b - t, 1.0));
+    match s {
+        Snap::Left if near(l, 0.0) && !whole_w => [0.0, t, turned(r), b],
+        Snap::Right if near(r, 1.0) && !whole_w => [1.0 - turned(1.0 - l), t, 1.0, b],
+        Snap::Left => [0.0, t, 0.5, b],
+        Snap::Right => [0.5, t, 1.0, b],
+        Snap::Top if near(t, 0.0) && !whole_h => [l, 0.0, r, 1.0],
+        Snap::Bottom if near(b, 1.0) && !whole_h => [l, 0.0, r, 1.0],
+        Snap::Top => [l, 0.0, r, 0.5],
+        Snap::Bottom => [l, 0.5, r, 1.0],
+        Snap::Center => [0.14, 0.09, 0.86, 0.91],
+    }
+}
+
+fn cell_rect(c: Cell, a: RECT, g: i32) -> RECT {
+    let (w, h) = ((a.right - a.left) as f32, (a.bottom - a.top) as f32);
+    let edge = |v: f32, from: i32, size: f32, low: bool| {
+        let at = from + (v * size).round() as i32;
+        let inner = v > 0.001 && v < 0.999;
+        if low { at + if inner { g - g / 2 } else { g } } else { at - if inner { g / 2 } else { g } }
+    };
+    RECT { left: edge(c[0], a.left, w, true), top: edge(c[1], a.top, h, true), right: edge(c[2], a.left, w, false), bottom: edge(c[3], a.top, h, false) }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 struct Spot {
     window: isize,
@@ -34,6 +64,7 @@ pub struct Tiler {
     unsaved: bool,
     last: Option<(Tiling, Vec<RECT>, Vec<(isize, isize)>)>,
     order: Vec<isize>,
+    cell: Option<(isize, Cell)>,
 }
 
 fn sides(r: RECT) -> [i32; 4] {
@@ -259,25 +290,51 @@ impl Tiler {
         let id = monitor_of(h);
         let Some(m) = monitor::all().into_iter().find(|m| m.handle == id) else { return };
         let g = (gap * m.scale) as i32;
-        let a = m.work;
-        let (cx, cy, w, hh) = ((a.left + a.right) / 2, (a.top + a.bottom) / 2, a.right - a.left, a.bottom - a.top);
-        let mut r = RECT { left: a.left + g, top: a.top + g, right: a.right - g, bottom: a.bottom - g };
-        match s {
-            Snap::Left => r.right = cx - g / 2,
-            Snap::Right => r.left = cx + g / 2,
-            Snap::Top => r.bottom = cy - g / 2,
-            Snap::Bottom => r.top = cy + g / 2,
-            Snap::Center => r = RECT { left: cx - w * 36 / 100, right: cx + w * 36 / 100, top: cy - hh * 41 / 100, bottom: cy + hh * 41 / 100 },
+        let id = h.0 as isize;
+        if self.before.get(&id).is_some_and(|s| !s.untouched()) {
+            self.before.remove(&id);
+            self.cell = None;
         }
-        if self.before.get(&(h.0 as isize)).is_some_and(|s| !s.untouched()) {
-            self.before.remove(&(h.0 as isize));
-        }
-        self.place(h, r);
+        let now = self.cell.filter(|c| c.0 == id && self.before.contains_key(&id)).map(|c| c.1);
+        let cell = next_cell(now, s);
+        self.cell = (s != Snap::Center).then_some((id, cell));
+        self.place(h, cell_rect(cell, m.work, if s == Snap::Center { 0 } else { g }));
         self.save();
     }
 
     pub fn put_back(&mut self) {
         self.before.drain().filter(|(_, s)| s.alive() && s.untouched()).for_each(|(_, s)| s.put_back());
         forget_saved();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn arrows_walk_through_halves_thirds_and_quarters() {
+        let third = 1.0 / 3.0;
+        let left = next_cell(None, Snap::Left);
+        assert_eq!(left, [0.0, 0.0, 0.5, 1.0]);
+        let thin = next_cell(Some(left), Snap::Left);
+        assert_eq!(thin, [0.0, 0.0, third, 1.0]);
+        let wide = next_cell(Some(thin), Snap::Left);
+        assert_eq!(wide, [0.0, 0.0, 2.0 * third, 1.0]);
+        assert_eq!(next_cell(Some(wide), Snap::Left), left);
+        let quarter = next_cell(Some(left), Snap::Top);
+        assert_eq!(quarter, [0.0, 0.0, 0.5, 0.5]);
+        assert_eq!(next_cell(Some(quarter), Snap::Right), [0.5, 0.0, 1.0, 0.5]);
+        assert_eq!(next_cell(Some(quarter), Snap::Bottom), [0.0, 0.5, 0.5, 1.0]);
+        assert_eq!(next_cell(Some(quarter), Snap::Top), left);
+        assert_eq!(next_cell(None, Snap::Top), [0.0, 0.0, 1.0, 0.5]);
+    }
+
+    #[test]
+    fn neighbours_leave_one_gap() {
+        let work = RECT { left: 0, top: 40, right: 1920, bottom: 1080 };
+        let (a, b) = (cell_rect([0.0, 0.0, 0.5, 1.0], work, 11), cell_rect([0.5, 0.0, 1.0, 1.0], work, 11));
+        assert_eq!((a.left, a.top, a.bottom), (11, 51, 1069));
+        assert_eq!((b.left - a.right, b.right), (11, 1909));
     }
 }

@@ -850,13 +850,16 @@ impl Studio {
         }
         ui.toggle("Keyboard shortcuts", &mut s.tiling.shortcuts);
         if s.tiling.shortcuts {
-            for (k, v) in [("Ctrl+Alt+Arrows", "Half of the screen"), ("Ctrl+Alt+C", "Centre"), ("Ctrl+Alt+T", "Tile all"), ("Ctrl+Alt+Z", "Put back")] {
+            for (k, v) in [("Ctrl+Alt+Arrows", "Half, again for a third"), ("Ctrl+Alt+C", "Centre"), ("Ctrl+Alt+T", "Tile all"), ("Ctrl+Alt+Z", "Put back")] {
                 let v = if win::hotkey::types_a_letter(k) { "Off, it types a letter here" } else { v };
                 let r = ui.slot(20.0);
                 ui.y -= 2.0;
                 ui.line(k, &body(12.0), Rect::new(r.x, r.y, 130.0, r.h), INK);
                 ui.line(v, &body(12.0), Rect::new(r.x + 134.0, r.y, r.w - 134.0, r.h), MUTED);
             }
+        }
+        if s.tiling.shortcuts {
+            ui.wrapped("Two arrows in a row, like left then up, make a quarter.", &body(12.0), MUTED);
         }
         ui.rule();
         ui.heading("Screen");

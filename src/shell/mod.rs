@@ -297,6 +297,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-low", glance(News::Low, &weak)),
         ("glance-timer", glance(News::Timer, feeds)),
         ("glance-plan", glance(News::Plan, &weak)),
+        ("glance-hears", glance(News::Hears, feeds)),
+        ("glance-awake", glance(News::Awake, feeds)),
         ("launcher-later", launcher("shut down in 30 min")),
         ("launcher-days", launcher("days until 1 march")),
         ("launcher-password", launcher("password 24")),
@@ -472,6 +474,19 @@ impl Host {
             ShortcutJob::Desktop => Act::ShowDesktop,
             ShortcutJob::Paper => Act::NextPaper,
             ShortcutJob::Play => Act::PlayPause,
+            ShortcutJob::Skip => Act::Next,
+            ShortcutJob::Back => Act::Previous,
+            ShortcutJob::Mute => Act::Mute(0.05),
+            ShortcutJob::Hears => {
+                self.perform(Act::Microphone, None);
+                return self.tell(News::Hears);
+            }
+            ShortcutJob::Shot => Act::Screenshot,
+            ShortcutJob::Awake => {
+                self.perform(Act::Awake, None);
+                return self.tell(News::Awake);
+            }
+            ShortcutJob::Power => Act::PowerMenu,
             ShortcutJob::Standby => Act::Standby,
         };
         self.perform(act, None);
@@ -1036,6 +1051,9 @@ impl Host {
             HotCorner::Desktop => self.perform(Act::ShowDesktop, None),
             HotCorner::Quick => self.perform(Act::Quick, None),
             HotCorner::Tile => self.perform(Act::Tile, None),
+            HotCorner::Paper => self.perform(Act::NextPaper, None),
+            HotCorner::Shot => self.perform(Act::Screenshot, None),
+            HotCorner::Standby => self.perform(Act::Standby, None),
             HotCorner::Lock => power::Power::Lock.run(),
         }
     }
