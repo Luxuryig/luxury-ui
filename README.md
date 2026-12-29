@@ -1,17 +1,69 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="112" height="112" alt="Luxury UI logo">
+
 # Luxury UI
 
-Your desktop, dressed properly. Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11, all from one small native program.
+**Your desktop, dressed properly.**
 
-- **Studio** is where you design. It shows a live copy of your screen: click anything to change it, drag to move, pull the handles to resize.
-- **The desktop** is what runs all day. It has no browser engine and no runtime inside, only what your setup needs.
-- **The guard** watches the desktop. If it crashes or freezes, Windows is put back the way it was.
+Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11, all from one small native program.
 
-## What you can do
+[Website](https://luxury-ui.com) · [Download](https://luxury-ui.com/#download) · [Setups](https://luxury-ui.com/setups/) · [Widgets](https://luxury-ui.com/widgets/) · [Docs](https://luxury-ui.com/docs/)
+
+<img src="docs/images/lagoon.webp" alt="The Lagoon setup: a calendar, clock, music, weather, moon and PC rings on glass over green water">
+
+</div>
+
+## Setups
+
+26 setups are included. Use one as it is, or take the colours from one, the layout from another and the wallpaper from a third.
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/mac-liquid-glass.webp" alt="Mac Liquid Glass setup"><br>Mac Liquid Glass</td>
+<td width="50%" align="center"><img src="docs/images/night-rice.webp" alt="Night Rice setup"><br>Night Rice</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/images/midtown.webp" alt="Midtown setup"><br>Midtown</td>
+<td width="50%" align="center"><img src="docs/images/downpour.webp" alt="Downpour setup"><br>Downpour</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/images/moss-rice.webp" alt="Moss Rice setup"><br>Moss Rice</td>
+<td width="50%" align="center"><img src="docs/images/atlas.webp" alt="Atlas setup"><br>Atlas</td>
+</tr>
+</table>
+
+## Make it yours
+
+Studio shows a live copy of your screen. Click anything to change it, drag to move it, pull the handles to resize.
+
+<img src="docs/images/studio-layout.webp" alt="The Layout page in Studio, with a bar selected and its settings on the right">
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/studio-look.webp" alt="The Look page in Studio, with colours, glass and palettes"><br>Look</td>
+<td width="50%" align="center"><img src="docs/images/studio-wallpaper.webp" alt="The Wallpaper page in Studio, with generated art"><br>Wallpaper</td>
+</tr>
+</table>
+
+- **Bars and docks** on any edge and any screen, floating or full width
+- **46 parts** for bars and widgets: clocks, weather, music, system graphs, notes, photos and more
+- **Your own widgets** in Lua, shared with a code. [How it works](docs/code.md)
+- **A launcher** for apps, open windows, sums, units, emoji and files
+- **Glass, blur and gradients**, and colours that can follow your wallpaper or your music
+- **Window tiling**, coloured borders and snap shortcuts
+- **Scenes** that switch setups by time, by app or on battery
+
+Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours and wallpaper.
+
+<details>
+<summary><b>Everything it can do</b></summary>
+<br>
 
 | | |
 |---|---|
 | Bars and docks | Any edge, any screen, full width or floating, auto-hide, least important parts step aside when space runs out, magnifying icons, window previews, virtual desktops, icons in your own colours, your own pictures or a whole icon pack |
-| Widgets | 40 parts: clocks, the moon, PC details, world time, weather, media, visualizer, calendar, to-do list, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more |
+| Widgets | 46 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, to-do list, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more |
 | Your own widget | A part you write in Lua: draw anything, react to clicks, read the song, weather or PC, and share it as a code. It can't open files or start programs, and asks before it goes online |
 | Your own part | A part that shows a text file, with big numbers, bars and charts. Any script can feed it |
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |
@@ -29,17 +81,32 @@ Your desktop, dressed properly. Bars, docks, widgets, a launcher, window tiling 
 | Scenes | Switch setups by time, by app, or on battery |
 | Sharing | A picture card of your setup, a code to paste in chat, or a `.luxe` file |
 
-Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours and wallpaper.
-
-Twenty-six setups are included. You can take the colours from one, the layout from another and the wallpaper from a third.
+</details>
 
 ## Install
 
-Open `Luxury UI Setup.exe`. It puts the app in your own user folder, adds it to the Start menu and needs no administrator rights. Opening a newer setup later updates the app and keeps your setups.
+1. [Download the installer](https://luxury-ui.com/#download) and open `Luxury UI Setup.exe`. It needs no administrator rights.
+2. Pick a setup. Nothing changes until you press **Turn on**.
+
+The app isn't signed yet, so Windows may warn you. Choose **More info**, then **Run anyway**.
+
+There is also a portable zip: unpack it and open `luxury.exe`. Both versions update themselves.
 
 To remove it, open Settings, Apps, Installed apps, and uninstall Luxury UI. Windows goes back to how it was, and you choose whether your setups stay.
 
-The zip is the portable version: unpack it and open `luxury.exe`.
+## If something looks wrong
+
+Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>. Everything stops and Windows goes back to normal. In the portable version, `Restore Windows.cmd` does the same with a double click.
+
+A guard watches the desktop, so a crash or a freeze puts Windows back too. Luxury UI never edits system files, and it writes down every setting before it changes it.
+
+If the Start menu does nothing, press **Fix the Start menu** on the This PC page.
+
+## Privacy
+
+No account and no telemetry. The app itself uses the network for three things. Once a day the app reads a small file on luxury-ui.com to see if there is a new version, and downloads it if there is. It sends nothing about you or your PC, and you can turn it off under This PC. The weather part asks [Open-Meteo](https://open-meteo.com) about the city you typed (type `auto` and [wttr.in](https://wttr.in) works out the city from your connection first). A web search from the launcher opens your browser. A widget written in Lua can go online too, but only after it asks you.
+
+With liquid glass on, a menu or the launcher takes one picture of the spot it opens on, to bend it at its edges. The full-screen launcher takes one of the whole screen, to blur it. These pictures stay in memory and are gone when the menu closes.
 
 ## Build
 
@@ -49,7 +116,11 @@ You need Rust 1.88 or newer with the MSVC toolchain.
 cargo build --release
 ```
 
-The result is a single file, `target/release/luxury.exe`. The same file is the installer when its name contains "setup". `package.ps1` builds it, writes `Luxury UI Setup.exe` to `dist`, and makes the portable zip with the restore shortcut and a short guide.
+The result is a single file, `target/release/luxury.exe`. `package.ps1` builds it and writes the installer and the portable zip to `dist`.
+
+<details>
+<summary><b>Commands</b></summary>
+<br>
 
 | Command | Does |
 |---|---|
@@ -61,24 +132,14 @@ The result is a single file, `target/release/luxury.exe`. The same file is the i
 | `"Luxury UI Setup.exe" --quiet` | Installs without a window |
 | `luxury.exe --shots <folder> [group]` | Draws sample pictures to PNG without opening a window. Groups: `setups`, `parts`, `shell`, `studio`, `setup`, `site`, `codes`, `liquid`, `motion`. With `codes`, every `.txt` in the folder that holds a shared code becomes a picture |
 
-## If something looks wrong
+</details>
 
-Press **Ctrl+Alt+Shift+R**. Everything stops and Windows goes back to normal. `Restore Windows.cmd` does the same with a double click.
+More to read: [how it is built](docs/architecture.md), [what Windows allows](docs/windows.md), [the setup format](docs/setups.md), [your own part](docs/custom.md), [widgets in code](docs/code.md) and [what comes next](docs/roadmap.md).
 
-Luxury UI never edits system files. Before it changes a setting it writes down the old value in `%LOCALAPPDATA%\LuxuryUI\restore.json`, and that file is what restoring reads. Windows it has tiled are noted next to it in `windows.json`, so they go back too unless you have moved them since.
+## Feedback
 
-## Updates
+Suggestions and bugs are welcome. Send a DM on Discord to **itsnotluxury**. For a bug, say what happened and which version you have. It's at the bottom of the This PC page.
 
-A new version is only used when it is signed with the key that belongs to the one built into the app, and when the file is exactly the one that was signed. It is put in place when Luxury UI starts, or while nobody uses the PC. If that fails, the version you have stays. If a new version keeps crashing, the one before it comes back.
+## Licence
 
-## If the Start menu does nothing
-
-Press **Fix the Start menu** on the This PC page. It restarts the Windows Start menu and search, and leaves your apps open.
-
-## Privacy
-
-No account and no telemetry. The network is used for three things. Once a day the app reads a small file on luxury-ui.com to see if there is a new version, and downloads it if there is. It sends nothing about you or your PC, and you can turn it off under This PC. The weather part asks [Open-Meteo](https://open-meteo.com) about the city you typed (type `auto` and [wttr.in](https://wttr.in) works out the city from your connection first). A web search from the launcher opens your browser.
-
-With liquid glass on, a menu or the launcher takes one picture of the spot it opens on, to bend it at its edges. The full-screen launcher takes one of the whole screen, to blur it. These pictures stay in memory and are gone when the menu closes.
-
-More in [docs](docs): [the first run](docs/first-run.md), [how it is built](docs/architecture.md), [what Windows allows](docs/windows.md), [the setup format](docs/setups.md), [your own part](docs/custom.md), [widgets in code](docs/code.md), [what comes next](docs/roadmap.md).
+[GPL-3.0](LICENSE). The Lua engine has its own [licences](assets/Licences.txt).
