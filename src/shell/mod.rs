@@ -31,7 +31,7 @@ use crate::model::*;
 use crate::script::{Ask, Deed, Life};
 use crate::store::{self, log};
 use crate::modules::TICK;
-use crate::view::{Act, Hit, Look, Slide};
+use crate::view::{self, Act, Hit, Look, Slide};
 use crate::win::ipc::{self, HOST_CLASS, Verb};
 use crate::win::media::Control;
 use crate::win::sensors::Battery;
@@ -548,6 +548,7 @@ impl Host {
         self.editing = false;
         self.state = store::load_state();
         self.bind_shortcuts();
+        view::set_calm(self.state.save_battery && sensors::saving());
         let p = self.pick();
         self.apply(p, force);
         self.later(Job::Settle, 6000);
@@ -929,6 +930,14 @@ impl Host {
             }
         }
         self.check_charge();
+        self.check_saving();
+    }
+
+    fn check_saving(&mut self) {
+        if view::set_calm(self.state.save_battery && sensors::saving()) {
+            let p = self.plain();
+            self.apply(p, false);
+        }
     }
 
     fn apply_wallpaper(&mut self) {
@@ -2644,7 +2653,7 @@ impl Host {
     }
 
     fn dim(&mut self) {
-        if self.shade.step(self.profile.theme.motion == Motion::None) {
+        if self.shade.step(view::calm() || self.profile.theme.motion == Motion::None) {
             self.later(Job::Shade, 16);
         }
     }
@@ -2907,6 +2916,7 @@ impl Host {
             self.check_scenes();
             self.check_fullscreen();
             self.check_charge();
+            self.check_saving();
             if minute % 60 == 7 && self.launcher.is_none() && self.popup.is_none() {
                 self.feeds.tidy(&self.profile);
             }

@@ -9,6 +9,7 @@ use crate::win::power::Power;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::Instant;
 
 pub const ICONS: &str = "Segoe Fluent Icons";
@@ -116,6 +117,16 @@ pub struct Look {
     pub frame: Option<Rc<str>>,
 }
 
+static CALM: AtomicBool = AtomicBool::new(false);
+
+pub fn calm() -> bool {
+    CALM.load(Relaxed)
+}
+
+pub fn set_calm(on: bool) -> bool {
+    CALM.swap(on, Relaxed) != on
+}
+
 impl Look {
     pub fn of(s: &Surface, t: &Theme) -> Self {
         Self { lift: s.is_clear(), frame: (s.framed && !s.is_edge()).then(|| s.name.trim().into()), ..Self::new(&s.dress(t)) }
@@ -143,7 +154,7 @@ impl Look {
             padding: t.padding,
             gap: t.gap,
             hover: t.hover,
-            motion: t.motion,
+            motion: if calm() { Motion::None } else { t.motion },
             speed: t.speed,
             lift: false,
             frame: None,

@@ -1100,6 +1100,7 @@ impl Studio {
         let before = self.state.clone();
         ui.toggle("Start with Windows", &mut self.state.autostart);
         ui.toggle("Step aside for games and full screen", &mut self.state.game_mode);
+        ui.toggle("Move less in battery saver", &mut self.state.save_battery);
         ui.toggle("Show advanced settings", &mut self.state.advanced);
         if self.state != before {
             if self.state.autostart != before.autostart {
@@ -1156,7 +1157,7 @@ impl Studio {
         }
         ui.rule();
         ui.heading("Backup");
-        ui.wrapped("One file with all your setups, apps, notes, scenes and shortcuts. Good before a new PC. Pictures stay where they are.", &body(12.0), MUTED);
+        ui.wrapped("One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Pictures stay where they are.", &body(12.0), MUTED);
         match ui.buttons(&[("\u{E74E}", "Save a backup", Tone::Plain), ("\u{E7A7}", "Bring back", Tone::Plain)]) {
             Some(0) => self.todo.push(Todo::Backup),
             Some(1) => self.todo.push(Todo::BringBack),

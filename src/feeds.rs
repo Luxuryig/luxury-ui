@@ -883,7 +883,7 @@ impl Feeds {
             at = at.min(self.weather_at);
         }
         if self.needs & bit::SPECTRUM != 0 {
-            at = at.min(now + if audio::playing() { FRAME } else { Duration::from_millis(400) });
+            at = at.min(now + if audio::playing() { FRAME * if crate::view::calm() { 3 } else { 1 } } else { Duration::from_millis(400) });
         }
         Some(at)
     }

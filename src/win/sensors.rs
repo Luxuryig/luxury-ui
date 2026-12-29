@@ -155,6 +155,11 @@ pub fn battery() -> Option<Battery> {
     (s.BatteryFlag & 128 == 0 && s.BatteryLifePercent <= 100).then(|| Battery { level: s.BatteryLifePercent as f32 / 100.0, charging: s.ACLineStatus == 1, minutes: (s.BatteryLifeTime != u32::MAX).then_some(s.BatteryLifeTime / 60) })
 }
 
+pub fn saving() -> bool {
+    let mut s = SYSTEM_POWER_STATUS::default();
+    unsafe { GetSystemPowerStatus(&mut s) }.is_ok() && s.SystemStatusFlag == 1
+}
+
 pub fn on_battery() -> bool {
     battery().is_some_and(|b| !b.charging)
 }
