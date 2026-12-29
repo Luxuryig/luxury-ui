@@ -11,6 +11,7 @@ pub use shots::export as export_shots;
 
 use crate::events::{self, Button, Event};
 use crate::feeds::Feeds;
+use crate::gallery::Gallery;
 use crate::gfx::text;
 use crate::gfx::{Canvas, Color, Image, Paint};
 use crate::model::*;
@@ -1341,6 +1342,8 @@ impl Studio {
             Todo::AddPiece(_) if self.profile.surfaces.len() >= store::MOST_SURFACES => self.say("This setup is full. Remove something first"),
             Todo::AddPiece(mut s) => {
                 s.monitor = self.target();
+                s.id = new_id();
+                s.modules.iter_mut().for_each(|m| m.id = new_id());
                 let (id, note) = (s.id.clone(), format!("{} added. Undo takes it away again", s.name));
                 let mut p = self.profile.clone();
                 p.surfaces.push(*s);
@@ -1401,6 +1404,7 @@ impl Studio {
             self.looking = false;
             self.dirty = true;
         }
+        self.dirty |= changed & crate::feeds::bit::SHARED != 0;
         if changed & crate::feeds::bit::APPS != 0 {
             self.redo_at = Some(now + Duration::from_millis(500));
         }
@@ -1534,6 +1538,9 @@ impl Studio {
         if self.page != Page::Layout || !self.ready() {
             self.thumbs.retain(|k, _| !k.starts_with("ready-"));
         }
+        if self.page != Page::Setups || self.tab != 3 {
+            self.close_gallery();
+        }
         self.nav(ui, room);
         self.topbar(ui, room, &mut p);
         let shelf = matches!(self.page, Page::Setups | Page::Look | Page::Layout | Page::Wallpaper | Page::Windows);
@@ -1544,14 +1551,14 @@ impl Studio {
         if shelf {
             let mut r = Rect::new(NAV, mid.bottom() + 12.0, mid.w, SHELF);
             if tabs {
-                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 480.0 } else { 330.0 });
+                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 480.0 } else { 420.0 });
                 let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
                 if n {
                     let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made"]).collect();
                     ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
                 } else {
                     let yours = format!("Yours ({})", self.all.len());
-                    ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours], &mut self.tab);
+                    ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours, "Shared"], &mut self.tab);
                 }
                 let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
                 let f = Rect::new(f.x, f.y, r.right() - f.x, f.h);
@@ -1811,6 +1818,12 @@ impl Studio {
 
     fn target(&self) -> String {
         self.monitors.get(self.monitor).filter(|m| !m.primary).map_or("primary".into(), |m| m.device.clone())
+    }
+
+    fn close_gallery(&mut self) {
+        if let Gallery::Here(list) = std::mem::take(&mut self.feeds.shared) {
+            list.iter().for_each(|i| drop(self.thumbs.remove(&i.look.id)));
+        }
     }
 
     fn ready(&self) -> bool {

@@ -1184,6 +1184,7 @@ impl Studio {
         let clip = ui.c.push_clip(r.inset(1.0));
         let start = r.x + 14.0 - at;
         let end = match self.page {
+            Page::Setups if self.tab == 3 => self.shelf_shared(ui, start, r, p),
             Page::Setups => self.shelf_setups(ui, start, r),
             Page::Look => self.shelf_looks(ui, start, r, p),
             Page::Layout if self.ready() => self.shelf_ready(ui, start, r, p),
@@ -1196,7 +1197,14 @@ impl Studio {
             ui.k.again = true;
         }
         if end - start < 1.0 {
-            ui.line("Nothing matches. Try another word", &body(13.0), Rect::new(r.x + 20.0, r.y, r.w - 40.0, r.h), MUTED);
+            let why = match &self.feeds.shared {
+                _ if self.page != Page::Setups || self.tab != 3 => "Nothing matches. Try another word",
+                Gallery::Unseen | Gallery::Asking => "Asking luxury-ui.com what people have shared",
+                Gallery::Away => "luxury-ui.com could not be reached. Open this tab again to try once more",
+                Gallery::Here(list) if list.is_empty() => "Nothing is shared yet. Yours can be the first",
+                Gallery::Here(_) => "Nothing matches. Try another word",
+            };
+            ui.line(why, &body(13.0), Rect::new(r.x + 20.0, r.y, r.w - 40.0, r.h), MUTED);
         }
         if let Some(b) = ui.k.shown_at.take() {
             ui.k.reveal = false;
@@ -1252,6 +1260,44 @@ impl Studio {
                 self.todo.push(if own { Todo::Switch(q.id.clone()) } else { Todo::Adopt(Box::new(q)) });
             }
         }
+        x
+    }
+
+    fn shelf_shared(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &Profile) -> f32 {
+        if matches!(self.feeds.shared, Gallery::Unseen) {
+            self.feeds.look_in_gallery();
+        }
+        let shared = std::mem::replace(&mut self.feeds.shared, Gallery::Asking);
+        if let Gallery::Here(list) = &shared {
+            let words = self.finds[0].clone();
+            for i in list.iter().filter(|i| matches_words(&format!("{} {} {}", i.look.name, i.about, i.by), &words)) {
+                let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
+                let pic = Rect::new(b.x, b.y, 200.0, 112.5);
+                x += 214.0;
+                if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
+                    continue;
+                }
+                let id = key_of(&("shared", &i.look.id));
+                let hit = ui.press(id, b);
+                if i.piece {
+                    self.thumb(ui, &Profile { theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), ..i.look.clone() }, pic);
+                } else {
+                    self.thumb(ui, &i.look, pic);
+                }
+                ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
+                let name = if i.by.is_empty() { i.look.name.clone() } else { format!("{} by {}", i.look.name, i.by) };
+                ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
+                ui.line(&i.about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
+                ui.ring(id, pic, 10.0);
+                if hit {
+                    self.todo.push(match i.look.surfaces.first().filter(|_| i.piece) {
+                        Some(s) => Todo::AddPiece(Box::new(s.clone())),
+                        None => Todo::Adopt(Box::new(i.look.clone())),
+                    });
+                }
+            }
+        }
+        self.feeds.shared = shared;
         x
     }
 

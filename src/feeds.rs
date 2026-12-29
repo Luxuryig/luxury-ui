@@ -1,3 +1,4 @@
+use crate::gallery::{self, Gallery};
 use crate::gfx::art::{self, Palette};
 use crate::gfx::{Canvas, Color, Font, Image, Paint};
 use crate::model::{ArtStyle, Module, Profile, Rect, Wallpaper};
@@ -49,6 +50,7 @@ pub mod bit {
     pub const BUSY: u32 = 1 << 26;
     pub const GPU: u32 = 1 << 27;
     pub const HEAT: u32 = 1 << 28;
+    pub const SHARED: u32 = 1 << 29;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -94,6 +96,7 @@ pub enum Msg {
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
     Update(Status),
+    Shared(Gallery),
     Widget(String, u64, News),
     Turned(String, String),
 }
@@ -239,6 +242,7 @@ pub struct Feeds {
     reading: HashSet<String>,
     pub wall: Option<Option<Image>>,
     pub update: Option<Status>,
+    pub shared: Gallery,
     pub plates: bool,
     pub listed: Option<(String, Vec<(String, std::path::PathBuf)>)>,
     pub found: Option<(String, Vec<(String, std::path::PathBuf)>)>,
@@ -348,6 +352,7 @@ impl Feeds {
             reading: HashSet::new(),
             wall: None,
             update: None,
+            shared: Gallery::Unseen,
             plates: false,
             listed: None,
             found: None,
@@ -591,6 +596,14 @@ impl Feeds {
             if let Some(s) = found {
                 post.send(Msg::Update(s));
             }
+        });
+    }
+
+    pub fn look_in_gallery(&mut self) {
+        self.shared = Gallery::Asking;
+        let post = self.post();
+        thread("gallery", move || {
+            post.send(Msg::Shared(gallery::ask()));
         });
     }
 
@@ -1025,6 +1038,10 @@ impl Feeds {
                 Msg::Update(s) => {
                     self.update = Some(s);
                     bit::UPDATE
+                }
+                Msg::Shared(g) => {
+                    self.shared = g;
+                    bit::SHARED
                 }
                 Msg::Wall(img) => {
                     self.wall = Some(img);

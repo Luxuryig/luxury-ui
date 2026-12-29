@@ -565,6 +565,14 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.group = pages::GROUPS.len() + 1;
     snap(&mut s, "studio-ready");
     s.group = 0;
+    s.page = Page::Setups;
+    s.tab = 3;
+    s.feeds.shared = Gallery::Asking;
+    snap(&mut s, "studio-shared-asking");
+    let list: Vec<_> = crate::ready::all().into_iter().take(5).map(|(w, about)| serde_json::json!({ "name": w.name, "about": about, "by": "Luxury UI", "code": share::encode_piece(&w) })).collect();
+    s.feeds.shared = crate::gallery::read(serde_json::Value::from(list).to_string().as_bytes()).map_or(Gallery::Away, Gallery::Here);
+    snap(&mut s, "studio-shared");
+    s.tab = 0;
     s.page = Page::Computer;
     s.dialog = Some(Dialog::Keys);
     snap(&mut s, "studio-keys");

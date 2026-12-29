@@ -5,6 +5,7 @@ mod catalog;
 mod custom;
 mod events;
 mod feeds;
+mod gallery;
 mod gfx;
 mod guard;
 mod dates;

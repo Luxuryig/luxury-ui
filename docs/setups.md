@@ -33,26 +33,13 @@ A setup may be 512 KB without its picture, and the picture 40 MB and 150 million
 
 [luxury-ui.com](https://luxury-ui.com) shows setups and widgets people sent in, as codes you copy. Every one is looked at first.
 
-Studio can't open the gallery by itself yet. The plan is a plain index anyone can host:
+The Shared tab on the Setups page shows the same list inside the settings window. It reads `https://luxury-ui.com/gallery.json` when the tab is opened, never before, and forgets it when the tab is closed:
 
 ```json
-{
-  "version": 1,
-  "setups": [
-    {
-      "name": "Velvet Hour",
-      "author": "someone",
-      "tagline": "Floating bar, magnifying dock, rose light",
-      "colors": ["#1C1418", "#F08CA6", "#F6C28B"],
-      "preview": "https://example.org/velvet-hour.png",
-      "file": "https://example.org/velvet-hour.luxe",
-      "sha256": "..."
-    }
-  ]
-}
+[{ "name": "Clock", "about": "A big clock with seconds", "by": "someone", "code": "LUXW1-..." }]
 ```
 
-A setup is data, so a list like this can be a folder on any web host. Studio would check the hash, load the file the same way as one from disk, and show it before anything is applied.
+Every code goes through the same checks as one you paste. Broken ones are left out, and one with its own Lua code asks before it runs. Clicking a setup adds it next to yours, clicking a widget adds it to the setup you have open.
 
 ## Coming from Seelen UI
 

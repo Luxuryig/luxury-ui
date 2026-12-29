@@ -7,7 +7,7 @@ use std::process::Command;
 use std::time::Duration;
 use windows::Win32::Security::Cryptography::*;
 
-const HOST: &str = "luxury-ui.com";
+pub const HOST: &str = "luxury-ui.com";
 const NEWS: &str = "/update.json";
 const NOW: &str = env!("CARGO_PKG_VERSION");
 const DAY: Duration = Duration::from_secs(20 * 3600);
