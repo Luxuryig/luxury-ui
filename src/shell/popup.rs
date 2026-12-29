@@ -38,6 +38,7 @@ pub enum PopKind {
     Calendar,
     Weather(String, bool),
     Song,
+    Pc,
     Quick,
     Power,
     Menu(Vec<MenuItem>),
@@ -210,6 +211,10 @@ impl Popup {
             }
             PopKind::Weather(city, fahrenheit) => super::boards::weather(l, feeds.weather.get(city), *fahrenheit, self.hours24, k),
             PopKind::Song => super::boards::song(l, feeds, k),
+            PopKind::Pc => {
+                let last = menu_row(l, &MenuItem::new("\u{E9D9}", "Open Task Manager", Act::TaskManager), super::boards::WIDE + 20.0, k);
+                column(6.0, Align::Center, vec![super::boards::pc(l, feeds, k), last]).pad(8.0, 8.0)
+            }
             PopKind::Power => {
                 let one = |g: &'static str, name: &str, p: Power| {
                     let face = column(8.0, Align::Center, vec![icon(g, 20.0, l.text), text(name, l.font(l.size - 1.0, Weight::Regular), l.muted)]);

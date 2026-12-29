@@ -79,6 +79,11 @@ fn dial(g: &mut Canvas, r: Rect, a: &Gauge, t: &Look) {
     if a.glyph.is_empty() { stick(g, b, t.text) } else { g.text_center(a.glyph, &crate::gfx::Font::new(ICONS, i), b, t.text) }
 }
 
+pub fn circle(t: &Look, glyph: &'static str, level: f32, d: f32) -> Node {
+    let (t, a) = (t.clone(), Gauge { glyph, level: level.clamp(0.0, 1.0), value: String::new(), name: "" });
+    fixed(d, d, move |g, r| dial(g, r, &a, &t))
+}
+
 pub fn dates(m: &Module, cx: &Cx) -> Node {
     let (t, s, today) = (cx.look, m.num("size"), clock::today());
     let list = crate::dates::list(m.str("items"), today);
@@ -187,7 +192,7 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
     if !cx.widget {
         let (app, v) = list.first()?;
         let top = text(app.clone(), name, t.muted).capped(cx.scale, if cx.vertical { cx.room - 8.0 } else { 140.0 });
-        return Some(stack(cx.vertical, if cx.vertical { 1.0 } else { 6.0 }, vec![top, text(value(*v), number, t.text)]).pad(6.0, 3.0).press(key_of(&m.id), Act::TaskManager));
+        return Some(stack(cx.vertical, if cx.vertical { 1.0 } else { 6.0 }, vec![top, text(value(*v), number, t.text)]).pad(6.0, 3.0).press(key_of(&m.id), Act::Pc));
     }
     if list.is_empty() {
         return Some(text("Looking\u{2026}", name, t.muted));
@@ -219,7 +224,7 @@ pub fn rings(m: &Module, cx: &Cx) -> Option<Node> {
             let t = t.clone();
             fixed(d, d, move |g, r| dial(g, r, &a, &t))
         });
-        return Some(stack(cx.vertical, 7.0, kids.collect()).pad(5.0, 4.0).press(key_of(&m.id), Act::TaskManager));
+        return Some(stack(cx.vertical, 7.0, kids.collect()).pad(5.0, 4.0).press(key_of(&m.id), Act::Pc));
     }
     let n = all.len();
     let words = m.on("words");

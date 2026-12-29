@@ -194,6 +194,7 @@ pub struct Feeds {
     pub mixer: Vec<audio::Source>,
     pub searching: bool,
     pub watching: bool,
+    before: Option<u32>,
     dates: String,
     sought: Option<(f32, Instant)>,
     pub clips: Vec<String>,
@@ -290,6 +291,7 @@ impl Feeds {
             mixer: Vec::new(),
             searching: false,
             watching: false,
+            before: None,
             dates: String::new(),
             sought: None,
             clips: Vec::new(),
@@ -445,6 +447,7 @@ impl Feeds {
     fn want_all(&mut self, modules: &[Module]) {
         let (mut cities, mut texts) = (HashSet::new(), HashSet::new());
         let mut turning = HashSet::new();
+        self.before = None;
         self.needs = 0;
         self.plates = false;
         self.wanted_widgets.clear();
@@ -1032,6 +1035,20 @@ impl Feeds {
             let r = media::start(self.post.clone());
             let _ = r.send(c);
             self.remote = Some(r);
+        }
+    }
+
+    pub fn look_at_pc(&mut self, on: bool) {
+        if on && self.before.is_none() {
+            self.before = Some(self.needs);
+            self.needs |= bit::CPU | bit::GPU | bit::HEAT | bit::MEMORY | bit::DISK | bit::NET | bit::BUSY;
+            self.fast = Instant::now();
+            (self.slow, self.busy_at) = (self.fast, self.fast);
+        } else if let Some(needs) = self.before.take_if(|_| !on) {
+            self.needs = needs;
+            if needs & bit::BUSY == 0 {
+                self.busy = Default::default();
+            }
         }
     }
 

@@ -52,6 +52,7 @@ pub enum Act {
     Habit(usize, i32),
     Weather(String, bool),
     Song,
+    Pc,
     Language,
     ShowDesktop,
     Awake,

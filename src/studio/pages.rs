@@ -42,7 +42,7 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
 }
 
 const NEWS: [(&str, &str, &str); 8] = [
-    ("\u{E753}", "Click the weather or the song", "The next hours and days, or a big cover with a bar you can drag"),
+    ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
     ("\u{EA8F}", "Reminders", "Type \u{201C}remind me at 18:30 to call Mum\u{201D} in the launcher"),
     ("\u{E787}", "Your dates and habits", "Two new widgets. Your dates also get a dot in the calendar"),
     ("\u{E823}", "Flip and Ring", "Two new clock faces, on the desktop and on the standby clock"),

@@ -314,6 +314,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("popup-weeks", opened(PopKind::Calendar, 1)),
         ("popup-weather", pop(PopKind::Weather(String::new(), false))),
         ("popup-song", pop(PopKind::Song)),
+        ("popup-pc", pop(PopKind::Pc)),
         ("popup-power", pop(PopKind::Power)),
         ("popup-files", pop(PopKind::Files("Downloads".into(), sample_files()))),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
@@ -330,7 +331,7 @@ const COMMON: [&str; 24] = [
 
 fn has_hint(act: &Act) -> bool {
     use Act::*;
-    matches!(act, Launcher | Calendar | Weather(..) | Song | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
+    matches!(act, Launcher | Calendar | Weather(..) | Song | Pc | Quick | PowerMenu | Notifications | Tray | Tile | PlayPause | Next | Previous | Mute(_) | Language | ShowDesktop | Awake | Bin | Desktop(_) | TaskManager | Settings("network" | "powersleep" | "bluetooth"))
 }
 
 fn sample_files() -> Vec<(String, std::path::PathBuf)> {
@@ -1199,6 +1200,7 @@ impl Host {
             Act::Bin if f.bin == 1 => "Recycle bin, 1 item".into(),
             Act::Bin => format!("Recycle bin, {} items", f.bin),
             Act::Desktop(i) => format!("Desktop {}", i + 1),
+            Act::Pc => "How the PC is doing".into(),
             Act::TaskManager => "Task Manager".into(),
             Act::Settings("bluetooth") => "Bluetooth".into(),
             Act::Settings("network") if !f.network.online => "Not connected".into(),
@@ -1518,6 +1520,7 @@ impl Host {
                 PopKind::Calendar => bits & bit::CLOCK != 0,
                 PopKind::Song => bits & (bit::MEDIA | bit::TRACK) != 0,
                 PopKind::Weather(..) => bits & bit::WEATHER != 0,
+                PopKind::Pc => bits & (bit::CPU | bit::MEMORY | bit::BUSY) != 0,
                 _ => false,
             };
         }
@@ -1566,6 +1569,7 @@ impl Host {
             Act::Calendar => self.toggle_popup(PopKind::Calendar, from),
             Act::Weather(city, f) => self.toggle_popup(PopKind::Weather(city, f), from),
             Act::Song => self.toggle_popup(PopKind::Song, from),
+            Act::Pc => self.toggle_popup(PopKind::Pc, from),
             Act::Quick => {
                 self.feeds.read_volume();
                 self.toggle_popup(PopKind::Quick, from);
@@ -1961,6 +1965,11 @@ impl Host {
         if (reopen || open) && !matches!(kind, PopKind::Menu(_)) {
             return;
         }
+        if kind == PopKind::Pc {
+            self.feeds.look_at_pc(true);
+            let changed = self.feeds.tick(Instant::now());
+            self.touch(changed);
+        }
         let made = match from.as_ref().and_then(|(h, t)| Some((self.panels.iter().find(|p| p.1.hwnd.0 as isize == *h)?, t))) {
             Some(((_, p), t)) => {
                 let edge = if p.surface.is_edge() { p.surface.edge } else { Edge::Top };
@@ -1968,12 +1977,15 @@ impl Host {
             }
             None => {
                 let (x, y) = window::cursor_pos();
-                let Some(m) = monitor::at(x, y) else { return };
+                let Some(m) = monitor::at(x, y) else { return self.feeds.look_at_pc(false) };
                 let at = RECT { left: x, top: y, right: x, bottom: y };
                 Popup::open(kind, key, &Look::new(&self.profile.theme), &m, at, Edge::Top)
             }
         };
         self.popup = made;
+        if self.popup.is_none() {
+            self.feeds.look_at_pc(false);
+        }
         if let Some(p) = &mut self.popup {
             let parts = || self.profile.surfaces.iter().flat_map(|s| &s.modules);
             if let Some((_, t)) = &from {
@@ -2004,6 +2016,7 @@ impl Host {
         if let Some(p) = self.popup.take() {
             self.popup_closed = (p.key, Instant::now());
             self.feeds.watching = false;
+            self.feeds.look_at_pc(false);
             if matches!(p.kind, PopKind::Quick | PopKind::Files(..)) {
                 self.feeds.mixer = Vec::new();
                 self.later(Job::Settle, 400);

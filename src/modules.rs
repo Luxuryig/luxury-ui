@@ -107,14 +107,14 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
             Some(alt(stack(cx.vertical, 6.0, kids).pad(6.0, 5.0).press(key_of(&m.id), Act::Mute(m.num("step") / 100.0)), Act::Quick))
         }
         "monitor" if m.str("metric") == "Network" && cx.widget => Some(board::speeds(cx)),
-        "monitor" if m.str("metric") == "Network" => Some(board::speeds(cx).press(key_of(&m.id), Act::TaskManager)),
+        "monitor" if m.str("metric") == "Network" => Some(board::speeds(cx).press(key_of(&m.id), Act::Pc)),
         "rings" => board::rings(m, cx),
         "levels" => Some(board::levels(m, cx)),
         "search" => Some(board::search(m, cx)),
         "sun" => Some(board::sun(m, cx)),
         "clocks" => Some(board::clocks(m, cx)),
         "monitor" if cx.widget => Some(monitor(m, cx)),
-        "monitor" => Some(monitor(m, cx).press(key_of(&m.id), Act::TaskManager)),
+        "monitor" => Some(monitor(m, cx).press(key_of(&m.id), Act::Pc)),
         "battery" if cx.widget => battery(m, cx),
         "battery" => battery(m, cx).map(|n| n.press(key_of(&m.id), Act::Settings("powersleep"))),
         "network" => {

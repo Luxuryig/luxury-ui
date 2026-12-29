@@ -3,11 +3,11 @@ use crate::feeds::Feeds;
 use crate::gfx::text::Weight;
 use crate::gfx::{Canvas, Font, Paint};
 use crate::model::{Align, Rect};
-use crate::modules::{note, painted_sky};
+use crate::modules::{heat, note, painted_sky, rate};
 use crate::view::*;
 use crate::win::weather::Weather;
 
-const WIDE: f32 = 316.0;
+pub const WIDE: f32 = 316.0;
 
 fn line(l: &Look) -> Node {
     let c = l.text.with_alpha(0.12);
@@ -125,4 +125,33 @@ pub fn song(l: &Look, feeds: &Feeds, k: f32) -> Node {
     let b = |g: &str, size: f32, act: Act| icon(g, size, l.text).pad(14.0, 8.0).press(key_of(&(g, "song")), act);
     rows.push(row(6.0, vec![b("\u{F8AC}", 18.0, Act::Previous), b(if t.playing { "\u{F8AE}" } else { "\u{F5B0}" }, 26.0, Act::PlayPause), b("\u{F8AD}", 18.0, Act::Next)]));
     column(12.0, Align::Center, rows).pad(16.0, 16.0)
+}
+
+pub fn pc(l: &Look, f: &Feeds, k: f32) -> Node {
+    let (font, number) = (l.font(l.size, Weight::Regular), l.number(l.size, Weight::SemiBold));
+    let small = l.font((l.size - 2.0).max(9.5), Weight::Regular);
+    let threads = std::thread::available_parallelism().map_or(String::new(), |n| format!("{n} threads"));
+    let warm = if f.heat.now > 0.0 { heat(f.heat.now) } else { " ".into() };
+    let all = [
+        ("\u{E950}", "Processor", f.cpu.now, threads),
+        ("\u{E7FC}", "Graphics", f.gpu.now, warm),
+        ("", "Memory", f.memory.load, format!("{:.1} GB", f.memory.used)),
+        ("\u{EDA2}", "Disk", f.disk.0, format!("{:.0} GB free", f.disk.1)),
+    ];
+    let dials = all.map(|(glyph, name, level, more)| {
+        let words = [text(name, small.clone(), l.muted), text(format!("{:.0}%", level * 100.0), number.clone(), l.text), text(more, small.clone(), l.muted)];
+        let kids = column(1.0, Align::Center, std::iter::once(crate::board::circle(l, glyph, level, 54.0).pad(0.0, 5.0)).chain(words).collect());
+        let w = kids.size(k).0;
+        kids.pad((WIDE / 4.0 - w).max(0.0) / 2.0, 0.0)
+    });
+    let speed = |glyph: &str, v: f32| row(7.0, vec![icon(glyph, l.size - 1.0, l.muted), text(rate(v), number.clone(), l.text)]);
+    let net = Node::Split { w: WIDE, left: Box::new(text("Network", font.clone(), l.muted)), right: Box::new(row(16.0, vec![speed("\u{E74B}", f.down.now), speed("\u{E74A}", f.up.now)])) };
+    let mut rows = vec![row(0.0, dials.into()), line(l), net, line(l)];
+    let size = |mb: f32| if mb >= 1000.0 { format!("{:.1} GB", mb / 1024.0) } else { format!("{mb:.0} MB") };
+    let apps = (0..5).map(|i| {
+        let (name, mb) = f.busy[0].get(i).map_or((if i == 0 { "Looking\u{2026}" } else { " " }, " ".into()), |(n, v)| (n.as_str(), size(*v)));
+        Node::Split { w: WIDE, left: Box::new(text(name, font.clone(), l.text).capped(k, WIDE - 90.0)), right: Box::new(text(mb, number.clone(), l.muted)) }
+    });
+    rows.push(column(7.0, Align::Start, std::iter::once(text("Most memory", small.clone(), l.muted)).chain(apps).collect()));
+    column(12.0, Align::Start, rows).pad(10.0, 8.0)
 }
