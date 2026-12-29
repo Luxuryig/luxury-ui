@@ -7,7 +7,7 @@ use crate::win::media::Track;
 use crate::win::weather::Weather;
 use std::f32::consts::{PI, TAU};
 
-pub const MEASURES: &[&str] = &["CPU", "Memory", "Disk", "Network", "Battery", "Volume", "Day", "Week", "Month", "Year", "Nothing"];
+pub const MEASURES: &[&str] = &["CPU", "GPU", "GPU heat", "Memory", "Disk", "Network", "Battery", "Volume", "Day", "Week", "Month", "Year", "Nothing"];
 
 fn percent(v: f32) -> String {
     format!("{:.0}%", v * 100.0)
@@ -36,6 +36,8 @@ fn gauge(what: &str, cx: &Cx) -> Option<Gauge> {
     let past = |span: &str| crate::modules::passed(span).clamp(0.0, 1.0);
     let (glyph, level, name) = match what {
         "CPU" => ("\u{E950}", f.cpu.now, "Processor"),
+        "GPU" => ("\u{E7FC}", f.gpu.now, "Graphics"),
+        "GPU heat" => ("\u{E9CA}", f.heat.now / 100.0, "Graphics"),
         "Memory" => ("", f.memory.load, "Memory"),
         "Disk" => ("\u{EDA2}", f.disk.0, "Disk"),
         "Network" => ("\u{E8CB}", f.down.now / f.down.peak().max(262_144.0), "Network"),
@@ -50,7 +52,7 @@ fn gauge(what: &str, cx: &Cx) -> Option<Gauge> {
         "Year" => ("\u{E774}", past("Year"), "This year"),
         _ => return None,
     };
-    let value = if what == "Network" { crate::modules::rate(f.down.now) } else { percent(level) };
+    let value = if what == "Network" { crate::modules::rate(f.down.now) } else if what == "GPU heat" { crate::modules::heat(f.heat.now) } else { percent(level) };
     Some(Gauge { glyph, level: level.clamp(0.0, 1.0), value, name })
 }
 

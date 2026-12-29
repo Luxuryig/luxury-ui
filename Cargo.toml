@@ -24,6 +24,7 @@ features = [
     "Foundation_Collections",
     "Media_Control",
     "Storage_Streams",
+    "Wdk_Graphics_Direct3D",
     "Win32_Foundation",
     "Win32_Globalization",
     "Win32_Graphics_Direct2D_Common",

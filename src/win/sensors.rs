@@ -1,6 +1,7 @@
 use super::from_wide;
 use std::cell::{Cell, RefCell};
-use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE};
+use windows::Wdk::Graphics::Direct3D::*;
+use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, LUID};
 use windows::Win32::NetworkManagement::IpHelper::*;
 use windows::Win32::NetworkManagement::Ndis::IfOperStatusUp;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
@@ -131,6 +132,70 @@ pub fn on_battery() -> bool {
     battery().is_some_and(|b| !b.charging)
 }
 
+#[derive(Default)]
+struct Cards {
+    read: Option<std::time::Instant>,
+    list: Vec<(LUID, Vec<i64>)>,
+}
+
+fn cards() -> Vec<LUID> {
+    let mut found = [D3DKMT_ADAPTERINFO::default(); 16];
+    let mut all = D3DKMT_ENUMADAPTERS2 { NumAdapters: found.len() as u32, pAdapters: found.as_mut_ptr() };
+    if unsafe { D3DKMTEnumAdapters2(&mut all) }.is_err() {
+        return Vec::new();
+    }
+    let list = &found[..(all.NumAdapters as usize).min(found.len())];
+    for a in list {
+        let _ = unsafe { D3DKMTCloseAdapter(&D3DKMT_CLOSEADAPTER { hAdapter: a.hAdapter }) };
+    }
+    list.iter().map(|a| a.AdapterLuid).collect()
+}
+
+fn engines(card: LUID) -> Vec<i64> {
+    let ask = |kind: D3DKMT_QUERYSTATISTICS_TYPE, node: u32| {
+        let mut q = D3DKMT_QUERYSTATISTICS { Type: kind, AdapterLuid: card, ..Default::default() };
+        q.Anonymous.QueryNode = D3DKMT_QUERYSTATISTICS_QUERY_NODE { NodeId: node };
+        unsafe { D3DKMTQueryStatistics(&raw mut q) }.is_ok().then_some(q)
+    };
+    let Some(whole) = ask(D3DKMT_QUERYSTATISTICS_ADAPTER, 0) else { return Vec::new() };
+    let nodes = unsafe { whole.QueryResult.AdapterInformation.NodeCount }.min(64);
+    (0..nodes).map(|n| ask(D3DKMT_QUERYSTATISTICS_NODE, n).map_or(0, |q| unsafe { q.QueryResult.NodeInformation.GlobalInformation.RunningTime })).collect()
+}
+
+pub fn gpu() -> f32 {
+    thread_local!(static CARDS: RefCell<Cards> = RefCell::default());
+    CARDS.with_borrow_mut(|c| {
+        let now = std::time::Instant::now();
+        let spent = c.read.replace(now).map_or(0.0, |t| now.duration_since(t).as_secs_f64() * 1e7);
+        if c.list.is_empty() || spent > 6e8 {
+            c.list = cards().into_iter().map(|l| (l, engines(l))).collect();
+            return 0.0;
+        }
+        let mut most = 0.0f64;
+        for (card, last) in &mut c.list {
+            let fresh = engines(*card);
+            if fresh.len() == last.len() && spent > 0.0 {
+                most = fresh.iter().zip(last.iter()).map(|(a, b)| (a - b) as f64 / spent).fold(most, f64::max);
+            }
+            *last = fresh;
+        }
+        most.clamp(0.0, 1.0) as f32
+    })
+}
+
+pub fn gpu_heat() -> Option<f32> {
+    let read = |card: LUID| unsafe {
+        let mut open = D3DKMT_OPENADAPTERFROMLUID { AdapterLuid: card, hAdapter: 0 };
+        D3DKMTOpenAdapterFromLuid(&mut open).ok().ok()?;
+        let mut data = D3DKMT_ADAPTER_PERFDATA::default();
+        let mut q = D3DKMT_QUERYADAPTERINFO { hAdapter: open.hAdapter, Type: KMTQAITYPE_ADAPTERPERFDATA, pPrivateDriverData: (&raw mut data).cast(), PrivateDriverDataSize: size_of::<D3DKMT_ADAPTER_PERFDATA>() as u32 };
+        let good = D3DKMTQueryAdapterInfo(&mut q).is_ok();
+        let _ = D3DKMTCloseAdapter(&D3DKMT_CLOSEADAPTER { hAdapter: open.hAdapter });
+        (good && (1..1500).contains(&data.Temperature)).then_some(data.Temperature as f32 / 10.0)
+    };
+    cards().into_iter().filter_map(read).reduce(f32::max)
+}
+
 pub type Busy = [Vec<(String, f32)>; 2];
 
 fn app_name(exe: &str) -> Option<String> {
@@ -235,6 +300,15 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(60));
         let [_, load] = busy();
         assert!(load.iter().all(|a| (0.0..=1.5).contains(&a.1)), "{load:?}");
+    }
+
+    #[test]
+    fn the_graphics_card_answers() {
+        gpu();
+        std::thread::sleep(std::time::Duration::from_millis(80));
+        assert!((0.0..=1.0).contains(&gpu()));
+        assert!(gpu_heat().is_none_or(|h| (1.0..150.0).contains(&h)));
+        println!("cards {}, load {}, heat {:?}", cards().len(), gpu(), gpu_heat());
     }
 
     #[test]

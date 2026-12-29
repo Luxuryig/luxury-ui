@@ -47,6 +47,8 @@ pub mod bit {
     pub const UPDATE: u32 = 1 << 24;
     pub const WIDGET: u32 = 1 << 25;
     pub const BUSY: u32 = 1 << 26;
+    pub const GPU: u32 = 1 << 27;
+    pub const HEAT: u32 = 1 << 28;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -159,6 +161,8 @@ impl Series {
 pub struct Feeds {
     pub cpu: Series,
     pub mem: Series,
+    pub gpu: Series,
+    pub heat: Series,
     pub down: Series,
     pub up: Series,
     pub memory: Memory,
@@ -245,6 +249,8 @@ impl Feeds {
         Self {
             cpu: Series::default(),
             mem: Series::default(),
+            gpu: Series::default(),
+            heat: Series::default(),
             down: Series::default(),
             up: Series::default(),
             memory: Memory::default(),
@@ -332,6 +338,8 @@ impl Feeds {
             let t = i as f32 * 0.31;
             f.cpu.push(0.24 + 0.16 * (t.sin() * (t * 0.37).cos()).abs() + 0.1 * (t * 1.9).sin().max(0.0));
             f.mem.push(0.46 + 0.03 * (t * 0.4).sin());
+            f.gpu.push(0.3 + 0.35 * (t * 0.6).sin().max(0.0));
+            f.heat.push(51.0 + 6.0 * (t * 0.3).sin());
             f.down.push(2.4e6 * (0.3 + (t * 0.8).sin().abs()));
             f.up.push(3.0e5 * (0.4 + (t * 0.5).cos().abs()));
         }
@@ -664,6 +672,10 @@ impl Feeds {
                 self.cpu.push(sensors::cpu());
                 changed |= bit::CPU;
             }
+            if self.needs & bit::GPU != 0 {
+                self.gpu.push(sensors::gpu());
+                changed |= bit::GPU;
+            }
             if self.needs & bit::NET != 0 {
                 let n = sensors::network();
                 self.down.push(n.down);
@@ -683,6 +695,10 @@ impl Feeds {
                 self.memory = sensors::memory();
                 self.mem.push(self.memory.load);
                 changed |= bit::MEMORY;
+            }
+            if self.needs & bit::HEAT != 0 {
+                self.heat.push(sensors::gpu_heat().unwrap_or(0.0));
+                changed |= bit::HEAT;
             }
             if self.needs & bit::DISK != 0 {
                 self.disk = sensors::disk();
@@ -735,10 +751,10 @@ impl Feeds {
         let ticking = self.needs & bit::SECONDS != 0 || self.follows_track() || (self.needs & bit::TIMER != 0 && self.timers.values().any(Timer::moves));
         let at = now + if ticking { to_second } else { to_second + Duration::from_secs(59 - t.wSecond.min(59) as u64) };
         let mut at = rings.map_or(at, |r| r.min(at));
-        if self.needs & (bit::CPU | bit::NET | bit::VOLUME | bit::DESKTOPS | bit::KEYBOARD | bit::FILES) != 0 {
+        if self.needs & (bit::CPU | bit::GPU | bit::NET | bit::VOLUME | bit::DESKTOPS | bit::KEYBOARD | bit::FILES) != 0 {
             at = at.min(self.fast);
         }
-        if self.needs & (bit::MEMORY | bit::DISK | bit::BATTERY) != 0 {
+        if self.needs & (bit::MEMORY | bit::HEAT | bit::DISK | bit::BATTERY) != 0 {
             at = at.min(self.slow);
         }
         if self.needs & bit::BIN != 0 {

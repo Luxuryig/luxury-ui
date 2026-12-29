@@ -125,7 +125,7 @@ pub static ALL: &[Def] = &[
         toggle("hide", "Hide when nothing plays", true),
     ]),
     def("visualizer", "Visualizer", "Moves with whatever is playing", "\u{E9D2}", (480.0, 130.0), &[
-        choice("style", "Shape", &["Bars", "Mirror", "Line"]),
+        choice("style", "Shape", &["Bars", "Mirror", "Line", "Wave", "Blocks", "Dots", "Circle"]),
         slider("bars", "Bars", "24", 8.0, 72.0, 1.0, ""),
         slider("width", "Width", "120", 40.0, 1200.0, 10.0, "px"),
         slider("height", "Height", "22", 10.0, 300.0, 1.0, "px"),
@@ -135,9 +135,9 @@ pub static ALL: &[Def] = &[
         toggle("percent", "Show percentage", false),
         advanced(slider("step", "Scroll step", "4", 1.0, 10.0, 1.0, "%")),
     ]),
-    def("monitor", "System monitor", "CPU, memory, disk or network", "\u{E9D9}", (260.0, 130.0), &[
-        choice("metric", "Measure", &["CPU", "Memory", "Disk", "Download", "Upload", "Network"]),
-        of("style", "Display", Input::Choice(&["Text", "Bar", "Graph", "Ring"]), "Graph"),
+    def("monitor", "System monitor", "CPU, graphics, memory, disk or network", "\u{E9D9}", (260.0, 130.0), &[
+        choice("metric", "Measure", &["CPU", "GPU", "GPU heat", "Memory", "Disk", "Download", "Upload", "Network"]),
+        of("style", "Display", Input::Choice(&["Text", "Bar", "Graph", "Filled graph", "Ring"]), "Graph"),
         toggle("label", "Show label", true),
         slider("width", "Width", "72", 30.0, 480.0, 2.0, "px"),
     ]),

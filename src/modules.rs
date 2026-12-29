@@ -36,6 +36,8 @@ pub fn needs(m: &Module) -> u32 {
         "rings" => ["first", "second", "third", "fourth"].iter().fold(0, |n, k| {
             n | match m.str(k) {
                 "CPU" => bit::CPU,
+                "GPU" => bit::GPU,
+                "GPU heat" => bit::HEAT,
                 "Memory" => bit::MEMORY,
                 "Disk" => bit::DISK,
                 "Network" => bit::NET,
@@ -59,6 +61,8 @@ pub fn needs(m: &Module) -> u32 {
         "busy" => bit::BUSY,
         "photo" => bit::PICTURE,
         "monitor" => match m.str("metric") {
+            "GPU" => bit::GPU,
+            "GPU heat" => bit::HEAT,
             "Memory" => bit::MEMORY,
             "Disk" => bit::DISK,
             "Download" | "Upload" | "Network" => bit::NET,
@@ -929,7 +933,11 @@ fn visualizer(m: &Module, cx: &Cx) -> Node {
             (levels[a..b].iter().copied().fold(0.0, f32::max) * gain).min(1.0)
         })
         .collect();
-    let (line, mirror) = (m.str("style") == "Line", m.str("style") == "Mirror");
+    let style = m.str("style");
+    let (line, mirror) = (style == "Line", style == "Mirror");
+    let (wave, blocks, dots, circle) = (style == "Wave", style == "Blocks", style == "Dots", style == "Circle");
+    let (one, two) = (t.accent, t.accent_end);
+    let w = if circle { h } else { w };
     let paint = Paint::Linear(t.accent_end, t.accent, 90.0);
     fixed(w, h, move |g, r| {
         if line {
@@ -938,7 +946,54 @@ fn visualizer(m: &Module, cx: &Cx) -> Node {
             g.curve(&pts, 2.0, paint);
             return;
         }
+        if wave {
+            let step = r.w / (n - 1) as f32;
+            let at = |i: f32| {
+                let (a, k) = (i as usize, i.fract());
+                let (v, u) = (values[a.min(n - 1)], values[(a + 1).min(n - 1)]);
+                let k = k * k * (3.0 - 2.0 * k);
+                (v + (u - v) * k).max(0.02) * r.h / 2.0
+            };
+            let many = (n - 1) * 4;
+            let top = (0..=many).map(|i| (r.x + i as f32 / 4.0 * step, r.cy() - at(i as f32 / 4.0)));
+            let low = (0..=many).rev().map(|i| (r.x + i as f32 / 4.0 * step, r.cy() + at(i as f32 / 4.0)));
+            g.polygon(&top.chain(low).collect::<Vec<_>>(), Paint::Linear(one, two, 0.0));
+            return;
+        }
+        if circle {
+            let (inside, most) = (r.h * 0.26, r.h * 0.23);
+            let thick = (std::f32::consts::TAU * inside / n as f32 * 0.55).max(1.2);
+            for (i, v) in values.iter().enumerate() {
+                let turn = i as f32 / n as f32;
+                let (s, c) = (turn * TAU - PI / 2.0).sin_cos();
+                let far = inside + (v * most).max(thick);
+                let ink = one.mix(two, 1.0 - (turn * 2.0 - 1.0).abs());
+                g.polyline(&[(r.cx() + c * inside, r.cy() + s * inside), (r.cx() + c * far, r.cy() + s * far)], false, thick, ink);
+            }
+            return;
+        }
         let slot = r.w / n as f32;
+        if blocks {
+            let tall = (slot * 0.42).clamp(2.0, 8.0);
+            let (step, wide) = (tall * 1.5, slot * 0.78);
+            let rows = (r.h / step).max(1.0) as usize;
+            for (i, v) in values.iter().enumerate() {
+                let lit = ((v * rows as f32).ceil() as usize).clamp(1, rows);
+                for k in 0..lit {
+                    let y = r.bottom() - step * k as f32 - tall;
+                    g.fill(Rect::new(r.x + i as f32 * slot + (slot - wide) / 2.0, y, wide, tall), 1.0, one.mix(two, k as f32 / rows as f32));
+                }
+            }
+            return;
+        }
+        if dots {
+            let d = (slot * 0.5).clamp(2.0, 9.0);
+            for (i, v) in values.iter().enumerate() {
+                let ink = one.mix(two, i as f32 / n as f32);
+                g.fill(Rect::new(r.x + (i as f32 + 0.5) * slot - d / 2.0, r.bottom() - d - v * (r.h - d), d, d), d / 2.0, ink);
+            }
+            return;
+        }
         let bar = (slot * 0.62).max(1.5);
         for (i, v) in values.iter().enumerate() {
             let bh = (v * r.h).max(bar);
@@ -947,6 +1002,10 @@ fn visualizer(m: &Module, cx: &Cx) -> Node {
         }
     })
     .pad(6.0, 0.0)
+}
+
+pub fn heat(v: f32) -> String {
+    if v > 0.0 { format!("{v:.0}\u{B0}") } else { "\u{2013}".into() }
 }
 
 pub fn rate(v: f32) -> String {
@@ -958,6 +1017,8 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
     let percent = |v: f32| format!("{:.0}%", v * 100.0);
     let floor = 256.0 * 1024.0;
     let (series, peak, value) = match metric {
+        "GPU" => (&f.gpu, 1.0, percent(f.gpu.now)),
+        "GPU heat" => (&f.heat, 100.0, heat(f.heat.now)),
         "Memory" => (&f.mem, 1.0, if big { format!("{:.1} / {:.0} GB", f.memory.used, f.memory.total) } else { percent(f.memory.load) }),
         "Disk" => (&f.mem, 1.0, if big { format!("{:.0} GB free", f.disk.1) } else { percent(f.disk.0) }),
         "Download" => (&f.down, f.down.peak().max(floor), rate(f.down.now)),
@@ -971,13 +1032,19 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
     let h = if big { 34.0 } else { (th * 0.42).clamp(12.0, 30.0) };
     let (accent, track) = (t.gradient(0.0), t.text.with_alpha(0.16));
     let style = m.str("style");
+    let (soft, ink) = ((style == "Filled graph").then_some(()), t.accent);
     let graphic = match style {
-        "Graph" => Some(fixed(w, h, move |g, r| {
+        "Graph" | "Filled graph" => Some(fixed(w, h, move |g, r| {
             let step = r.w / (crate::feeds::HISTORY - 1) as f32;
             let start = r.right() - step * (past.len().max(1) - 1) as f32;
             let pts: Vec<_> = past.iter().enumerate().map(|(i, v)| (start + i as f32 * step, r.bottom() - 1.0 - v * (r.h - 2.0))).collect();
             if pts.len() < 2 {
                 g.fill(Rect::new(r.x, r.bottom() - 2.0, r.w, 1.5), 0.7, track);
+            }
+            if let (true, Some(first), Some(last)) = (soft.is_some(), pts.first(), pts.last()) {
+                let ends = [(last.0, r.bottom()), (first.0, r.bottom())];
+                let area: Vec<_> = pts.iter().copied().chain(ends).collect();
+                g.polygon(&area, Paint::Linear(ink.with_alpha(0.42), ink.with_alpha(0.04), 90.0));
             }
             g.polyline(&pts, false, 1.6, accent);
         })),
@@ -999,6 +1066,7 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
         "Download" => "Down",
         "Upload" => "Up",
         "Memory" if !big => "RAM",
+        "GPU heat" if !big => "GPU",
         x => x,
     };
     let label = m.on("label").then(|| text(label, t.font((t.size - 1.0).max(10.0), Weight::Regular), t.muted));
@@ -1007,7 +1075,7 @@ fn monitor(m: &Module, cx: &Cx) -> Node {
     let value = text(value, t.number(vsize, Weight::SemiBold), t.text);
     if big {
         let head = match label {
-            Some(l) => Node::Split { w: if matches!(style, "Graph" | "Bar") { w } else { 0.0 }, left: Box::new(l), right: Box::new(value) },
+            Some(l) => Node::Split { w: if matches!(style, "Graph" | "Filled graph" | "Bar") { w } else { 0.0 }, left: Box::new(l), right: Box::new(value) },
             None => value,
         };
         return column(6.0, if style == "Ring" { Align::Center } else { cx.zone }, std::iter::once(head).chain(graphic).collect());

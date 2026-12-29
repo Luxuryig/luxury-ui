@@ -343,6 +343,25 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         write(dir, "fresh-widgets", &img);
         feeds.timers.clear();
     }
+    if want("fresh") {
+        let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
+        let mut put = |kind: &str, (x, y, w, h): (f32, f32, f32, f32), set: &[(&str, &str)]| {
+            let mut m = Module::new(kind);
+            roomy(&mut m);
+            set.iter().for_each(|(k, v)| m.set(k, v));
+            p.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: x, offset_y: y, width: w, height: h, modules: vec![m], ..Default::default() });
+        };
+        for (i, style) in ["Wave", "Blocks", "Dots"].into_iter().enumerate() {
+            put("visualizer", (60.0, 40.0 + i as f32 * 165.0, 560.0, 145.0), &[("style", style), ("width", "520"), ("bars", "40")]);
+        }
+        put("visualizer", (650.0, 40.0, 360.0, 310.0), &[("style", "Circle"), ("height", "280"), ("bars", "64")]);
+        for (i, (metric, style)) in [("GPU", "Filled graph"), ("GPU heat", "Filled graph"), ("CPU", "Filled graph")].into_iter().enumerate() {
+            put("monitor", (60.0 + i as f32 * 322.0, 540.0, 306.0, 110.0), &[("metric", metric), ("style", style), ("width", "270")]);
+        }
+        put("rings", (650.0, 370.0, 360.0, 145.0), &[("second", "GPU"), ("third", "GPU heat"), ("fourth", "Memory")]);
+        let (img, _) = stage::compose(&p, 1070, 690, Rect::new(0.0, 0.0, 1070.0, 690.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 690.0));
+        write(dir, "fresh-sound", &img);
+    }
     for art in ArtStyle::ALL.iter().filter(|a| only == "art" && format!("{a:?}").starts_with(name)) {
         let other = Wallpaper { seed: 3, ..presets::mac(true, true).wallpaper };
         for (n, base) in [&first.wallpaper, &sea, &presets::mac(true, true).wallpaper, &other].into_iter().enumerate() {
