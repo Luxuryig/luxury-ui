@@ -1,6 +1,6 @@
 use super::page::{ICON, Page};
 use super::seen::Seen;
-use super::{asks, calc, emoji, finds, tricks, units};
+use super::{asks, calc, emoji, finds, money, tricks, units};
 use crate::events::Mods;
 use crate::feeds::Feeds;
 use crate::gfx::text::{Weight, fit, measure, rtl};
@@ -12,6 +12,7 @@ use crate::view::{Act, ICONS, Look, Slide};
 use crate::win::clipboard;
 use crate::win::monitor::Monitor;
 use crate::win::clock;
+use crate::win::rates;
 use crate::win::power::{Power, may_hibernate};
 use crate::win::specs;
 use crate::win::surface::Bitmap;
@@ -94,6 +95,7 @@ pub struct Launcher {
     pub part: String,
     fahrenheit: bool,
     pub asked: String,
+    pub money: bool,
     list: bool,
     clips: bool,
     note: bool,
@@ -114,11 +116,12 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 16] = [
+const IDEAS: [(&str, &str, &str); 17] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
     ("\u{E8EF}", "10 km to miles", "Units"),
+    ("\u{E8C7}", "100 usd to eur", "Money"),
     ("\u{E787}", "days until christmas", "Days"),
     ("\u{E774}", "time in tokyo", "Time somewhere else"),
     ("\u{E76E}", ":heart", "Emoji and signs"),
@@ -226,6 +229,7 @@ impl Launcher {
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
             part: String::new(),
             asked: String::new(),
+            money: false,
             fahrenheit: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("units") == "Fahrenheit"),
             clips: p.launcher.clips,
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
@@ -320,6 +324,14 @@ impl Launcher {
         }
         if let Some(v) = calc::eval(&q).or_else(|| units::convert(&q)) {
             self.rows.push(Row { face: Face::Glyph("\u{E8EF}"), title: v.clone(), note: "Copy result".into(), pick: Pick::Copy(v) });
+        }
+        let money = if self.rows.is_empty() { money::ask(&q) } else { None };
+        self.money = money.is_some();
+        if let (Some(m), Some(r)) = (&money, &feeds.rates) {
+            let day = clock::parse_date(&r.day).map_or(String::new(), |d| clock::date(&clock::system(d), "d MMMM"));
+            for line in money::answer(m, r, &rates::home()) {
+                self.rows.push(Row { face: Face::Glyph("\u{E8C7}"), title: line.clone(), note: format!("{}, rate of {day}", m.words()), pick: Pick::Copy(line) });
+            }
         }
         if let Some((seconds, name)) = finds::timer(self.query.trim()) {
             let what = if name.is_empty() { String::new() } else { format!(" for {name}") };

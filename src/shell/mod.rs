@@ -6,6 +6,7 @@ mod boards;
 mod calc;
 mod controls;
 mod launcher;
+mod money;
 pub mod order;
 mod page;
 pub mod panel;
@@ -309,6 +310,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     weak.plan = Some((power::Power::ShutDown, Instant::now()));
     weak.battery = Some(sensors::Battery { level: 0.18, charging: false, minutes: Some(34) });
     weak.found = Some(("holiday".into(), [r"C:\Me\Documents\Holiday plan.docx", r"C:\Me\Pictures\Holiday 2026", r"C:\Me\Downloads\holiday-tickets.pdf"].iter().map(std::path::PathBuf::from).map(|p| (p.file_name().unwrap_or_default().to_string_lossy().into_owned(), p)).collect()));
+    weak.rates = Some(win::rates::Rates { day: "2026-12-29".into(), at: 0, per: vec![("USD".into(), 1.0662), ("GBP".into(), 0.83415), ("JPY".into(), 173.57)] });
     let whole = |query: &str, many: &Feeds| Launcher::picture(p, monitor.clone(), many, names.clone(), query, |_| None, paper.as_deref().map(Image::blurred)).map(|l| l.0);
     whole("", &many);
     many.fetch_now();
@@ -323,6 +325,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-page", launcher("blue")),
         ("launcher-site", launcher("yt lofi beats")),
         ("launcher-files", Launcher::picture(p, monitor.clone(), &weak, names.clone(), "holiday", |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0)),
+        ("launcher-money", Launcher::picture(p, monitor.clone(), &weak, names.clone(), "250 usd to eur", |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0)),
         ("launcher-clips", launcher("clip")),
         ("launcher-time", launcher("time")),
         ("launcher-colour", launcher("#f48fb1")),
@@ -2126,6 +2129,7 @@ impl Host {
         if self.launcher.take().is_some() {
             self.feeds.searching = false;
             self.feeds.found = None;
+            (self.feeds.rates, self.feeds.asked_rates) = (None, false);
             self.jobs.remove(&Job::Files);
             self.list_changed();
             self.later(Job::Settle, 4000);
@@ -2133,6 +2137,9 @@ impl Host {
     }
 
     fn look_for_files(&mut self) {
+        if self.launcher.as_ref().is_some_and(|l| l.money) {
+            self.feeds.want_rates();
+        }
         if self.launcher.as_ref().is_some_and(Launcher::wants_files) {
             self.later(Job::Files, 220);
         } else {
@@ -2568,6 +2575,11 @@ impl Host {
             self.behind = Some(Rc::new(img));
             self.beside = others.into_iter().map(|(at, img)| (at, Rc::new(img))).collect();
             self.back_panels();
+        }
+        if std::mem::take(&mut self.feeds.new_rates)
+            && let Some(l) = self.launcher.as_mut().filter(|l| l.money)
+        {
+            l.search(&self.feeds);
         }
         if std::mem::take(&mut self.feeds.news_found)
             && let Some(l) = &mut self.launcher

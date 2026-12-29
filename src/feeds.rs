@@ -10,7 +10,7 @@ use crate::win::update::{self, Status};
 use crate::win::specs::{self, Specs};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
-use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, search, thread};
+use crate::win::{bin, brightness, clock, desktops, files, keyboard, registry, rates::{self, Rates}, search, thread};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -89,6 +89,7 @@ pub enum Msg {
     Behind(Image, Vec<((i32, i32), Image)>),
     Text(String, Option<(Option<(u64, u64)>, String)>),
     Files(String, Vec<(String, std::path::PathBuf)>),
+    Rates(Option<Rates>),
     Found(String, Vec<(String, std::path::PathBuf)>),
     Wall(Option<Image>),
     Update(Status),
@@ -240,6 +241,9 @@ pub struct Feeds {
     pub listed: Option<(String, Vec<(String, std::path::PathBuf)>)>,
     pub found: Option<(String, Vec<(String, std::path::PathBuf)>)>,
     pub news_found: bool,
+    pub rates: Option<Rates>,
+    pub asked_rates: bool,
+    pub new_rates: bool,
     minute: u32,
     second: u16,
     pub paused: bool,
@@ -340,6 +344,9 @@ impl Feeds {
             listed: None,
             found: None,
             news_found: false,
+            rates: None,
+            asked_rates: false,
+            new_rates: false,
             minute: u32::MAX,
             second: u16::MAX,
             paused: false,
@@ -885,6 +892,15 @@ impl Feeds {
         });
     }
 
+    pub fn want_rates(&mut self) {
+        if !std::mem::replace(&mut self.asked_rates, true) {
+            let post = self.post.clone();
+            thread("rates", move || {
+                post.send(Msg::Rates(rates::today(unix())));
+            });
+        }
+    }
+
     pub fn find_files(&self, q: String) {
         let post = self.post.clone();
         thread("find", move || {
@@ -988,6 +1004,11 @@ impl Feeds {
                 }
                 Msg::Files(dir, list) => {
                     self.listed = Some((dir, list));
+                    0
+                }
+                Msg::Rates(r) => {
+                    self.rates = r.filter(|_| self.searching);
+                    self.new_rates = true;
                     0
                 }
                 Msg::Found(q, list) => {

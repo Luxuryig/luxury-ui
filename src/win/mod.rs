@@ -16,6 +16,7 @@ pub mod ipc;
 pub mod media;
 pub mod monitor;
 pub mod power;
+pub mod rates;
 pub mod registry;
 pub mod safety;
 pub mod search;
