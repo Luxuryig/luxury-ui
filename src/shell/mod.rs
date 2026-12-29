@@ -294,6 +294,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("standby-analog", doze(Face::Analog)),
         ("standby-words", doze(Face::Words)),
         ("standby-poster", doze(Face::Poster)),
+        ("standby-flip", doze(Face::Flip)),
+        ("standby-ring", doze(Face::Ring)),
         ("glance-volume", glance(News::Volume, feeds)),
         ("glance-song", glance(News::Song, feeds)),
         ("glance-power", glance(News::Power, &many)),

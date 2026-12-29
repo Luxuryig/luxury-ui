@@ -35,7 +35,7 @@ choices! {
     HotCorner { Nothing = "Nothing", Launcher = "Launcher", Desktop = "Show desktop", Quick = "Quick settings", Tile = "Arrange windows", Paper = "Next wallpaper", Shot = "Screenshot", Standby = "Standby clock", Lock = "Lock" }
     ShortcutJob { App = "Open an app", Open = "Open a file or website", Setup = "Switch to a setup", Next = "Next setup", Quick = "Quick settings", Theme = "Light or dark", Desktop = "Show desktop", Paper = "Next wallpaper", Play = "Play or pause", Skip = "Next song", Back = "Previous song", Mute = "Mute", Hears = "Microphone on or off", Shot = "Screenshot", Awake = "Stay awake", Power = "Power menu", Standby = "Standby clock" }
     GlancePlace { Off = "Off", Top = "Top", Bottom = "Bottom" }
-    Face { Digits = "Digits", Glass = "Glass", Analog = "Analog", Words = "Words", Poster = "Poster" }
+    Face { Digits = "Digits", Glass = "Glass", Analog = "Analog", Words = "Words", Poster = "Poster", Flip = "Flip", Ring = "Ring" }
     SceneKind { Time = "Time", App = "App", Battery = "Battery" }
 }
 

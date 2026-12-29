@@ -1021,7 +1021,14 @@ impl Studio {
         if let Some(n) = gone {
             self.state.scenes.remove(n);
         }
-        if self.state.scenes.len() < 8 && ui.button("\u{E710}", "Add a scene", Tone::Plain) {
+        if self.state.scenes.is_empty() {
+            let other = ids.iter().find(|i| **i != self.profile.id).unwrap_or(&self.profile.id).clone();
+            for (icon, name, kind) in [("\u{E708}", "One for the evening", SceneKind::Time), ("\u{E7FC}", "One for a game or an app", SceneKind::App), ("\u{E83F}", "One for battery", SceneKind::Battery)] {
+                if ui.button(icon, name, Tone::Plain) {
+                    self.state.scenes.push(Scene { kind, profile: other.clone(), ..Default::default() });
+                }
+            }
+        } else if self.state.scenes.len() < 8 && ui.button("\u{E710}", "Add a scene", Tone::Plain) {
             self.state.scenes.push(Scene { profile: self.profile.id.clone(), ..Default::default() });
         }
         if self.state.scenes != before {

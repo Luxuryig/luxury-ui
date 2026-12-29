@@ -172,9 +172,14 @@ fn cards(p: &Profile, face: Face, feeds: &Feeds, (w, h): (f32, f32), minute: u32
     clock.set("date", "Long");
     clock.set("stack", "Stacked");
     clock.set("order", "Date first");
-    clock.set("weight", if face == Face::Glass { "SemiBold" } else { "Light" });
+    clock.set("weight", if matches!(face, Face::Glass | Face::Flip) { "SemiBold" } else { "Light" });
     clock.set("face", if face == Face::Digits { "Digital" } else { Face::LABELS[face.index()] });
-    clock.set("size", tall * if face == Face::Words { 0.13 } else { 0.3 });
+    clock.set("size", tall * match face {
+        Face::Words => 0.13,
+        Face::Flip => 0.24,
+        Face::Ring => 0.13,
+        _ => 0.3,
+    });
     let mut all = vec![card(Align::Center, Align::Center, (w * 0.9, tall * 0.72), (drift.0, drift.1 - h * 0.05), clock)];
     if feeds.media.is_some() {
         let mut m = Module::new("media");
