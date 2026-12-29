@@ -607,7 +607,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.profile.glance.place = GlancePlace::Bottom;
     snap(&mut s, "studio-popups");
     s.page = Page::Scenes;
-    s.state.scenes = vec![Scene { profile: s.profile.id.clone(), days: Days::Weekend, ..Default::default() }];
+    s.state.scenes = vec![Scene { profile: s.profile.id.clone(), days: Days::Weekend, ..Default::default() }, Scene { profile: s.profile.id.clone(), kind: SceneKind::Screens, ..Default::default() }];
     snap(&mut s, "studio-scene-days");
     s.state.scenes.clear();
     s.page = Page::Computer;

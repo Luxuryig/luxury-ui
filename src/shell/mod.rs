@@ -617,7 +617,9 @@ impl Host {
     fn scene_now(&self) -> String {
         let on_battery = self.state.scenes.iter().any(|s| s.kind == SceneKind::Battery) && sensors::on_battery();
         let (minute, day) = (win::clock::minute(), win::clock::weekday(win::clock::today()));
-        self.state.scenes.iter().find(|s| s.matches(minute, day, &self.exe, on_battery)).map(|s| s.profile.clone()).unwrap_or_default()
+        let screens = if self.state.scenes.iter().any(|s| s.kind == SceneKind::Screens) { monitor::all().len() } else { 1 };
+        let now = Moment { minute, weekday: day, exe: &self.exe, on_battery, screens };
+        self.state.scenes.iter().find(|s| s.matches(&now)).map(|s| s.profile.clone()).unwrap_or_default()
     }
 
     fn pick(&mut self) -> Profile {
@@ -2740,6 +2742,7 @@ impl Host {
                 self.apply_wallpaper();
             }
             Job::Relayout => {
+                self.check_scenes();
                 let p = self.plain();
                 self.apply(p, true);
             }

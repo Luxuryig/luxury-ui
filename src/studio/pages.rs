@@ -989,7 +989,7 @@ impl Studio {
     }
 
     fn scenes(&mut self, ui: &mut Ui) {
-        self.head(ui, "Scenes", "Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery. The first match wins.");
+        self.head(ui, "Scenes", "Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery, another when a second screen is there. The first match wins.");
         let before = self.state.scenes.clone();
         let ids: Vec<String> = self.all.iter().map(|p| p.id.clone()).collect();
         let names: Vec<String> = self.all.iter().map(|p| p.name.clone()).collect();
@@ -1032,6 +1032,12 @@ impl Studio {
                     ui.field(&sp("App file name"), &mut s.app, "For example cs2", 60);
                 }
                 SceneKind::Battery => ui.wrapped("While this PC runs on battery.", &body(12.0), MUTED),
+                SceneKind::Screens => {
+                    let mut many = s.many as usize;
+                    if ui.segmented(&sp("With"), &["One screen", "Two or more"], &mut many) {
+                        s.many = many == 1;
+                    }
+                }
             }
             if ui.button("\u{E74D}", &sp("Remove"), Tone::Danger) {
                 gone = Some(n);
@@ -1043,7 +1049,7 @@ impl Studio {
         }
         if self.state.scenes.is_empty() {
             let other = ids.iter().find(|i| **i != self.profile.id).unwrap_or(&self.profile.id).clone();
-            for (icon, name, kind) in [("\u{E708}", "One for the evening", SceneKind::Time), ("\u{E7FC}", "One for a game or an app", SceneKind::App), ("\u{E83F}", "One for battery", SceneKind::Battery)] {
+            for (icon, name, kind) in [("\u{E708}", "One for the evening", SceneKind::Time), ("\u{E7FC}", "One for a game or an app", SceneKind::App), ("\u{E83F}", "One for battery", SceneKind::Battery), ("\u{E7F4}", "One for a second screen", SceneKind::Screens)] {
                 if ui.button(icon, name, Tone::Plain) {
                     self.state.scenes.push(Scene { kind, profile: other.clone(), ..Default::default() });
                 }

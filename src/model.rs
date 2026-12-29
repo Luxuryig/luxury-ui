@@ -37,7 +37,7 @@ choices! {
     GlancePlace { Off = "Off", Top = "Top", Bottom = "Bottom" }
     Face { Digits = "Digits", Glass = "Glass", Analog = "Analog", Words = "Words", Poster = "Poster", Flip = "Flip", Ring = "Ring" }
     Days { Every = "Every day", Week = "Weekdays", Weekend = "Weekend" }
-    SceneKind { Time = "Time", App = "App", Battery = "Battery" }
+    SceneKind { Time = "Time", App = "App", Battery = "Battery", Screens = "Screens" }
 }
 
 impl Blur {
@@ -614,7 +614,17 @@ pub struct Scene {
     pub from: String,
     pub to: String,
     pub app: String,
+    pub many: bool,
     pub profile: String,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Moment<'a> {
+    pub minute: u32,
+    pub weekday: i32,
+    pub exe: &'a str,
+    pub on_battery: bool,
+    pub screens: usize,
 }
 
 impl Default for Scene {
@@ -626,6 +636,7 @@ impl Default for Scene {
             from: "20:00".into(),
             to: "07:00".into(),
             app: String::new(),
+            many: true,
             profile: String::new(),
         }
     }
@@ -647,13 +658,15 @@ impl Scene {
         }
     }
 
-    pub fn matches(&self, minute: u32, weekday: i32, exe: &str, on_battery: bool) -> bool {
+    pub fn matches(&self, now: &Moment) -> bool {
+        let (minute, weekday) = (now.minute, now.weekday);
         if !self.enabled || self.profile.is_empty() {
             return false;
         }
         match self.kind {
-            SceneKind::Battery => on_battery,
-            SceneKind::App => !self.app.is_empty() && self.app.trim_end_matches(".exe").eq_ignore_ascii_case(exe),
+            SceneKind::Battery => now.on_battery,
+            SceneKind::Screens => (now.screens > 1) == self.many,
+            SceneKind::App => !self.app.is_empty() && self.app.trim_end_matches(".exe").eq_ignore_ascii_case(now.exe),
             SceneKind::Time => match (parse_clock(&self.from), parse_clock(&self.to)) {
                 (Some(a), Some(b)) if a < b => minute >= a && minute < b && self.on_day(weekday),
                 (Some(a), Some(b)) if a > b => minute >= a && self.on_day(weekday) || minute < b && self.on_day(weekday - 1),
@@ -710,10 +723,15 @@ mod tests {
     #[test]
     fn a_night_belongs_to_the_day_it_starts() {
         let s = Scene { profile: "a".into(), days: Days::Weekend, ..Default::default() };
-        let at = |hour: u32, weekday: i32| s.matches(hour * 60, weekday, "", false);
+        let at = |hour: u32, weekday: i32| s.matches(&Moment { minute: hour * 60, weekday, ..Default::default() });
         assert!(at(21, 6) && at(3, 0) && at(21, 0) && at(3, 1));
         assert!(!at(21, 5) && !at(3, 6) && !at(3, 2) && !at(12, 6));
         let day = Scene { from: "00:00".into(), to: "00:00".into(), ..s.clone() };
-        assert!(day.matches(720, 6, "", false) && !day.matches(720, 3, "", false));
+        let noon = |weekday| Moment { minute: 720, weekday, ..Default::default() };
+        assert!(day.matches(&noon(6)) && !day.matches(&noon(3)));
+        let desk = Scene { kind: SceneKind::Screens, profile: "x".into(), ..Default::default() };
+        let alone = Scene { many: false, ..desk.clone() };
+        let screens = |screens| Moment { screens, ..Default::default() };
+        assert!(desk.matches(&screens(2)) && !desk.matches(&screens(1)) && alone.matches(&screens(1)) && !alone.matches(&screens(3)));
     }
 }

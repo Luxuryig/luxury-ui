@@ -85,7 +85,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Shortcuts | Your own keys to open an app, a file or a website, change setup, skip to the next wallpaper, switch the microphone off, put a window in a half, a third or a quarter, and more |
 | Click for more | The weather shows the next hours and days, a song shows its cover and lets you jump inside it, a graph shows how the PC is doing |
 | Quick settings | Volume for each app, which speaker plays, microphone, dark mode, stay awake, brightness and music |
-| Scenes | Switch setups by time, on weekdays or at the weekend, by app, or on battery |
+| Scenes | Switch setups by time, on weekdays or at the weekend, by app, on battery, or when a second screen is plugged in |
 | Backup | All your setups, notes, scenes and shortcuts in one file |
 | Sharing | A picture card of your setup, a code to paste in chat, or a `.luxe` file |
 

@@ -26,7 +26,7 @@ A list for trying Luxury UI on a real machine. Save your work first.
 5. Turn the microphone off and on, and switch to another speaker in quick settings.
 6. Set a reminder for the next minute and open a full screen video. The reminder should still show.
 7. Plan a shutdown in the launcher, then cancel it.
-8. Make a scene for today and one for the weekend. Only the first should start.
+8. Make a scene for today and one for the weekend. Only the first should start. Then one for a second screen, and unplug it.
 
 9. In the launcher, type `pick`. A magnifier follows the mouse, a click copies the colour, Esc stops it. Try it on a second screen too.
 10. Keep a window on top from the dock's right-click menu, then turn Luxury UI off. The window should behave normally again.
