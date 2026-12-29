@@ -3,7 +3,7 @@ use super::seen::Seen;
 use super::{asks, calc, emoji, finds, tricks, units};
 use crate::events::Mods;
 use crate::feeds::Feeds;
-use crate::gfx::text::{Weight, fit, measure};
+use crate::gfx::text::{Weight, fit, measure, rtl};
 use crate::gfx::glass::Behind;
 use crate::gfx::{Canvas, Color, Font, Image};
 use crate::model::*;
@@ -691,7 +691,8 @@ impl Launcher {
                 while measure(show, &font, k, None).0 > f.w - 64.0 {
                     show = &show[show.chars().next().map_or(1, char::len_utf8)..];
                 }
-                end = x + c.text(show, &font, x, y, l.text).0 + 1.0;
+                let wide = c.text(show, &font, x, y, l.text).0;
+                end = if rtl(show) { x - 3.0 } else { x + wide + 1.0 };
             }
             c.fill(Rect::new(end, y + 1.0, 2.0, th - 2.0), 1.0, l.accent);
             let name = l.font(13.0, Weight::Regular);
@@ -759,7 +760,8 @@ impl Launcher {
                 while measure(show, &font, k, None).0 > room {
                     show = &show[show.chars().next().map_or(1, char::len_utf8)..];
                 }
-                end = x + c.text(show, &font, x, ty, l.text).0 + 1.0;
+                let wide = c.text(show, &font, x, ty, l.text).0;
+                end = if rtl(show) { x - 3.0 } else { x + wide + 1.0 };
             }
             c.fill(Rect::new(end, ty + 1.0, 2.0, th - 2.0), 1.0, l.accent);
             if rows > 0 {

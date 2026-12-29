@@ -369,6 +369,40 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let (img, _) = stage::compose(&p, 1070, 690, Rect::new(0.0, 0.0, 1070.0, 690.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 690.0));
         write(dir, "fresh-sound", &img);
     }
+    if only == "scripts" {
+        let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
+        let track = feeds.media.clone();
+        for (i, (song, note, list)) in [
+            ("\u{5E9}\u{5D9}\u{5E8} \u{5DC}\u{5D9}\u{5DC}\u{5D4} \u{5D0}\u{5E8}\u{5D5}\u{5DA} \u{5DE}\u{5D0}\u{5D5}\u{5D3}, \u{5D7}\u{5DC}\u{5E7} 2 (Live)", "\u{5DC}\u{5E7}\u{5E0}\u{5D5}\u{5EA} \u{5D7}\u{5DC}\u{5D1}, \u{5DC}\u{5D7}\u{5DD} \u{5D5}-3 \u{5D1}\u{5D9}\u{5E6}\u{5D9}\u{5DD}. \u{5DC}\u{5D4}\u{5EA}\u{5E7}\u{5E9}\u{5E8} \u{5DC}\u{5D0}\u{5DE}\u{5D0} \u{5D1}\u{5E2}\u{5E8}\u{5D1}!", "[x] \u{5DC}\u{5D4}\u{5E9}\u{5E7}\u{5D5}\u{5EA} \u{5E6}\u{5DE}\u{5D7}\u{5D9}\u{5DD}\n\u{5DC}\u{5D4}\u{5EA}\u{5E7}\u{5E9}\u{5E8} \u{5D4}\u{5D1}\u{5D9}\u{5EA}\u{5D4}!"),
+            ("\u{623}\u{63A}\u{646}\u{64A}\u{629} \u{627}\u{644}\u{644}\u{64A}\u{644} \u{627}\u{644}\u{637}\u{648}\u{64A}\u{644} \u{62C}\u{62F}\u{627}\u{64B} (2026)", "\u{634}\u{631}\u{627}\u{621} \u{627}\u{644}\u{62E}\u{628}\u{632} \u{648}\u{627}\u{644}\u{62D}\u{644}\u{64A}\u{628}. \u{627}\u{644}\u{627}\u{62A}\u{635}\u{627}\u{644} \u{628}\u{623}\u{645}\u{64A} \u{641}\u{64A} \u{627}\u{644}\u{645}\u{633}\u{627}\u{621}!", "[x] \u{633}\u{642}\u{64A} \u{627}\u{644}\u{646}\u{628}\u{627}\u{62A}\u{627}\u{62A}\n\u{627}\u{644}\u{627}\u{62A}\u{635}\u{627}\u{644} \u{628}\u{627}\u{644}\u{628}\u{64A}\u{62A}"),
+            ("\u{9577}\u{3044}\u{591C}\u{306E}\u{6B4C}\u{FF08}\u{30E9}\u{30A4}\u{30D6}\u{7248}\u{FF09}\u{7B2C}\u{4E8C}\u{90E8}", "\u{725B}\u{4E73}\u{3068}\u{30D1}\u{30F3}\u{3092}\u{8CB7}\u{3046}\u{3002}\u{591C}\u{306B}\u{6BCD}\u{306B}\u{96FB}\u{8A71}\u{3059}\u{308B}\u{3002}", "[x] \u{690D}\u{7269}\u{306B}\u{6C34}\u{3084}\u{308A}\n\u{5BB6}\u{306B}\u{96FB}\u{8A71}"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut put = |kind: &str, (x, w, h): (f32, f32, f32), set: &[(&str, &str)]| {
+                let mut m = Module::new(kind);
+                set.iter().for_each(|(k, v)| m.set(k, v));
+                p.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: x, offset_y: 40.0 + i as f32 * 200.0, width: w, height: h, modules: vec![m], ..Default::default() });
+            };
+            put("text", (40.0, 260.0, 60.0), &[("text", song), ("size", "20")]);
+            put("note", (340.0, 260.0, 170.0), &[("text", note), ("size", "18")]);
+            put("todo", (640.0, 320.0, 170.0), &[("items", list), ("size", "17")]);
+            if let Some(t) = &mut feeds.media {
+                t.title = song.into();
+            }
+            let mut one = Profile { surfaces: Vec::new(), ..first.clone() };
+            let mut m = Module::new("media");
+            m.set("width", 180);
+            one.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: 20.0, offset_y: 20.0, width: 400.0, height: 130.0, modules: vec![m], ..Default::default() });
+            let area = Rect::new(0.0, 0.0, 440.0, 170.0);
+            write(dir, &format!("scripts-song-{i}"), &stage::compose(&one, 440, 170, area, &feeds, wall.as_ref(), None, None, area).0);
+        }
+        feeds.media = track;
+        let area = Rect::new(0.0, 0.0, 1000.0, 640.0);
+        write(dir, "scripts", &stage::compose(&p, 1000, 640, area, &feeds, wall.as_ref(), None, None, area).0);
+        return 0;
+    }
     for art in ArtStyle::ALL.iter().filter(|a| only == "art" && format!("{a:?}").starts_with(name)) {
         let other = Wallpaper { seed: 3, ..presets::mac(true, true).wallpaper };
         for (n, base) in [&first.wallpaper, &sea, &presets::mac(true, true).wallpaper, &other].into_iter().enumerate() {

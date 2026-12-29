@@ -201,7 +201,14 @@ impl Engine {
                 l.SetCharacterSpacing(0.0, tracking, 0.0, DWRITE_TEXT_RANGE { startPosition: 0, length: wide.len() as u32 })?;
             }
             let mut m = DWRITE_TEXT_METRICS::default();
+            let backwards = rtl(text);
+            if backwards {
+                layout.SetReadingDirection(DWRITE_READING_DIRECTION_RIGHT_TO_LEFT)?;
+            }
             layout.GetMetrics(&mut m)?;
+            if backwards {
+                layout.SetMaxWidth(m.widthIncludingTrailingWhitespace.ceil().max(1.0))?;
+            }
             self.pieces.borrow_mut().clear();
             layout.Draw(None, &self.renderer, 0.0, 0.0)?;
             let pieces = std::mem::take(&mut *self.pieces.borrow_mut());
@@ -237,6 +244,10 @@ impl Engine {
         self.runs.insert(key, run.clone());
         run
     }
+}
+
+pub fn rtl(text: &str) -> bool {
+    text.chars().find(|c| c.is_alphabetic()).is_some_and(|c| matches!(c as u32, 0x590..=0x8FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF))
 }
 
 fn merge(pieces: &[Piece], w: f32, h: f32) -> Run {

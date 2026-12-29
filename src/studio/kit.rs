@@ -1,4 +1,4 @@
-use crate::gfx::text::{Weight, fit, measure};
+use crate::gfx::text::{Weight, fit, measure, rtl};
 use crate::gfx::{Canvas, Color, Font, Paint};
 use crate::model::{Motion, Rect};
 use crate::view::{Anim, ICONS, key_of};
@@ -628,11 +628,13 @@ impl<'u, 'c> Ui<'u, 'c> {
         let mut changed = false;
         let chars: Vec<char> = edit.as_ref().map_or_else(|| v.chars().collect(), |e| e.text.clone());
         let measure_to = |t: &[char]| measure(&t.iter().collect::<String>(), font, scale, None).0;
+        let backwards = |a: usize, b: usize| rtl(&chars[a..b].iter().collect::<String>());
+        let x_of = |a: usize, b: usize, at: usize| if backwards(a, b) { measure_to(&chars[a..b]) - measure_to(&chars[a..at]) } else { measure_to(&chars[a..at]) };
         let lines = if multi { wrap(&chars, inner.w, &|c| measure(c.encode_utf8(&mut [0; 4]), font, scale, None).0) } else { vec![(0, chars.len())] };
         let lh = measure("Ag", font, scale, None).1;
         let shift = match &edit {
             Some(e) if !multi => {
-                let at = measure_to(&chars[..e.caret.min(chars.len())]);
+                let at = x_of(0, chars.len(), e.caret.min(chars.len()));
                 e.left.min(at).max(at - inner.w + 2.0).max(0.0)
             }
             _ => 0.0,
@@ -659,7 +661,7 @@ impl<'u, 'c> Ui<'u, 'c> {
                 let row = (((my - top) / lh).max(0.0) as usize).min(lines.len() - 1);
                 let (a, b) = lines[row];
                 let want = mx - inner.x + shift;
-                let at = (a..=b).min_by(|p, q| (measure_to(&chars[a..*p]) - want).abs().total_cmp(&(measure_to(&chars[a..*q]) - want).abs())).unwrap_or(b);
+                let at = (a..=b).min_by(|p, q| (x_of(a, b, *p) - want).abs().total_cmp(&(x_of(a, b, *q) - want).abs())).unwrap_or(b);
                 e.go(at, !by_mouse && (!self.i.down || keep));
             }
             if self.i.double && self.over(r) {
@@ -671,7 +673,13 @@ impl<'u, 'c> Ui<'u, 'c> {
             let col = e.caret - lines[row].0.min(e.caret);
             let old = e.text.clone();
             let command = self.i.ctrl && !self.i.alt;
-            match self.i.key.map(VIRTUAL_KEY) {
+            let turned = backwards(lines[row].0, lines[row].1);
+            let key = self.i.key.map(VIRTUAL_KEY).map(|k| match k {
+                VK_LEFT if turned => VK_RIGHT,
+                VK_RIGHT if turned => VK_LEFT,
+                k => k,
+            });
+            match key {
                 Some(VK_LEFT) if a != b && !keep => e.go(a, false),
                 Some(VK_RIGHT) if a != b && !keep => e.go(b, false),
                 Some(VK_LEFT) => e.go(e.caret.saturating_sub(1), keep),
@@ -747,8 +755,8 @@ impl<'u, 'c> Ui<'u, 'c> {
                     let (s, t) = e.range();
                     let (s, t) = (s.max(*a), t.min(*b));
                     if s < t {
-                        let x = inner.x - shift + measure_to(&chars[*a..s]);
-                        g.fill(Rect::new(x, y, measure_to(&chars[s..t]), lh), 3.0, accent.with_alpha(0.35));
+                        let (from, to) = (x_of(*a, *b, s), x_of(*a, *b, t));
+                        g.fill(Rect::new(inner.x - shift + from.min(to), y, (to - from).abs(), lh), 3.0, accent.with_alpha(0.35));
                     }
                 }
                 g.text(&chars[*a..*b].iter().collect::<String>(), font, inner.x - shift, y, INK);
@@ -756,7 +764,7 @@ impl<'u, 'c> Ui<'u, 'c> {
                     && e.caret >= *a
                     && (e.caret <= *b && (n + 1 == lines.len() || e.caret < lines[n + 1].0))
                 {
-                    let x = inner.x - shift + measure_to(&chars[*a..e.caret]);
+                    let x = inner.x - shift + x_of(*a, *b, e.caret);
                     g.fill(Rect::new(x, y + 1.0, 1.5, lh - 2.0), 0.5, INK);
                 }
             }
