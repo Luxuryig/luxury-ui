@@ -31,9 +31,9 @@ pub mod windows;
 
 use ::windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoFreeUnusedLibraries, CoInitializeEx, CoUninitialize};
 use ::windows::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
-use ::windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, WAIT_ABANDONED, WAIT_OBJECT_0};
+use ::windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, ERROR_CANCELLED, GetLastError, WAIT_ABANDONED, WAIT_OBJECT_0};
 use ::windows::Win32::System::Threading::{CreateMutexW, WaitForSingleObject};
-use ::windows::Win32::UI::Shell::ShellExecuteW;
+use ::windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
 use ::windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use ::windows::core::{HSTRING, PCWSTR, w};
 
@@ -78,18 +78,31 @@ pub fn shell_open(target: &str) {
 }
 
 pub fn shell_do(verb: PCWSTR, target: &str) -> bool {
-    let r = unsafe { ShellExecuteW(None, verb, &HSTRING::from(target), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
-    if r.0 as isize <= 32 {
-        crate::store::log("open", format!("{target}: code {}", r.0 as isize));
+    start(verb, target, "")
+}
+
+pub fn start(verb: PCWSTR, target: &str, with: &str) -> bool {
+    let short = std::thread::current().name() != Some("main");
+    let (file, with) = (HSTRING::from(target), HSTRING::from(with));
+    let mut i = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: if short { SEE_MASK_NOASYNC } else { 0 },
+        lpVerb: verb,
+        lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: PCWSTR(with.as_ptr()),
+        nShow: SW_SHOWNORMAL.0,
+        ..Default::default()
+    };
+    let r = unsafe { ShellExecuteExW(&mut i) };
+    let stopped = r.as_ref().is_err_and(|e| e.code() == ERROR_CANCELLED.to_hresult());
+    if let Err(e) = r.as_ref().map_err(|e| e.to_string()) {
+        crate::store::log("open", format!("{target}: {e}"));
     }
-    r.0 as isize > 32 || r.0 as isize == 5
+    r.is_ok() || stopped
 }
 
 pub fn show_code(file: &str) {
-    let r = unsafe { ShellExecuteW(None, w!("open"), w!("notepad.exe"), &HSTRING::from(format!("\"{file}\"")), PCWSTR::null(), SW_SHOWNORMAL) };
-    if r.0 as isize <= 32 {
-        crate::store::log("open", format!("{file}: code {}", r.0 as isize));
-    }
+    start(w!("open"), "notepad.exe", &format!("\"{file}\""));
 }
 
 pub fn spawn_self(arg: Option<&str>) -> std::io::Result<std::process::Child> {
@@ -99,7 +112,7 @@ pub fn spawn_self(arg: Option<&str>) -> std::io::Result<std::process::Child> {
 }
 
 pub fn thread(name: &str, f: impl FnOnce() + Send + 'static) {
-    let r = std::thread::Builder::new().name(name.into()).stack_size(512 * 1024).spawn(move || {
+    let r = std::thread::Builder::new().name(name.into()).stack_size(1 << 20).spawn(move || {
         struct Leave;
         impl Drop for Leave {
             fn drop(&mut self) {

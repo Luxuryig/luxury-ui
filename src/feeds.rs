@@ -540,7 +540,9 @@ impl Feeds {
     fn settle_widgets(&mut self) {
         if std::mem::take(&mut self.fresh_needs) {
             let all = std::mem::take(&mut self.kept);
+            let open = self.before.is_some();
             self.want_all(&all);
+            self.look_at_pc(open);
             self.kept = all;
             self.inform(bit::ALL);
         }

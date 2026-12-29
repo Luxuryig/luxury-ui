@@ -1,5 +1,6 @@
 use crate::store::log;
 use std::f32::consts::PI;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::PROPERTYKEY;
@@ -96,20 +97,38 @@ pub fn use_output(id: &str) {
     }
 }
 
-fn microphones() -> Result<Vec<IAudioEndpointVolume>> {
+static ASLEEP: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn microphones() -> Result<Vec<(String, IAudioEndpointVolume)>> {
+    let open = |d: IMMDevice| unsafe {
+        let p = d.GetId()?;
+        let id = p.to_string().unwrap_or_default();
+        CoTaskMemFree(Some(p.0 as _));
+        Ok((id, d.Activate(CLSCTX_ALL, None)?))
+    };
     unsafe {
         let list = CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)?.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)?;
-        (0..list.GetCount()?).map(|i| list.Item(i)?.Activate(CLSCTX_ALL, None)).collect()
+        Ok((0..list.GetCount()?).filter_map(|i| list.Item(i).and_then(open).inspect_err(|e| log("microphone", e)).ok()).collect())
     }
 }
 
 pub fn hears() -> Option<bool> {
     let all = microphones().inspect_err(|e| log("microphone", e)).ok()?;
-    (!all.is_empty()).then(|| all.iter().any(|m| !unsafe { m.GetMute() }.is_ok_and(|m| m.as_bool())))
+    (!all.is_empty()).then(|| all.iter().any(|m| !is_off(&m.1)))
+}
+
+fn is_off(m: &IAudioEndpointVolume) -> bool {
+    unsafe { m.GetMute() }.is_ok_and(|m| m.as_bool())
 }
 
 pub fn set_hears(on: bool) {
-    for m in microphones().unwrap_or_default() {
+    let all = microphones().unwrap_or_default();
+    let mut asleep = ASLEEP.lock().unwrap_or_else(|e| e.into_inner());
+    if !on {
+        *asleep = all.iter().filter(|m| is_off(&m.1)).map(|m| m.0.clone()).collect();
+    }
+    let left = if on { std::mem::take(&mut *asleep) } else { Vec::new() };
+    for (_, m) in all.iter().filter(|m| !left.contains(&m.0)) {
         if let Err(e) = unsafe { m.SetMute(!on, std::ptr::null()) } {
             log("microphone", e);
         }

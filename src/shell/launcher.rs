@@ -94,6 +94,7 @@ pub struct Launcher {
     pub part: String,
     fahrenheit: bool,
     list: bool,
+    clips: bool,
     note: bool,
     hours24: bool,
     opened: Instant,
@@ -224,6 +225,7 @@ impl Launcher {
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
             part: String::new(),
             fahrenheit: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("units") == "Fahrenheit"),
+            clips: p.launcher.clips,
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
@@ -273,6 +275,11 @@ impl Launcher {
         }
     }
 
+    fn ideas(&self) -> Vec<Row> {
+        let can = |words: &str| (self.list || !words.starts_with("todo")) && (self.clips || words != "clipboard");
+        IDEAS.iter().filter(|i| can(i.1)).map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: note.to_string(), pick: Pick::Type(words) }).collect()
+    }
+
     pub fn search(&mut self, feeds: &Feeds) {
         self.rows.clear();
         self.chosen = 0;
@@ -285,8 +292,8 @@ impl Launcher {
             self.rows = apps.into_iter().map(|a| app_row(&a.id, &a.name)).collect();
             return;
         }
-        if q == "?" || q == "help" {
-            self.rows = IDEAS.iter().map(|(glyph, words, note)| Row { face: Face::Glyph(glyph), title: words.to_string(), note: note.to_string(), pick: Pick::Type(words) }).collect();
+        if q == "?" {
+            self.rows = self.ideas();
             return;
         }
         if let Some(list) = emoji::find(&q).filter(|l| !l.is_empty()) {
@@ -336,18 +343,17 @@ impl Launcher {
             self.rows.push(Row { face: Face::Glyph(glyph), title: format!("{name} to {:.0}%", v * 100.0), note: "Command".into(), pick: Pick::Level(what, v) });
         }
         if let Some(name) = ["quit ", "close ", "exit "].iter().find_map(|w| q.strip_prefix(w)).map(str::trim).filter(|n| !n.is_empty()) {
-            let mut open: Vec<(String, String, Vec<isize>)> = Vec::new();
+            let mut open: Vec<(i32, String, String, Vec<isize>)> = Vec::new();
             for w in &feeds.windows {
                 let (icon, title) = feeds.owner(w).map_or_else(|| (w.exe.clone(), w.title.clone()), |a| (a.id.clone(), a.name.clone()));
-                if score(&title, name).is_none_or(|s| s < 900) {
-                    continue;
-                }
-                match open.iter_mut().find(|o| o.0 == icon) {
-                    Some(o) => o.2.push(w.hwnd),
-                    None => open.push((icon, title, vec![w.hwnd])),
+                let Some(fits) = score(&title, name).filter(|s| *s > 1100) else { continue };
+                match open.iter_mut().find(|o| o.1 == icon) {
+                    Some(o) => o.3.push(w.hwnd),
+                    None => open.push((fits, icon, title, vec![w.hwnd])),
                 }
             }
-            for (icon, title, list) in open {
+            open.sort_by_key(|o| std::cmp::Reverse(o.0));
+            for (_, icon, title, list) in open {
                 let note = if list.len() == 1 { "1 window".to_string() } else { format!("{} windows", list.len()) };
                 self.rows.push(Row { face: Face::Icon(icon), title: format!("Close {title}"), note, pick: Pick::Quit(list) });
             }
@@ -451,6 +457,9 @@ impl Launcher {
         }
         found.sort_by_key(|f| std::cmp::Reverse(f.0));
         self.rows.extend(found.into_iter().take(40).map(|f| f.1));
+        if q == "help" {
+            self.rows.extend(self.ideas());
+        }
         self.rows.push(Row { face: Face::Glyph("\u{E774}"), title: format!("Search the web for \u{201C}{}\u{201D}", self.query.trim()), note: String::new(), pick: Pick::Web(self.query.trim().into()) });
     }
 
@@ -826,6 +835,7 @@ impl Drop for Launcher {
 mod tests {
     use super::*;
     use crate::win::apps::App;
+    use crate::win::windows::Win;
 
     #[test]
     fn an_app_comes_before_a_search_on_a_website() {
@@ -844,6 +854,10 @@ mod tests {
         assert_eq!(first("chorme"), "Google Chrome");
         assert_eq!(first("google cats"), "Search Google for \u{201C}cats\u{201D}");
         assert_eq!(first("luxury-ui.com"), "Open luxury-ui.com");
+        let sample = Feeds::sample().windows.swap_remove(0);
+        feeds.windows = ["OneNote", "Notepad"].iter().enumerate().map(|(i, n)| Win { hwnd: i as isize + 1, title: n.to_string(), exe: format!("{n}.exe"), ..sample.clone() }).collect();
+        l.try_out("close note", &feeds);
+        assert_eq!(l.rows.iter().take_while(|r| r.title.starts_with("Close ")).map(|r| r.title.as_str()).collect::<Vec<_>>(), ["Close Notepad"]);
     }
 
     #[test]

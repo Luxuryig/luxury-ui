@@ -1862,7 +1862,7 @@ impl Host {
 
     fn room_for(&self, kind: &str, what: &str, id: &str) -> Result<(String, String), &'static str> {
         if self.editing {
-            return Err("Save your changes in the Studio first");
+            return Err("Close the Luxury UI window first");
         }
         let all = self.profile.surfaces.iter().flat_map(|s| s.modules.iter().map(move |m| (s.enabled && m.enabled, m)));
         let Some((_, m)) = all.filter(|(_, m)| m.kind == kind).min_by_key(|(on, m)| (m.id != id, !on)) else { return Err("There is no list for it") };
@@ -2149,6 +2149,9 @@ impl Host {
                     let (x, y) = window::cursor_pos();
                     self.feeds.brightness.0 = monitor::at(x, y).map_or(0, |m| m.handle);
                 }
+                if what == Slide::Volume {
+                    self.feeds.read_volume();
+                }
                 self.slide(what, v);
                 if what == Slide::Volume {
                     self.tell(News::Volume);
@@ -2288,6 +2291,7 @@ impl Host {
                 self.list_changed();
             }
             WinChange::List => self.list_changed(),
+            WinChange::Moved => self.tiler.moved_by_hand(id),
             WinChange::Gone => {
                 if self.feeds.windows.iter().any(|w| w.hwnd == id) || self.tiler.knows(id) {
                     self.list_changed();

@@ -4,7 +4,7 @@ use windows::Win32::Foundation::{PROPERTYKEY, SIZE};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::UI::Shell::*;
-use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO, PrivateExtractIconsW, SW_SHOWNORMAL};
+use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO, PrivateExtractIconsW};
 use windows::core::{GUID, HSTRING, Interface, PWSTR, Result, w};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -25,6 +25,7 @@ impl App {
     }
 }
 
+const LINK_ARGUMENTS: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0x436F2667_14E2_4FEB_B30A_146C53B5B674), pid: 100 };
 const LINK_TARGET: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xB9B4B3FC_2B51_4A42_B5D8_324146AFCF25), pid: 2 };
 
 unsafe fn take(p: PWSTR) -> String {
@@ -65,11 +66,9 @@ pub fn launch(id: &str) {
 
 pub fn open_with(id: &str, target: &str, files: &[String]) {
     if target.to_lowercase().ends_with(".exe") {
-        let list = files.iter().map(|f| if f.ends_with('\\') { format!("\"{f}\\\"") } else { format!("\"{f}\"") }).collect::<Vec<_>>().join(" ");
-        let r = unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(target), &HSTRING::from(list), None, SW_SHOWNORMAL) };
-        if r.0 as isize <= 32 {
-            crate::store::log("open with", format!("{target}: code {}", r.0 as isize));
-        }
+        let own = unsafe { SHCreateItemFromParsingName::<_, _, IShellItem2>(&HSTRING::from(format!(r"shell:AppsFolder\{id}")), None).and_then(|i| i.GetString(&LINK_ARGUMENTS)).map(|p| take(p)) }.unwrap_or_default();
+        let list = std::iter::once(own).filter(|a| !a.is_empty()).chain(files.iter().map(|f| if f.ends_with('\\') { format!("\"{f}\\\"") } else { format!("\"{f}\"") })).collect::<Vec<_>>().join(" ");
+        super::start(w!("open"), target, &list);
         return;
     }
     let give = |f: &String| unsafe {

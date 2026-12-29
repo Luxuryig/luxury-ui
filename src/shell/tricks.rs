@@ -92,11 +92,11 @@ pub fn level(q: &str) -> Option<(Slide, f32)> {
 
 pub fn alike(name: &str, q: &str) -> bool {
     let q: Vec<char> = q.chars().collect();
-    let allowed = if q.len() < 4 { return false } else if q.len() < 8 { 1 } else { 2 };
+    let allowed = if q.len() < 5 { return false } else if q.len() < 8 { 1 } else { 2 };
     let name = name.to_lowercase();
     std::iter::once(name.as_str()).chain(name.split(' ')).any(|w| {
         let w: Vec<char> = w.chars().collect();
-        w.len() > 2 && (apart(&w, &q) <= allowed || w.len() > q.len() && apart(&w[..q.len()], &q) <= allowed)
+        w.len() > 2 && w[0] == q[0] && (apart(&w, &q) <= allowed || q.len() > 5 && w.len() > q.len() && apart(&w[..q.len()], &q) <= allowed)
     })
 }
 
@@ -147,7 +147,7 @@ mod tests {
         for (name, q) in [("Google Chrome", "chorme"), ("Spotify", "spotfy"), ("Discord", "dicsord"), ("Visual Studio Code", "visaul"), ("Calculator", "calcualtr"), ("Notepad", "notpead")] {
             assert!(alike(name, q), "{q}");
         }
-        for (name, q) in [("Google Chrome", "steam"), ("Paint", "pai"), ("Discord", "record"), ("Notepad", "weather")] {
+        for (name, q) in [("Google Chrome", "steam"), ("Paint", "pai"), ("Discord", "record"), ("File Explorer", "film"), ("Paint", "rain"), ("Steam", "cream"), ("Notepad", "weather")] {
             assert!(!alike(name, q), "{q}");
         }
     }

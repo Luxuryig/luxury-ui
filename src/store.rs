@@ -170,7 +170,8 @@ pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::
 }
 
 fn elsewhere(path: &str) -> bool {
-    path.trim_start().starts_with(['\\', '/'])
+    let path = path.trim_start();
+    path.starts_with(['\\', '/']) || path.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("file:"))
 }
 
 type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>);
@@ -478,7 +479,7 @@ mod tests {
         };
         c.surfaces.push(Surface { modules: vec![code(r"\\far\away.lua"), code(r"C:\near.lua")], ..Default::default() });
         let keys = |target: &str| Shortcut { target: target.into(), ..Default::default() };
-        write_backup(&file, &[c], &State { shortcuts: vec![keys("//far/away.exe"), keys("Chrome")], ..Default::default() }).unwrap();
+        write_backup(&file, &[c], &State { shortcuts: vec![keys("//far/away.exe"), keys("File://far/away.exe"), keys("Chrome")], ..Default::default() }).unwrap();
         let (back, _, shortcuts) = read_backup(&file, &[]).unwrap();
         let paths: Vec<&str> = back[0].surfaces.last().unwrap().modules.iter().map(|m| m.str("path")).collect();
         assert_eq!(paths, ["", r"C:\near.lua"]);

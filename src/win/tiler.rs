@@ -96,13 +96,6 @@ impl Spot {
         unsafe { IsWindow(Some(h)).as_bool() && wins::pid(h) == self.process }
     }
 
-    fn same_size(&self) -> bool {
-        let mut now = RECT::default();
-        let near = |a: i32, b: i32| (a - b).abs() <= 2;
-        let [l, t, r, b] = self.placed;
-        unsafe { GetWindowRect(wins::hwnd(self.window), &mut now) }.is_ok() && near(now.right - now.left, r - l) && near(now.bottom - now.top, b - t)
-    }
-
     fn untouched(&self) -> bool {
         let h = wins::hwnd(self.window);
         let mut now = RECT::default();
@@ -201,6 +194,10 @@ fn tileable(t: &Tiling) -> Vec<HWND> {
 impl Tiler {
     pub fn knows(&self, h: isize) -> bool {
         self.order.contains(&h)
+    }
+
+    pub fn moved_by_hand(&mut self, h: isize) {
+        self.cell.take_if(|c| c.0 == h);
     }
 
     pub fn forget(&mut self) {
@@ -303,7 +300,7 @@ impl Tiler {
             self.before.remove(&id);
             self.cell = None;
         }
-        let now = self.cell.filter(|c| c.0 == id && self.before.get(&id).is_some_and(Spot::same_size)).map(|c| c.1);
+        let now = self.cell.filter(|c| c.0 == id).map(|c| c.1);
         let cell = next_cell(now, s);
         self.cell = (s != Snap::Center).then_some((id, cell));
         self.place(h, cell_rect(cell, m.work, if s == Snap::Center { 0 } else { g }));

@@ -314,6 +314,7 @@ unsafe extern "system" fn hook(_: HWINEVENTHOOK, ev: u32, h: HWND, object: i32, 
             WinChange::Title
         }
         EVENT_OBJECT_SHOW => WinChange::Shown,
+        EVENT_SYSTEM_MOVESIZEEND => WinChange::Moved,
         _ => WinChange::List,
     };
     events::push(Event::Window(change, h.0 as isize));
@@ -326,6 +327,7 @@ impl Tracker {
         let on = |a, b| unsafe { SetWinEventHook(a, b, None, Some(hook), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS) };
         Self(vec![
             on(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND),
+            on(EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND),
             on(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND),
             on(EVENT_OBJECT_DESTROY, EVENT_OBJECT_HIDE),
             on(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE),

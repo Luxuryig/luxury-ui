@@ -170,6 +170,11 @@ pub fn remind(q: &str, now: &windows::Win32::Foundation::SYSTEMTIME) -> Option<(
         _ => return None,
     };
     let (words, small) = (&words[start..], &small[start..]);
+    let far = |w: &String| ["day", "days", "week", "weeks", "month", "months"].contains(&w.as_str());
+    let named_day = |w: &String| ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].contains(&w.as_str());
+    if small.windows(3).any(|w| w[0] == "in" && far(&w[2])) || small.windows(2).any(|w| w[0] == "on" && named_day(&w[1])) {
+        return None;
+    }
     let named = |before: &[&str], after: &[&str]| {
         let all: Vec<&str> = before.iter().chain(after).copied().collect();
         let skip = all.iter().take_while(|w| ["to", "for", "about", "up"].contains(&w.to_lowercase().as_str())).count();
@@ -187,6 +192,13 @@ pub fn remind(q: &str, now: &windows::Win32::Foundation::SYSTEMTIME) -> Option<(
         let Some((minute, used, sure)) = words.get(at).and_then(|w| clock_time(w, words.get(at + 1).copied())) else { continue };
         let here = now.wHour as i32 * 3600 + now.wMinute as i32 * 60 + now.wSecond as i32;
         let wait = |m: u32| Some((m as i32 * 60 - here).rem_euclid(86_400) as u32).map(|s| if s == 0 { 86_400 } else { s }).unwrap_or(86_400);
+        let end = at + used;
+        let next = if at > 1 && small[at - 2] == "tomorrow" { Some(at - 2) } else if small.get(end).is_some_and(|w| w == "tomorrow") { Some(end) } else { (at > 0 && small[0] == "tomorrow").then_some(0) };
+        if let Some(day) = next {
+            let minute = if sure || minute >= 420 { minute } else { minute + 720 };
+            let before: Vec<&str> = words[..i].iter().enumerate().filter(|(n, _)| *n != day).map(|(_, w)| *w).collect();
+            return Some(((86_400 + minute as i32 * 60 - here) as u32, named(&before, &words[end + usize::from(day == end)..])));
+        }
         let seconds = if sure { wait(minute) } else { wait(minute).min(wait((minute + 720) % 1440)) };
         return Some((seconds, named(&words[..i], &words[at + used..])));
     }
@@ -224,7 +236,11 @@ mod tests {
         assert_eq!(ask("wake me at 7 am"), Some((13 * 3600 + 1800, "alarm".into())));
         assert_eq!(ask("wake me up at 7:15pm"), Some((6300, "alarm".into())));
         assert_eq!(ask("alarm 17:30"), Some((86_400, "alarm".into())));
-        for q in ["remind me", "remind me to call Mum", "remind me at 25:00", "alarm", "alarm clock", "reminders", "remind me at 7:5", "remind me in 2 days to call", "timer 1 week"] {
+        assert_eq!(ask("remind me tomorrow at 18:30 to call Mum"), Some((90_000, "call Mum".into())));
+        assert_eq!(ask("remind me at 5 pm tomorrow to call Mum"), Some((84_600, "call Mum".into())));
+        assert_eq!(ask("remind me to call Mum tomorrow at 6"), Some((88_200, "call Mum".into())));
+        assert_eq!(ask("remind me in 20 min to pack for tomorrow"), Some((1200, "pack for tomorrow".into())));
+        for q in ["remind me in 2 days at 5pm to call", "remind me on friday at 5pm to call", "remind me", "remind me to call Mum", "remind me at 25:00", "alarm", "alarm clock", "reminders", "remind me at 7:5", "remind me in 2 days to call", "timer 1 week"] {
             assert_eq!(ask(q), None, "{q}");
         }
         assert_eq!(timer("timer 10"), Some((600, String::new())));

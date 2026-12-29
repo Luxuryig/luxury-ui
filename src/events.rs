@@ -8,6 +8,7 @@ pub enum WinChange {
     Title,
     Shown,
     Gone,
+    Moved,
     List,
 }
 

@@ -236,15 +236,16 @@ fn motion(dir: &Path, feeds: &mut Feeds) {
 pub fn export(dir: &Path, only: &str) -> i32 {
     crate::win::hotkey::pretend_plain_keyboard();
     let (only, name) = only.split_once(':').unwrap_or((only, ""));
-    let want = |group: &str| only.is_empty() || only == group;
     if std::fs::create_dir_all(dir).is_err() {
         return 2;
     }
     for size in [16, 24, 32, 48, 64, 256] {
         let _ = std::fs::write(dir.join(format!("icon-{size}.bgra")), &icon(size).data);
     }
-    let (scale, tall) = if only == "site" { (24.0 / 17.0, 765.0) } else { (1.25, 860.0) };
-    let (w, h) = ((1360.0f32 * scale).round() as i32, (tall * scale).round() as i32);
+    let (only, small) = if only == "small" { ("studio", true) } else { (only, false) };
+    let want = |group: &str| only.is_empty() || only == group;
+    let (scale, broad, tall): (f32, f32, f32) = if small { (1.0, 1080.0, 700.0) } else if only == "site" { (24.0 / 17.0, 1360.0, 765.0) } else { (1.25, 1360.0, 860.0) };
+    let (w, h) = ((broad * scale).round() as i32, (tall * scale).round() as i32);
     let mut feeds = Feeds::sample();
     if only == "codes" {
         return codes(dir, &mut feeds);
