@@ -56,10 +56,39 @@ pub fn set_widget_position(s: &mut Surface, screen: Rect, x: f32, y: f32) {
     (s.anchor_y, s.offset_y) = anchor(y - screen.y, s.height, screen.h);
 }
 
+pub fn nearest(pos: f32, size: f32, lines: &[f32], near: f32) -> Option<(f32, f32)> {
+    let all = lines.iter().flat_map(|l| [0.0, size / 2.0, size].map(|a| (*l, l - a)));
+    all.map(|(l, to)| ((to - pos).abs(), l, to)).filter(|b| b.0 < near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, line, to)| (line, to))
+}
+
 pub fn nearest_edge(screen: Rect, x: f32, y: f32) -> Edge {
     let (l, t) = ((x - screen.x) / screen.w, (y - screen.y) / screen.h);
     [(t, Edge::Top), (1.0 - t, Edge::Bottom), (l, Edge::Left), (1.0 - l, Edge::Right)]
         .into_iter()
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map_or(Edge::Top, |e| e.1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Kind;
+
+    #[test]
+    fn a_widget_stays_where_it_is_dropped() {
+        let screen = Rect::new(0.0, 0.0, 1920.0, 1040.0);
+        let mut s = Surface { kind: Kind::Widget, width: 300.0, height: 120.0, ..Default::default() };
+        for (x, y) in [(0.0, 0.0), (48.0, 700.0), (810.0, 460.0), (1500.0, 30.0), (1620.0, 920.0)] {
+            set_widget_position(&mut s, screen, x, y);
+            let r = place(&s, screen, (0.0, 0.0));
+            assert_eq!((r.x, r.y), (x, y));
+        }
+    }
+
+    #[test]
+    fn dragging_catches_the_closest_line() {
+        assert_eq!(nearest(45.0, 100.0, &[48.0, 960.0], 7.0), Some((48.0, 48.0)));
+        assert_eq!(nearest(908.0, 100.0, &[48.0, 960.0], 7.0), Some((960.0, 910.0)));
+        assert_eq!(nearest(400.0, 100.0, &[48.0, 960.0], 7.0), None);
+    }
 }

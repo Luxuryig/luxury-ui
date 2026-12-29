@@ -48,6 +48,8 @@ pub enum Act {
     Check(usize),
     Forget(usize),
     Write(isize, String),
+    Carry(isize),
+    Hide(isize),
     Ask(&'static str, String),
     Admin(String),
     Reveal(String),

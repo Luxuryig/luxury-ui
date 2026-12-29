@@ -41,6 +41,10 @@ pub fn pressing() -> bool {
     [VK_LBUTTON, VK_RBUTTON].iter().any(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0)
 }
 
+pub fn held_now(vk: VIRTUAL_KEY) -> bool {
+    unsafe { GetAsyncKeyState(vk.0 as i32) < 0 }
+}
+
 pub fn lift(on: bool) {
     LIFTED.set(on);
 }

@@ -10,6 +10,14 @@ pub struct Held {
     pub changed: bool,
 }
 
+pub struct Carried {
+    pub panel: isize,
+    pub id: String,
+    pub from: (i32, i32),
+    pub start: Rect,
+    pub moving: bool,
+}
+
 pub fn carry_key(part: &str, id: &str) -> u64 {
     key_of(&("carry", part, id))
 }

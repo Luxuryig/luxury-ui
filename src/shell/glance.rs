@@ -33,6 +33,7 @@ pub enum News {
     Awake,
     Above,
     Below,
+    Hidden,
     Color,
 }
 
@@ -232,17 +233,19 @@ impl Glance {
                 let words = vec![text(feeds.color.clone(), l.font(size, Weight::SemiBold), l.text), text("Copied. Paste it anywhere", l.font(size - 1.5, Weight::Regular), l.muted)];
                 row(12.0, vec![badge, column(1.0, Align::Start, words), fixed(10.0, 1.0, |_, _| {})]).pad(10.0, 0.0)
             }
-            News::Hears | News::Awake | News::Above | News::Below => {
+            News::Hears | News::Awake | News::Above | News::Below | News::Hidden => {
                 let mic = self.news == News::Hears;
                 let pin = matches!(self.news, News::Above | News::Below);
-                let on = if mic { feeds.hears == Some(true) } else if pin { self.news == News::Above } else { feeds.awake };
-                let glyph = if mic { "\u{E720}" } else if pin { if on { "\u{E74A}" } else { "\u{E74B}" } } else { "\u{EC32}" };
+                let on = if mic { feeds.hears == Some(true) } else if pin { self.news == News::Above } else { feeds.awake && self.news == News::Awake };
+                let gone = self.news == News::Hidden;
+                let glyph = if gone { "\u{ED1A}" } else if mic { "\u{E720}" } else if pin { if on { "\u{E74A}" } else { "\u{E74B}" } } else { "\u{EC32}" };
                 let (disc, ink) = if on { (l.gradient(45.0), l.accent.readable()) } else { (l.text.with_alpha(0.16).into(), l.text) };
                 let badge = fixed(34.0, 34.0, move |g, r| {
                     g.fill(r, 17.0, disc);
                     g.text_center(glyph, &crate::gfx::Font::new(ICONS, 16.0), r, ink);
                 });
                 let (name, note) = match (mic, on) {
+                    _ if gone => ("Widget hidden", "Customize brings it back"),
                     _ if mic && feeds.hears.is_none() => ("No microphone", "Nothing to turn on or off"),
                     _ if pin && on => ("Stays on top", "Do it again to let it go"),
                     _ if pin => ("No longer on top", "Other windows can cover it"),

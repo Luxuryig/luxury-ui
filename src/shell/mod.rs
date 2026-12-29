@@ -26,6 +26,7 @@ use crate::gfx::art::Palette;
 use crate::gfx::glass::Behind;
 use crate::gfx::{self, Color, Image, art};
 use crate::studio::palettes;
+use crate::layout;
 use crate::model::*;
 use crate::script::{Ask, Deed, Life};
 use crate::store::{self, log};
@@ -41,7 +42,7 @@ use crate::win::windows::{self as wins, Tracker};
 use crate::win::{self, apps, audio, bin, borders, clipboard, desktops, files, hotkey, power, registry, safety, sensors, taskbar, update, wallpaper};
 use crate::window;
 use launcher::{Launcher, Pick};
-use order::Held;
+use order::{Carried, Held};
 use panel::Panel;
 use glance::{Glance, News};
 use controls::Links;
@@ -164,6 +165,8 @@ struct Host {
     pressed: Option<(isize, u64)>,
     sliding: Option<(isize, Slide, Rect)>,
     held: Option<Held>,
+    carried: Option<Carried>,
+    loose: Option<isize>,
     standby: Option<standby::Standby>,
     dozing: Option<bool>,
     dozed: bool,
@@ -352,6 +355,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-hears", glance(News::Hears, feeds)),
         ("glance-awake", glance(News::Awake, feeds)),
         ("glance-above", glance(News::Above, feeds)),
+        ("glance-hidden", glance(News::Hidden, feeds)),
         ("glance-colour", glance(News::Color, feeds)),
         ("launcher-later", launcher("shut down in 30 min")),
         ("launcher-days", launcher("days until 1 march")),
@@ -385,6 +389,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
             pop(PopKind::Menu(items))
         }),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
+        ("popup-widget", pop(PopKind::Menu(widget_menu(0, Some(String::new())).into_iter().chain(background_menu()).collect()))),
     ]
     .into_iter()
     .filter_map(|(name, img)| Some((name, img?)))
@@ -415,6 +420,12 @@ fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
         rows.push(MenuItem::line());
     }
     rows
+}
+
+fn widget_menu(h: isize, note: Option<String>) -> Vec<MenuItem> {
+    let edit = note.map(|id| MenuItem::new("\u{E70F}", "Edit the text", Act::Write(h, id)));
+    let rest = [MenuItem::new("\u{E7C2}", "Move, or hold Alt and drag", Act::Carry(h)), MenuItem::new("\u{ED1A}", "Hide this widget", Act::Hide(h)), MenuItem::line()];
+    edit.into_iter().chain(rest).collect()
 }
 
 fn background_menu() -> Vec<MenuItem> {
@@ -458,6 +469,8 @@ impl Host {
             pressed: None,
             sliding: None,
             held: None,
+            carried: None,
+            loose: None,
             standby: None,
             dozing: None,
             dozed: false,
@@ -1221,7 +1234,7 @@ impl Host {
             self.jobs.remove(&Job::PreviewClose);
             return;
         }
-        if self.drag_icon(h, x, y) {
+        if self.carry_on(h) || self.drag_icon(h, x, y) {
             return;
         }
         let over = self.widget_at(h, x, y);
@@ -1373,6 +1386,9 @@ impl Host {
             return;
         }
         self.held_widget = None;
+        if self.pick_up(h, b) {
+            return;
+        }
         if b == Button::Left
             && let Some((id, x, y)) = self.widget_at(h, x, y)
         {
@@ -1414,6 +1430,9 @@ impl Host {
         if let Some(held) = self.held.take().filter(|d| d.moving) {
             self.drop_icon(held);
             return;
+        }
+        if let Some(c) = self.carried.take() {
+            return self.put_down(c);
         }
         if let Some(l) = self.launcher.as_ref().filter(|l| l.hwnd.0 as isize == h) {
             if b != Button::Left || pressed != Some((h, 0)) {
@@ -1675,6 +1694,8 @@ impl Host {
             }
             Act::Focus(w) => wins::activate(wins::hwnd(w)),
             Act::Launch(id) => apps::launch(&id),
+            Act::Carry(h) => self.loose = Some(h),
+            Act::Hide(h) => self.hide_widget(h),
             Act::Write(h, id) => match from {
                 Some((h, t)) => self.write_on(h, &t.module),
                 None => self.write_on(h, &id),
@@ -2011,6 +2032,80 @@ impl Host {
         self.apply_wallpaper();
     }
 
+    fn pick_up(&mut self, h: isize, b: Button) -> bool {
+        let loose = self.loose.take();
+        if loose.is_some() {
+            window::set_cursor(IDC_ARROW);
+        }
+        if b != Button::Left || self.editing || (loose != Some(h) && !window::held_now(VK_MENU)) {
+            return false;
+        }
+        let Some(p) = self.panel(h).filter(|p| !p.surface.is_edge()) else { return false };
+        let c = Carried { panel: h, id: p.surface.id.clone(), from: window::cursor_pos(), start: p.rest(), moving: false };
+        unsafe {
+            SetCapture(p.hwnd);
+        }
+        self.close_previews();
+        self.close_popup();
+        window::set_cursor(IDC_SIZEALL);
+        self.carried = Some(c);
+        true
+    }
+
+    fn carry_on(&mut self, h: isize) -> bool {
+        window::set_cursor(if self.carried.is_some() || self.loose == Some(h) { IDC_SIZEALL } else { IDC_ARROW });
+        let Some(mut c) = self.carried.take_if(|c| c.panel == h) else { return false };
+        if self.editing || !window::pressing() {
+            self.put_down(c);
+            return true;
+        }
+        let (x, y) = window::cursor_pos();
+        let Some(p) = self.panel(h) else { return true };
+        let (k, area) = (p.monitor.scale, p.area);
+        let by = ((x - c.from.0) as f32 / k, (y - c.from.1) as f32 / k);
+        c.moving |= by.0.abs().max(by.1.abs()) > 4.0;
+        if c.moving {
+            let mut r = c.start.shift(by.0, by.1);
+            if !window::held_now(VK_SHIFT) {
+                let screen = p.monitor.handle;
+                let near: Vec<Rect> = self.panels.iter().map(|p| &p.1).filter(|p| p.monitor.handle == screen && !p.surface.is_edge() && p.hwnd.0 as isize != h).map(Panel::rest).collect();
+                let across: Vec<f32> = near.iter().flat_map(|o| [o.x, o.cx(), o.right()]).chain([area.x + 48.0, area.cx(), area.right() - 48.0]).collect();
+                let down: Vec<f32> = near.iter().flat_map(|o| [o.y, o.cy(), o.bottom()]).chain([area.y + 48.0, area.cy(), area.bottom() - 48.0]).collect();
+                r.x = layout::nearest(r.x, r.w, &across, 7.0).map_or(r.x, |n| n.1);
+                r.y = layout::nearest(r.y, r.h, &down, 7.0).map_or(r.y, |n| n.1);
+            }
+            r.x = r.x.clamp(area.x, (area.right() - r.w).max(area.x));
+            r.y = r.y.clamp(area.y, (area.bottom() - r.h).max(area.y));
+            if let Some(p) = self.panel(h) {
+                p.carry(r);
+            }
+        }
+        self.carried = Some(c);
+        true
+    }
+
+    fn put_down(&mut self, c: Carried) {
+        window::release_mouse();
+        window::set_cursor(IDC_ARROW);
+        let Some(p) = self.panel(c.panel) else { return };
+        p.dirty = true;
+        let (area, at) = (p.area, p.carried.take());
+        let Some(r) = at.filter(|_| c.moving && !self.editing) else { return };
+        if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == c.id) {
+            layout::set_widget_position(s, area, r.x, r.y);
+            self.keep_part();
+        }
+    }
+
+    fn hide_widget(&mut self, h: isize) {
+        let Some(id) = self.panel(h).map(|p| p.surface.id.clone()).filter(|_| !self.editing) else { return };
+        if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == id) {
+            s.enabled = false;
+            self.keep_part();
+            self.tell(News::Hidden);
+        }
+    }
+
     fn drag_icon(&mut self, h: isize, x: i32, y: i32) -> bool {
         let Some(mut held) = self.held.take_if(|d| d.panel == h) else { return false };
         if !window::pressing() {
@@ -2120,18 +2215,20 @@ impl Host {
 
     fn panel_menu(&mut self, at: Option<(isize, i32, i32)>) {
         let mut items = background_menu();
+        let mut own = Vec::new();
         if let Some((h, x, y)) = at.filter(|_| !self.editing)
             && let Some(p) = self.panel(h).filter(|p| !p.surface.is_edge())
         {
             let (x, y) = p.local(x, y);
             let writes = |id: &String| p.surface.modules.iter().any(|m| m.id == *id && pad::setting(&m.kind).is_some());
-            if let Some((id, _)) = p.boxes.iter().find(|b| b.1.contains(x, y) && writes(&b.0)).or_else(|| p.boxes.iter().find(|b| writes(&b.0))) {
-                items.insert(0, MenuItem::new("\u{E70F}", "Edit the text", Act::Write(h, id.clone())));
-            }
+            let note = p.boxes.iter().find(|b| b.1.contains(x, y) && writes(&b.0)).or_else(|| p.boxes.iter().find(|b| writes(&b.0)));
+            own = widget_menu(h, note.map(|b| b.0.clone()));
         }
         if matches!(self.profile.wallpaper.mode, PaperMode::Folder | PaperMode::Art) && !self.editing {
             items.insert(1, MenuItem::new("\u{E8B9}", "Next wallpaper", Act::NextPaper));
         }
+        own.append(&mut items);
+        let items = own;
         self.toggle_popup(PopKind::Menu(items), None);
     }
 

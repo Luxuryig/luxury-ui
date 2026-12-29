@@ -35,9 +35,10 @@ pub struct Panel {
     pub hide_at: Option<Instant>,
     pub inside: bool,
     pub boxes: Vec<(String, Rect)>,
+    pub carried: Option<Rect>,
     pad: f32,
     origin: (i32, i32),
-    area: Rect,
+    pub area: Rect,
     frame: RECT,
     reserved: Option<(u32, RECT)>,
     registered: bool,
@@ -102,6 +103,7 @@ impl Panel {
             hide_at: None,
             inside: false,
             boxes: Vec::new(),
+            carried: None,
             pad: 0.0,
             origin: (0, 0),
             area: Rect::default(),
@@ -351,7 +353,7 @@ impl Panel {
         }
         let look = &look;
         let view = View::build(&self.surface, look, feeds, &self.anim, k, false);
-        let rect = layout::place(&self.surface, self.area, view.natural);
+        let rect = self.carried.unwrap_or_else(|| layout::place(&self.surface, self.area, view.natural));
         self.pad = self.reach();
         let pad = self.pad;
         let slide = self.anim.get(slide_key());
@@ -496,6 +498,19 @@ impl Panel {
     pub fn hit(&self, x: i32, y: i32) -> Option<&Hit> {
         let (x, y) = self.local(x, y);
         self.hits.iter().rev().find(|h| h.rect.contains(x, y))
+    }
+
+    pub fn rest(&self) -> Rect {
+        layout::place(&self.surface, self.area, (0.0, 0.0))
+    }
+
+    pub fn carry(&mut self, r: Rect) {
+        self.carried = Some(r);
+        let (k, b) = (self.monitor.scale, self.monitor.bounds);
+        self.origin = (b.left + ((r.x - self.pad) * k).round() as i32, b.top + ((r.y - self.pad) * k).round() as i32);
+        unsafe {
+            let _ = SetWindowPos(self.hwnd, None, self.origin.0, self.origin.1, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
     }
 
     pub fn screen(&self, r: Rect) -> RECT {

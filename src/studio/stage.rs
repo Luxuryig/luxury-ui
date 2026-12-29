@@ -323,14 +323,8 @@ impl Stage {
             let r = o.rect;
             lines.extend(if across { [r.x, r.cx(), r.right()] } else { [r.y, r.cy(), r.bottom()] });
         }
-        let best = lines
-            .iter()
-            .flat_map(|l| [0.0, size / 2.0, size].map(|a| (*l, l - a)))
-            .map(|(l, to)| ((to - pos).abs(), l, to))
-            .filter(|b| b.0 < near)
-            .min_by(|a, b| a.0.total_cmp(&b.0));
-        match best {
-            Some((_, line, to)) => {
+        match layout::nearest(pos, size, &lines, near) {
+            Some((line, to)) => {
                 self.guides.push((across, line));
                 to
             }
