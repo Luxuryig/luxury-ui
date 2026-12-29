@@ -1,5 +1,6 @@
 use super::from_wide;
 use std::cell::{Cell, RefCell};
+use std::time::{Duration, Instant};
 use windows::Wdk::Graphics::Direct3D::*;
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, LUID};
 use windows::Win32::NetworkManagement::IpHelper::*;
@@ -59,10 +60,21 @@ pub fn disk() -> (f32, f32) {
 }
 
 pub fn drives() -> Vec<(String, f32, f32)> {
+    let (send, wait) = std::sync::mpsc::channel();
+    super::thread("drives", move || read_drives(|d| send.send(d).is_ok()));
+    let end = Instant::now() + Duration::from_millis(250);
+    let mut out = Vec::new();
+    while let Ok(d) = wait.recv_timeout(end.saturating_duration_since(Instant::now())) {
+        out.push(d);
+    }
+    out
+}
+
+fn read_drives(tell: impl Fn((String, f32, f32)) -> bool) {
     const FIXED: u32 = 3;
     let mask = unsafe { GetLogicalDrives() };
     let all = (0..26u8).filter(|n| mask & 1 << n != 0).map(|n| format!("{}:\\", (b'A' + n) as char));
-    all.filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) } == FIXED).filter_map(|d| space(&d).map(|(free, total)| (d, free, total))).collect()
+    all.filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) } == FIXED).filter_map(|d| space(&d).map(|(free, total)| (d, free, total))).all(tell);
 }
 
 pub fn address() -> Option<String> {

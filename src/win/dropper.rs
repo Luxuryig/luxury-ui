@@ -114,8 +114,9 @@ pub fn pick() -> Option<String> {
         }
         let (x, y) = window::cursor_pos();
         if taken.is_none()
-            && let (Some(m), Some(near)) = (monitor::at(x, y), around(x, y))
+            && let Some(m) = monitor::at(x, y)
         {
+            let near = around(x, y)?;
             let new = (x, y, near.data.clone());
             if at.as_ref() != Some(&new) {
                 at = Some(new);

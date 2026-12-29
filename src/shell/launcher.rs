@@ -3,7 +3,7 @@ use super::seen::Seen;
 use super::{asks, calc, emoji, finds, money, tricks, units};
 use crate::events::Mods;
 use crate::feeds::Feeds;
-use crate::gfx::text::{Weight, fit, measure, rtl};
+use crate::gfx::text::{Weight, fit, has_rtl, measure, places, rtl};
 use crate::gfx::glass::Behind;
 use crate::gfx::{Canvas, Color, Font, Image};
 use crate::model::*;
@@ -100,6 +100,7 @@ pub struct Launcher {
     clips: bool,
     note: bool,
     dates: bool,
+    luck: (String, Option<(String, String)>, Option<String>),
     hours24: bool,
     opened: Instant,
     origin: (i32, i32),
@@ -178,6 +179,11 @@ pub fn score(name: &str, query: &str) -> Option<i32> {
     (want.peek().is_none() && total >= query.chars().count() as i32 * 8).then_some(total)
 }
 
+fn tail(show: &str, font: &Font, k: f32) -> Option<f32> {
+    let all: Vec<char> = show.chars().collect();
+    if has_rtl(&all) { places(show, font, k).last().map(|p| p.1) } else { None }
+}
+
 impl Launcher {
     pub fn open(p: &Profile, monitor: Monitor, feeds: &Feeds, full: bool) -> Option<Self> {
         let hwnd = window::create_layered("Luxury launcher", true, 0).inspect_err(|e| store::log("launcher", e)).ok()?;
@@ -244,6 +250,7 @@ impl Launcher {
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             dates: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "dates"),
+            luck: Default::default(),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
             origin: (0, 0),
@@ -359,10 +366,13 @@ impl Launcher {
                 self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: format!("Stop {name}"), note: format!("{} left", finds::spell(left)), pick: Pick::StopTimer(key) });
             }
         }
-        if let Some((title, note)) = tricks::dates(&q, clock::today()).or_else(|| tricks::chance(&q)) {
+        if self.luck.0 != q {
+            self.luck = (q.clone(), tricks::chance(&q), tricks::password(&q));
+        }
+        if let Some((title, note)) = tricks::dates(&q, clock::today()).or_else(|| self.luck.1.clone()) {
             self.rows.push(Row { face: Face::Glyph(if q.contains("day") || q.contains("week") { "\u{E787}" } else { "\u{E8B1}" }), title: title.clone(), note, pick: Pick::Copy(title) });
         }
-        if let Some(word) = tricks::password(&q) {
+        if let Some(word) = self.luck.2.clone() {
             self.rows.push(Row { face: Face::Glyph("\u{E8D7}"), title: word.clone(), note: "Copy a new password".into(), pick: Pick::Copy(word) });
         }
         if q.len() > 3 && "weather".starts_with(q.as_str()) {
@@ -748,7 +758,7 @@ impl Launcher {
                     show = &show[show.chars().next().map_or(1, char::len_utf8)..];
                 }
                 let wide = c.text(show, &font, x, y, l.text).0;
-                end = if rtl(show) { x - 3.0 } else { x + wide + 1.0 };
+                end = x + tail(show, &font, k).map_or(wide + 1.0, |at| if rtl(show) { at - 3.0 } else { at + 1.0 });
             }
             c.fill(Rect::new(end, y + 1.0, 2.0, th - 2.0), 1.0, l.accent);
             let name = l.font(13.0, Weight::Regular);
@@ -817,7 +827,7 @@ impl Launcher {
                     show = &show[show.chars().next().map_or(1, char::len_utf8)..];
                 }
                 let wide = c.text(show, &font, x, ty, l.text).0;
-                end = if rtl(show) { x - 3.0 } else { x + wide + 1.0 };
+                end = x + tail(show, &font, k).map_or(wide + 1.0, |at| if rtl(show) { at - 3.0 } else { at + 1.0 });
             }
             c.fill(Rect::new(end, ty + 1.0, 2.0, th - 2.0), 1.0, l.accent);
             if rows > 0 {

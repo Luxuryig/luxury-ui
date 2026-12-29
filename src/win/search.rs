@@ -1,8 +1,11 @@
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use windows::Win32::Foundation::{LPARAM, WPARAM};
 use windows::Win32::System::Com::{CLSCTX_ALL, CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::Search::*;
+use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::WindowsAndMessaging::{GetMessageW, MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, WM_NULL};
 use windows::core::{GUID, HSTRING, IUnknown, Interface, Result};
 
 const STARTER: GUID = GUID::from_u128(0x2206cdb0_19c1_11d1_89e0_00c04fd7a829);
@@ -36,6 +39,7 @@ pub fn answer(q: &str) -> i32 {
         std::thread::sleep(std::time::Duration::from_secs(4));
         std::process::exit(1);
     });
+    calm_cursor();
     match find(q, 24) {
         Ok(list) => {
             let there: Vec<String> = list.into_iter().filter(|p| std::path::Path::new(p).exists()).take(6).collect();
@@ -44,6 +48,15 @@ pub fn answer(q: &str) -> i32 {
         Err(e) => {
             crate::store::log("search", e);
             1
+        }
+    }
+}
+
+fn calm_cursor() {
+    unsafe {
+        let _ = PeekMessageW(&mut MSG::default(), None, 0, 0, PM_NOREMOVE);
+        if PostThreadMessageW(GetCurrentThreadId(), WM_NULL, WPARAM(0), LPARAM(0)).is_ok() {
+            let _ = GetMessageW(&mut MSG::default(), None, 0, 0);
         }
     }
 }

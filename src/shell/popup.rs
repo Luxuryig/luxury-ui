@@ -86,7 +86,7 @@ pub fn floating(look: &Look) -> Look {
     look
 }
 
-fn menu_row(look: &Look, item: &MenuItem, w: f32, scale: f32) -> Node {
+fn menu_row(look: &Look, item: &MenuItem, w: f32, scale: f32, at: usize) -> Node {
     let mut kids = Vec::new();
     if !item.icon.is_empty() {
         kids.push(icon(item.icon, look.size + 1.0, look.muted));
@@ -94,7 +94,7 @@ fn menu_row(look: &Look, item: &MenuItem, w: f32, scale: f32) -> Node {
     let label = text(&item.label, look.font(look.size, Weight::Regular), look.text).capped(scale, w - 56.0);
     kids.push(label);
     let body = Node::Split { w: w - 20.0, left: Box::new(row(12.0, kids)), right: Box::new(fixed(0.0, 22.0, |_, _| {})) };
-    body.pad(10.0, 5.0).press(key_of(&(&item.label, item.icon)), item.act.clone())
+    body.pad(10.0, 5.0).press(key_of(&(&item.label, item.icon, at)), item.act.clone())
 }
 
 impl Popup {
@@ -212,7 +212,7 @@ impl Popup {
             PopKind::Weather(city, fahrenheit) => super::boards::weather(l, feeds.weather.get(city), *fahrenheit, self.hours24, k),
             PopKind::Song => super::boards::song(l, feeds, k),
             PopKind::Pc => {
-                let last = menu_row(l, &MenuItem::new("\u{E9D9}", "Open Task Manager", Act::TaskManager), super::boards::WIDE + 20.0, k);
+                let last = menu_row(l, &MenuItem::new("\u{E9D9}", "Open Task Manager", Act::TaskManager), super::boards::WIDE + 20.0, k, 0);
                 column(6.0, Align::Center, vec![super::boards::pc(l, feeds, k), last]).pad(8.0, 8.0)
             }
             PopKind::Power => {
@@ -263,7 +263,7 @@ impl Popup {
                     rows.push(text("Nothing in here yet", small.clone(), l.muted).pad(12.0, 10.0));
                 }
                 rows.extend(files.chunks(4).map(|line| row(0.0, line.iter().map(one).collect())));
-                rows.push(menu_row(l, &MenuItem::new("\u{E838}", "Open in File Explorer", Act::Open(dir.clone())), 4.0 * cell + 12.0, k));
+                rows.push(menu_row(l, &MenuItem::new("\u{E838}", "Open in File Explorer", Act::Open(dir.clone())), 4.0 * cell + 12.0, k, 0));
                 column(2.0, Align::Start, rows).pad(6.0, 6.0)
             }
             PopKind::Menu(items) => {
@@ -273,7 +273,8 @@ impl Popup {
                 let c = l.text.with_alpha(0.1);
                 let rows = items
                     .iter()
-                    .map(|i| if i.label.is_empty() { fixed(w, 9.0, move |g, r| g.fill(Rect::new(r.x, r.y + 4.0, r.w, 1.0), 0.0, c)) } else { menu_row(l, i, w, k) })
+                    .enumerate()
+                    .map(|(n, i)| if i.label.is_empty() { fixed(w, 9.0, move |g, r| g.fill(Rect::new(r.x, r.y + 4.0, r.w, 1.0), 0.0, c)) } else { menu_row(l, i, w, k, n) })
                     .collect();
                 column(0.0, Align::Start, rows).pad(6.0, 6.0)
             }

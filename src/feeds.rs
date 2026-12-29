@@ -245,6 +245,8 @@ pub struct Feeds {
     pub news_found: bool,
     pub rates: Option<Rates>,
     pub asked_rates: bool,
+    finding: bool,
+    wanted_files: String,
     pub new_rates: bool,
     pub color: String,
     pub new_color: Option<Option<String>>,
@@ -352,6 +354,8 @@ impl Feeds {
             news_found: false,
             rates: None,
             asked_rates: false,
+            finding: false,
+            wanted_files: String::new(),
             new_rates: false,
             color: String::new(),
             new_color: None,
@@ -921,7 +925,11 @@ impl Feeds {
         }
     }
 
-    pub fn find_files(&self, q: String) {
+    pub fn find_files(&mut self, q: String) {
+        self.wanted_files.clone_from(&q);
+        if std::mem::replace(&mut self.finding, true) {
+            return;
+        }
         let post = self.post.clone();
         thread("find", move || {
             let list = search::ask(&q);
@@ -1037,8 +1045,13 @@ impl Feeds {
                     0
                 }
                 Msg::Found(q, list) => {
-                    self.found = Some((q, list)).filter(|_| self.searching);
-                    self.news_found = true;
+                    self.finding = false;
+                    if self.searching && q != self.wanted_files {
+                        self.find_files(self.wanted_files.clone());
+                    } else {
+                        self.found = Some((q, list)).filter(|_| self.searching);
+                        self.news_found = true;
+                    }
                     0
                 }
                 Msg::Behind(img, others) => {

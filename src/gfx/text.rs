@@ -180,7 +180,7 @@ impl Engine {
         f
     }
 
-    fn build(&mut self, text: &str, font: &Font, px: f32, tracking: f32, wrap: Option<f32>) -> Result<Run> {
+    fn lay_out(&mut self, text: &str, font: &Font, px: f32, tracking: f32, wrap: Option<f32>) -> Result<(IDWriteTextLayout, DWRITE_TEXT_METRICS)> {
         let family = self.family(&font.family);
         let wide: Vec<u16> = text.encode_utf16().collect();
         unsafe {
@@ -209,11 +209,32 @@ impl Engine {
             if backwards {
                 layout.SetMaxWidth(m.widthIncludingTrailingWhitespace.ceil().max(1.0))?;
             }
-            self.pieces.borrow_mut().clear();
-            layout.Draw(None, &self.renderer, 0.0, 0.0)?;
-            let pieces = std::mem::take(&mut *self.pieces.borrow_mut());
-            Ok(merge(&pieces, m.widthIncludingTrailingWhitespace, m.height))
+            Ok((layout, m))
         }
+    }
+
+    fn build(&mut self, text: &str, font: &Font, px: f32, tracking: f32, wrap: Option<f32>) -> Result<Run> {
+        let (layout, m) = self.lay_out(text, font, px, tracking, wrap)?;
+        self.pieces.borrow_mut().clear();
+        unsafe { layout.Draw(None, &self.renderer, 0.0, 0.0)? };
+        let pieces = std::mem::take(&mut *self.pieces.borrow_mut());
+        Ok(merge(&pieces, m.widthIncludingTrailingWhitespace, m.height))
+    }
+
+    fn places(&mut self, text: &str, font: &Font, scale: f32) -> Result<Vec<(f32, f32)>> {
+        let (layout, _) = self.lay_out(text, font, (font.size * scale).clamp(1.0, 600.0), font.tracking * scale, None)?;
+        let mut unit = 0;
+        let side = |at: u32, after: bool| {
+            let (mut x, mut y, mut m) = (0.0, 0.0, DWRITE_HIT_TEST_METRICS::default());
+            unsafe { layout.HitTestTextPosition(at, after, &mut x, &mut y, &mut m) }.map(|_| x / scale)
+        };
+        text.chars()
+            .map(|c| {
+                let at = unit;
+                unit += c.len_utf16() as u32;
+                Ok((side(at, false)?, side(at, true)?))
+            })
+            .collect()
     }
 
     fn run(&mut self, text: &str, font: &Font, scale: f32, wrap: Option<f32>) -> Rc<Run> {
@@ -246,8 +267,20 @@ impl Engine {
     }
 }
 
+fn runs_left(c: char) -> bool {
+    matches!(c as u32, 0x590..=0x8FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF)
+}
+
 pub fn rtl(text: &str) -> bool {
-    text.chars().find(|c| c.is_alphabetic()).is_some_and(|c| matches!(c as u32, 0x590..=0x8FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF))
+    text.chars().find(|c| c.is_alphabetic()).is_some_and(runs_left)
+}
+
+pub fn has_rtl(text: &[char]) -> bool {
+    text.iter().any(|c| runs_left(*c))
+}
+
+pub fn places(text: &str, font: &Font, scale: f32) -> Vec<(f32, f32)> {
+    with(|e| e.places(text, font, scale).ok()).flatten().unwrap_or_default()
 }
 
 fn merge(pieces: &[Piece], w: f32, h: f32) -> Run {
@@ -341,4 +374,22 @@ pub fn families() -> Vec<String> {
     })
     .flatten()
     .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn letters_have_their_place_in_mixed_lines() {
+        let font = Font::new("Segoe UI", 14.0);
+        let p = places("\u{5D0}\u{5D1} abc", &font, 1.0);
+        let wide = measure("\u{5D0}\u{5D1} abc", &font, 1.0, None).0;
+        assert_eq!(p.len(), 6);
+        assert!((p[0].0 - wide).abs() < 2.0 && p[0].1 < p[0].0);
+        assert!(p[3].0 < 1.0 && p[3].1 < p[4].1 && p[4].1 < p[5].1 && p[5].1 < p[2].1 + 1.0);
+        let plain = places("ab", &font, 1.0);
+        assert!(plain[0].0 == 0.0 && plain[1].1 > plain[1].0);
+        assert!(has_rtl(&['a', '\u{5D0}']) && !has_rtl(&['a', '1']));
+    }
 }

@@ -1,10 +1,12 @@
-use crate::gfx::text::{Weight, fit, measure, rtl};
+use crate::gfx::text::{Weight, fit, has_rtl, measure, places, rtl};
 use crate::gfx::{Canvas, Color, Font, Paint};
 use crate::model::{Motion, Rect};
 use crate::view::{Anim, ICONS, key_of};
 use crate::win::{clipboard, hotkey};
 use crate::window;
+use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::{IDC_ARROW, IDC_HAND, IDC_IBEAM, IDC_SIZEWE};
 use windows::core::PCWSTR;
@@ -649,7 +651,23 @@ impl<'u, 'c> Ui<'u, 'c> {
         let chars: Vec<char> = edit.as_ref().map_or_else(|| v.chars().collect(), |e| e.text.clone());
         let measure_to = |t: &[char]| measure(&t.iter().collect::<String>(), font, scale, None).0;
         let backwards = |a: usize, b: usize| rtl(&chars[a..b].iter().collect::<String>());
-        let x_of = |a: usize, b: usize, at: usize| if backwards(a, b) { measure_to(&chars[a..b]) - measure_to(&chars[a..at]) } else { measure_to(&chars[a..at]) };
+        let mixed = RefCell::new(Vec::new());
+        let places_in = |a: usize, b: usize| -> Option<Rc<Vec<(f32, f32)>>> {
+            if !has_rtl(&chars[a..b]) {
+                return None;
+            }
+            let mut known = mixed.borrow_mut();
+            if let Some((_, p)) = known.iter().find(|k: &&((usize, usize), Rc<Vec<(f32, f32)>>)| k.0 == (a, b)) {
+                return Some(p.clone());
+            }
+            let p = Rc::new(places(&chars[a..b].iter().collect::<String>(), font, scale));
+            known.push(((a, b), p.clone()));
+            Some(p)
+        };
+        let x_of = |a: usize, b: usize, at: usize| match places_in(a, b) {
+            Some(p) => p.get(at - a).map(|p| p.0).or(p.last().map(|p| p.1)).unwrap_or(0.0),
+            None => measure_to(&chars[a..at]),
+        };
         let lines = if multi { wrap(&chars, inner.w, &|c| measure(c.encode_utf8(&mut [0; 4]), font, scale, None).0) } else { vec![(0, chars.len())] };
         let lh = measure("Ag", font, scale, None).1;
         let shift = match &edit {
@@ -775,8 +793,13 @@ impl<'u, 'c> Ui<'u, 'c> {
                     let (s, t) = e.range();
                     let (s, t) = (s.max(*a), t.min(*b));
                     if s < t {
-                        let (from, to) = (x_of(*a, *b, s), x_of(*a, *b, t));
-                        g.fill(Rect::new(inner.x - shift + from.min(to), y, (to - from).abs(), lh), 3.0, accent.with_alpha(0.35));
+                        let spans = match places_in(*a, *b) {
+                            Some(p) => joined(p.get(s - a..t - a).unwrap_or_default()),
+                            None => vec![(x_of(*a, *b, s), x_of(*a, *b, t))],
+                        };
+                        for (from, to) in spans {
+                            g.fill(Rect::new(inner.x - shift + from, y, to - from, lh), 3.0, accent.with_alpha(0.35));
+                        }
                     }
                 }
                 g.text(&chars[*a..*b].iter().collect::<String>(), font, inner.x - shift, y, ink);
@@ -1047,6 +1070,19 @@ impl<'u, 'c> Ui<'u, 'c> {
         self.c.fill(r, 7.0, Color::rgb(0x352B30));
         self.c.text_center(&text, &f, r, INK);
     }
+}
+
+fn joined(marks: &[(f32, f32)]) -> Vec<(f32, f32)> {
+    let mut all: Vec<(f32, f32)> = marks.iter().map(|m| (m.0.min(m.1), m.0.max(m.1))).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut out: Vec<(f32, f32)> = Vec::new();
+    for m in all {
+        match out.last_mut().filter(|l| m.0 - l.1 < 1.0) {
+            Some(l) => l.1 = l.1.max(m.1),
+            None => out.push(m),
+        }
+    }
+    out
 }
 
 fn wrap(t: &[char], w: f32, width: &dyn Fn(char) -> f32) -> Vec<(usize, usize)> {

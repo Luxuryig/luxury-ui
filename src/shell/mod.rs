@@ -82,6 +82,7 @@ enum Job {
     Tuck,
     Clip,
     Files,
+    Note,
     Glass,
     PlanSoon,
     Seek,
@@ -359,6 +360,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-awake", glance(News::Awake, feeds)),
         ("glance-above", glance(News::Above, feeds)),
         ("glance-hidden", glance(News::Hidden, feeds)),
+        ("glance-busy", glance(News::Busy, feeds)),
+        ("glance-stuck", glance(News::Stuck, feeds)),
         ("glance-colour", glance(News::Color, feeds)),
         ("launcher-later", launcher("shut down in 30 min")),
         ("launcher-days", launcher("days until 1 march")),
@@ -417,7 +420,9 @@ fn sample_files() -> Vec<(String, std::path::PathBuf)> {
 
 fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
     let row = |f: &std::path::PathBuf| {
-        let name = f.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+        let part = |p: Option<&std::ffi::OsStr>| p.map_or(String::new(), |n| n.to_string_lossy().into_owned());
+        let twin = files.iter().any(|o| o != f && o.file_name() == f.file_name());
+        let name = if twin { format!("{}, in {}", part(f.file_name()), part(f.parent().and_then(|d| d.file_name()))) } else { part(f.file_name()) };
         MenuItem::new("\u{E8A5}", name, Act::OpenIn(app.into(), f.to_string_lossy().into_owned()))
     };
     let mut rows: Vec<MenuItem> = files.iter().map(row).collect();
@@ -625,6 +630,7 @@ impl Host {
 
     fn check_scenes(&mut self) {
         if !self.editing && !self.state.scenes.is_empty() && self.scene_now() != self.scene {
+            self.close_pad();
             let p = self.pick();
             self.apply(p, false);
         }
@@ -1086,6 +1092,8 @@ impl Host {
         {
             if !p.handle(&e) {
                 self.close_pad();
+            } else if p.changed() && !self.jobs.contains_key(&Job::Note) {
+                self.later(Job::Note, 2000);
             }
             return;
         }
@@ -1746,11 +1754,15 @@ impl Host {
             },
             Act::Above(mut list) => {
                 if list.is_empty() {
-                    list.push(self.under);
+                    list.extend([self.under, self.feeds.active].into_iter().find(|w| wins::is_app(wins::hwnd(*w))));
                 }
-                if let Some(on) = win::tiler::keep_above(&list) {
-                    self.tell(if on { News::Above } else { News::Below });
-                }
+                let done = win::tiler::keep_above(&list);
+                self.tell(match done {
+                    Some(true) => News::Above,
+                    Some(false) => News::Below,
+                    None => News::Stuck,
+                });
+                self.list_changed();
             }
             Act::CloseAll(list) => list.iter().for_each(|w| wins::close(wins::hwnd(*w))),
             Act::Pin(id, part, on) => self.pin(&id, &part, on),
@@ -2013,7 +2025,7 @@ impl Host {
 
     fn write_on(&mut self, h: isize, id: &str) {
         if self.editing {
-            return;
+            return self.tell(News::Busy);
         }
         self.close_pad();
         let Some(p) = self.panels.iter().map(|p| &p.1).find(|p| p.hwnd.0 as isize == h) else { return };
@@ -2024,15 +2036,30 @@ impl Host {
 
     fn close_pad(&mut self) {
         let Some(p) = self.pad.take() else { return };
+        self.jobs.remove(&Job::Note);
         window::set_cursor(IDC_ARROW);
         self.later(Job::Settle, 1500);
         if self.editing || !p.changed() {
             return;
         }
-        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == p.part) else { return };
-        if let Some((key, _)) = pad::setting(&m.kind) {
-            m.set(key, p.text.trim_end());
+        if self.put_note(&p.part, &p.text) {
             self.keep_part();
+        }
+    }
+
+    fn put_note(&mut self, part: &str, words: &str) -> bool {
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == part) else { return false };
+        let Some((key, _)) = pad::setting(&m.kind) else { return false };
+        m.set(key, words.trim_end());
+        true
+    }
+
+    fn keep_note(&mut self) {
+        let Some((part, words)) = self.pad.as_ref().filter(|_| !self.editing).map(|p| (p.part.clone(), p.text.clone())) else { return };
+        if self.put_note(&part, &words)
+            && let Err(e) = store::save_profile(&self.plain())
+        {
+            log("shell", e);
         }
     }
 
@@ -2056,6 +2083,7 @@ impl Host {
     }
 
     fn wear(&mut self, id: &str) {
+        self.close_pad();
         self.state = store::load_state();
         self.state.active = id.into();
         if let Err(e) = store::save_state(&self.state) {
@@ -2694,6 +2722,7 @@ impl Host {
                 if let Some((what, at)) = self.feeds.plan.take()
                     && at.elapsed() < Duration::from_secs(10)
                 {
+                    self.close_pad();
                     what.run();
                 }
             }
@@ -2742,6 +2771,7 @@ impl Host {
                 self.doze_if_idle();
                 self.later(Job::FullAgain, 2000);
             }
+            Job::Note => self.keep_note(),
             Job::Files => {
                 if let Some(q) = self.launcher.as_mut().filter(|l| l.wants_files()).map(Launcher::ask_files) {
                     self.feeds.find_files(q);
