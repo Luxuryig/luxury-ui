@@ -1,4 +1,4 @@
-use windows::Win32::System::Power::{CallNtPowerInformation, SystemExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SetSuspendState, SetThreadExecutionState};
+use windows::Win32::System::Power::{CallNtPowerInformation, SystemExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, GetPwrCapabilities, SYSTEM_POWER_CAPABILITIES, SetSuspendState, SetThreadExecutionState};
 use windows::Win32::System::Shutdown::LockWorkStation;
 use windows::Win32::System::SystemInformation::GetTickCount;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
@@ -7,6 +7,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 pub enum Power {
     Lock,
     Sleep,
+    Hibernate,
     SignOut,
     Restart,
     ShutDown,
@@ -29,11 +30,19 @@ impl Power {
             Power::Sleep => super::thread("sleep", || unsafe {
                 let _ = SetSuspendState(false, false, false);
             }),
+            Power::Hibernate => super::thread("hibernate", || unsafe {
+                let _ = SetSuspendState(true, false, false);
+            }),
             Power::SignOut => shutdown(&["/l"]),
             Power::Restart => shutdown(&["/r", "/t", "0"]),
             Power::ShutDown => shutdown(&["/s", "/t", "0"]),
         }
     }
+}
+
+pub fn may_hibernate() -> bool {
+    let mut can = SYSTEM_POWER_CAPABILITIES::default();
+    unsafe { GetPwrCapabilities(&mut can) && can.SystemS4 && can.HiberFilePresent }
 }
 
 pub fn idle() -> std::time::Duration {

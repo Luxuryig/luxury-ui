@@ -7,6 +7,7 @@ use crate::gfx::text::Weight;
 use crate::model::*;
 use crate::modules;
 use crate::view::*;
+use crate::win::audio::Output;
 use crate::win::monitor::Monitor;
 use crate::win::power::Power;
 use crate::win::surface::Bitmap;
@@ -48,11 +49,12 @@ pub struct Popup {
     pub anim: Anim,
     pub dirty: bool,
     pub dragging: Option<(Slide, Rect)>,
-    look: Look,
+    pub look: Look,
     pub hits: Vec<Hit>,
     month: i32,
     pub hours24: bool,
     pub sunday: bool,
+    pub weeks: bool,
     pub monitor: Monitor,
     source: RECT,
     edge: Edge,
@@ -62,6 +64,7 @@ pub struct Popup {
     bitmap: Option<Bitmap>,
     seen: Seen,
     pub links: Links,
+    pub hibernates: bool,
 }
 
 const IN: Duration = Duration::from_millis(130);
@@ -97,10 +100,12 @@ impl Popup {
         Some(Self::with(hwnd, kind, key, look, monitor, source, edge))
     }
 
-    pub fn picture(kind: PopKind, look: &Look, monitor: &Monitor, feeds: &Feeds, behind: Option<Rc<Behind>>) -> Option<Image> {
-        let mut p = Self::with(HWND::default(), kind, 0, look, monitor, RECT::default(), Edge::Top);
+    pub fn picture(kind: PopKind, key: u64, look: &Look, monitor: &Monitor, feeds: &Feeds, behind: Option<Rc<Behind>>) -> Option<Image> {
+        let mut p = Self::with(HWND::default(), kind, key, look, monitor, RECT::default(), Edge::Top);
         p.seen.behind = behind;
-        p.links = Links { network: feeds.network.clone(), bluetooth: true, dark: Some(self::floating(look).surface.luma() < 0.1) };
+        let outputs = [("Speakers (Realtek Audio)", false), ("Headphones (USB Audio)", true), ("Monitor (HDMI)", false)].map(|(name, on)| Output { id: name.into(), name: name.into(), on }).into();
+        p.links = Links { network: feeds.network.clone(), bluetooth: true, dark: Some(self::floating(look).surface.luma() < 0.1), hears: Some(true), outputs, choosing: key == 1 };
+        (p.weeks, p.month) = (key == 1, if key == 1 { 1 } else { 0 });
         p.draw(feeds);
         p.bitmap.as_mut().map(Bitmap::copy)
     }
@@ -120,6 +125,7 @@ impl Popup {
             month: 0,
             hours24: true,
             sunday: false,
+            weeks: false,
             monitor: monitor.clone(),
             source,
             edge,
@@ -129,6 +135,7 @@ impl Popup {
             bitmap: None,
             seen: Seen::default(),
             links: Links::default(),
+            hibernates: false,
         }
     }
 
@@ -136,6 +143,28 @@ impl Popup {
     pub fn turn(&mut self, by: i32) {
         self.month = (self.month + by).clamp(-1200, 1200);
         self.dirty = true;
+    }
+
+    pub fn today(&mut self) {
+        self.month = 0;
+        self.dirty = true;
+    }
+
+    pub fn screen(&self, r: Rect) -> RECT {
+        let k = self.monitor.scale;
+        let (x, y) = self.origin;
+        RECT { left: x + (r.x * k) as i32, top: y + (r.y * k) as i32, right: x + (r.right() * k) as i32, bottom: y + (r.bottom() * k) as i32 }
+    }
+
+    pub fn chosen(&self) -> Option<&Hit> {
+        self.hits.iter().find(|h| Some(h.key) == self.anim.hovered)
+    }
+
+    pub fn walk(&mut self, dx: f32, dy: f32) {
+        let next = next_to(&self.hits, self.chosen().map(|h| h.rect), dx, dy);
+        if next.is_some() {
+            self.dirty |= self.anim.hover(next);
+        }
     }
 
     pub fn unsettled(&self) -> bool {
@@ -166,7 +195,7 @@ impl Popup {
                         text(crate::win::clock::date(&t, "dddd, d MMMM"), l.font(l.size, Weight::Regular), l.muted),
                     ],
                 );
-                column(14.0, Align::Center, vec![head, modules::calendar(l, self.month, self.sunday, 36.0)]).pad(16.0, 16.0)
+                column(14.0, Align::Center, vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0)]).pad(16.0, 16.0)
             }
             PopKind::Power => {
                 let one = |g: &'static str, name: &str, p: Power| {
@@ -174,21 +203,21 @@ impl Popup {
                     let (w, h) = face.size(k);
                     face.pad((78.0 - w).max(0.0) / 2.0, (74.0 - h).max(0.0) / 2.0).press(key_of(name), Act::Power(p))
                 };
-                row(
-                    4.0,
-                    vec![
-                        one("\u{E72E}", "Lock", Power::Lock),
-                        one("\u{E708}", "Sleep", Power::Sleep),
-                        one("\u{F3B1}", "Sign out", Power::SignOut),
-                        one("\u{E777}", "Restart", Power::Restart),
-                        one("\u{E7E8}", "Shut down", Power::ShutDown),
-                    ],
-                )
-                .pad(8.0, 8.0)
+                let mut list = vec![
+                    one("\u{E72E}", "Lock", Power::Lock),
+                    one("\u{E708}", "Sleep", Power::Sleep),
+                    one("\u{F3B1}", "Sign out", Power::SignOut),
+                    one("\u{E777}", "Restart", Power::Restart),
+                    one("\u{E7E8}", "Shut down", Power::ShutDown),
+                ];
+                if self.hibernates {
+                    list.insert(2, one("\u{E823}", "Hibernate", Power::Hibernate));
+                }
+                row(4.0, list).pad(8.0, 8.0)
             }
             PopKind::Quick => {
                 let room = if l.blur == Blur::Liquid { 0.0 } else { 14.0 };
-                controls::grid(l, feeds, &self.links, k).pad(room, room)
+                controls::grid(l, feeds, &self.links, k, self.monitor.size().1 as f32 / k >= 860.0).pad(room, room)
             }
             PopKind::Files(dir, files) => {
                 let (cell, side) = (96.0, 46.0);
@@ -322,8 +351,35 @@ impl Popup {
     }
 }
 
+fn next_to(hits: &[Hit], from: Option<Rect>, dx: f32, dy: f32) -> Option<u64> {
+    let list = hits.iter().filter(|h| h.act != Act::None);
+    let Some(from) = from else { return list.min_by(|a, b| (a.rect.y, a.rect.x).partial_cmp(&(b.rect.y, b.rect.x)).unwrap_or(std::cmp::Ordering::Equal)).map(|h| h.key) };
+    let far = |r: Rect| {
+        let (x, y) = (r.cx() - from.cx(), r.cy() - from.cy());
+        let (along, across) = (x * dx + y * dy, (x * dy).abs() + (y * dx).abs());
+        (along > 4.0).then_some(along + across * 2.0)
+    };
+    list.filter_map(|h| Some((far(h.rect)?, h.key))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|b| b.1)
+}
+
 impl Drop for Popup {
     fn drop(&mut self) {
         window::destroy(self.hwnd);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn arrows_go_to_the_nearest_button() {
+        let hit = |key: u64, x: f32, y: f32| Hit { rect: Rect::new(x, y, 40.0, 40.0), key, act: Act::Tile, alt: Act::None, module: String::new() };
+        let hits = [hit(1, 0.0, 0.0), hit(2, 50.0, 0.0), hit(3, 0.0, 50.0), hit(4, 50.0, 50.0)];
+        assert_eq!(next_to(&hits, None, 1.0, 0.0), Some(1));
+        assert_eq!(next_to(&hits, Some(hits[0].rect), 1.0, 0.0), Some(2));
+        assert_eq!(next_to(&hits, Some(hits[0].rect), 0.0, 1.0), Some(3));
+        assert_eq!(next_to(&hits, Some(hits[3].rect), 0.0, -1.0), Some(2));
+        assert_eq!(next_to(&hits, Some(hits[1].rect), 1.0, 0.0), None);
     }
 }

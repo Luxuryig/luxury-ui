@@ -5,6 +5,7 @@ use crate::gfx::text::Weight;
 use crate::model::*;
 use crate::modules;
 use crate::view::*;
+use crate::win::audio::Output;
 use crate::win::registry;
 use crate::win::sensors::Network;
 
@@ -13,6 +14,9 @@ pub struct Links {
     pub network: Network,
     pub bluetooth: bool,
     pub dark: Option<bool>,
+    pub hears: Option<bool>,
+    pub outputs: Vec<Output>,
+    pub choosing: bool,
 }
 
 const UNIT: f32 = 62.0;
@@ -43,7 +47,7 @@ fn press(kid: Node, key: u64, act: Act) -> Node {
     Node::Press { act, alt: Act::None, key, plain: true, kid: Box::new(kid) }
 }
 
-pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32) -> Node {
+pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node {
     let faint = l.text.with_alpha(0.72);
     let blue = Color::rgb(BLUE);
     let (lit, mark) = if l.text.luma() > 0.5 { (Color::WHITE, blue) } else { (blue, Color::WHITE) };
@@ -85,8 +89,8 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32) -> Node {
         row(GAP, vec![near, song(l, feeds, k)]),
         row(GAP, vec![
             capsule("\u{E708}", "Dark mode", if light { "Off" } else { "On" }, !light, Act::Theme),
-            circle("\u{E7F4}", "Display", false, Act::Settings("display")),
-            circle("\u{E7F5}", "Sound output", false, Act::Settings("sound")),
+            circle(if links.hears == Some(false) { "\u{F781}" } else { "\u{E720}" }, "Microphone", links.hears == Some(true), if links.hears.is_some() { Act::Microphone } else { Act::Settings("privacy-microphone") }),
+            circle("\u{EC32}", "Stay awake", feeds.awake, Act::Awake),
         ]),
     ];
 
@@ -102,18 +106,40 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32) -> Node {
         });
         press(bar, key_of(&what), Act::Slide(what))
     };
-    let board = |name: &str, kid: Node| {
-        let body = column(3.0, Align::Start, vec![text(name, l.font(12.5, Weight::SemiBold), l.text), kid]);
+    let titled = |head: Node, kid: Node| {
+        let body = column(3.0, Align::Start, vec![head, kid]);
         let h = body.size(k).1 + 20.0;
         pane(left(body, k, WIDE, h, 16.0), 26.0, None, 0)
     };
+    let board = |name: &str, kid: Node| titled(text(name, l.font(12.5, Weight::SemiBold), l.text), kid);
     if let Some(b) = feeds.brightness.1 {
         let line = row(9.0, vec![icon("\u{E706}", 12.0, l.text).min(18.0), slider(Slide::Brightness, b, WIDE - 32.0 - 54.0), icon("\u{E706}", 17.0, l.text).min(18.0)]);
         rows.push(board("Display", line));
     }
     let v = feeds.volume;
     let mute = icon(if v.muted { "\u{E74F}" } else { "\u{E993}" }, 16.0, l.text).min(18.0).press(key_of("mute"), Act::Mute(0.0));
-    rows.push(board("Sound", row(9.0, vec![mute, slider(Slide::Volume, v.level, WIDE - 32.0 - 54.0), icon("\u{E767}", 17.0, l.text).min(18.0)])));
+    let sound = row(9.0, vec![mute, slider(Slide::Volume, v.level, WIDE - 32.0 - 54.0), icon("\u{E767}", 17.0, l.text).min(18.0)]);
+    let inside = WIDE - 32.0;
+    let name = text("Sound", l.font(12.5, Weight::SemiBold), l.text);
+    match links.outputs.iter().find(|o| o.on) {
+        Some(now) => {
+            let tail = row(6.0, vec![text(short(&now.name), l.font(11.5, Weight::Regular), faint).capped(k, inside - 84.0), icon(if links.choosing { "\u{E70E}" } else { "\u{E70D}" }, 9.0, faint)]);
+            let head = press(Node::Split { w: inside, left: Box::new(name), right: Box::new(tail) }, key_of("outputs"), Act::Outputs);
+            let mut kids = vec![sound];
+            if links.choosing {
+                let line = |o: &Output| {
+                    let ink = if o.on { l.text } else { faint };
+                    let words = text(&o.name, l.font(12.5, if o.on { Weight::SemiBold } else { Weight::Regular }), ink).capped(k, inside - 54.0);
+                    let body = row(10.0, vec![icon(face_of(&o.name), 15.0, ink).min(18.0), words]);
+                    let mark = if o.on { icon("\u{E73E}", 11.0, l.text) } else { fixed(0.0, 18.0, |_, _| {}) };
+                    Node::Split { w: inside - 12.0, left: Box::new(body), right: Box::new(mark) }.pad(6.0, 5.0).press(key_of(&("output", &o.id)), Act::Output(o.id.clone()))
+                };
+                kids.push(column(0.0, Align::Start, links.outputs.iter().take(6).map(line).collect()));
+            }
+            rows.push(titled(head, column(5.0, Align::Start, kids)));
+        }
+        None => rows.push(titled(name, sound)),
+    }
     if !feeds.mixer.is_empty() {
         let one = |(i, s): (usize, &crate::win::audio::Source)| {
             let img = feeds.icon(&s.exe, (20.0 * k).ceil() as i32);
@@ -132,7 +158,29 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32) -> Node {
         circle("\u{E9D9}", "Task Manager", false, Act::TaskManager),
         circle("\u{E790}", "Customize", false, Act::Studio),
     ]));
+    if tall {
+        rows.push(row(GAP, vec![
+            circle("\u{E722}", "Screenshot", false, Act::Screenshot),
+            circle("\u{E7F4}", "Display settings", false, Act::Settings("display")),
+            circle("\u{F08C}", "Night light", false, Act::Settings("nightlight")),
+            circle("\u{E72E}", "Lock", false, Act::Power(crate::win::power::Power::Lock)),
+        ]));
+    }
     column(GAP, Align::Start, rows)
+}
+
+fn short(name: &str) -> &str {
+    name.split(" (").next().filter(|s| !s.trim().is_empty()).unwrap_or(name)
+}
+
+fn face_of(name: &str) -> &'static str {
+    let name = name.to_lowercase();
+    let has = |list: &[&str]| list.iter().any(|w| name.contains(w));
+    match () {
+        _ if has(&["headphone", "headset", "earphone", "buds", "airpods"]) => "\u{E7F6}",
+        _ if has(&["display", "monitor", "hdmi", "tv", "nvidia", "displayport"]) => "\u{E7F4}",
+        _ => "\u{E7F5}",
+    }
 }
 
 fn song(l: &Look, feeds: &Feeds, k: f32) -> Node {

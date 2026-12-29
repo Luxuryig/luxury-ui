@@ -240,7 +240,7 @@ pub fn run() -> i32 {
 }
 
 pub fn control_panel(p: &Profile, feeds: &Feeds, monitor: &Monitor, wall: &Rc<Image>, at: (i32, i32)) -> Option<Image> {
-    Popup::picture(PopKind::Quick, &Look::new(&p.theme), monitor, feeds, Some(Rc::new(Behind::new(wall.clone(), monitor.size(), at))))
+    Popup::picture(PopKind::Quick, 0, &Look::new(&p.theme), monitor, feeds, Some(Rc::new(Behind::new(wall.clone(), monitor.size(), at))))
 }
 
 pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile], page: Option<Image>) -> Vec<(&'static str, Image)> {
@@ -265,7 +265,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
     whole("", &many);
     many.fetch_now();
     let glance = |news: News, feeds: &Feeds| Glance::picture(news, &p.theme, monitor, feeds, |_, at| behind(at.0 - monitor.bounds.left, at.1 - monitor.bounds.top));
-    let pop = |kind: PopKind| Popup::picture(kind, &look, monitor, feeds, behind(size.0 * 2 / 3, 40));
+    let opened = |kind: PopKind, key: u64| Popup::picture(kind, key, &look, monitor, feeds, behind(size.0 * 2 / 3, 40));
+    let pop = |kind: PopKind| opened(kind, 0);
     [
         ("launcher", launcher("")),
         ("launcher-search", launcher("se")),
@@ -293,6 +294,8 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-timer", glance(News::Timer, feeds)),
         ("popup-calendar", pop(PopKind::Calendar)),
         ("popup-quick", pop(PopKind::Quick)),
+        ("popup-outputs", opened(PopKind::Quick, 1)),
+        ("popup-weeks", opened(PopKind::Calendar, 1)),
         ("popup-power", pop(PopKind::Power)),
         ("popup-files", pop(PopKind::Files("Downloads".into(), sample_files()))),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
@@ -1033,8 +1036,11 @@ impl Host {
                 let v = p.ratio(r, x);
                 self.slide(what, v);
             } else {
-                let key = p.hit(x, y).map(|h| h.key);
-                p.dirty |= p.anim.hover(key);
+                let over = p.hit(x, y).cloned();
+                p.dirty |= p.anim.hover(over.as_ref().map(|h| h.key));
+                let from = over.map(|t| (p.screen(t.rect), t)).filter(|_| p.kind == PopKind::Quick);
+                let from = from.filter(|(_, t)| !self.hint(&t.act).is_empty());
+                self.hover_over(h, from.map(|(r, t)| (t, r)));
             }
             return;
         }
@@ -1060,10 +1066,14 @@ impl Host {
         p.pointer(Some((x, y)));
         let bar = p.surface.is_edge();
         let over = p.hit(x, y).filter(|t| matches!(t.act, Act::App { .. }) || (bar && has_hint(&t.act))).cloned();
-        let from = over.as_ref().map(|t| p.screen(t.rect));
+        let over = over.map(|t| (p.screen(t.rect), t)).map(|(r, t)| (t, r));
+        self.hover_over(h, over);
+    }
+
+    fn hover_over(&mut self, h: isize, over: Option<(Hit, RECT)>) {
         let old = self.hover.as_ref().map(|h| h.key);
-        match (over, from) {
-            (Some(t), Some(from)) => {
+        match over {
+            Some((t, from)) => {
                 if old != Some(t.key) {
                     let open = self.previews.is_some();
                     self.jobs.remove(&Job::PreviewClose);
@@ -1083,10 +1093,15 @@ impl Host {
 
     fn open_preview(&mut self) {
         let Some(h) = &self.hover else { return };
-        if self.popup.is_some() || self.previews.as_ref().is_some_and(|p| p.key == h.key) {
+        let popup = self.popup.as_ref().filter(|p| p.hwnd.0 as isize == h.panel);
+        if self.popup.is_some() && popup.is_none() || self.previews.as_ref().is_some_and(|p| p.key == h.key) {
             return;
         }
         let hint = self.hint(&h.act);
+        if let Some(p) = popup {
+            self.previews = Previews::label(h.key, &hint, &p.look, &p.monitor, h.from, Edge::Bottom);
+            return;
+        }
         let (windows, name) = match &h.act {
             Act::App { windows, name, .. } => (windows.as_slice(), name.as_str()),
             _ => (&[][..], hint.as_str()),
@@ -1123,6 +1138,14 @@ impl Host {
             Act::ShowDesktop => "Show desktop".into(),
             Act::Awake if f.awake => "Staying awake".into(),
             Act::Awake => "Sleeps as usual".into(),
+            Act::Microphone if self.popup.as_ref().is_some_and(|p| p.links.hears == Some(false)) => "Microphone is off".into(),
+            Act::Microphone => "Microphone is on".into(),
+            Act::Screenshot => "Screenshot".into(),
+            Act::Standby => "Standby clock".into(),
+            Act::Studio => "Customize".into(),
+            Act::Power(power::Power::Lock) => "Lock".into(),
+            Act::Settings("display") => "Display settings".into(),
+            Act::Settings("nightlight") => "Night light".into(),
             Act::Bin if f.bin == 0 => "Recycle bin, empty".into(),
             Act::Bin if f.bin == 1 => "Recycle bin, 1 item".into(),
             Act::Bin => format!("Recycle bin, {} items", f.bin),
@@ -1240,10 +1263,7 @@ impl Host {
                 return;
             }
             if let Some(t) = p.hit(x, y).cloned().filter(|t| pressed == Some((h, t.key))) {
-                if !matches!(t.act, Act::Month(_) | Act::Mute(_) | Act::Theme | Act::Slide(_) | Act::PlayPause | Act::Next | Act::Previous) {
-                    self.close_popup();
-                }
-                self.perform(t.act, None);
+                self.press_in_popup(t.act);
             }
             return;
         }
@@ -1283,6 +1303,48 @@ impl Host {
         }
     }
 
+    fn press_in_popup(&mut self, act: Act) {
+        self.close_previews();
+        let stays = matches!(act, Act::Month(_) | Act::Today | Act::Mute(_) | Act::Theme | Act::Slide(_) | Act::PlayPause | Act::Next | Act::Previous | Act::Awake | Act::Microphone | Act::Outputs | Act::Output(_));
+        if !stays {
+            self.close_popup();
+        }
+        self.perform(act, None);
+    }
+
+    fn key_in_popup(&mut self, vk: u16) {
+        let Some(p) = &mut self.popup else { return };
+        let (dx, dy) = match VIRTUAL_KEY(vk) {
+            VK_LEFT => (-1.0, 0.0),
+            VK_RIGHT => (1.0, 0.0),
+            VK_UP => (0.0, -1.0),
+            VK_DOWN => (0.0, 1.0),
+            VK_HOME if p.kind == PopKind::Calendar => return p.today(),
+            VK_RETURN | VK_SPACE => {
+                if let Some(act) = p.chosen().map(|t| t.act.clone()).filter(|a| !matches!(a, Act::Slide(_))) {
+                    self.press_in_popup(act);
+                }
+                return;
+            }
+            _ => return,
+        };
+        if p.kind == PopKind::Calendar {
+            return p.turn(if dx + dy > 0.0 { 1 } else { -1 });
+        }
+        match p.chosen().map(|t| t.act.clone()) {
+            Some(Act::Slide(what)) if dx != 0.0 => self.slide_by(what, dx * 0.05),
+            _ => p.walk(dx, dy),
+        }
+    }
+
+    fn slide_by(&mut self, what: Slide, by: f32) {
+        match what {
+            Slide::Volume => self.nudge(by),
+            Slide::Brightness => self.slide(what, self.feeds.brightness.1.unwrap_or(1.0) + by),
+            Slide::App(i) => self.slide(what, self.feeds.mixer.get(i).map_or(1.0, |s| s.level) + by),
+        }
+    }
+
     fn wheel(&mut self, h: isize, d: f32) {
         if let Some(l) = self.launcher.as_mut().filter(|l| l.owns(h)) {
             if let Some(up) = notch(&mut self.turned, d) {
@@ -1292,16 +1354,7 @@ impl Host {
         }
         if self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h && p.kind == PopKind::Quick) {
             let over = self.popup.as_ref().and_then(|p| p.hits.iter().find(|t| Some(t.key) == p.anim.hovered)).map(|t| t.act.clone());
-            let (what, level) = match over {
-                Some(Act::Slide(Slide::Brightness)) => (Slide::Brightness, self.feeds.brightness.1.unwrap_or(1.0)),
-                Some(Act::Slide(Slide::App(i))) => (Slide::App(i), self.feeds.mixer.get(i).map_or(1.0, |s| s.level)),
-                _ => (Slide::Volume, self.feeds.volume.level),
-            };
-            if what == Slide::Volume {
-                self.nudge(d * 0.05);
-            } else {
-                self.slide(what, level + d * 0.05);
-            }
+            self.slide_by(if let Some(Act::Slide(what)) = over { what } else { Slide::Volume }, d * 0.05);
             return;
         }
         if let Some(p) = self.popup.as_mut().filter(|p| p.hwnd.0 as isize == h && p.kind == PopKind::Calendar) {
@@ -1344,8 +1397,8 @@ impl Host {
             } else if let Some(pick) = l.key(vk, mods, &self.feeds) {
                 if mods.ctrl && vk == VK_RETURN.0 { self.choose_other(pick) } else { self.choose(pick) }
             }
-        } else if self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h) && escape {
-            self.close_popup();
+        } else if self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h) {
+            if escape { self.close_popup() } else { self.key_in_popup(vk) }
         }
     }
 
@@ -1463,6 +1516,16 @@ impl Host {
                     _ => {}
                 }
             }
+            Act::Today => match (&mut self.popup, from) {
+                (_, Some((h, t))) if !t.module.is_empty() => {
+                    self.feeds.months.remove(&t.module);
+                    if let Some(p) = self.panel(h) {
+                        p.dirty = true;
+                    }
+                }
+                (Some(p), _) => p.today(),
+                _ => {}
+            },
             Act::Power(p) => p.run(),
             Act::Notifications => power::win_key(b'N'),
             Act::Tray => self.peek(),
@@ -1514,7 +1577,36 @@ impl Host {
                 self.feeds.awake = !self.feeds.awake;
                 power::stay_awake(self.feeds.awake);
                 self.touch(bit::AWAKE);
+                if let Some(p) = &mut self.popup {
+                    p.dirty = true;
+                }
             }
+            Act::Microphone => {
+                let on = audio::hears() == Some(false);
+                audio::set_hears(on);
+                if let Some(p) = &mut self.popup {
+                    p.links.hears = audio::hears();
+                    p.dirty = true;
+                }
+            }
+            Act::Outputs => {
+                if let Some(p) = &mut self.popup {
+                    p.links.choosing = !p.links.choosing;
+                    p.dirty = true;
+                }
+            }
+            Act::Output(id) => {
+                audio::use_output(&id);
+                self.feeds.read_volume();
+                self.feeds.mixer = audio::sources(5);
+                if let Some(p) = &mut self.popup {
+                    p.links.outputs = audio::outputs();
+                    p.links.choosing = false;
+                    p.dirty = true;
+                }
+                self.touch(bit::VOLUME);
+            }
+            Act::Screenshot => win::shell_open("ms-screenclip:"),
             Act::NextPaper => self.next_paper(),
             Act::Bin => bin::open(),
             Act::EmptyBin => self.feeds.empty_bin(),
@@ -1759,9 +1851,11 @@ impl Host {
                 p.hours24 = parts().find(|m| m.id == t.module).is_none_or(|m| m.kind != "clock" || m.on("hours24"));
             }
             p.sunday = parts().any(|m| m.kind == "calendar" && m.str("start") == "Sunday");
+            p.weeks = parts().any(|m| m.kind == "calendar" && m.on("weeks"));
+            p.hibernates = p.kind == PopKind::Power && power::may_hibernate();
             if p.kind == PopKind::Quick {
                 self.feeds.read_brightness(p.monitor.handle);
-                p.links = Links { network: sensors::network(), bluetooth: sensors::bluetooth(), dark: None };
+                p.links = Links { network: sensors::network(), bluetooth: sensors::bluetooth(), hears: audio::hears(), outputs: audio::outputs(), ..Default::default() };
                 self.feeds.mixer = audio::sources(5);
             }
             p.render(&self.feeds, Instant::now());
@@ -1771,6 +1865,9 @@ impl Host {
 
     fn close_popup(&mut self) {
         self.stack = None;
+        if self.hover.as_ref().is_some_and(|h| self.popup.as_ref().is_some_and(|p| p.hwnd.0 as isize == h.panel)) {
+            self.close_previews();
+        }
         if let Some(p) = self.popup.take() {
             self.popup_closed = (p.key, Instant::now());
             if matches!(p.kind, PopKind::Quick | PopKind::Files(..)) {

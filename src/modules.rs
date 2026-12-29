@@ -76,7 +76,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "clock" => Some(digital(m, cx)),
         "calendar" if m.str("layout") == "Compact" => Some(month(t, m.str("start") == "Sunday", m.num("cell"))),
         "calendar" if m.str("layout") == "Day" => Some(board::day(cx, m.str("start") == "Sunday")),
-        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), m.str("start") == "Sunday", m.num("cell"))),
+        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), (m.str("start") == "Sunday", m.on("weeks")), m.num("cell"))),
         "weather" => Some(weather(m, cx)),
         "apps" => Some(apps(m, cx)),
         "launcher" => Some(launcher(m, cx)),
@@ -478,7 +478,7 @@ fn analog(m: &Module, cx: &Cx) -> Node {
     })
 }
 
-pub fn calendar(t: &Look, offset: i32, sunday: bool, cell: f32) -> Node {
+pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32) -> Node {
     let today = clock::today();
     let (y, mo, _) = clock::civil(today);
     let index = y * 12 + mo - 1 + offset;
@@ -486,24 +486,28 @@ pub fn calendar(t: &Look, offset: i32, sunday: bool, cell: f32) -> Node {
     let first = clock::days(y, mo, 1);
     let lead = (clock::weekday(first) - if sunday { 0 } else { 1 }).rem_euclid(7);
     let fs = (cell * 0.4).max(10.0);
+    let side = if weeks { cell * 0.8 } else { 0.0 };
+    let turn = |g: &str, key: &str, act: Act| icon(g, fs - 2.0, t.muted).pad(6.0, 6.0).press(key_of(key), act);
+    let mut keys = vec![turn("\u{E76B}", "month-back", Act::Month(-1)), turn("\u{E76C}", "month-next", Act::Month(1))];
+    if offset != 0 {
+        keys.insert(0, turn("\u{E8D1}", "month-today", Act::Today));
+    }
     let head = Node::Split {
-        w: cell * 7.0 - 8.0,
+        w: cell * 7.0 + side - 8.0,
         left: Box::new(text(clock::date(&clock::system(first), "MMMM yyyy"), t.font(fs + 3.0, Weight::SemiBold), t.text)),
-        right: Box::new(row(
-            2.0,
-            vec![
-                icon("\u{E76B}", fs - 2.0, t.muted).pad(6.0, 6.0).press(key_of("month-back"), Act::Month(-1)),
-                icon("\u{E76C}", fs - 2.0, t.muted).pad(6.0, 6.0).press(key_of("month-next"), Act::Month(1)),
-            ],
-        )),
+        right: Box::new(row(2.0, keys)),
     };
     let look = t.clone();
-    let grid = fixed(cell * 7.0, cell * 6.8, move |g, r| {
-        let at = |i: i32, row: f32| Rect::new(r.x + (i % 7) as f32 * cell, r.y + row * cell, cell, cell);
+    let grid = fixed(cell * 7.0 + side, cell * 6.8, move |g, r| {
+        let at = |i: i32, row: f32| Rect::new(r.x + side + (i % 7) as f32 * cell, r.y + row * cell, cell, cell);
         for i in 0..7 {
             let name = clock::date(&clock::system(first - lead + i), "ddd");
             let short: String = name.chars().take(2).collect();
             g.text_center(&short, &look.font(fs - 1.0, Weight::Regular), at(i, -0.1), look.muted);
+        }
+        for w in 0..if weeks { 6 } else { 0 } {
+            let b = Rect::new(r.x, r.y + (w as f32 + 0.8) * cell, side * 0.8, cell);
+            g.text_center(&clock::week(first - lead + w * 7 + 3).to_string(), &look.number(fs - 2.5, Weight::Regular), b, look.muted.fade(0.6));
         }
         for i in 0..42 {
             let day = first - lead + i;

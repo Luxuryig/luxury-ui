@@ -81,6 +81,7 @@ pub static ALL: &[Def] = &[
     ]),
     widget_only(def("calendar", "Calendar", "This month at a glance", "\u{E787}", (280.0, 300.0), &[
         choice("start", "Week starts on", &["Monday", "Sunday"]),
+        toggle("weeks", "Week numbers", false),
         choice("layout", "Layout", &["Full", "Compact", "Day"]),
         slider("cell", "Day size", "32", 22.0, 56.0, 1.0, "px"),
     ])),

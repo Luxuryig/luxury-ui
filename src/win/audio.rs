@@ -2,10 +2,11 @@ use crate::store::log;
 use std::f32::consts::PI;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::time::{Duration, Instant};
+use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::*;
-use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
-use windows::core::{Interface, Result};
+use windows::Win32::System::Com::{CLSCTX_ALL, STGM_READ, CoCreateInstance, CoTaskMemFree};
+use windows::core::{HRESULT, HSTRING, IUnknown, IUnknown_Vtbl, Interface, PCWSTR, Result, interface};
 
 fn device() -> Result<IMMDevice> {
     unsafe { CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)?.GetDefaultAudioEndpoint(eRender, eMultimedia) }
@@ -33,6 +34,78 @@ pub fn set_volume(level: f32) {
 
 pub fn set_mute(on: bool) {
     let _ = endpoint().and_then(|e| unsafe { e.SetMute(on, std::ptr::null()) });
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Output {
+    pub id: String,
+    pub name: String,
+    pub on: bool,
+}
+
+fn text_of(p: windows::core::PWSTR) -> String {
+    unsafe {
+        let s = p.to_string().unwrap_or_default();
+        CoTaskMemFree(Some(p.0 as _));
+        s
+    }
+}
+
+pub fn outputs() -> Vec<Output> {
+    let read = || unsafe {
+        let all: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let now = all.GetDefaultAudioEndpoint(eRender, eMultimedia).and_then(|d| d.GetId()).map(text_of).unwrap_or_default();
+        let list = all.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+        let mut out = Vec::new();
+        for i in 0..list.GetCount()? {
+            let Ok(d) = list.Item(i) else { continue };
+            let id = text_of(d.GetId()?);
+            let name = d.OpenPropertyStore(STGM_READ).and_then(|s| s.GetValue(&NAME)).map(|v| v.to_string()).unwrap_or_default();
+            out.push(Output { on: id == now, id, name });
+        }
+        Ok::<_, windows::core::Error>(out)
+    };
+    read().inspect_err(|e| log("outputs", e)).unwrap_or_default()
+}
+
+#[interface("f8679f50-850a-41cf-9c72-430f290290c8")]
+unsafe trait IPolicyConfig: IUnknown {
+    fn mix_format(&self) -> HRESULT;
+    fn device_format(&self) -> HRESULT;
+    fn reset_format(&self) -> HRESULT;
+    fn set_format(&self) -> HRESULT;
+    fn period(&self) -> HRESULT;
+    fn set_period(&self) -> HRESULT;
+    fn share_mode(&self) -> HRESULT;
+    fn set_share_mode(&self) -> HRESULT;
+    fn value(&self) -> HRESULT;
+    fn set_value(&self) -> HRESULT;
+    fn choose(&self, id: PCWSTR, role: ERole) -> HRESULT;
+}
+
+const NAME: PROPERTYKEY = PROPERTYKEY { fmtid: windows::core::GUID::from_u128(0xa45c254e_df1c_4efd_8020_67d146a850e0), pid: 14 };
+const POLICY: windows::core::GUID = windows::core::GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
+
+pub fn use_output(id: &str) {
+    let id = HSTRING::from(id);
+    let done = unsafe {
+        CoCreateInstance::<_, IPolicyConfig>(&POLICY, None, CLSCTX_ALL).and_then(|p| [eConsole, eMultimedia, eCommunications].into_iter().try_for_each(|role| p.choose(PCWSTR(id.as_ptr()), role).ok()))
+    };
+    if let Err(e) = done {
+        log("output", e);
+    }
+}
+
+fn microphone() -> Result<IAudioEndpointVolume> {
+    unsafe { CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)?.GetDefaultAudioEndpoint(eCapture, eCommunications)?.Activate(CLSCTX_ALL, None) }
+}
+
+pub fn hears() -> Option<bool> {
+    microphone().and_then(|m| unsafe { m.GetMute() }).ok().map(|m| !m.as_bool())
+}
+
+pub fn set_hears(on: bool) {
+    let _ = microphone().and_then(|m| unsafe { m.SetMute(!on, std::ptr::null()) });
 }
 
 #[derive(Default)]

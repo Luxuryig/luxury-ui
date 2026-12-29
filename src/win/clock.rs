@@ -65,6 +65,12 @@ pub fn weekday(days: i32) -> i32 {
     (days + 4).rem_euclid(7)
 }
 
+pub fn week(day: i32) -> i32 {
+    let thursday = day - (weekday(day) + 6) % 7 + 3;
+    let (y, ..) = civil(thursday);
+    (thursday - days(y, 1, 1)) / 7 + 1
+}
+
 pub fn system(days: i32) -> SYSTEMTIME {
     let (y, m, d) = civil(days);
     SYSTEMTIME { wYear: y as u16, wMonth: m as u16, wDay: d as u16, wDayOfWeek: weekday(days) as u16, ..Default::default() }
@@ -211,6 +217,7 @@ mod tests {
             assert_eq!(days(y, m, dd), d);
         }
         assert_eq!(weekday(days(2026, 12, 27)), 0);
+        assert_eq!([(2026, 1, 1), (2026, 12, 29), (2027, 1, 1), (2027, 1, 4), (2024, 12, 30)].map(|(y, m, d)| week(days(y, m, d))), [1, 53, 53, 1, 1]);
     }
 
     #[test]
