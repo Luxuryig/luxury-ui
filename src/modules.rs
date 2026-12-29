@@ -1227,10 +1227,20 @@ fn todo(m: &Module, cx: &Cx) -> Node {
     if m.on("sink") {
         lines.sort_by_key(|l| l.1);
     }
-    if lines.is_empty() {
-        return text("Nothing to do", t.font(s, Weight::Regular), t.muted);
-    }
     let d = (s * 1.2).round();
+    let more = m.on("more").then(|| {
+        let plus = icon("\u{E710}", s * 0.8, t.muted);
+        let (w, h) = plus.size(cx.scale);
+        let words = text("Add something", t.font(s, Weight::Regular), t.muted);
+        row(10.0, vec![plus.pad((d - w) / 2.0, ((d - h) / 2.0).max(0.0)), words]).pad(6.0, 4.0).press(key_of(&("more", &m.id)), Act::Ask("todo "))
+    });
+    if lines.is_empty() {
+        let none = text("Nothing to do", t.font(s, Weight::Regular), t.muted);
+        return match more {
+            Some(more) => column(2.0, Align::Start, vec![none.pad(6.0, 4.0), more]),
+            None => none,
+        };
+    }
     let kids = lines
         .into_iter()
         .map(|(i, done, line)| {
@@ -1244,8 +1254,9 @@ fn todo(m: &Module, cx: &Cx) -> Node {
                 }
             });
             let words = text(line, t.font(s, Weight::Regular), if done { t.muted.fade(0.7) } else { t.text }).capped(cx.scale, cx.room - d - 22.0);
-            row(10.0, vec![tick, words]).pad(6.0, 4.0).press(key_of(&("todo", &m.id, i)), Act::Check(i))
+            alt(row(10.0, vec![tick, words]).pad(6.0, 4.0).press(key_of(&("todo", &m.id, i)), Act::Check(i)), Act::Forget(i))
         })
+        .chain(more)
         .collect();
     column(0.0, Align::Start, kids)
 }
@@ -1564,6 +1575,7 @@ fn apps(m: &Module, cx: &Cx) -> Node {
             };
             let active = e.windows.contains(&cx.feeds.active) && cx.feeds.active != 0;
             let open = !e.windows.is_empty() && indicator != "None";
+            let each = if indicator == "One for each window" { e.windows.len().min(4) } else { 0 };
             let (dot, small) = (indicator.ends_with("ot"), indicator == "Small dot");
             let (active, blank) = (active && !small, t.text.with_alpha(0.14));
             let mark: Paint = if active { t.gradient(0.0) } else { t.text.with_alpha(if small { 0.85 } else { 0.55 }).into() };
@@ -1603,7 +1615,7 @@ fn apps(m: &Module, cx: &Cx) -> Node {
                     None => g.fill(b.inset(big * 0.08), big * 0.24, blank),
                 }
                 if open {
-                    let (w, h) = if dot { (if active { 12.0 } else { 4.0 }, 4.0) } else { (if active { size * 0.8 } else { size * 0.35 }, 2.5) };
+                    let (w, h) = if each > 0 { (each as f32 * 7.0 - 3.0, 4.0) } else if dot { (if active { 12.0 } else { 4.0 }, 4.0) } else { (if active { size * 0.8 } else { size * 0.35 }, 2.5) };
                     let y = if edge == Edge::Top && k > 1.0 { r.y + big + 2.0 } else { r.bottom() - h };
                     let at = match edge {
                         Edge::Left if tile.is_some() => Rect::new(r.x + 1.0, r.cy() - w / 2.0, h, w),
@@ -1611,6 +1623,14 @@ fn apps(m: &Module, cx: &Cx) -> Node {
                         Edge::Top if tile.is_some() => Rect::new(r.cx() - w / 2.0, r.y + 1.0, w, h),
                         _ => Rect::new(r.cx() - w / 2.0, if tile.is_some() { y - 1.0 } else { y }, w, h),
                     };
+                    if each > 0 {
+                        for i in 0..each {
+                            let step = i as f32 * 7.0;
+                            let one = if at.h > at.w { Rect::new(at.x, at.y + step, 4.0, 4.0) } else { Rect::new(at.x + step, at.y, 4.0, 4.0) };
+                            g.fill(one, 2.0, mark);
+                        }
+                        return;
+                    }
                     g.fill(at, h / 2.0, mark);
                 }
             });

@@ -101,7 +101,7 @@ pub static ALL: &[Def] = &[
         choice("shape", "Icon shape", &["As they are", "Rounded"]),
         choice("tone", "Icon colour", &["Original", "Grey", "Accent"]),
         slider("magnify", "Magnify on hover", "0", 0.0, 100.0, 5.0, "%"),
-        choice("indicator", "Running indicator", &["Dot", "Line", "None", "Small dot"]),
+        choice("indicator", "Running indicator", &["Dot", "Line", "None", "Small dot", "One for each window"]),
         advanced(slider("spacing", "Spacing", "4", 0.0, 24.0, 1.0, "px")),
     ]),
     def("launcher", "Launcher button", "Opens app search", "\u{E721}", (90.0, 90.0), &[
@@ -187,10 +187,11 @@ pub static ALL: &[Def] = &[
         slider("size", "Size", "8", 6.0, 40.0, 1.0, "px"),
         toggle("hide", "Hide when there is only one", false),
     ]),
-    widget_only(def("todo", "To-do list", "Click a line to tick it off", "\u{E73A}", (280.0, 200.0), &[
+    widget_only(def("todo", "To-do list", "Click a line to tick it off, right-click to remove it", "\u{E73A}", (280.0, 200.0), &[
         of("items", "One thing per line", Input::Lines, "Water the plants\nCall home\nBack up photos"),
         slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
         toggle("sink", "Move finished lines down", true),
+        toggle("more", "A line to add more", false),
     ])),
     widget_only(def("habits", "Habits", "Tick off each day and watch the row grow", "\u{E9D5}", (300.0, 190.0), &[
         of("items", "One habit per line", Input::Lines, "Drink water\nRead a page\nGo outside"),

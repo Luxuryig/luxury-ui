@@ -1829,6 +1829,7 @@ fn roomy(m: &mut Module) {
         "progress" => &[("width", "220")],
         "moon" => &[("size", "120")],
         "language" | "desk" | "awake" | "bin" | "shortcut" => &[("size", "20")],
+        "todo" => &[("more", "true")],
         "greeting" => &[("size", "34")],
         "separator" => &[("length", "160")],
         _ => &[],

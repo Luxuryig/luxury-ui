@@ -329,6 +329,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             p.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: x, offset_y: y, width: w, height: h, modules: vec![m], ..Default::default() });
             id
         };
+        put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
+        put("apps", (60.0, 660.0, 460.0, 170.0), &[("icon", "64"), ("indicator", "One for each window")]);
         put("habits", (60.0, 60.0, 460.0, 250.0), &[("size", "19")]);
         put("busy", (60.0, 340.0, 460.0, 300.0), &[("size", "16"), ("count", "6")]);
         put("progress", (550.0, 60.0, 460.0, 250.0), &[("style", "Dots"), ("width", "420")]);
@@ -339,7 +341,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let now = std::time::Instant::now();
         feeds.timers.insert(watch.clone(), crate::feeds::Timer::Held(std::time::Duration::from_secs(754)));
         feeds.timers.insert(rest.clone(), crate::feeds::Timer::Rest(now + std::time::Duration::from_secs(278)));
-        let (img, _) = stage::compose(&p, 1070, 700, Rect::new(0.0, 0.0, 1070.0, 700.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 700.0));
+        let (img, _) = stage::compose(&p, 1070, 890, Rect::new(0.0, 0.0, 1070.0, 890.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 890.0));
         write(dir, "fresh-widgets", &img);
         feeds.timers.clear();
     }

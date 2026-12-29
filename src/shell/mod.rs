@@ -1424,6 +1424,15 @@ impl Host {
                 let level = self.feeds.brightness.1.unwrap_or(1.0);
                 self.slide(what, level + d * 0.05);
             }
+            Some(Act::App { windows, .. }) if !windows.is_empty() => {
+                let Some(up) = notch(&mut self.turned, d) else { return };
+                let n = windows.len();
+                let next = match windows.iter().position(|w| *w == self.feeds.active) {
+                    Some(i) => (i + if up { n - 1 } else { 1 }) % n,
+                    None => 0,
+                };
+                wins::activate(wins::hwnd(windows[next]));
+            }
             Some(Act::Desktop(_)) => {
                 let Some(up) = notch(&mut self.turned, d) else { return };
                 let (count, now) = desktops::read();
@@ -1693,6 +1702,21 @@ impl Host {
                     self.tick_off(&t.module, line);
                 }
             }
+            Act::Forget(line) => {
+                if let Some((_, t)) = from {
+                    self.forget_line(&t.module, line);
+                }
+            }
+            Act::Ask(words) => {
+                if self.launcher.is_none() {
+                    self.toggle_launcher(false);
+                }
+                if let Some(l) = &mut self.launcher {
+                    words.chars().for_each(|c| l.typed(c, &self.feeds));
+                }
+            }
+            Act::Admin(id) => apps::launch_as_admin(&id),
+            Act::Reveal(file) => win::thread("reveal", move || files::reveal(std::path::Path::new(&file))),
             Act::Habit(line, ago) => {
                 if let Some((_, t)) = from {
                     self.keep_habit(&t.module, line, ago);
@@ -1746,6 +1770,17 @@ impl Host {
         let Some(l) = lines.get_mut(line) else { return };
         *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
         m.set("items", lines.join("\n"));
+        self.keep_part();
+    }
+
+    fn forget_line(&mut self, id: &str, line: usize) {
+        if self.editing {
+            return;
+        }
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == id) else { return };
+        let left: Vec<&str> = m.str("items").lines().enumerate().filter(|(i, _)| *i != line).map(|(_, l)| l).collect();
+        let left = left.join("\n");
+        m.set("items", left);
         self.keep_part();
     }
 
@@ -1886,6 +1921,10 @@ impl Host {
         }
         if !id.is_empty() {
             items.push(MenuItem::new("\u{E8A7}", if windows.is_empty() { "Open" } else { "Open new window" }, Act::Launch(id.clone())));
+            items.push(MenuItem::new("\u{E7EF}", "Open as administrator", Act::Admin(id.clone())));
+            if let Some(file) = self.feeds.app(&id).map(|a| a.target.clone()).filter(|t| std::path::Path::new(t).is_file()) {
+                items.push(MenuItem::new("\u{E838}", "Show the file", Act::Reveal(file)));
+            }
             if !self.editing {
                 let pinned = self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.id == hit.module && m.list("pinned").contains(&id));
                 items.push(MenuItem::new(if pinned { "\u{E77A}" } else { "\u{E718}" }, if pinned { "Unpin" } else { "Keep here" }, Act::Pin(id, hit.module.clone(), !pinned)));
