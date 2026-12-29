@@ -185,6 +185,7 @@ pub struct Feeds {
     pub mixer: Vec<audio::Source>,
     pub searching: bool,
     pub watching: bool,
+    dates: String,
     sought: Option<(f32, Instant)>,
     pub clips: Vec<String>,
     pub specs: Specs,
@@ -244,6 +245,10 @@ pub struct Feeds {
 
 const FRAME: Duration = Duration::from_millis(33);
 
+fn unix() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs())
+}
+
 impl Feeds {
     pub fn new(hwnd: isize) -> Self {
         let (tx, rx) = channel();
@@ -275,6 +280,7 @@ impl Feeds {
             mixer: Vec::new(),
             searching: false,
             watching: false,
+            dates: String::new(),
             sought: None,
             clips: Vec::new(),
             specs: Vec::new(),
@@ -386,6 +392,7 @@ impl Feeds {
             [("Chrome", 0.114), ("VS Code", 0.062), ("Discord", 0.031), ("Spotify", 0.012), ("Steam", 0.008), ("File Explorer", 0.004)].map(|(n, v)| (n.to_string(), v)).to_vec(),
         ];
         f.rang = "Tea".into();
+        f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
         f.title = "Weekend plans".into();
         f
     }
@@ -429,11 +436,16 @@ impl Feeds {
         self.needs = 0;
         self.plates = false;
         self.wanted_widgets.clear();
+        self.dates.clear();
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
             self.needs |= crate::modules::needs(m);
             if m.kind == "user" && self.person.name.is_empty() {
                 self.person = Person::read();
+            }
+            if m.kind == "dates" && m.on("mark") {
+                self.dates.push_str(m.str("items"));
+                self.dates.push('\n');
             }
             if m.kind == "script" {
                 self.wanted_widgets.push(m.clone());
@@ -1112,6 +1124,26 @@ impl Feeds {
             key.push('\u{200B}');
         }
         self.timers.insert(key, Timer::Running(Instant::now() + Duration::from_secs(seconds as u64)));
+    }
+
+    pub fn marked(&self) -> Vec<crate::dates::Date> {
+        if self.dates.is_empty() { Vec::new() } else { crate::dates::list(&self.dates, clock::today()) }
+    }
+
+    pub fn save_timers(&self) {
+        let now = unix();
+        let list: Vec<(u64, String)> = self.own_timers().into_iter().map(|(_, name, left)| (now + left as u64, name)).collect();
+        if let Err(e) = crate::store::write_json(&crate::store::root().join("timers.json"), &list) {
+            crate::store::log("timers", e);
+        }
+    }
+
+    pub fn bring_timers(&mut self) {
+        let now = unix();
+        let list: Vec<(u64, String)> = crate::store::read_json(&crate::store::root().join("timers.json")).unwrap_or_default();
+        for (end, name) in list.into_iter().take(50).filter(|t| t.0 + 86_400 > now) {
+            self.start_timer(end.saturating_sub(now).clamp(3, 86_400) as u32, &name);
+        }
     }
 
     pub fn own_timers(&self) -> Vec<(String, String, u32)> {

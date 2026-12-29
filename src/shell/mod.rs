@@ -223,6 +223,7 @@ pub fn run() -> i32 {
     let mut host = Host::new(msg);
     let guard = ipc::guard().and_then(|h| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, wins::pid(h)).ok() });
     host.reload(true);
+    host.feeds.bring_timers();
     while !host.stop {
         if !window::pump() {
             break;
@@ -768,19 +769,22 @@ impl Host {
                 self.feeds.timers.insert(id.clone(), feeds::Timer::Rest(Instant::now() + Duration::from_secs_f32(rest * 60.0)));
             }
         }
-        let Some(done) = self.feeds.rung.pop() else { return };
-        self.feeds.rung.clear();
+        let Some(mut done) = self.feeds.rung.pop() else { return };
         let own = done.starts_with(feeds::OWN_TIMER);
+        for other in std::mem::take(&mut self.feeds.rung).iter().filter(|_| own).filter_map(|o| o.strip_prefix(feeds::OWN_TIMER)) {
+            done = format!("{done}, {other}");
+        }
         if own || (part(&done) && self.profile.glance.place != GlancePlace::Off && self.profile.glance.timers) {
             self.feeds.rang = match self.feeds.timers.get(&done) {
                 Some(feeds::Timer::Rest(_)) => "Take a break".into(),
                 Some(feeds::Timer::Idle) => "Break is over".into(),
-                _ => done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().trim_end_matches('\u{200B}').into(),
+                _ => done.strip_prefix(feeds::OWN_TIMER).unwrap_or_default().replace('\u{200B}', ""),
             };
             self.tell(News::Timer);
         }
         if own {
             self.feeds.timers.retain(|k, t| !k.starts_with(feeds::OWN_TIMER) || !matches!(t, feeds::Timer::Done));
+            self.feeds.save_timers();
         }
     }
 
@@ -1784,13 +1788,14 @@ impl Host {
         self.keep_part();
     }
 
-    fn remember(&mut self, what: &str) {
-        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.kind == "todo") else { return };
-        let items = format!("{}\n{what}", m.str("items").trim_end());
+    fn remember(&mut self, kind: &str, what: &str) {
+        let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.kind == kind) else { return };
+        let key = if kind == "note" { "text" } else { "items" };
+        let items = format!("{}\n{what}", m.str(key).trim_end());
         if self.editing || items.chars().count() > 4000 {
             return;
         }
-        m.set("items", items.trim_start());
+        m.set(key, items.trim_start());
         self.keep_part();
     }
 
@@ -2053,7 +2058,10 @@ impl Host {
             Pick::NextPaper => self.next_paper(),
             Pick::Link(url) => win::shell_open(&url),
             Pick::Page(page) => win::open_settings(page),
-            Pick::Timer(seconds, name) => self.feeds.start_timer(seconds, &name),
+            Pick::Timer(seconds, name) => {
+                self.feeds.start_timer(seconds, &name);
+                self.feeds.save_timers();
+            }
             Pick::Do(act) => self.perform(act, None),
             Pick::Later(what, seconds) => {
                 let ms = seconds as u64 * 1000;
@@ -2068,9 +2076,10 @@ impl Host {
                 self.feeds.plan = None;
                 self.jobs.retain(|j, _| !matches!(j, Job::Plan | Job::PlanSoon));
             }
-            Pick::Remember(what) => self.remember(&what),
+            Pick::Remember(kind, what) => self.remember(kind, &what),
             Pick::StopTimer(key) => {
                 self.feeds.timers.remove(&key);
+                self.feeds.save_timers();
             }
         }
     }

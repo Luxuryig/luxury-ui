@@ -51,7 +51,7 @@ fn scrub(p: &mut Profile) {
                 "weather" | "sun" => &["city"],
                 "photo" | "folder" | "custom" | "script" => &["path"],
                 "note" => &["text"],
-                "todo" => &["items"],
+                "todo" | "dates" => &["items"],
                 "habits" => &["items", "done"],
                 "greeting" | "user" => &["name"],
                 "shortcut" => &["target", "label"],
@@ -284,7 +284,7 @@ mod tests {
     fn sample() -> Profile {
         let mut p = Profile::default();
         let mut s = Surface::default();
-        for (kind, key, value) in [("apps", "pinned", r"\\example\share\a.exe"), ("todo", "items", "Call the bank"), ("habits", "done", "Call the bank\t20450"), ("shortcut", "target", r"C:\Users\sam"), ("folder", "path", r"D:\sam"), ("custom", "path", r"C:\Users\sam\a.txt"), ("countdown", "title", "Our wedding")] {
+        for (kind, key, value) in [("apps", "pinned", r"\\example\share\a.exe"), ("todo", "items", "Call the bank"), ("dates", "items", "3 May Mum"), ("habits", "done", "Call the bank\t20450"), ("shortcut", "target", r"C:\Users\sam"), ("folder", "path", r"D:\sam"), ("custom", "path", r"C:\Users\sam\a.txt"), ("countdown", "title", "Our wedding")] {
             let mut m = Module::new(kind);
             m.set(key, value);
             s.modules.push(m);
@@ -307,7 +307,7 @@ mod tests {
         let code = encode_piece(&sample().surfaces[0]);
         assert!(looks_like_code(&code) && decode(&code).is_err());
         let Ok(Shared::Piece(s)) = open(&format!(" {code}\n")) else { panic!("not a piece") };
-        assert_eq!(s.modules.len(), 7);
+        assert_eq!(s.modules.len(), 8);
         assert!(s.modules.iter().all(|m| m.settings.is_empty()));
         assert!(matches!(open(&encode(&sample())), Ok(Shared::Setup(_))));
         assert!(open("LUXW1-abc").is_err() && open(&encode(&Profile::default()).replacen(PREFIX, PIECE, 1)).is_err());

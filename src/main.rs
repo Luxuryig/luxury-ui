@@ -7,6 +7,7 @@ mod events;
 mod feeds;
 mod gfx;
 mod guard;
+mod dates;
 mod habits;
 mod layout;
 mod model;

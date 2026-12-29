@@ -169,6 +169,12 @@ pub static ALL: &[Def] = &[
         text("date", "Date (YYYY-MM-DD)", "2027-01-01"),
         slider("size", "Size", "14", 10.0, 160.0, 1.0, "px"),
     ]),
+    def("dates", "Your dates", "Birthdays and other days, the next one first", "\u{E787}", (300.0, 200.0), &[
+        of("items", "A day and a name per line", Input::Lines, "1 January New year\n14 February Valentine\n31 October Halloween\n25 December Christmas"),
+        slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
+        toggle("day", "Show the date", true),
+        toggle("mark", "Mark them in the calendar", true),
+    ]),
     def("timer", "Focus timer", "Click to start or pause, right-click to reset", "\u{E916}", (220.0, 120.0), &[
         choice("mode", "Kind", &["Timer", "Stopwatch"]),
         slider("minutes", "Minutes", "25", 1.0, 180.0, 1.0, "min"),

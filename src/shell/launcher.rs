@@ -43,7 +43,7 @@ pub enum Pick {
     Later(Power, u32),
     CancelPlan,
     Do(Act),
-    Remember(String),
+    Remember(&'static str, String),
 }
 
 impl Pick {
@@ -88,6 +88,7 @@ pub struct Launcher {
     files: Option<Vec<(String, PathBuf)>>,
     folder: bool,
     list: bool,
+    note: bool,
     hours24: bool,
     opened: Instant,
     origin: (i32, i32),
@@ -193,6 +194,7 @@ impl Launcher {
             files: (!p.launcher.recent || hwnd.is_invalid()).then(Vec::new),
             folder: matches!(p.wallpaper.mode, PaperMode::Folder | PaperMode::Art),
             list: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "todo"),
+            note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
             origin: (0, 0),
@@ -263,7 +265,13 @@ impl Launcher {
             let what = if name.is_empty() { String::new() } else { format!(" for {name}") };
             self.rows.push(Row { face: Face::Glyph("\u{E916}"), title: format!("Start a timer{what}"), note: finds::spell(seconds), pick: Pick::Timer(seconds, name) });
         }
-        if q.len() > 3 && "timers".starts_with(q.split(' ').next().unwrap_or_default()) {
+        if let Some((seconds, name)) = finds::remind(self.query.trim(), &clock::now()) {
+            let at = clock::minute() * 60 + clock::now().wSecond as u32 + seconds + 30;
+            let time = crate::board::time_of(at / 60, self.hours24);
+            self.rows.push(Row { face: Face::Glyph("\u{EA8F}"), title: format!("Remind me: {name}"), note: format!("{time}, in {}", finds::spell(seconds)), pick: Pick::Timer(seconds, name) });
+        }
+        let word = q.split(' ').next().unwrap_or_default();
+        if word.len() > 3 && ["timers", "reminders", "alarms"].iter().any(|w| w.starts_with(word)) {
             for (key, name, left) in feeds.own_timers() {
                 let name = if name.is_empty() { "timer".to_string() } else { name };
                 self.rows.push(Row { face: Face::Glyph("\u{E71A}"), title: format!("Stop {name}"), note: format!("{} left", finds::spell(left)), pick: Pick::StopTimer(key) });
@@ -283,7 +291,10 @@ impl Launcher {
             self.rows.push(Row { face: Face::Glyph("\u{E711}"), title: format!("Cancel: {}", tricks::deed(what).to_lowercase()), note: format!("{} left", finds::spell(left / 60 * 60 + 60)), pick: Pick::CancelPlan });
         }
         if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.list && k.eq_ignore_ascii_case("todo")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
-            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember(what.into()) });
+            self.rows.push(Row { face: Face::Glyph("\u{E73A}"), title: format!("Add \u{201C}{what}\u{201D}"), note: "To-do list".into(), pick: Pick::Remember("todo", what.into()) });
+        }
+        if let Some(what) = self.query.trim().split_once(' ').filter(|(k, _)| self.note && k.eq_ignore_ascii_case("note")).map(|(_, w)| w.trim()).filter(|w| !w.is_empty()) {
+            self.rows.push(Row { face: Face::Glyph("\u{E70B}"), title: format!("Write \u{201C}{what}\u{201D}"), note: "Your note".into(), pick: Pick::Remember("note", what.into()) });
         }
         if let Some((title, url)) = finds::site(&self.query) {
             self.rows.push(Row { face: Face::Glyph("\u{E721}"), title, note: "Website".into(), pick: Pick::Link(url) });

@@ -1,40 +1,8 @@
 use super::finds;
+use crate::dates::day_in;
 use crate::win::clock;
 use crate::win::power::Power;
 use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
-
-const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-
-fn day_in(words: &str, today: i32) -> Option<i32> {
-    match words {
-        "christmas" | "xmas" => return day_in("25 december", today),
-        "new year" => return day_in("1 january", today),
-        "halloween" => return day_in("31 october", today),
-        _ => {}
-    }
-    if let Some(d) = clock::parse_date(words) {
-        return Some(d);
-    }
-    let (mut day, mut month, mut year) = (None, None, None);
-    for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
-        let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
-        match digits.parse::<i32>() {
-            Ok(n) if n > 31 && digits.len() == w.len() && year.is_none() => year = Some(n),
-            Ok(n) if day.is_none() && ["", "st", "nd", "rd", "th"].contains(&&w[digits.len()..]) => day = Some(n),
-            Err(_) if month.is_none() && w.len() > 2 => month = Some(MONTHS.iter().position(|m| m.starts_with(w))? as i32 + 1),
-            _ => return None,
-        }
-    }
-    let (d, m) = (day?, month?);
-    let real = |y: i32| Some(clock::days(y, m, d)).filter(|z| clock::civil(*z) == (y, m, d));
-    match year {
-        Some(y) => real(y),
-        None => {
-            let y = clock::civil(today).0;
-            (y..y + 5).find_map(|y| real(y).filter(|z| *z >= today))
-        }
-    }
-}
 
 fn long(day: i32) -> String {
     clock::date(&clock::system(day), "dddd, d MMMM yyyy")

@@ -197,7 +197,16 @@ impl Popup {
                         text(crate::win::clock::date(&t, "dddd, d MMMM"), l.font(l.size, Weight::Regular), l.muted),
                     ],
                 );
-                column(14.0, Align::Center, vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0)]).pad(16.0, 16.0)
+                let (marks, today) = (feeds.marked(), crate::win::clock::today());
+                let mut rows = vec![head, modules::calendar(l, self.month, (self.sunday, self.weeks), 36.0, marks.clone())];
+                let soon: Vec<Node> = marks.iter().filter(|d| d.day - today < 60).take(3).map(|d| {
+                    let left = text(&d.name, l.font(l.size, Weight::Regular), l.text).capped(k, 150.0);
+                    Node::Split { w: 244.0, left: Box::new(left), right: Box::new(text(d.wait(today), l.font(l.size, Weight::Regular), l.muted)) }
+                }).collect();
+                if !soon.is_empty() {
+                    rows.push(column(5.0, Align::Center, soon));
+                }
+                column(14.0, Align::Center, rows).pad(16.0, 16.0)
             }
             PopKind::Weather(city, fahrenheit) => super::boards::weather(l, feeds.weather.get(city), *fahrenheit, self.hours24, k),
             PopKind::Song => super::boards::song(l, feeds, k),

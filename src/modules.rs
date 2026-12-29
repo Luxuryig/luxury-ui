@@ -57,7 +57,7 @@ pub fn needs(m: &Module) -> u32 {
         "battery" => bit::BATTERY,
         "network" => bit::NET,
         "timer" => bit::TIMER,
-        "habits" => bit::CLOCK,
+        "habits" | "dates" => bit::CLOCK,
         "busy" => bit::BUSY,
         "photo" => bit::PICTURE,
         "monitor" => match m.str("metric") {
@@ -82,7 +82,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "clock" => Some(digital(m, cx)),
         "calendar" if m.str("layout") == "Compact" => Some(month(t, m.str("start") == "Sunday", m.num("cell"))),
         "calendar" if m.str("layout") == "Day" => Some(board::day(cx, m.str("start") == "Sunday")),
-        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), (m.str("start") == "Sunday", m.on("weeks")), m.num("cell"))),
+        "calendar" => Some(calendar(t, cx.feeds.months.get(&m.id).copied().unwrap_or(0), (m.str("start") == "Sunday", m.on("weeks")), m.num("cell"), cx.feeds.marked())),
         "weather" => Some(weather(m, cx)),
         "apps" => Some(apps(m, cx)),
         "launcher" => Some(launcher(m, cx)),
@@ -182,6 +182,7 @@ pub fn build(m: &Module, cx: &Cx) -> Option<Node> {
         "shortcut" => Some(shortcut(m, cx)),
         "todo" => Some(todo(m, cx)),
         "habits" => Some(board::habits(m, cx)),
+        "dates" => Some(board::dates(m, cx)),
         "busy" => board::busy(m, cx),
         "world" => Some(world(m, cx)),
         "progress" => Some(progress(m, cx)),
@@ -486,7 +487,7 @@ fn analog(m: &Module, cx: &Cx) -> Node {
     })
 }
 
-pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32) -> Node {
+pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32, marks: Vec<crate::dates::Date>) -> Node {
     let today = clock::today();
     let (y, mo, _) = clock::civil(today);
     let index = y * 12 + mo - 1 + offset;
@@ -527,6 +528,10 @@ pub fn calendar(t: &Look, offset: i32, (sunday, weeks): (bool, bool), cell: f32)
             }
             let c = if is_today { look.accent.readable() } else if m == mo { look.text } else { look.muted.fade(0.45) };
             g.text_center(&d.to_string(), &look.number(fs, if is_today { Weight::Bold } else { Weight::Regular }), b, c);
+            if marks.iter().any(|x| x.falls_on(day)) {
+                let dot = Rect::new(b.cx() - 2.0, b.bottom() - cell * 0.2, 4.0, 4.0);
+                g.fill(dot, 2.0, if is_today { c } else if m == mo { look.accent } else { look.accent.fade(0.45) });
+            }
         }
     });
     column(4.0, Align::Center, vec![head, grid])

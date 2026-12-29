@@ -79,6 +79,42 @@ fn dial(g: &mut Canvas, r: Rect, a: &Gauge, t: &Look) {
     if a.glyph.is_empty() { stick(g, b, t.text) } else { g.text_center(a.glyph, &crate::gfx::Font::new(ICONS, i), b, t.text) }
 }
 
+pub fn dates(m: &Module, cx: &Cx) -> Node {
+    let (t, s, today) = (cx.look, m.num("size"), clock::today());
+    let list = crate::dates::list(m.str("items"), today);
+    let (font, bold) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold));
+    let Some(first) = list.first() else { return text("No dates yet", font, t.muted) };
+    if !cx.widget {
+        let words = vec![text(&first.name, bold, t.text).capped(cx.scale, 200.0), text(first.wait(today), font, t.muted)];
+        return if cx.vertical { text((first.day - today).to_string(), t.number(s, Weight::SemiBold), t.text) } else { row(7.0, words).pad(6.0, 3.0) };
+    }
+    let (small, day) = (t.font((s * 0.8).max(9.5), Weight::Regular), m.on("day"));
+    let step = (s * if day { 2.9 } else { 1.9 }).round();
+    let fits = ((high(cx) / step) as usize).max(1);
+    let (ink, muted, accent) = (t.text, t.muted, t.accent);
+    let rows = list.into_iter().take(fits).map(|d| {
+        let (font, bold, small) = (font.clone(), bold.clone(), small.clone());
+        let wait = d.wait(today);
+        let near = d.day - today < 2;
+        let wide = crate::gfx::text::measure(&wait, &font, cx.scale, None).0;
+        let name = crate::gfx::text::fit(&d.name, &bold, cx.scale, (cx.room - wide - 16.0).max(40.0));
+        let mut date = clock::date(&clock::system(d.day), "ddd d MMMM");
+        if d.years > 0 {
+            date.push_str(&format!(", {} {}", d.years, if d.years == 1 { "year" } else { "years" }));
+        }
+        fixed(cx.room, step, move |g, r| {
+            let line = s * 1.36;
+            let top = r.cy() - if day { line * 0.92 } else { line / 2.0 };
+            g.text(&name, &bold, r.x, top, ink);
+            g.text(&wait, if near { &bold } else { &font }, r.right() - crate::gfx::text::measure(&wait, if near { &bold } else { &font }, g.scale, None).0, top, if near { accent } else { muted });
+            if day {
+                g.text(&date, &small, r.x, top + line, muted);
+            }
+        })
+    });
+    column(0.0, Align::Start, rows.collect())
+}
+
 pub fn habits(m: &Module, cx: &Cx) -> Node {
     let (t, s, today) = (cx.look, m.num("size"), clock::today());
     let names: Vec<&str> = crate::habits::names(m.str("items")).take(20).collect();

@@ -1,0 +1,116 @@
+use crate::win::clock;
+
+const MONTHS: [&str; 12] = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+pub fn day_in(words: &str, today: i32) -> Option<i32> {
+    match words {
+        "christmas" | "xmas" => return day_in("25 december", today),
+        "new year" => return day_in("1 january", today),
+        "halloween" => return day_in("31 october", today),
+        _ => {}
+    }
+    if let Some(d) = clock::parse_date(words) {
+        return Some(d);
+    }
+    let (mut day, mut month, mut year) = (None, None, None);
+    for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
+        let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
+        match digits.parse::<i32>() {
+            Ok(n) if n > 31 && digits.len() == w.len() && year.is_none() => year = Some(n),
+            Ok(n) if day.is_none() && ["", "st", "nd", "rd", "th"].contains(&&w[digits.len()..]) => day = Some(n),
+            Err(_) if month.is_none() && w.len() > 2 => month = Some(MONTHS.iter().position(|m| m.starts_with(w))? as i32 + 1),
+            _ => return None,
+        }
+    }
+    let (d, m) = (day?, month?);
+    let real = |y: i32| Some(clock::days(y, m, d)).filter(|z| clock::civil(*z) == (y, m, d));
+    match year {
+        Some(y) => real(y),
+        None => {
+            let y = clock::civil(today).0;
+            (y..y + 5).find_map(|y| real(y).filter(|z| *z >= today))
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Date {
+    pub name: String,
+    pub day: i32,
+    pub years: i32,
+    once: bool,
+}
+
+impl Date {
+    pub fn falls_on(&self, day: i32) -> bool {
+        let same = || (clock::civil(day).1, clock::civil(day).2) == (clock::civil(self.day).1, clock::civil(self.day).2);
+        self.day == day || !self.once && same()
+    }
+
+    pub fn wait(&self, today: i32) -> String {
+        match self.day - today {
+            0 => "Today".into(),
+            1 => "Tomorrow".into(),
+            n => format!("in {n} days"),
+        }
+    }
+}
+
+fn read(line: &str, today: i32) -> Option<Date> {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let n = words.len();
+    for size in (1..=n.min(3)).rev() {
+        for (date, rest) in [(&words[..size], &words[size..]), (&words[n - size..], &words[..n - size])] {
+            let date = date.join(" ").to_lowercase();
+            let Some(day) = day_in(date.trim_end_matches([':', '-']), today) else { continue };
+            let name = rest.join(" ");
+            let name = name.trim_matches([':', '-', ',', ' ']);
+            let name = if name.is_empty() { line.trim() } else { name };
+            let dated = date.split([' ', '-', ',']).any(|w| w.len() == 4 && w.chars().all(|c| c.is_ascii_digit()));
+            let (y, m, d) = clock::civil(day);
+            let (next, years) = if day < today {
+                let now = clock::civil(today).0;
+                (now..now + 9).map(|y| (clock::days(y, m, d), y)).find(|(z, year)| *z >= today && clock::civil(*z) == (*year, m, d)).map(|(z, year)| (z, year - y))?
+            } else {
+                (day, 0)
+            };
+            return Some(Date { name: name.into(), day: next, years, once: dated && years == 0 });
+        }
+    }
+    None
+}
+
+pub fn list(text: &str, today: i32) -> Vec<Date> {
+    let mut all: Vec<Date> = text.lines().filter_map(|l| read(l, today)).take(60).collect();
+    all.sort_by_key(|d| d.day);
+    all
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_is_a_day_and_a_name() {
+        let today = clock::days(2026, 12, 29);
+        let one = |l: &str| read(l, today).map(|d| (d.name, clock::civil(d.day), d.years));
+        assert_eq!(one("3 May Mum"), Some(("Mum".into(), (2027, 5, 3), 0)));
+        assert_eq!(one("Mum: 3 May 1970"), Some(("Mum".into(), (2027, 5, 3), 57)));
+        assert_eq!(one("2027-03-01 Exam in room 4"), Some(("Exam in room 4".into(), (2027, 3, 1), 0)));
+        assert_eq!(one("Christmas"), Some(("Christmas".into(), (2027, 12, 25), 0)));
+        assert_eq!(one("Trip 29 December"), Some(("Trip".into(), (2026, 12, 29), 0)));
+        assert_eq!(one("Leap 29 feb 2000"), Some(("Leap".into(), (2028, 2, 29), 28)));
+        for l in ["", "Mum", "31 feb Nothing", "Buy 3 apples"] {
+            assert_eq!(one(l), None, "{l}");
+        }
+    }
+
+    #[test]
+    fn the_calendar_knows_every_year() {
+        let today = clock::days(2026, 12, 29);
+        let all = list("Exam 2027-03-01\nMum 3 May", today);
+        let on = |y, m, d| all.iter().filter(|x| x.falls_on(clock::days(y, m, d))).count();
+        assert_eq!((on(2027, 5, 3), on(2030, 5, 3), on(2027, 3, 1), on(2028, 3, 1)), (1, 1, 1, 0));
+        assert_eq!((all[0].wait(today), all[0].wait(all[0].day - 1), all[0].wait(all[0].day)), ("in 62 days".into(), "Tomorrow".into(), "Today".into()));
+    }
+}

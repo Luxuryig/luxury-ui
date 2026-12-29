@@ -142,6 +142,56 @@ pub fn timer(q: &str) -> Option<(u32, String)> {
     (found && (1.0..=86_400.0).contains(&seconds)).then(|| (seconds as u32, name.join(" ")))
 }
 
+fn clock_time(word: &str, next: Option<&str>) -> Option<(u32, usize, bool)> {
+    let word = word.to_lowercase();
+    let (digits, half) = match word.strip_suffix("am").map(|w| (w, 0)).or_else(|| word.strip_suffix("pm").map(|w| (w, 12))) {
+        Some((w, h)) => (w.to_string(), Some((h, 1))),
+        None => (word, next.and_then(|n| if n.eq_ignore_ascii_case("am") { Some((0, 2)) } else if n.eq_ignore_ascii_case("pm") { Some((12, 2)) } else { None })),
+    };
+    let (h, m) = digits.split_once([':', '.']).unwrap_or((&digits, "0"));
+    let minutes = digits.contains([':', '.']);
+    let (h, m) = (h.parse::<u32>().ok()?, m.parse::<u32>().ok().filter(|_| !minutes || m.len() == 2)?);
+    match half {
+        Some((add, used)) if (1..=12).contains(&h) && m < 60 => Some(((h % 12 + add) * 60 + m, used, true)),
+        None if h < 24 && m < 60 => Some((h * 60 + m, 1, minutes || h > 12 || h == 0)),
+        _ => None,
+    }
+}
+
+pub fn remind(q: &str, now: &windows::Win32::Foundation::SYSTEMTIME) -> Option<(u32, String)> {
+    let words: Vec<&str> = q.split_whitespace().collect();
+    let small: Vec<String> = words.iter().map(|w| w.to_lowercase()).collect();
+    let (start, alarm) = match (small.first()?.as_str(), small.get(1).map(String::as_str)) {
+        ("remind", Some("me")) => (2, false),
+        ("wake", Some("me")) => (2, true),
+        ("reminder", _) => (1, false),
+        ("alarm", _) => (1, true),
+        _ => return None,
+    };
+    let (words, small) = (&words[start..], &small[start..]);
+    let named = |before: &[&str], after: &[&str]| {
+        let all: Vec<&str> = before.iter().chain(after).copied().collect();
+        let skip = all.iter().take_while(|w| ["to", "for", "about", "up"].contains(&w.to_lowercase().as_str())).count();
+        let name = all[skip..].join(" ");
+        if name.is_empty() { if alarm { "alarm".into() } else { "reminder".into() } } else { name }
+    };
+    for i in (0..words.len()).rev() {
+        if small[i] == "in" && i + 1 < words.len() {
+            if let Some((seconds, rest)) = timer(&format!("timer {}", small[i + 1..].join(" "))) {
+                let left = rest.split_whitespace().count();
+                return Some((seconds, named(&words[..i], &words[words.len() - left..])));
+            }
+        }
+        let at = if small[i] == "at" { i + 1 } else if i == 0 { 0 } else { continue };
+        let Some((minute, used, sure)) = words.get(at).and_then(|w| clock_time(w, words.get(at + 1).copied())) else { continue };
+        let here = now.wHour as i32 * 3600 + now.wMinute as i32 * 60 + now.wSecond as i32;
+        let wait = |m: u32| Some((m as i32 * 60 - here).rem_euclid(86_400) as u32).map(|s| if s == 0 { 86_400 } else { s }).unwrap_or(86_400);
+        let seconds = if sure { wait(minute) } else { wait(minute).min(wait((minute + 720) % 1440)) };
+        return Some((seconds, named(&words[..i], &words[at + used..])));
+    }
+    None
+}
+
 fn length(unit: &str) -> Option<f64> {
     Some(match unit {
         "s" | "sec" | "secs" | "second" | "seconds" => 1.0,
@@ -163,6 +213,19 @@ mod tests {
 
     #[test]
     fn timers_in_plain_words() {
+        let now = windows::Win32::Foundation::SYSTEMTIME { wHour: 17, wMinute: 30, wSecond: 0, ..Default::default() };
+        let ask = |q: &str| remind(q, &now);
+        assert_eq!(ask("remind me at 18:30 to call Mum"), Some((3600, "call Mum".into())));
+        assert_eq!(ask("Remind me to call Mum at 6"), Some((1800, "call Mum".into())));
+        assert_eq!(ask("remind me in 20 min to stretch"), Some((1200, "stretch".into())));
+        assert_eq!(ask("remind me to stretch in 1h 30m"), Some((5400, "stretch".into())));
+        assert_eq!(ask("alarm 7:00"), Some((13 * 3600 + 1800, "alarm".into())));
+        assert_eq!(ask("wake me at 7 am"), Some((13 * 3600 + 1800, "alarm".into())));
+        assert_eq!(ask("wake me up at 7:15pm"), Some((6300, "alarm".into())));
+        assert_eq!(ask("alarm 17:30"), Some((86_400, "alarm".into())));
+        for q in ["remind me", "remind me to call Mum", "remind me at 25:00", "alarm", "alarm clock", "reminders", "remind me at 7:5"] {
+            assert_eq!(ask(q), None, "{q}");
+        }
         assert_eq!(timer("timer 10"), Some((600, String::new())));
         assert_eq!(timer("timer 10 min tea"), Some((600, "tea".into())));
         assert_eq!(timer("timer 1h 30m"), Some((5400, String::new())));
