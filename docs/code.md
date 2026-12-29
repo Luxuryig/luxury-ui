@@ -178,6 +178,7 @@ Put the first word in `uses`.
 | `sound` | `playing`, and `levels`, a list of 72 numbers from 0 to 1 |
 | `battery` | `there` `level` `charging` |
 | `pc` | `cpu` `memory` `memory_used` `memory_total` `disk` `disk_free` `download` `upload` `online` |
+| `gpu` | `load` from 0 to 1 and `heat` in °C, or 0 when the card doesn't say |
 | `weather` | `ready` `place` `degrees` `code` `daylight`, and `days` with `name` `code` `high` `low` |
 | `mouse` | `x` `y` `inside` |
 

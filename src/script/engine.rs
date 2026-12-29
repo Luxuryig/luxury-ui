@@ -527,6 +527,10 @@ impl Engine {
                     }
                     t.raw_set("online", d.online)?;
                 }
+                "gpu" => {
+                    t.raw_set("load", d.gpu.0)?;
+                    t.raw_set("heat", d.gpu.1)?;
+                }
                 "weather" => {
                     t.raw_set("ready", d.weather.is_some())?;
                     let days = self.lua.create_table()?;
@@ -876,6 +880,14 @@ mod tests {
     fn code_can_draw() {
         let got = try_out("widget { width = 100, height = 50 }\nfunction draw(c)\n c:rect(0, 0, c.w, c.h, \"accent\")\n c:text(now().hour, 10, 10)\nend").unwrap();
         assert_eq!(got.len(), 2);
+    }
+
+    #[test]
+    fn code_reads_the_graphics_card() {
+        let d = Data { gpu: (0.5, 61.0), ..Data::sample() };
+        let seen = |code: &str| Engine::new(code, None, None, &d).and_then(|e| e.draw()).map(|m| m.len());
+        assert_eq!(seen("widget{uses={'gpu'}} function draw(c) if gpu.load == 0.5 and gpu.heat == 61 then c:rect(0,0,9,9) end end"), Ok(1));
+        assert!(seen("function draw(c) c:text(gpu.load,0,0) end").unwrap_err().contains("uses"));
     }
 
     #[test]

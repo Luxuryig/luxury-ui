@@ -20,12 +20,13 @@ pub const LONGEST: u64 = 128 * 1024;
 const LARGEST_PICTURES: usize = 40 * 1024;
 const FRAME: Duration = Duration::from_millis(33);
 
-pub const USES: [(&str, u32); 7] = [
+pub const USES: [(&str, u32); 8] = [
     ("music", bit::MEDIA),
     ("sound", bit::SPECTRUM),
     ("volume", bit::VOLUME),
     ("battery", bit::BATTERY),
     ("pc", bit::CPU | bit::MEMORY | bit::DISK | bit::NET),
+    ("gpu", bit::GPU | bit::HEAT),
     ("weather", bit::WEATHER),
     ("mouse", 0),
 ];
@@ -139,6 +140,7 @@ pub struct Data {
     pub volume: (f32, bool),
     pub battery: Option<(f32, bool)>,
     pub pc: [f32; 8],
+    pub gpu: (f32, f32),
     pub online: bool,
     pub weather: Option<Sky>,
     pub font: String,
@@ -656,6 +658,9 @@ impl Feeds {
         if has(bit::CPU) {
             d.pc = [self.cpu.now, self.memory.load, self.memory.used, self.memory.total, self.disk.0, self.disk.1, self.down.now, self.up.now];
             d.online = self.network.online;
+        }
+        if has(bit::GPU) {
+            d.gpu = (self.gpu.now, self.heat.now);
         }
         if has(bit::WEATHER) {
             d.weather = self.weather.get(&i.city).or_else(|| self.weather.get("").filter(|_| self.still)).map(|w| Sky {
