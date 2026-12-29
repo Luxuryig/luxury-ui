@@ -6,9 +6,11 @@
 
 **Your desktop, dressed properly.**
 
+### [luxury-ui.com](https://luxury-ui.com)
+
 Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11, all from one small native program.
 
-[Website](https://luxury-ui.com) · [Download](https://luxury-ui.com/#download) · [Setups](https://luxury-ui.com/setups/) · [Widgets](https://luxury-ui.com/widgets/) · [Docs](https://luxury-ui.com/docs/)
+[Download](https://luxury-ui.com/#download) · [Setups](https://luxury-ui.com/setups/) · [Widgets](https://luxury-ui.com/widgets/) · [Docs](https://luxury-ui.com/docs/)
 
 <img src="docs/images/lagoon.webp" alt="The Lagoon setup: a calendar, clock, music, weather, moon and PC rings on glass over green water">
 
