@@ -198,6 +198,7 @@ struct Host {
     born: Instant,
     editing: bool,
     front: isize,
+    under: isize,
     exe: String,
     scene: String,
     paper: Option<Wallpaper>,
@@ -348,6 +349,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("glance-plan", glance(News::Plan, &weak)),
         ("glance-hears", glance(News::Hears, feeds)),
         ("glance-awake", glance(News::Awake, feeds)),
+        ("glance-above", glance(News::Above, feeds)),
         ("launcher-later", launcher("shut down in 30 min")),
         ("launcher-days", launcher("days until 1 march")),
         ("launcher-password", launcher("password 24")),
@@ -464,6 +466,7 @@ impl Host {
             born: Instant::now(),
             editing: false,
             front: 0,
+            under: 0,
             exe: String::new(),
             scene: String::new(),
             paper: None,
@@ -540,6 +543,7 @@ impl Host {
                 return self.tell(News::Hears);
             }
             ShortcutJob::Shot => Act::Screenshot,
+            ShortcutJob::Above => Act::Above(vec![unsafe { GetForegroundWindow() }.0 as isize]),
             ShortcutJob::Awake => {
                 self.perform(Act::Awake, None);
                 return self.tell(News::Awake);
@@ -1631,6 +1635,14 @@ impl Host {
             }
             Act::Focus(w) => wins::activate(wins::hwnd(w)),
             Act::Launch(id) => apps::launch(&id),
+            Act::Above(mut list) => {
+                if list.is_empty() {
+                    list.push(self.under);
+                }
+                if let Some(on) = win::tiler::keep_above(&list) {
+                    self.tell(if on { News::Above } else { News::Below });
+                }
+            }
             Act::CloseAll(list) => list.iter().for_each(|w| wins::close(wins::hwnd(*w))),
             Act::Pin(id, part, on) => self.pin(&id, &part, on),
             Act::Launcher => {
@@ -2022,6 +2034,8 @@ impl Host {
             }
         }
         if !windows.is_empty() {
+            let above = wins::floats(wins::hwnd(windows[0]));
+            items.push(MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { "No longer on top" } else { "Keep on top" }, Act::Above(windows.clone())));
             let label = if windows.len() == 1 { "Close window".into() } else { format!("Close {} windows", windows.len()) };
             items.push(MenuItem::new("\u{E8BB}", label, Act::CloseAll(windows)));
         }
@@ -2108,6 +2122,7 @@ impl Host {
             self.close_launcher();
             return;
         }
+        self.under = unsafe { GetForegroundWindow() }.0 as isize;
         self.close_popup();
         self.close_previews();
         self.feeds.load_apps();

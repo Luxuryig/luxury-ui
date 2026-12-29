@@ -83,7 +83,45 @@ fn forget_saved() {
     let _ = std::fs::remove_file(saved_file());
 }
 
+fn above_file() -> PathBuf {
+    crate::store::root().join("above.json")
+}
+
+fn kept_above() -> Vec<(isize, u32)> {
+    std::fs::read_to_string(above_file()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+}
+
+fn save_above(list: &[(isize, u32)]) {
+    if list.is_empty() {
+        let _ = std::fs::remove_file(above_file());
+    } else if let Err(e) = serde_json::to_string(list).map_err(std::io::Error::from).and_then(|t| std::fs::write(above_file(), t)) {
+        crate::store::log("above", e);
+    }
+}
+
+fn set_above(h: HWND, on: bool) -> bool {
+    unsafe { SetWindowPos(h, Some(if on { HWND_TOPMOST } else { HWND_NOTOPMOST }), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS).is_ok() }
+}
+
+pub fn keep_above(windows: &[isize]) -> Option<bool> {
+    let list: Vec<HWND> = windows.iter().map(|w| wins::hwnd(*w)).filter(|h| wins::is_app(*h) && unsafe { !IsHungAppWindow(*h).as_bool() }).collect();
+    let on = !wins::floats(*list.first()?);
+    let done: Vec<HWND> = list.into_iter().filter(|h| set_above(*h, on)).collect();
+    let mut kept = kept_above();
+    kept.retain(|(w, p)| !done.iter().any(|h| h.0 as isize == *w) && wins::pid(wins::hwnd(*w)) == *p);
+    if on {
+        kept.extend(done.iter().map(|h| (h.0 as isize, wins::pid(*h))));
+    }
+    save_above(&kept);
+    (!done.is_empty()).then_some(on)
+}
+
 pub fn restore_saved() {
+    let kept = kept_above();
+    if !kept.is_empty() {
+        save_above(&[]);
+        kept.iter().map(|(w, p)| (wins::hwnd(*w), *p)).filter(|(h, p)| *p != 0 && wins::pid(*h) == *p && wins::floats(*h)).for_each(|(h, _)| _ = set_above(h, false));
+    }
     let Ok(text) = std::fs::read_to_string(saved_file()) else { return };
     forget_saved();
     let spots: Vec<Spot> = serde_json::from_str(&text).unwrap_or_default();
@@ -188,7 +226,7 @@ fn tileable(t: &Tiling) -> Vec<HWND> {
         skip.iter().any(|s| *s == exe || title.contains(s.as_str()))
     };
     let full = |h: HWND| style(h) & WS_CAPTION.0 != WS_CAPTION.0 && wins::fills_a_screen(h);
-    app_windows().into_iter().filter(|h| !full(*h)).filter(|h| skip.is_empty() || !left_alone(*h)).filter(|h| style(*h) & WS_THICKFRAME.0 != 0 && unsafe { !IsIconic(*h).as_bool() && !IsHungAppWindow(*h).as_bool() }).collect()
+    app_windows().into_iter().filter(|h| !full(*h) && !wins::floats(*h)).filter(|h| skip.is_empty() || !left_alone(*h)).filter(|h| style(*h) & WS_THICKFRAME.0 != 0 && unsafe { !IsIconic(*h).as_bool() && !IsHungAppWindow(*h).as_bool() }).collect()
 }
 
 impl Tiler {

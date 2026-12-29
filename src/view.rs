@@ -37,6 +37,7 @@ pub enum Act {
     Focus(isize),
     Launch(String),
     CloseAll(Vec<isize>),
+    Above(Vec<isize>),
     Pin(String, String, bool),
     TaskManager,
     TurnOff,
