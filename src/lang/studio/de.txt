@@ -954,3 +954,7 @@ Währungen
 Betrag
 Deine (leer: die von Windows)
 Neu
+Spieleabend
+Deine letzten Spiele, Lautstärke und Helligkeit
+Reise
+Drei Städte und was Geld wert ist

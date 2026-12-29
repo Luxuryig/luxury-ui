@@ -954,3 +954,7 @@ Monedas
 Cantidad
 La tuya (vacío: la de Windows)
 Nuevo
+Noche de juegos
+Tus últimos juegos, volumen y brillo
+Viaje
+Tres ciudades y cuánto vale el dinero

@@ -954,3 +954,7 @@ Moedas
 Valor
 A sua (vazio: a do Windows)
 Novo
+Noite de jogos
+Seus últimos jogos, volume e brilho
+Viagem
+Três cidades e quanto vale o dinheiro

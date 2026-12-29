@@ -954,3 +954,7 @@ Currencies
 Amount
 Yours (empty for the one Windows uses)
 New
+Game night
+Your last games, volume and brightness
+Travel
+Three cities and what money is worth

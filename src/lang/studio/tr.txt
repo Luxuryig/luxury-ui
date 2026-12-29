@@ -954,3 +954,7 @@ Para birimleri
 Tutar
 Seninki (boş: Windows'unki)
 Yeni
+Oyun gecesi
+Son oyunların, ses ve parlaklık
+Seyahat
+Üç şehir ve paranın değeri

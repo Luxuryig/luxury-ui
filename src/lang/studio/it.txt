@@ -954,3 +954,7 @@ Valute
 Importo
 La tua (vuoto: quella di Windows)
 Novità
+Serata di giochi
+Gli ultimi giochi, volume e luminosità
+Viaggio
+Tre città e quanto valgono i soldi

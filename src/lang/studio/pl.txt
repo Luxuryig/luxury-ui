@@ -954,3 +954,7 @@ Waluty
 Kwota
 Twoja (puste: ta z Windows)
 Nowe
+Wieczór z grami
+Ostatnie gry, głośność i jasność
+Podróż
+Trzy miasta i ile warte są pieniądze
