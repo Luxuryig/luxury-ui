@@ -1038,6 +1038,10 @@ impl Feeds {
         }
     }
 
+    pub fn hurry(&mut self) {
+        self.fast = self.fast.min(Instant::now() + Duration::from_millis(600));
+    }
+
     pub fn look_at_pc(&mut self, on: bool) {
         if on && self.before.is_none() {
             self.before = Some(self.needs);

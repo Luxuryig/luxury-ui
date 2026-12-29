@@ -1968,6 +1968,7 @@ impl Host {
         if kind == PopKind::Pc {
             self.feeds.look_at_pc(true);
             let changed = self.feeds.tick(Instant::now());
+            self.feeds.hurry();
             self.touch(changed);
         }
         let made = match from.as_ref().and_then(|(h, t)| Some((self.panels.iter().find(|p| p.1.hwnd.0 as isize == *h)?, t))) {
