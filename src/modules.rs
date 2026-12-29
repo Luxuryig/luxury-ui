@@ -436,7 +436,12 @@ fn digital(m: &Module, cx: &Cx) -> Node {
     let mut kids = vec![time];
     if !format.is_empty() {
         let share = if m.str("face") == "Words" { 0.34 } else { 0.2 };
-        let s = if stacked { size * if size > 40.0 { share } else { 0.78 } } else { size * 0.92 };
+        let s = match stacked {
+            true if size > 40.0 => size * share,
+            true if cx.widget => (size * 0.78).min(13.0),
+            true => size * 0.78,
+            false => size * 0.92,
+        };
         let date = text(clock::date(&now, format), t.font(s.max(10.0), Weight::Regular), t.muted);
         kids.insert(if cx.widget && stacked && m.on("depth") { 0 } else { 1 }, date);
     }

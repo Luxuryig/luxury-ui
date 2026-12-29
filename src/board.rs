@@ -339,7 +339,8 @@ pub fn sun(m: &Module, cx: &Cx) -> Node {
     let top = column(-2.0, Align::Start, vec![small(first.0.into()), text(time_of(first.1, hours24), t.number(big, Weight::Bold), t.text)]);
     let foot = small(format!("{} {}", second.0, time_of(second.1, hours24)));
     let k = cx.scale;
-    let rest = (high(cx) - top.size(k).1 - foot.size(k).1 - 10.0).clamp(20.0, 160.0);
+    let alone = cx.surface.modules.iter().filter(|m| m.enabled).count() < 2;
+    let rest = (high(cx) - top.size(k).1 - foot.size(k).1 - 10.0).clamp(20.0, if alone { 160.0 } else { 64.0 });
     let curve = fixed(cx.room, rest, move |g, r| {
         let (noon, half) = ((rise + set) as f32 / 2.0, (set - rise) as f32 / 2.0);
         let up = |v: f32| ((v - noon) / 1440.0 * TAU).cos();

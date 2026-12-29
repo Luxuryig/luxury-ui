@@ -48,7 +48,7 @@ const NEWS: [(&str, &str, &str); 8] = [
     ("\u{E823}", "Flip and Ring", "Two new clock faces, on the desktop and on the standby clock"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E9D9}", "Graphics card and busiest apps", "Its load and heat in any graph, and a list of what uses the most"),
-    ("\u{E70F}", "A better Studio", "The preview shows the launcher too. Copy and paste, search, F1 for the keys"),
+    ("\u{E70F}", "A better Studio", "Ready-made widgets, copy and paste, search, and F1 shows all the keys"),
     ("\u{E74E}", "Backup", "All your setups in one file. You find it under This PC"),
 ];
 
@@ -1165,6 +1165,7 @@ impl Studio {
         let end = match self.page {
             Page::Setups => self.shelf_setups(ui, start, r),
             Page::Look => self.shelf_looks(ui, start, r, p),
+            Page::Layout if self.ready() => self.shelf_ready(ui, start, r, p),
             Page::Layout => self.shelf_parts(ui, start, r, p),
             Page::Wallpaper => self.shelf_papers(ui, start, r, p),
             _ => self.shelf_tiles(ui, start, r, p),
@@ -1306,6 +1307,35 @@ impl Studio {
             ui.glyph(d.icon, 21.0, Rect::new(b.x + 10.0, b.y + 10.0, 30.0, 34.0), a);
             ui.line(d.name, &strong(12.5), Rect::new(b.x + 12.0, b.y + 50.0, b.w - 20.0, 20.0), INK);
             ui.c.text_in(d.about, &body(11.0), b.x + 12.0, b.y + 72.0, Some(b.w - 22.0), MUTED);
+        }
+        x
+    }
+
+    fn shelf_ready(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
+        let words = self.finds[1].clone();
+        for (s, about) in crate::ready::all() {
+            if !matches_words(&format!("{} {about}", s.name), &words) {
+                continue;
+            }
+            let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
+            let pic = Rect::new(b.x, b.y, 200.0, 112.5);
+            x += 214.0;
+            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
+                continue;
+            }
+            let (id, kind, name) = (key_of(&s.id), s.id.clone(), s.name.clone());
+            ui.press(id, b);
+            if ui.i.down && ui.k.active == id {
+                self.carry = Some((kind.clone(), (ui.i.x, ui.i.y)));
+            }
+            if ui.k.ring && ui.k.focus == id && ui.i.key == Some(VK_RETURN.0) {
+                self.add_module(p, &kind, None);
+            }
+            self.thumb(ui, &Profile { id: kind, theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), surfaces: vec![s], ..Default::default() }, pic);
+            ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
+            ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
+            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
+            ui.ring(id, pic, 10.0);
         }
         x
     }

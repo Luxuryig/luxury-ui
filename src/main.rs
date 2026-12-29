@@ -14,6 +14,7 @@ mod model;
 mod modules;
 mod presets;
 mod privacy;
+mod ready;
 mod script;
 mod seelen;
 mod share;

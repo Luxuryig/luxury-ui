@@ -371,6 +371,19 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let (img, _) = stage::compose(&p, 1070, 910, Rect::new(0.0, 0.0, 1070.0, 910.0), &feeds, wall.as_ref(), None, None, Rect::new(0.0, 0.0, 1070.0, 910.0));
         write(dir, "fresh-sound", &img);
     }
+    if only == "ready" {
+        let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
+        let mut ends = [40.0f32; 5];
+        for (mut s, _) in crate::ready::all() {
+            let n = (0..5).min_by(|a, b| ends[*a].total_cmp(&ends[*b])).unwrap_or(0);
+            (s.anchor_x, s.anchor_y, s.offset_x, s.offset_y) = (Align::Start, Align::Start, 40.0 + n as f32 * 380.0, ends[n]);
+            ends[n] += s.height + 30.0;
+            p.surfaces.push(s);
+        }
+        let all = Rect::new(0.0, 0.0, 1940.0, 900.0);
+        let (img, _) = stage::compose(&p, 1940, 900, all, &feeds, wall.as_ref(), None, None, all);
+        write(dir, "ready-made", &img);
+    }
     if only == "scripts" {
         let mut p = Profile { surfaces: Vec::new(), ..first.clone() };
         let track = feeds.media.clone();
@@ -531,6 +544,9 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();
+    s.group = pages::GROUPS.len() + 1;
+    snap(&mut s, "studio-ready");
+    s.group = 0;
     s.page = Page::Computer;
     s.dialog = Some(Dialog::Keys);
     snap(&mut s, "studio-keys");

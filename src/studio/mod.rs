@@ -1465,7 +1465,13 @@ impl Studio {
     fn make_thumb(&mut self, p: Profile) {
         let k = self.scale;
         let (w, h) = ((200.0 * k) as u32, (112.5 * k) as u32);
-        let screen = Rect::new(0.0, 0.0, 1600.0, 900.0);
+        let screen = match p.surfaces.as_slice() {
+            [s] if p.id == s.id => {
+                let tall = (s.height + 44.0).max((s.width + 44.0) * 9.0 / 16.0);
+                Rect::new(0.0, 0.0, tall * 16.0 / 9.0, tall)
+            }
+            _ => Rect::new(0.0, 0.0, 1600.0, 900.0),
+        };
         let wall = crate::gfx::art::preview(&p.wallpaper, w, h);
         let blur = wall.as_ref().map(Image::blurred);
         let (img, _) = stage::compose(&p, w, h, screen, &self.feeds, wall.as_ref(), blur.as_ref(), None, screen);
@@ -1516,6 +1522,9 @@ impl Studio {
         let room = self.dips();
         self.background(ui);
         let mut p = self.profile.clone();
+        if self.page != Page::Layout || !self.ready() {
+            self.thumbs.retain(|k, _| !k.starts_with("ready-"));
+        }
         self.nav(ui, room);
         self.topbar(ui, room, &mut p);
         let shelf = matches!(self.page, Page::Setups | Page::Look | Page::Layout | Page::Wallpaper | Page::Windows);
@@ -1526,10 +1535,10 @@ impl Studio {
         if shelf {
             let mut r = Rect::new(NAV, mid.bottom() + 12.0, mid.w, SHELF);
             if tabs {
-                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 400.0 } else { 330.0 });
+                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 480.0 } else { 330.0 });
                 let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
                 if n {
-                    let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).collect();
+                    let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made"]).collect();
                     ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
                 } else {
                     let yours = format!("Yours ({})", self.all.len());
@@ -1537,8 +1546,9 @@ impl Studio {
                 }
                 let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
                 let f = Rect::new(f.x, f.y, r.right() - f.x, f.h);
+                let hint = if n && self.ready() { "Find a widget" } else if n { "Find a part" } else { "Find a setup" };
                 let words = &mut self.finds[n as usize];
-                ui.edit_at(key_of(&("find", self.page as u8)), f, words, if n { "Find a part" } else { "Find a setup" }, 40, &body(13.0), false);
+                ui.edit_at(key_of(&("find", self.page as u8)), f, words, hint, 40, &body(13.0), false);
                 if !words.is_empty() {
                     let x = Rect::new(f.right() - 32.0, f.y + 2.0, 30.0, 30.0);
                     if ui.button_at(key_of("find-clear"), x, "\u{E711}", "", Tone::Quiet) {
@@ -1771,11 +1781,12 @@ impl Studio {
         let Some((kind, from)) = self.carry.clone() else { return };
         let far = (ui.i.x - from.0).abs() + (ui.i.y - from.1).abs() > 8.0;
         if ui.i.held && far {
-            let Some(d) = crate::catalog::find(&kind) else { return };
+            let ready = crate::ready::all().into_iter().find(|r| r.0.id == kind).map(|r| ("\u{E71D}", r.0.name));
+            let Some((icon, name)) = ready.or_else(|| crate::catalog::find(&kind).map(|d| (d.icon, d.name.to_string()))) else { return };
             let r = Rect::new(ui.i.x - 60.0, ui.i.y - 18.0, 130.0, 36.0);
             ui.panel(r, 10.0);
-            ui.glyph(d.icon, 14.0, Rect::new(r.x + 8.0, r.y, 24.0, r.h), INK);
-            ui.line(d.name, &strong(12.5), Rect::new(r.x + 38.0, r.y, r.w - 44.0, r.h), INK);
+            ui.glyph(icon, 14.0, Rect::new(r.x + 8.0, r.y, 24.0, r.h), INK);
+            ui.line(&name, &strong(12.5), Rect::new(r.x + 38.0, r.y, r.w - 44.0, r.h), INK);
         }
         if ui.i.up {
             self.carry = None;
@@ -1793,7 +1804,25 @@ impl Studio {
         self.monitors.get(self.monitor).filter(|m| !m.primary).map_or("primary".into(), |m| m.device.clone())
     }
 
+    fn ready(&self) -> bool {
+        self.group > pages::GROUPS.len()
+    }
+
+    fn add_ready(&mut self, mut s: Surface, at: Option<(f32, f32)>) {
+        let screen = self.area();
+        let taken = self.profile.surfaces.iter().filter(|o| o.name == s.name).count() as f32;
+        let (x, y) = at.unwrap_or((screen.cx() + 24.0 * taken, screen.cy() + 24.0 * taken));
+        let (w, h) = (s.width, s.height);
+        crate::layout::set_widget_position(&mut s, screen, x - w / 2.0, y - h / 2.0);
+        s.id = new_id();
+        s.modules.iter_mut().for_each(|m| m.id = new_id());
+        self.todo.push(Todo::AddPiece(Box::new(s)));
+    }
+
     fn add_module(&mut self, p: &mut Profile, kind: &str, at: Option<(f32, f32)>) {
+        if let Some((s, _)) = crate::ready::all().into_iter().find(|r| r.0.id == kind) {
+            return self.add_ready(s, at);
+        }
         let Some(d) = crate::catalog::find(kind) else { return };
         let screen = self.area();
         let target = match at {
