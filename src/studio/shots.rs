@@ -334,7 +334,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         put("clock", (1040.0, 660.0, 230.0, 170.0), &[("face", "Flip"), ("size", "52")]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);
-        put("apps", (60.0, 660.0, 460.0, 170.0), &[("icon", "64"), ("indicator", "One for each window")]);
+        put("apps", (60.0, 660.0, 460.0, 170.0), &[("icon", "64"), ("indicator", "One for each window"), ("pinned", "Files|Browser"), ("split", "true")]);
         put("habits", (60.0, 60.0, 460.0, 250.0), &[("size", "19")]);
         put("busy", (60.0, 340.0, 460.0, 300.0), &[("size", "16"), ("count", "6")]);
         put("progress", (550.0, 60.0, 460.0, 250.0), &[("style", "Dots"), ("width", "420")]);

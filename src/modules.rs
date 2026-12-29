@@ -1623,11 +1623,15 @@ fn apps(m: &Module, cx: &Cx) -> Node {
         _ => None,
     };
     let plates = m.str("shape") == "Rounded";
-    let kids = list
+    let pinned = m.list("pinned");
+    let first = list.iter().take_while(|e| pinned.contains(&e.key)).count();
+    let split = Some(first).filter(|n| m.on("split") && *n > 0 && *n < count);
+    let mut kids: Vec<Node> = list
         .into_iter()
         .enumerate()
         .map(|(i, e)| {
-            let d = ((i as f32 + 0.5 - count as f32 / 2.0) * step - pointer).abs() / (size * 2.4);
+            let off = split.map_or(0.0, |n| (LINE + spacing) / 2.0 * if i < n { -1.0 } else { 1.0 });
+            let d = ((i as f32 + 0.5 - count as f32 / 2.0) * step + off - pointer).abs() / (size * 2.4);
             let k = if grow > 0.0 && d < 1.0 { 1.0 + grow * wave * (d * PI / 2.0).cos().powi(2) } else { 1.0 };
             let px = (size * (1.0 + grow) * cx.scale).ceil() as i32;
             let img = match tone {
@@ -1700,9 +1704,20 @@ fn apps(m: &Module, cx: &Cx) -> Node {
             Node::Press { act: act.clone(), alt: act, key, plain: grow > 0.0, kid: Box::new(node) }
         })
         .collect();
+    if let Some(n) = split {
+        let (long, c) = (cell.unwrap_or(size), t.text.with_alpha(0.22));
+        let tall = long + if cell.is_some() { 2.0 * TILE_FOOT } else { foot };
+        let mark = if cx.vertical {
+            fixed(if cell.is_some() { tall } else { size + 6.0 }, LINE, move |g, r| g.fill(Rect::new(r.cx() - long * 0.32, r.cy() - 0.5, long * 0.64, 1.0), 0.0, c))
+        } else {
+            fixed(LINE, tall, move |g, r| g.fill(Rect::new(r.cx() - 0.5, r.y + (if cell.is_some() { r.h } else { size } - long * 0.64) / 2.0, 1.0, long * 0.64), 0.0, c))
+        };
+        kids.insert(n, mark);
+    }
     stack(cx.vertical, spacing, kids)
 }
 
+const LINE: f32 = 9.0;
 const TILE_FOOT: f32 = 7.0;
 pub const HOP: f32 = 0.34;
 

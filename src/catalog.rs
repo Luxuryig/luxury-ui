@@ -97,6 +97,7 @@ pub static ALL: &[Def] = &[
     def("apps", "Apps", "Pinned and running apps", "\u{E71D}", (320.0, 90.0), &[
         of("pinned", "Pinned apps", Input::Apps, ""),
         toggle("running", "Show running apps", true),
+        toggle("split", "Line between pinned and other apps", false),
         slider("icon", "Icon size", "26", 16.0, 72.0, 1.0, "px"),
         choice("shape", "Icon shape", &["As they are", "Rounded"]),
         choice("tone", "Icon colour", &["Original", "Grey", "Accent"]),
