@@ -185,6 +185,7 @@ pub struct Feeds {
     pub mixer: Vec<audio::Source>,
     pub searching: bool,
     pub watching: bool,
+    sought: Option<(f32, Instant)>,
     pub clips: Vec<String>,
     pub specs: Specs,
     pub busy: sensors::Busy,
@@ -274,6 +275,7 @@ impl Feeds {
             mixer: Vec::new(),
             searching: false,
             watching: false,
+            sought: None,
             clips: Vec::new(),
             specs: Vec::new(),
             busy: Default::default(),
@@ -376,7 +378,7 @@ impl Feeds {
         f.mixer = [("Music", 0.7), ("Browser", 0.45), ("Chat", 1.0)].map(|(id, v)| audio::Source::sample(id, v)).into();
         let ahead = [("Mon", 1, 7.0, 1.0), ("Tue", 61, 5.0, 2.0), ("Wed", 71, 1.0, -3.0), ("Thu", 0, 3.0, -4.0), ("Fri", 3, 6.0, 0.0)].map(|(name, code, high, low)| weather::Day { name, code, high, low }).to_vec();
         let hours = [(18, 1, 4.0), (21, 61, 3.0), (0, 61, 2.0), (3, 3, 2.0), (6, 71, 1.0), (9, 1, 2.0)].map(|(hour, code, celsius)| weather::Hour { hour, code, celsius, day: hour == 9 }).to_vec();
-        f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600 });
+        f.weather.insert(String::new(), Weather { place: "Oslo".into(), celsius: 4.0, code: 1, day: true, ahead, hours, today: Some((6.0, 1.0)), sun: Some((9 * 60 + 18, 15 * 60 + 17)), shift: 3600, air: Some(weather::Air { feels: 1.0, wind: 14.0, damp: 81, rain: Some(60) }) });
         f.uptime = 134;
         f.specs = [("Processor", "Ryzen 7 9800X3D"), ("Graphics", "GeForce RTX 5080"), ("Memory", "32 GB"), ("Display", "2560 \u{D7} 1440")].map(|(k, v)| (k, v.to_string())).to_vec();
         f.busy = [
@@ -835,6 +837,7 @@ impl Feeds {
                     self.media.iter_mut().for_each(|t| self.pressed.press(t));
                     bit::MEDIA
                 }
+                Msg::Timeline(_) if self.sought.is_some_and(|s| s.1.elapsed() < Duration::from_millis(700)) => 0,
                 Msg::Timeline(span) => {
                     self.media.iter_mut().for_each(|t| t.span = span);
                     bit::TRACK
@@ -967,6 +970,13 @@ impl Feeds {
     pub fn seek(&mut self, part: f32) {
         if let Some(t) = self.media.as_mut().filter(|t| t.span.length > 0.0) {
             (t.span.at, t.span.read) = (t.span.length * part.clamp(0.0, 1.0), Some(Instant::now()));
+            self.sought = Some((t.span.at, Instant::now()));
+        }
+    }
+
+    pub fn jump(&mut self) {
+        if let Some((at, _)) = self.sought {
+            self.control(Control::Seek((at * 1000.0) as u32));
         }
     }
 

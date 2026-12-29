@@ -12,6 +12,15 @@ pub struct Weather {
     pub today: Option<(f32, f32)>,
     pub sun: Option<(u32, u32)>,
     pub shift: i32,
+    pub air: Option<Air>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Air {
+    pub feels: f32,
+    pub wind: f32,
+    pub damp: u32,
+    pub rain: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -52,6 +61,12 @@ fn hours(hourly: &Value) -> Option<Vec<Hour>> {
     let list = |k: &str| hourly.get(k).and_then(Value::as_array);
     let all = list("time")?.iter().zip(list("weather_code")?).zip(list("temperature_2m")?).zip(list("is_day")?);
     all.map(|(((t, c), d), s)| Some(Hour { hour: minute(t.as_str()?)? / 60, code: c.as_u64()? as u32, celsius: d.as_f64()? as f32, day: s.as_u64()? == 1 })).collect()
+}
+
+fn air(all: &Value) -> Option<Air> {
+    let now = |k: &str| all.get("current")?.get(k)?.as_f64().map(|v| v as f32);
+    let rain = all.get("daily").and_then(|d| d.get("precipitation_probability_max")?.get(0)?.as_f64()).map(|v| v.round() as u32);
+    Some(Air { feels: now("apparent_temperature")?, wind: now("wind_speed_10m")?, damp: now("relative_humidity_2m")?.round() as u32, rain })
 }
 
 fn sun(daily: &Value) -> Option<(u32, u32)> {
@@ -184,7 +199,7 @@ fn named(name: &str, asked: &str) -> bool {
 
 fn forecast(place: &Value) -> Option<Weather> {
     let (lat, lon) = (place.get("latitude")?.as_f64()?, place.get("longitude")?.as_f64()?);
-    let now = json("api.open-meteo.com", &format!("/v1/forecast?latitude={lat:.3}&longitude={lon:.3}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_hours=24&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=6&timezone=auto"))?;
+    let now = json("api.open-meteo.com", &format!("/v1/forecast?latitude={lat:.3}&longitude={lon:.3}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code,is_day&forecast_hours=24&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&forecast_days=6&timezone=auto"))?;
     let c = now.get("current")?;
     Some(Weather {
         place: place.get("name")?.as_str()?.into(),
@@ -196,6 +211,7 @@ fn forecast(place: &Value) -> Option<Weather> {
         today: now.get("daily").and_then(|d| Some((d.get("temperature_2m_max")?.get(0)?.as_f64()? as f32, d.get("temperature_2m_min")?.get(0)?.as_f64()? as f32))),
         sun: now.get("daily").and_then(sun),
         shift: now.get("utc_offset_seconds").and_then(Value::as_i64).unwrap_or(0) as i32,
+        air: air(&now),
     })
 }
 
@@ -245,6 +261,16 @@ mod tests {
         assert_eq!(sun(&day("2026-12-28T07:45", "2026-12-28T17:26")), Some((465, 1046)));
         assert_eq!(sun(&day("1970-01-01T00:00", "1970-01-01T00:00")), None);
         assert_eq!(sun(&day("soon", "later")), None);
+    }
+
+    #[test]
+    fn reads_the_air() {
+        let mut v = serde_json::json!({"current": {"apparent_temperature": 1.4, "wind_speed_10m": 14.0, "relative_humidity_2m": 81}, "daily": {"precipitation_probability_max": [60, 20]}});
+        assert_eq!(air(&v), Some(Air { feels: 1.4, wind: 14.0, damp: 81, rain: Some(60) }));
+        v["daily"] = serde_json::json!({"precipitation_probability_max": [null]});
+        assert_eq!(air(&v).map(|a| a.rain), Some(None));
+        v["current"] = serde_json::json!({});
+        assert_eq!(air(&v), None);
     }
 
     #[test]

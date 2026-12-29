@@ -2293,9 +2293,7 @@ impl Host {
         match job {
             Job::PlanSoon => self.tell(News::Plan),
             Job::Seek => {
-                if let Some(at) = self.feeds.media.as_ref().map(|t| t.at()) {
-                    self.feeds.control(Control::Seek((at * 1000.0) as u32));
-                }
+                self.feeds.jump();
             }
             Job::Plan => {
                 if let Some((what, at)) = self.feeds.plan.take()

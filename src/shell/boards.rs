@@ -70,6 +70,22 @@ pub fn weather(l: &Look, w: Option<&Weather>, fahrenheit: bool, hours24: bool, k
         }));
     }
 
+    if let Some(a) = w.air {
+        let wind = if fahrenheit { format!("{:.0} mph", a.wind * 0.6214) } else { format!("{:.0} km/h", a.wind) };
+        let mut facts = vec![("Feels like", show(a.feels)), ("Wind", wind), ("Humidity", format!("{}%", a.damp))];
+        facts.extend(a.rain.map(|r| ("Rain", format!("{r}%"))));
+        let (one, two) = (small.clone(), l.number(l.size, Weight::SemiBold));
+        rows.push(line(l));
+        rows.push(fixed(WIDE, 40.0, move |g, r| {
+            let step = r.w / facts.len() as f32;
+            for (i, (name, value)) in facts.iter().enumerate() {
+                let x = r.x + step * i as f32;
+                g.text_center(name, &one, Rect::new(x, r.y, step, 18.0), muted);
+                g.text_center(value, &two, Rect::new(x, r.y + 20.0, step, 20.0), ink);
+            }
+        }));
+    }
+
     if let Some((up, down)) = w.sun {
         let one = |name: &str, at: u32| row(7.0, vec![text(name, small.clone(), muted), text(time_of(at, hours24), l.number(l.size, Weight::SemiBold), ink)]);
         rows.push(line(l));
