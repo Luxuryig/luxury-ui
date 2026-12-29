@@ -844,7 +844,7 @@ impl Feeds {
     }
 
     pub fn calls(&mut self, h: isize) -> bool {
-        let new = h != self.active && !self.wanting.contains(&h) && self.windows.iter().any(|w| w.hwnd == h);
+        let new = h != self.active && !self.wanting.contains(&h) && (self.windows.iter().any(|w| w.hwnd == h) || wins::is_app(wins::hwnd(h)));
         if new {
             self.wanting.push(h);
         }

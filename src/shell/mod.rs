@@ -2731,9 +2731,11 @@ impl Host {
                     return;
                 }
                 for (_, p) in &mut self.panels {
-                    let Some(key) = p.hits.iter().find(|t| matches!(&t.act, Act::App { windows, .. } if windows.contains(&id))).map(|t| t.key) else { continue };
+                    let icon = p.hits.iter().find(|t| matches!(&t.act, Act::App { windows, .. } if windows.contains(&id)));
+                    let Some(key) = icon.filter(|t| p.surface.modules.iter().any(|m| m.id == t.module && m.on("calls"))).map(|t| t.key) else { continue };
                     p.anim.hop(key);
                     p.dirty = true;
+                    p.peek();
                 }
                 self.touch(bit::WINDOWS);
             }

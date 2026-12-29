@@ -304,6 +304,16 @@ impl Panel {
         }
     }
 
+    pub fn peek(&mut self) {
+        if self.covered || self.inside || !self.hides() {
+            return;
+        }
+        if self.concealed() {
+            self.slide_to(false);
+        }
+        self.hide_at = Some(Instant::now() + Duration::from_secs(3));
+    }
+
     pub fn stay_up(&mut self) {
         if !self.shown || self.covered || !self.surface.on_top() {
             return;
