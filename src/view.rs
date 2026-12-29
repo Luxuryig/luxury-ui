@@ -51,6 +51,7 @@ pub enum Act {
     Carry(isize),
     Day(i32),
     Hide(isize),
+    Float(isize),
     Unhide,
     Snooze,
     CancelPlan,

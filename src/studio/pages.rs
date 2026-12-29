@@ -60,7 +60,7 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "custom", "script", "separator", "spacer"]),
 ];
 
-const KEYS: [(&str, &str); 13] = [
+const KEYS: [(&str, &str); 14] = [
     ("Ctrl+1 to 8", "Go to a page"),
     ("Ctrl+F", "Find a part or a setup"),
     ("Ctrl+Z, Ctrl+Y", "Undo, redo"),
@@ -69,6 +69,7 @@ const KEYS: [(&str, &str); 13] = [
     ("Delete", "Remove what is picked"),
     ("Arrows", "Move a widget by 1 px, with Shift by 10"),
     ("Alt while dragging", "Move freely, without snapping"),
+    ("Alt and drag, on the desktop", "Move a widget without this window"),
     ("Tab, Enter", "Use everything without a mouse"),
     ("Esc", "One step back"),
     ("Ctrl+Enter, in the launcher", "As administrator, or show the folder"),
@@ -432,6 +433,7 @@ impl Studio {
                     _ => {}
                 }
                 ui.toggle("Its name in the border", &mut s.framed);
+                ui.toggle("Stay above windows", &mut s.above);
                 if pro {
                     choose!(ui, "Sticks to, across", Align, s.anchor_x);
                     choose!(ui, "Sticks to, down", Align, s.anchor_y);

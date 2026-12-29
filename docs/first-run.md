@@ -32,7 +32,7 @@ A list for trying Luxury UI on a real machine. Save your work first.
 10. Keep a window on top from the dock's right-click menu, then turn Luxury UI off. The window should behave normally again.
 11. In the launcher, type part of a file name, then `100 usd to eur`.
 12. Click a note on the desktop and type. Esc or a click elsewhere saves it. Right-click a to-do list and choose Edit the text.
-13. Hold Alt and drag a widget, on each screen. Then right-click it and choose Move, drag it, and hide it. Customize should show it as off.
+13. Hold Alt and drag a widget, on each screen. Then right-click it and choose Move, drag it, and hide it. Customize should show it as off. Choose Keep above windows and open a window over it, then go full screen in a video.
 
 **Memory**
 

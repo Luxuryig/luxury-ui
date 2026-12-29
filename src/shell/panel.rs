@@ -86,10 +86,10 @@ pub fn grow_scratch(scratch: &mut Option<Bitmap>, w: i32, h: i32) -> Option<&mut
 impl Panel {
     pub fn new(surface: &Surface, theme: &Theme, monitor: &Monitor, follows: bool) -> Option<Self> {
         let mut flags = window::PASSIVE;
-        if surface.kind == Kind::Widget {
+        if !surface.on_top() {
             flags |= window::BOTTOM;
         }
-        let hwnd = window::create_layered("Luxury UI", surface.is_edge(), flags).inspect_err(|e| crate::store::log("panel", e)).ok()?;
+        let hwnd = window::create_layered("Luxury UI", surface.on_top(), flags).inspect_err(|e| crate::store::log("panel", e)).ok()?;
         let look = Look::of(surface, theme);
         let mut p = Self {
             hwnd,
@@ -305,7 +305,7 @@ impl Panel {
     }
 
     pub fn stay_up(&mut self) {
-        if !self.shown || self.covered || !self.surface.is_edge() {
+        if !self.shown || self.covered || !self.surface.on_top() {
             return;
         }
         if unsafe { !IsWindowVisible(self.hwnd).as_bool() } || !crate::win::windows::floats(self.hwnd) {
@@ -420,10 +420,10 @@ impl Panel {
 
     fn show(&mut self) {
         if !std::mem::replace(&mut self.shown, true) {
-            self.raised = self.surface.is_edge();
+            self.raised = self.surface.on_top();
             unsafe {
                 let _ = ShowWindow(self.hwnd, SW_SHOWNOACTIVATE);
-                let after = if self.surface.is_edge() { HWND_TOPMOST } else { HWND_BOTTOM };
+                let after = if self.surface.on_top() { HWND_TOPMOST } else { HWND_BOTTOM };
                 let _ = SetWindowPos(self.hwnd, Some(after), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
         }

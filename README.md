@@ -68,7 +68,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | | |
 |---|---|
 | Bars and docks | Any edge, any screen, full width or floating, auto-hide, least important parts step aside when space runs out, magnifying icons, window previews, virtual desktops, icons in your own colours, your own pictures or a whole icon pack |
-| Widgets | 49 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, your dates, to-do list, habits, busiest apps, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Ten of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget |
+| Widgets | 49 parts, like clocks, the moon, PC details, world time, weather, media, visualizer, calendar, your dates, to-do list, habits, busiest apps, system graphs, notes, photos, timers, shortcuts, folders that open into their newest files, recycle bin and more. Ten of them come ready made from several parts. Click a note to write on it, hold Alt and drag to move a widget, or keep one above your windows |
 | Your own widget | A part you write in Lua: draw anything, react to clicks, read the song, weather or PC, and share it as a code. It can't open files or start programs, and asks before it goes online |
 | Your own part | A part that shows a text file, with big numbers, bars and charts. Any script can feed it |
 | Look | Two-colour gradients, blur, frosted glass, liquid glass that bends the wallpaper at its edges, digits made of glass, shadows, outlines, fonts, motion, per-surface style |

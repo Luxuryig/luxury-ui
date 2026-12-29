@@ -272,6 +272,7 @@ pub struct Surface {
     pub tiles: bool,
     pub paints: Paints,
     pub framed: bool,
+    pub above: bool,
     pub anchor_x: Align,
     pub anchor_y: Align,
     pub offset_x: f32,
@@ -304,6 +305,7 @@ impl Default for Surface {
             tiles: false,
             paints: Paints::Off,
             framed: false,
+            above: false,
             anchor_x: Align::End,
             anchor_y: Align::Start,
             offset_x: 40.0,
@@ -388,6 +390,9 @@ impl Surface {
 
     pub fn is_edge(&self) -> bool {
         self.kind != Kind::Widget
+    }
+    pub fn on_top(&self) -> bool {
+        self.is_edge() || self.above
     }
     pub fn vertical(&self) -> bool {
         !self.is_edge() || matches!(self.edge, Edge::Left | Edge::Right)

@@ -397,7 +397,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
             pop(PopKind::Menu(items))
         }),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),
-        ("popup-widget", pop(PopKind::Menu(widget_menu(0, Some(String::new())).into_iter().chain(background_menu()).collect()))),
+        ("popup-widget", pop(PopKind::Menu(widget_menu(0, Some(String::new()), false).into_iter().chain(background_menu()).collect()))),
     ]
     .into_iter()
     .filter_map(|(name, img)| Some((name, img?)))
@@ -432,9 +432,10 @@ fn recent_rows(app: &str, files: &[std::path::PathBuf]) -> Vec<MenuItem> {
     rows
 }
 
-fn widget_menu(h: isize, note: Option<String>) -> Vec<MenuItem> {
+fn widget_menu(h: isize, note: Option<String>, above: bool) -> Vec<MenuItem> {
     let edit = note.map(|id| MenuItem::new("\u{E70F}", "Edit the text", Act::Write(h, id)));
-    let rest = [MenuItem::new("\u{E7C2}", "Move, or hold Alt and drag", Act::Carry(h)), MenuItem::new("\u{ED1A}", "Hide this widget", Act::Hide(h)), MenuItem::line()];
+    let top = MenuItem::new(if above { "\u{E74B}" } else { "\u{E74A}" }, if above { "Back behind windows" } else { "Keep above windows" }, Act::Float(h));
+    let rest = [MenuItem::new("\u{E7C2}", "Move, or hold Alt and drag", Act::Carry(h)), top, MenuItem::new("\u{ED1A}", "Hide this widget", Act::Hide(h)), MenuItem::line()];
     edit.into_iter().chain(rest).collect()
 }
 
@@ -661,7 +662,7 @@ impl Host {
             }
             wanted.extend(on.into_iter().map(|m| (s, m)));
         }
-        let name = |s: &Surface, m: &Monitor| format!("{}|{}|{:?}", s.id, m.device, s.kind);
+        let name = |s: &Surface, m: &Monitor| format!("{}|{}|{:?}|{}", s.id, m.device, s.kind, s.on_top());
         let follows: Vec<bool> = (0..wanted.len()).map(|i| second_on_edge(&wanted, i)).collect();
         let keep: Vec<String> = wanted.iter().map(|(s, m)| name(s, m)).collect();
         self.panels.retain(|(k, _)| keep.contains(k));
@@ -1734,6 +1735,13 @@ impl Host {
             }
             Act::Carry(h) => self.loose = Some(h),
             Act::Hide(h) => self.hide_widget(h),
+            Act::Float(h) => {
+                let id = self.panel(h).map(|p| p.surface.id.clone()).filter(|_| !self.editing);
+                if let Some(s) = self.profile.surfaces.iter_mut().find(|s| id.as_ref() == Some(&s.id)) {
+                    s.above = !s.above;
+                    self.keep_part();
+                }
+            }
             Act::Unhide if self.editing => {}
             Act::Unhide => {
                 if let Some(s) = self.profile.surfaces.iter_mut().find(|s| s.id == self.hidden) {
@@ -2303,7 +2311,7 @@ impl Host {
             let (x, y) = p.local(x, y);
             let writes = |id: &String| p.surface.modules.iter().any(|m| m.id == *id && pad::setting(&m.kind).is_some());
             let note = p.boxes.iter().find(|b| b.1.contains(x, y) && writes(&b.0)).or_else(|| p.boxes.iter().find(|b| writes(&b.0)));
-            own = widget_menu(h, note.map(|b| b.0.clone()));
+            own = widget_menu(h, note.map(|b| b.0.clone()), p.surface.above);
         }
         if matches!(self.profile.wallpaper.mode, PaperMode::Folder | PaperMode::Art) && !self.editing {
             items.insert(1, MenuItem::new("\u{E8B9}", "Next wallpaper", Act::NextPaper));
@@ -2640,7 +2648,7 @@ impl Host {
 
     fn widgets_over_desktop(&mut self, front: HWND) {
         let raised = matches!(wins::class(front).as_str(), "WorkerW" | "Progman");
-        let widgets: Vec<HWND> = self.panels.iter().filter(|p| !p.1.surface.is_edge()).map(|p| p.1.hwnd).collect();
+        let widgets: Vec<HWND> = self.panels.iter().filter(|p| !p.1.surface.on_top()).map(|p| p.1.hwnd).collect();
         let lift = raised && (self.lifted || widgets.iter().any(|w| wins::is_above(front, *w)));
         if lift != self.lifted {
             window::lift(lift);
@@ -2683,7 +2691,7 @@ impl Host {
             let front = app && wins::covers(h, &p.monitor.bounds);
             game |= front;
             let full = front || filled.contains(&p.monitor.handle);
-            p.set_covered(full && (p.surface.is_edge() || self.state.game_mode));
+            p.set_covered(full && (p.surface.on_top() || self.state.game_mode));
         }
         let hidden: HashSet<String> = {
             let parts = |on: bool| self.panels.iter().filter(move |p| p.1.is_covered() == on).flat_map(|p| &p.1.surface.modules).filter(|m| m.kind == "script").map(|m| m.id.clone());
