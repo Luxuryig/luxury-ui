@@ -99,6 +99,7 @@ impl Studio {
             Page::Windows => self.windows(ui, p),
             Page::Launcher => {
                 self.launcher(ui, p);
+                self.words(ui);
                 self.shortcuts(ui);
             }
             Page::Scenes => self.scenes(ui),
@@ -924,6 +925,37 @@ impl Studio {
         ui.toggle("Remember what you copy", &mut l.clips);
         if l.clips {
             ui.wrapped("Type \u{201C}clip\u{201D} in the launcher to see the last 30 texts. They are only kept in memory, never saved, and gone when you turn Luxury UI off. Anything a password manager marks as private is skipped.", &body(12.0), FAINT);
+        }
+    }
+
+    fn words(&mut self, ui: &mut Ui) {
+        ui.rule();
+        ui.heading("Your own words");
+        ui.wrapped("Type the word in the launcher and press Enter. A website, file or folder opens, any other text is copied.", &body(12.0), MUTED);
+        let before = self.state.words.clone();
+        let mut gone = None;
+        for (n, w) in self.state.words.iter_mut().enumerate() {
+            let sp = |t: &str| format!("{t}{}", "\u{200B}".repeat(n));
+            if n > 0 {
+                ui.gap(10.0);
+            }
+            ui.field(&sp("Word"), &mut w.word, "For example mail", 24);
+            ui.field(&sp("Opens or copies"), &mut w.text, "A website, a path or some text", 2000);
+            if ui.button("\u{E74D}", &sp("Remove the word"), Tone::Danger) {
+                gone = Some(n);
+            }
+        }
+        if let Some(n) = gone {
+            self.state.words.remove(n);
+        }
+        if self.state.words.len() < 40 && ui.button("\u{E710}", "Add a word", Tone::Plain) {
+            self.state.words.push(Word::default());
+        }
+        if self.state.words != before {
+            self.save_at = Some(Instant::now() + Duration::from_millis(400));
+        }
+        if !self.state.words.is_empty() {
+            ui.wrapped("They are kept as plain text on this PC, so don't put a password here.", &body(12.0), FAINT);
         }
     }
 

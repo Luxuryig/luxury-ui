@@ -615,6 +615,11 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.profile.glance.place = GlancePlace::Bottom;
     snap(&mut s, "studio-popups");
     s.page = Page::Scenes;
+    s.page = Page::Launcher;
+    s.profile.launcher.enabled = false;
+    s.state.words = [("mail", "https://mail.example.com"), ("address", "12 Garden Street, Haarlem")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
+    snap(&mut s, "studio-words");
+    s.profile.launcher.enabled = true;
     s.state.scenes = vec![Scene { profile: s.profile.id.clone(), days: Days::Weekend, ..Default::default() }, Scene { profile: s.profile.id.clone(), kind: SceneKind::Screens, ..Default::default() }];
     snap(&mut s, "studio-scene-days");
     s.state.scenes.clear();

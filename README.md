@@ -78,7 +78,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Screen | Rounded corners on the screen itself, and hot corners that open the launcher, clear the desktop or lock the PC |
 | Windows | Coloured borders, corner shape, four tiling layouts, snap shortcuts, light or dark mode |
 | Dock | Icons grow under the mouse, bounce when an app starts, and can be dragged into a new order. Right-click one for the files it opened last. Drop a file on an app to open it there, on the recycle bin to throw it away, or on a folder to copy it in |
-| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, money ("100 usd to eur"), colour codes, emoji and signs (type `:heart`), the time in other cities, files and folders on this PC, what you copied (if you switch it on), setups, web search and power, ranked by what you use. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, adds to your dates, tells free space, memory and your IP address, makes passwords, sets the volume, closes apps plans a shutdown, picks a colour from the screen and keeps a window on top. Type `?` to see it all |
+| Launcher | A list, a grid or every app on a full-screen page. Finds apps, open windows, sums, unit conversion, money ("100 usd to eur"), colour codes, emoji and signs (type `:heart`), the time in other cities, files and folders on this PC, what you copied (if you switch it on), setups, web search and power, ranked by what you use. Your own words open a page or copy a text. It forgives small typos, sets timers and reminders ("remind me at 18:30 to call Mum"), counts days, adds to your dates, tells free space, memory and your IP address, makes passwords, sets the volume, closes apps, plans a shutdown, picks a colour from the screen and keeps a window on top. Type `?` to see it all |
 | Depth effect | A clock can stand behind the hills or the skyline of a drawn wallpaper, and stays readable |
 | Pop-ups | The volume keys, a new song and the charger show a small note in the style of your setup instead of the grey Windows one |
 | Standby | One big clock over your wallpaper, with your music and the weather, when nobody uses the PC or when you ask. It moves a little every minute to protect the screen |
@@ -86,7 +86,7 @@ Coming from Seelen UI? One button copies your bar, dock, pinned apps, colours an
 | Click for more | The weather shows the next hours and days, a song shows its cover and lets you jump inside it, a graph shows how the PC is doing |
 | Quick settings | Volume for each app, which speaker plays, microphone, dark mode, stay awake, brightness and music |
 | Scenes | Switch setups by time, on weekdays or at the weekend, by app, on battery, or when a second screen is plugged in |
-| Backup | All your setups, notes, scenes and shortcuts in one file |
+| Backup | All your setups, notes, scenes, shortcuts and own words in one file |
 | Sharing | A picture card of your setup, a code to paste in chat, or a `.luxe` file |
 
 </details>

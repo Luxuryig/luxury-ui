@@ -1142,7 +1142,7 @@ impl Studio {
                     return;
                 }
                 match store::read_backup(&f, &self.all) {
-                    Ok((list, scenes, shortcuts)) => {
+                    Ok((list, scenes, shortcuts, words)) => {
                         let mut n = 0;
                         let ask = self.trust_for("This backup", list.iter().flat_map(|p| script::strangers(p, &self.state.allowed)));
                         for p in list {
@@ -1160,13 +1160,18 @@ impl Studio {
                         if keys > 0 {
                             self.state.shortcuts = shortcuts;
                         }
+                        let told = if self.state.words.is_empty() { words.len() } else { 0 };
+                        if told > 0 {
+                            self.state.words = words;
+                        }
+                        let keys = keys + told;
                         self.save_state();
                         self.go_to(Page::Setups);
                         self.show_mine();
                         self.say(match (n, keys) {
                             (0, 0) => "You already have everything in that backup".into(),
-                            (0, _) => "Your keyboard shortcuts are back".into(),
-                            (n, k) => format!("{n} {}{}. Yours are untouched", if n == 1 { "setup is back" } else { "setups are back" }, if k > 0 { ", with your shortcuts" } else { "" }),
+                            (0, _) => "Your shortcuts and words are back".into(),
+                            (n, k) => format!("{n} {}{}. Yours are untouched", if n == 1 { "setup is back" } else { "setups are back" }, if k > 0 { ", with your shortcuts and words" } else { "" }),
                         });
                         if let Some(t) = ask {
                             self.dialog = Some(Dialog::Trust(Box::new(t)));

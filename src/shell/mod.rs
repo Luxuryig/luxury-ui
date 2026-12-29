@@ -337,6 +337,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-files", Launcher::picture(p, monitor.clone(), &weak, names.clone(), "holiday", |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0)),
         ("launcher-money", Launcher::picture(p, monitor.clone(), &weak, names.clone(), "250 usd to eur", |_| behind(size.0 / 4, size.1 / 4), None).map(|l| l.0)),
         ("launcher-clips", launcher("clip")),
+        ("launcher-word", launcher("address")),
         ("launcher-time", launcher("time")),
         ("launcher-colour", launcher("#f48fb1")),
         ("launcher-emoji", launcher(":star")),
@@ -2404,7 +2405,7 @@ impl Host {
         self.touch(changed);
         let (x, y) = window::cursor_pos();
         let Some(m) = monitor::at(x, y) else { return };
-        self.launcher = Launcher::open(&self.profile, m, &self.feeds, full);
+        self.launcher = Launcher::open(&self.profile, m, &self.feeds, self.state.words.clone(), full);
         self.feeds.searching = self.launcher.is_some();
         if let Some(l) = &mut self.launcher {
             l.render(&self.feeds, Instant::now());

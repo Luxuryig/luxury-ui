@@ -573,6 +573,7 @@ pub struct State {
     pub updates: bool,
     pub scenes: Vec<Scene>,
     pub shortcuts: Vec<Shortcut>,
+    pub words: Vec<Word>,
     pub mac: BTreeMap<String, String>,
     pub standby: Standby,
     pub allowed: Vec<String>,
@@ -593,6 +594,13 @@ pub struct Shortcut {
     pub target: String,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Word {
+    pub word: String,
+    pub text: String,
+}
+
 impl Default for Shortcut {
     fn default() -> Self {
         Self { keys: String::new(), job: ShortcutJob::App, target: String::new() }
@@ -601,7 +609,7 @@ impl Default for Shortcut {
 
 impl Default for State {
     fn default() -> Self {
-        Self { active: String::new(), autostart: false, advanced: false, game_mode: true, welcomed: false, guided: false, version: String::new(), updates: true, scenes: Vec::new(), shortcuts: Vec::new(), mac: BTreeMap::new(), standby: Standby::default(), allowed: Vec::new() }
+        Self { active: String::new(), autostart: false, advanced: false, game_mode: true, welcomed: false, guided: false, version: String::new(), updates: true, scenes: Vec::new(), shortcuts: Vec::new(), words: Vec::new(), mac: BTreeMap::new(), standby: Standby::default(), allowed: Vec::new() }
     }
 }
 

@@ -106,6 +106,10 @@ pub fn address(q: &str) -> Option<String> {
     (good && known && end.len() > 1).then(|| if bare.len() < q.len() { q.to_string() } else { format!("https://{q}") })
 }
 
+pub fn on_disk(text: &str) -> bool {
+    matches!(text.as_bytes(), [d, b':', b'\\' | b'/', ..] if d.is_ascii_alphabetic())
+}
+
 pub fn timer(q: &str) -> Option<(u32, String)> {
     let q = q.trim().to_lowercase();
     let rest = q.strip_prefix("timer").filter(|r| r.starts_with(' '))?.trim();

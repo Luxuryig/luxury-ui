@@ -162,10 +162,12 @@ struct Backup {
     scenes: Vec<Scene>,
     #[serde(default)]
     shortcuts: Vec<Shortcut>,
+    #[serde(default)]
+    words: Vec<Word>,
 }
 
 pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::Result<()> {
-    let b = Backup { luxury_backup: 1, setups: setups.to_vec(), scenes: state.scenes.clone(), shortcuts: state.shortcuts.clone() };
+    let b = Backup { luxury_backup: 1, setups: setups.to_vec(), scenes: state.scenes.clone(), shortcuts: state.shortcuts.clone(), words: state.words.clone() };
     fs::write(file, serde_json::to_vec_pretty(&b)?)
 }
 
@@ -174,7 +176,7 @@ fn elsewhere(path: &str) -> bool {
     path.starts_with(['\\', '/']) || path.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("file:"))
 }
 
-type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>);
+type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>, Vec<Word>);
 
 pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
     if fs::metadata(file).map_err(|e| e.to_string())?.len() > 64 << 20 {
@@ -201,7 +203,7 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
         }
         back.push(p);
     }
-    Ok((back, b.scenes, b.shortcuts.into_iter().filter(|s| !elsewhere(&s.target)).collect()))
+    Ok((back, b.scenes, b.shortcuts.into_iter().filter(|s| !elsewhere(&s.target)).collect(), b.words))
 }
 
 pub fn load_active() -> Profile {
@@ -479,10 +481,11 @@ mod tests {
         };
         c.surfaces.push(Surface { modules: vec![code(r"\\far\away.lua"), code(r"C:\near.lua")], ..Default::default() });
         let keys = |target: &str| Shortcut { target: target.into(), ..Default::default() };
-        write_backup(&file, &[c], &State { shortcuts: vec![keys("//far/away.exe"), keys("File://far/away.exe"), keys("Chrome")], ..Default::default() }).unwrap();
-        let (back, _, shortcuts) = read_backup(&file, &[]).unwrap();
+        write_backup(&file, &[c], &State { shortcuts: vec![keys("//far/away.exe"), keys("File://far/away.exe"), keys("Chrome")], words: vec![Word { word: "addr".into(), text: "1 Main Street".into() }], ..Default::default() }).unwrap();
+        let (back, _, shortcuts, words) = read_backup(&file, &[]).unwrap();
         let paths: Vec<&str> = back[0].surfaces.last().unwrap().modules.iter().map(|m| m.str("path")).collect();
         assert_eq!(paths, ["", r"C:\near.lua"]);
+        assert_eq!(words[0].text, "1 Main Street");
         assert_eq!(shortcuts.iter().map(|s| s.target.as_str()).collect::<Vec<_>>(), ["Chrome"]);
         fs::write(&file, "{}").unwrap();
         assert!(read_backup(&file, &[]).is_err());

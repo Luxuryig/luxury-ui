@@ -98,6 +98,7 @@ pub struct Launcher {
     pub money: bool,
     list: bool,
     clips: bool,
+    words: Vec<Word>,
     note: bool,
     dates: bool,
     luck: (String, Option<(String, String)>, Option<String>),
@@ -185,10 +186,11 @@ fn tail(show: &str, font: &Font, k: f32) -> Option<f32> {
 }
 
 impl Launcher {
-    pub fn open(p: &Profile, monitor: Monitor, feeds: &Feeds, full: bool) -> Option<Self> {
+    pub fn open(p: &Profile, monitor: Monitor, feeds: &Feeds, words: Vec<Word>, full: bool) -> Option<Self> {
         let hwnd = window::create_layered("Luxury launcher", true, 0).inspect_err(|e| store::log("launcher", e)).ok()?;
         let setups = store::load_profiles().into_iter().filter(|q| q.id != p.id).map(|q| (q.id, q.name)).collect();
         let mut l = Self::with(hwnd, p, monitor, store::read_json(&usage_file()).unwrap_or_default(), setups);
+        l.words = words;
         if full || l.page.is_some() {
             l.fill_screen(Bitmap::seen(l.monitor.bounds).map(|i| i.blurred()));
         }
@@ -210,6 +212,7 @@ impl Launcher {
             l.fill_screen(soft);
         }
         l.query = query.into();
+        l.words = [("mail", "https://mail.example.com"), ("address", "12 Garden Street, Haarlem")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
         l.search(feeds);
         l.draw(feeds);
         l.seen.behind = behind(l.origin);
@@ -251,6 +254,7 @@ impl Launcher {
             note: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "note"),
             dates: p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "dates"),
             luck: Default::default(),
+            words: Vec::new(),
             hours24: p.surfaces.iter().flat_map(|s| &s.modules).find(|m| m.kind == "clock").is_none_or(|m| m.on("hours24")),
             opened: Instant::now(),
             origin: (0, 0),
@@ -478,6 +482,19 @@ impl Launcher {
         }
         if !known {
             found.extend(feeds.apps.iter().filter(|a| tricks::alike(&a.name, &q) && score(&a.name, &q).is_none()).map(|a| (880, app_row(&a.id, &a.name))));
+        }
+        for w in &self.words {
+            let (word, text) = (w.word.trim().to_lowercase(), w.text.trim());
+            if text.is_empty() || !word.starts_with(&q) {
+                continue;
+            }
+            let show: String = text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect();
+            let row = match finds::address(text) {
+                Some(url) => Row { face: Face::Glyph("\u{E774}"), title: format!("Open {show}"), note: w.word.trim().into(), pick: Pick::Link(url) },
+                None if finds::on_disk(text) => Row { face: Face::Glyph("\u{E8B7}"), title: format!("Open {show}"), note: w.word.trim().into(), pick: Pick::File(text.into()) },
+                None => Row { face: Face::Glyph("\u{E8C8}"), title: show, note: format!("Copy, {}", w.word.trim()), pick: Pick::Copy(w.text.clone()) },
+            };
+            found.push((if word == q { 6000 } else { 1700 }, row));
         }
         let web = if known { 950 } else { 5000 };
         if let Some((title, url)) = finds::site(&self.query) {
@@ -936,6 +953,22 @@ mod tests {
     use super::*;
     use crate::win::apps::App;
     use crate::win::windows::Win;
+
+    #[test]
+    fn your_own_words_come_first() {
+        let feeds = Feeds::sample();
+        let area = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let screen = Monitor { handle: 0, device: String::new(), primary: true, bounds: area, work: area, scale: 1.0 };
+        let mut l = Launcher::with(HWND::default(), &Profile::default(), screen, HashMap::new(), Vec::new());
+        l.words = [("mail", "example.com"), ("Notes", r"C:\\notes"), ("addr", "1 Main\nStreet"), ("empty", " ")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
+        let mut first = |q: &str| {
+            l.query = q.into();
+            l.search(&feeds);
+            l.rows.first().map(|r| r.title.clone()).unwrap_or_default()
+        };
+        assert_eq!([first("mail"), first("notes"), first("ADDR")], ["Open example.com", r"Open C:\\notes", "1 Main Street"]);
+        assert_ne!(first("empty"), "");
+    }
 
     #[test]
     fn an_app_comes_before_a_search_on_a_website() {
