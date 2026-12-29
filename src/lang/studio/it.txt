@@ -281,11 +281,8 @@ Scrivi su una nota, sposta un widget con Alt, tienilo sopra le finestre
 Il launcher fa di più
 File, denaro, promemoria, le tue parole. Scrivi ? per le idee
 Il dock fa di più
-Gruppi di app dietro un'icona, e gli ultimi file con il clic destro
 Audio, microfono, resta attivo
 Scegli un altoparlante e spegni il microfono dalle impostazioni rapide
-Nuovi orologi e grafici
-Orologi Palette e Anello, carico e calore della GPU, app più attive
 Uno Studio migliore
 Setup e widget condivisi, altri già pronti, la ricerca e un backup
 Ora
@@ -945,3 +942,9 @@ Giornale del mattino
 Orologio e ultime notizie
 Meno movimento se le animazioni di Windows sono spente
 Segna le app che chiedono attenzione
+Gli ultimi giochi, a un clic
+Mostra i nomi
+Quanti
+Gruppi di app, ultimi file col clic destro, un segno quando un'app chiama
+Giochi, orologi e grafici
+Gli ultimi giochi Steam con copertina, nuovi orologi, app più attive

@@ -281,11 +281,8 @@ Write on a note, move a widget with Alt, keep it above windows
 The launcher does more
 Files, money, reminders, your own words. Type ? for ideas
 The dock does more
-App groups behind one icon, and the last files on a right-click
 Sound, microphone, stay awake
 Pick a speaker and switch the microphone off in quick settings
-New clocks and graphs
-Flip and Ring clocks, graphics card load and heat, busiest apps
 A better Studio
 Shared setups and widgets, ready-made ones, search and a backup
 Time
@@ -945,3 +942,9 @@ Morning paper
 Clock and the latest headlines
 Move less when Windows animations are off
 Mark apps that want your attention
+The games you played last, one click away
+Show the names
+How many
+App groups, last files on a right-click, a mark when an app calls
+Games, clocks and graphs
+Your last Steam games with covers, new clocks, busiest apps

@@ -166,15 +166,18 @@ pub fn agenda(m: &Module, cx: &Cx) -> Node {
 
 pub fn news(m: &Module, cx: &Cx) -> Node {
     let (t, s, now) = (cx.look, m.num("size"), clock::unix() as i64);
-    let mut found: Vec<_> = crate::headlines::links(m).iter().filter_map(|l| cx.feeds.papers.get(l)).collect();
+    let links = crate::headlines::links(m);
+    let example = links.iter().any(|l| l == agenda::EXAMPLE).then(crate::headlines::sample);
+    let mut found: Vec<_> = example.iter().chain(links.iter().filter_map(|l| cx.feeds.papers.get(l))).collect();
     if found.is_empty() {
         found.extend(cx.feeds.papers.get(""));
     }
     if found.is_empty() {
         return crate::script::note("\u{E8A1}", tr("Add a site you follow").into(), Act::Studio, m, cx);
     }
-    let mut list: Vec<_> = found.iter().flat_map(|p| p.items.iter().map(|i| (p.name.as_str(), i))).collect();
-    list.sort_by_key(|(_, i)| std::cmp::Reverse(i.at));
+    let mut list: Vec<_> = found.iter().flat_map(|p| p.ranked(now)).collect();
+    list.sort_by_key(|l| std::cmp::Reverse(l.0));
+    let list: Vec<_> = list.into_iter().map(|(_, name, i)| (name, i)).collect();
     let (font, bold, small) = (t.font(s, Weight::Regular), t.font(s, Weight::SemiBold), t.font((s * 0.8).max(9.5), Weight::Regular));
     if list.is_empty() {
         let words = if found.iter().any(|p| p.known) { "Nothing new" } else if found.iter().any(|p| p.lost > 0) { "The site did not answer" } else { "Looking for headlines" };
@@ -330,6 +333,33 @@ pub fn busy(m: &Module, cx: &Cx) -> Option<Node> {
         column(4.0, Align::Start, if m.on("bars") { vec![line, bar] } else { vec![line] })
     });
     Some(column(if m.on("bars") { 9.0 } else { 5.0 }, Align::Start, rows.collect()))
+}
+
+pub fn games(m: &Module, cx: &Cx) -> Node {
+    let (t, s, names, gap) = (cx.look, m.num("size"), m.on("names"), 12.0);
+    let list = &cx.feeds.games;
+    if list.is_empty() {
+        return crate::script::note("\u{E7FC}", tr("No Steam games found on this PC").into(), Act::None, m, cx);
+    }
+    let n = (m.num("count") as usize).clamp(1, list.len());
+    let foot = if names { s * 1.36 + 7.0 } else { 0.0 };
+    let w = ((cx.room - gap * (n - 1) as f32) / n as f32).min((portion(cx) - foot) / 1.5).max(24.0).floor();
+    let h = (w * 1.5).floor();
+    let round = m.num("round").min(w / 2.0);
+    let (font, blank, muted) = (t.font(s, Weight::Regular), t.text.with_alpha(0.1), t.muted);
+    let one = |g: &crate::win::games::Game| {
+        let img = cx.feeds.picture(&g.cover, ((w * cx.scale).ceil() as u32, (h * cx.scale).ceil() as u32));
+        let face = fixed(w, h, move |c, r| match &img {
+            Some(i) => c.image(i, r, round, 1.0, true),
+            None => {
+                c.fill(r, round, blank);
+                c.text_center("\u{E7FC}", &crate::gfx::Font::new(ICONS, w * 0.34), r, muted);
+            }
+        });
+        let name = names.then(|| text(&g.name, font.clone(), t.text).capped(cx.scale, w));
+        column(6.0, Align::Center, std::iter::once(face).chain(name).collect()).press(key_of(&(&m.id, g.id)), Act::Open(g.link()))
+    };
+    row(gap, list.iter().take(n).map(one).collect())
 }
 
 pub fn watched(m: &Module, cx: &Cx) -> Option<Node> {

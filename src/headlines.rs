@@ -6,6 +6,8 @@ use windows::Win32::Globalization::{MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWi
 const LARGEST: usize = 6 << 20;
 const MOST: usize = 20;
 const LONGEST: usize = 220;
+const RAW: usize = 4000;
+const DAY: i64 = 86_400;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
@@ -33,6 +35,12 @@ pub struct Paper {
     pub lost: u8,
 }
 
+impl Paper {
+    pub fn ranked(&self, now: i64) -> impl Iterator<Item = (i64, &str, &Item)> {
+        self.items.iter().enumerate().map(move |(n, i)| (if i.at == 0 { now - (n as i64 + 1) * 3 * 3600 } else { i.at }, self.name.as_str(), i))
+    }
+}
+
 pub fn links(m: &Module) -> Vec<String> {
     ["link", "second", "third"].iter().map(|k| m.str(k).trim()).filter(|l| !l.is_empty()).map(String::from).collect()
 }
@@ -44,11 +52,13 @@ fn address(link: &str) -> Option<(String, String)> {
 
 pub fn fetch(link: &str) -> Option<Paper> {
     let (host, path) = address(link)?;
-    let page = decode(&web::get(&host, &path, LARGEST).ok()?);
+    let (data, from) = web::get_from(&host, &path, LARGEST).ok()?;
+    let page = decode(&data);
     if let Some(p) = read(&page) {
         return Some(p);
     }
-    let (host, path) = address(&feed_of(&page, &host)?)?;
+    let (host, path) = address(&from).unwrap_or((host, path));
+    let (host, path) = address(&feed_of(&page, &host, &path)?)?;
     read(&decode(&web::get(&host, &path, LARGEST).ok()?))
 }
 
@@ -78,7 +88,7 @@ fn opens(rest: &str, name: &str) -> bool {
 }
 
 fn tags<'a>(text: &'a str, name: &'a str) -> impl Iterator<Item = (&'a str, &'a str)> {
-    text.match_indices('<').filter(move |(at, _)| opens(&text[at + 1..], name)).filter_map(move |(at, _)| {
+    text.match_indices('<').filter(move |(at, _)| opens(&text[at + 1..], name)).map_while(move |(at, _)| {
         let inside = &text[at + 1 + name.len()..];
         let end = inside.find('>')?;
         Some((inside[..end].trim_end_matches('/'), if inside[..end].ends_with('/') { "" } else { &inside[end + 1..] }))
@@ -104,7 +114,8 @@ fn entities(s: &str) -> String {
     while let Some(at) = rest.find('&') {
         out.push_str(&rest[..at]);
         rest = &rest[at + 1..];
-        let Some((name, after)) = rest.split_once(';').filter(|(n, _)| (2..=8).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'#')) else {
+        let near = rest.bytes().take(9).position(|b| b == b';').map(|n| (&rest[..n], &rest[n + 1..]));
+        let Some((name, after)) = near.filter(|(n, _)| n.len() > 1 && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'#')) else {
             out.push('&');
             continue;
         };
@@ -158,6 +169,7 @@ fn untagged(s: &str) -> String {
 }
 
 fn clean(s: &str) -> String {
+    let s = &s[..s.floor_char_boundary(RAW)];
     let bare = s.replace("<![CDATA[", "").replace("]]>", "");
     let plain = entities(&untagged(&entities(&bare)));
     let words: Vec<&str> = plain.split(|c: char| c.is_whitespace() || c.is_control()).filter(|w| !w.is_empty()).collect();
@@ -176,6 +188,12 @@ fn moment(s: &str) -> Option<i64> {
             "EST" | "CDT" => Some(-300),
             "MST" | "PDT" => Some(-420),
             "PST" => Some(-480),
+            "BST" | "CET" | "WEST" => Some(60),
+            "CEST" | "EET" => Some(120),
+            "EEST" | "MSK" => Some(180),
+            "JST" | "KST" => Some(540),
+            "AEST" => Some(600),
+            "AEDT" => Some(660),
             _ => Some(0),
         }
     };
@@ -213,6 +231,10 @@ fn short(name: &str) -> String {
 }
 
 pub fn read(text: &str) -> Option<Paper> {
+    read_at(text, clock::unix() as i64)
+}
+
+fn read_at(text: &str, now: i64) -> Option<Paper> {
     let head = text.trim_start_matches('\u{FEFF}');
     if !["rss", "feed", "rdf:RDF"].iter().any(|t| tags(head.get(..4000).unwrap_or(head), t).next().is_some()) {
         return None;
@@ -228,7 +250,7 @@ pub fn read(text: &str) -> Option<Paper> {
         let title = body(piece, "title").map(clean).unwrap_or_default();
         let marked = tags(piece, "link").find(|(a, _)| value(a, "rel").is_none_or(|r| r == "alternate")).and_then(|(a, _)| value(a, "href"));
         let link = marked.or_else(|| body(piece, "link")).and_then(web_link).or_else(|| body(piece, "guid").and_then(web_link)).unwrap_or_default();
-        let at = ["pubDate", "published", "updated", "dc:date"].iter().find_map(|t| body(piece, t).and_then(moment)).unwrap_or(0);
+        let at = ["pubDate", "published", "updated", "dc:date"].iter().find_map(|t| body(piece, t).and_then(moment)).filter(|at| *at < now + DAY).map_or(0, |at| at.min(now));
         if !title.is_empty() && items.iter().all(|i| i.title != title) {
             items.push(Item { title, link, at });
         }
@@ -242,13 +264,15 @@ pub fn read(text: &str) -> Option<Paper> {
     Some(Paper { name, items, known: true, lost: 0 })
 }
 
-fn feed_of(page: &str, host: &str) -> Option<String> {
+fn feed_of(page: &str, host: &str, path: &str) -> Option<String> {
     let found = tags(page, "link").find(|(a, _)| value(a, "type").is_some_and(|t| matches!(t, "application/rss+xml" | "application/atom+xml")))?;
     let to = entities(value(found.0, "href")?.trim());
+    let folder = path.split(['?', '#']).next().and_then(|p| p.rsplit_once('/')).map_or("", |p| p.0);
     Some(match to.as_str() {
-        t if t.contains("://") => to,
+        t if ["https://", "http://"].iter().any(|k| t.get(..k.len()).is_some_and(|h| h.eq_ignore_ascii_case(k))) => to,
         t if t.starts_with("//") => t[2..].to_string(),
-        t => format!("{host}/{}", t.trim_start_matches('/')),
+        t if t.starts_with('/') => format!("{host}{t}"),
+        t => format!("{host}{folder}/{t}"),
     })
 }
 
@@ -276,13 +300,32 @@ mod tests {
             <item><title><![CDATA[One &#8217;s <b>bold</b> day]]></title><link>https://a.example/1?x=1&amp;y=2</link><pubDate>Wed, 30 Dec 2026 01:00:00 +0100</pubDate><media:title>no</media:title></item>\
             <item><title>5 &lt; 6 &amp;amp; more</title><guid>https://a.example/2</guid><pubDate>30 Dec 2026 02:00 GMT</pubDate></item>\
             <item><title>Odd link</title><link>javascript:alert(1)</link></item></channel></rss>";
-        let p = read(text).unwrap();
+        let p = read_at(text, i64::MAX / 2).unwrap();
         assert_eq!(p.name, "Sam & Co");
         let titles: Vec<&str> = p.items.iter().map(|i| i.title.as_str()).collect();
         assert_eq!(titles, ["5 < 6 & more", "One \u{2019}s bold day", "Odd link"]);
         assert_eq!(p.items[1].link, "https://a.example/1?x=1&y=2");
         assert_eq!((p.items[0].link.as_str(), p.items[2].link.as_str()), ("https://a.example/2", ""));
         assert_eq!(p.items[0].at - p.items[1].at, 7200);
+    }
+
+    #[test]
+    fn broken_feeds_are_quick() {
+        let now = std::time::Instant::now();
+        for bad in ["&".repeat(2 << 20), "<a".repeat(1 << 20), "<link ".repeat(400_000), "<item ".repeat(400_000)] {
+            read(&format!("<rss><item><title>x{bad}</title></item></rss>"));
+            read(&format!("<rss>{bad}"));
+        }
+        assert!(now.elapsed().as_secs() < 5, "{:?}", now.elapsed());
+    }
+
+    #[test]
+    fn the_future_waits() {
+        let item = |t: &str, d: &str| format!("<item><title>{t}</title><pubDate>{d}</pubDate></item>");
+        let p = read(&format!("<rss>{}{}{}</rss>", item("Ball", "1 Jan 2199 10:00 GMT"), item("Old", "1 Jan 2020 10:00 GMT"), item("None", ""))).unwrap();
+        assert_eq!(p.items.iter().map(|i| (i.title.as_str(), i.at > 0)).collect::<Vec<_>>(), [("Old", true), ("Ball", false), ("None", false)]);
+        let now = clock::unix() as i64;
+        assert!(p.ranked(now).all(|r| r.0 < now));
     }
 
     #[test]
@@ -294,7 +337,7 @@ mod tests {
     #[test]
     fn atom_is_read() {
         let text = "<feed xmlns=\"http://www.w3.org/2005/Atom\"><title type='text'>Notes</title><entry><title>First</title><link rel=\"self\" href=\"https://b.example/x.atom\"/><link rel='alternate' href='https://b.example/first'/><updated>2026-12-30T10:20:30.5+02:00</updated></entry></feed>";
-        let p = read(text).unwrap();
+        let p = read_at(text, i64::MAX / 2).unwrap();
         assert_eq!((p.name.as_str(), p.items[0].link.as_str()), ("Notes", "https://b.example/first"));
         assert_eq!(p.items[0].at, clock::days(2026, 12, 30) as i64 * 86_400 + 8 * 3600 + 20 * 60 + 30);
     }
@@ -303,7 +346,11 @@ mod tests {
     fn a_page_leads_to_its_feed() {
         let page = "<html><head><link rel=\"stylesheet\" href=\"/a.css\"><link rel=\"alternate\" type=\"application/rss+xml\" title=\"News\" href=\"/feed.xml\"></head></html>";
         assert_eq!(read(page), None);
-        assert_eq!(feed_of(page, "c.example").as_deref(), Some("c.example/feed.xml"));
+        assert_eq!(feed_of(page, "c.example", "/").as_deref(), Some("c.example/feed.xml"));
+        let near = |to: &str| feed_of(&format!("<link type='application/rss+xml' href='{to}'>"), "c.example", "/blog/index.html?a=/b").unwrap();
+        assert_eq!(near("feed.xml"), "c.example/blog/feed.xml");
+        assert_eq!(near("/feed?u=https://x.example"), "c.example/feed?u=https://x.example");
+        assert_eq!((near("//d.example/f"), near("HTTPS://d.example/f")), ("d.example/f".into(), "HTTPS://d.example/f".into()));
         assert_eq!(address("c.example/news"), Some(("c.example".into(), "/news".into())));
         assert_eq!(address("http://c.example"), Some(("c.example".into(), "/".into())));
         assert_eq!(address("just words"), None);
@@ -313,7 +360,7 @@ mod tests {
     fn broken_feeds_do_no_harm() {
         for text in ["", "<", "<rss>", "<rss><item>", "<rss><item><title>a", "<feed><entry><link href=></entry>", "<rss><item><title>&#99999999;&;&\u{E9};</title></item></rss>", "<rss \u{E9}><item \u{E9}"] {
             let _ = read(text);
-            let _ = feed_of(text, "x");
+            let _ = feed_of(text, "x", "/");
         }
         for date in ["", "x", "2026-", "2026-13-40T99:99", "30", "30 Dec", "\u{E9}2026-12-30", "2026-12-30T10:20:30+0\u{E9}"] {
             let _ = moment(date);
@@ -329,7 +376,7 @@ mod tests {
             let text = decode(&std::fs::read(e.path()).unwrap());
             match read(&text) {
                 Some(p) => println!("{:?}: {} / {} / {:?}", e.file_name(), p.name, p.items.len(), p.items.first().zip(p.items.last())),
-                None => println!("{:?}: leads to {:?}", e.file_name(), feed_of(&text, "host.example")),
+                None => println!("{:?}: leads to {:?}", e.file_name(), feed_of(&text, "host.example", "/")),
             }
         }
     }

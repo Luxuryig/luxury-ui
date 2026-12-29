@@ -14,7 +14,7 @@ use crate::headlines::{self, Paper};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
-use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, keyboard, registry, rates::{self, Rates}, search, thread, watched::{self, Use, Watch}};
+use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, games::{self, Game}, keyboard, registry, rates::{self, Rates}, search, thread, watched::{self, Use, Watch}};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -98,7 +98,8 @@ pub enum Msg {
     Files(String, Vec<(String, std::path::PathBuf)>),
     Rates(Option<Rates>),
     Devices(Vec<Device>),
-    Watched,
+    Watched(usize),
+    Games(Vec<Game>),
     Agenda(String, Option<Vec<agenda::Event>>),
     Paper(String, Option<Paper>),
     Color(Option<String>),
@@ -256,6 +257,9 @@ pub struct Feeds {
     pub devices: Vec<Device>,
     pub watched: Vec<Use>,
     pub wanting: Vec<isize>,
+    pub games: Vec<Game>,
+    games_at: Instant,
+    plays: bool,
     watch: Option<Watch>,
     devices_at: Instant,
     warns: bool,
@@ -377,6 +381,9 @@ impl Feeds {
             devices: Vec::new(),
             watched: Vec::new(),
             wanting: Vec::new(),
+            games: Vec::new(),
+            games_at: now,
+            plays: false,
             watch: None,
             devices_at: now,
             warns: false,
@@ -480,6 +487,16 @@ impl Feeds {
         f.due = ("Call with Mia".into(), agenda::wait(10), "\u{E787}");
         f.devices = devices::sample();
         f.watched = watched::sample();
+        f.games = games::sample();
+        for (g, (from, to, glyph)) in f.games.iter().zip([(0x1B2A49, 0xD98E73, "\u{E708}"), (0xE8C872, 0xB5473C, "\u{E826}"), (0x2B1B4E, 0x5FA8D3, "\u{E909}"), (0x234E52, 0xE9D8A6, "\u{E7E3}")]) {
+            let mut img = Image::blank(192, 288);
+            if let Some(mut c) = Canvas::new(&mut img.data, 192, 288, 1.0) {
+                let r = Rect::new(0.0, 0.0, 192.0, 288.0);
+                c.fill(r, 0.0, Paint::Linear(Color::rgb(from), Color::rgb(to), 70.0));
+                c.text_center(glyph, &Font::new(crate::view::ICONS, 72.0), r, Color::WHITE.with_alpha(0.9));
+            }
+            f.pictures.borrow_mut().insert(g.cover.clone(), ((192, 288), Some(Rc::new(img))));
+        }
         f.rang = "Tea".into();
         f.naps = true;
         f.dates = "1 January New year\n14 January Dentist\n2 January Mum".into();
@@ -537,6 +554,7 @@ impl Feeds {
         self.dates.clear();
         self.marks.clear();
         self.warns = false;
+        self.plays = false;
         let (mut links, mut sites) = (HashSet::new(), HashSet::new());
         for m in modules.iter().filter(|m| m.enabled) {
             self.plates |= m.kind == "apps" && m.str("shape") == "Rounded";
@@ -557,6 +575,7 @@ impl Feeds {
                 self.dates.push('\n');
             }
             self.warns |= m.kind == "devices" && m.on("warn");
+            self.plays |= m.kind == "games";
             if m.kind == "agenda" {
                 let own = agenda::links(m);
                 if m.on("mark") {
@@ -609,10 +628,15 @@ impl Feeds {
             }
             self.paper_at = Instant::now() + Duration::from_millis(1500);
         }
+        if self.plays && self.games.is_empty() {
+            self.games_at = Instant::now();
+        } else if !self.plays && !self.searching && !self.still {
+            self.games = Vec::new();
+        }
         if !self.still && (self.needs & bit::WATCHED != 0) != self.watch.is_some() {
             let post = self.post.clone();
-            self.watch = if self.watch.is_none() { Watch::new(move || {
-                post.send(Msg::Watched);
+            self.watch = if self.watch.is_none() { Watch::new(move |n| {
+                post.send(Msg::Watched(n));
             }) } else { None };
             self.watched = if self.watch.is_some() { watched::list() } else { Vec::new() };
         }
@@ -788,6 +812,20 @@ impl Feeds {
         bit::KEYBOARD
     }
 
+    pub fn find_games(&mut self) {
+        self.games_at = Instant::now() + Duration::from_secs(300);
+        let post = self.post.clone();
+        thread("games", move || {
+            post.send(Msg::Games(games::list()));
+        });
+    }
+
+    pub fn forget_games(&mut self) {
+        if !self.plays {
+            self.games = Vec::new();
+        }
+    }
+
     pub fn calls(&mut self, h: isize) -> bool {
         let new = h != self.active && !self.wanting.contains(&h) && self.windows.iter().any(|w| w.hwnd == h);
         if new {
@@ -949,6 +987,9 @@ impl Feeds {
                 });
             }
         }
+        if self.plays && now >= self.games_at {
+            self.find_games();
+        }
         if now >= self.agenda_at && !self.agendas.is_empty() {
             self.agenda_at = now + Duration::from_secs(15 * 60);
             for link in self.agendas.keys().cloned() {
@@ -1010,6 +1051,9 @@ impl Feeds {
         }
         if !self.agendas.is_empty() {
             at = at.min(self.agenda_at);
+        }
+        if self.plays {
+            at = at.min(self.games_at);
         }
         if !self.papers.is_empty() {
             at = at.min(self.paper_at);
@@ -1205,16 +1249,21 @@ impl Feeds {
                     }
                     (Some(p), None) => {
                         p.lost = p.lost.saturating_add(1);
-                        if p.lost < 4 {
-                            self.paper_at = self.paper_at.min(Instant::now() + Duration::from_secs(120 << p.lost));
-                        }
+                        self.paper_at = self.paper_at.min(Instant::now() + Duration::from_secs(120 << p.lost.min(3)));
                         bit::CLOCK | bit::SHARED
                     }
                     _ => 0,
                 },
-                Msg::Watched => {
+                Msg::Games(list) if !self.plays && !self.searching => {
+                    drop(list);
+                    0
+                }
+                Msg::Games(list) => {
+                    if self.games == list { 0 } else { self.games = list; bit::PICTURE }
+                }
+                Msg::Watched(n) => {
                     let Some(w) = &self.watch else { continue };
-                    w.arm();
+                    w.arm(n);
                     let list = watched::list();
                     if self.watched == list { 0 } else { self.watched = list; bit::WATCHED }
                 }
@@ -1420,6 +1469,7 @@ impl Feeds {
         let mut photos: HashSet<&str> = parts().filter(|m| m.kind == "photo").map(|m| m.str("path")).collect();
         photos.extend(self.turns.values().flat_map(|t| [t.now.as_str(), t.next.as_str()]));
         photos.extend(self.widgets.values().flat_map(|r| r.pictures()));
+        photos.extend(self.games.iter().map(|g| g.cover.as_str()).filter(|_| self.plays));
         let me = parts().any(|m| m.kind == "user");
         self.pictures.borrow_mut().retain(|path, _| photos.contains(path.as_str()) || (me && *path == self.person.picture));
         self.icons.borrow_mut().shrink_to_fit();

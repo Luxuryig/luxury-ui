@@ -281,11 +281,8 @@ Escreva em uma nota, mova um widget com Alt, mantenha acima das janelas
 O launcher faz mais
 Arquivos, dinheiro, lembretes, suas próprias palavras. Digite ? para ideias
 O dock faz mais
-Grupos de apps atrás de um ícone e os últimos arquivos no botão direito
 Som, microfone, manter ativo
 Escolha um alto-falante e desligue o microfone nas configurações rápidas
-Novos relógios e gráficos
-Relógios Flip e Anel, carga e calor da placa de vídeo, apps mais ativos
 Um Studio melhor
 Setups e widgets compartilhados, outros prontos, busca e backup
 Hora
@@ -945,3 +942,9 @@ Jornal da manhã
 Relógio e as últimas manchetes
 Menos movimento se o Windows não usa animações
 Marcar apps que pedem atenção
+Seus últimos jogos, a um clique
+Mostrar os nomes
+Quantos
+Grupos de apps, últimos arquivos no clique direito, um sinal quando um app chama
+Jogos, relógios e gráficos
+Seus últimos jogos da Steam com capa, novos relógios, apps mais ativos

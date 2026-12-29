@@ -47,10 +47,10 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
-    ("\u{E7C4}", "The dock does more", "App groups behind one icon, and the last files on a right-click"),
+    ("\u{E7C4}", "The dock does more", "App groups, last files on a right-click, a mark when an app calls"),
     ("\u{E787}", "Your calendar, habits and news", "The agenda reminds you. Headlines come from sites you follow"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
-    ("\u{E9D9}", "New clocks and graphs", "Flip and Ring clocks, graphics card load and heat, busiest apps"),
+    ("\u{E7FC}", "Games, clocks and graphs", "Your last Steam games with covers, new clocks, busiest apps"),
     ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
     ("\u{F2B7}", "Nine languages", "The desktop and this window, in German, Spanish, French and more"),
 ];
@@ -60,7 +60,7 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "devices", "watched", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
     ("Music", &["media", "visualizer", "volume"]),
-    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "custom", "script", "separator", "spacer"]),
+    ("Yours", &["user", "text", "note", "todo", "habits", "photo", "games", "custom", "script", "separator", "spacer"]),
 ];
 
 const KEYS: [(&str, &str); 14] = [
@@ -1089,14 +1089,14 @@ impl Studio {
                 }
                 SceneKind::App => {
                     if self.open_apps.is_empty() {
-                        let name = |w: &wins::Win| std::path::Path::new(&w.exe).file_stem().map(|n| n.to_string_lossy().into_owned());
+                        let name = |w: &wins::Win| std::path::Path::new(&w.exe).file_stem().map(|n| plain(&n.to_string_lossy()));
                         self.open_apps = std::iter::once("Pick an open app\u{2026}".to_string()).chain(wins::snapshot().iter().filter_map(name)).collect();
                         self.open_apps[1..].sort_by_key(|n| n.to_lowercase());
                         self.open_apps.dedup();
                     }
                     let mut pick = 0;
                     if ui.combo_as(&sp("open-app"), "", &self.open_apps, &mut pick, false) && pick > 0 {
-                        s.app = self.open_apps[pick].clone();
+                        s.app = self.open_apps[pick].trim_start_matches('\u{200B}').into();
                     }
                     ui.field(&sp("App file name"), &mut s.app, "For example cs2", 60);
                 }

@@ -372,3 +372,6 @@ Nichts sieht oder hört zu
 Kamera ist an
 {} nutzt die Kamera
 {} nutzt das Mikrofon
+Steam-Spiele
+Steam-Spiel
+Keine Steam-Spiele auf diesem PC gefunden

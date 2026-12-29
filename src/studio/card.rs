@@ -25,10 +25,12 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
         shown.surfaces.iter_mut().for_each(|s| s.modules.retain(|m| m.kind != "specs"));
         shown.surfaces.retain(|s| !s.modules.is_empty());
     }
-    for m in shown.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "agenda") {
+    for m in shown.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| matches!(m.kind.as_str(), "agenda" | "news")) {
         m.set("link", crate::agenda::EXAMPLE);
         m.set("second", "");
+        m.set("third", "");
     }
+    shown.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "watched").for_each(|m| m.set("names", false));
     let (shot, _) = stage::compose(&shown, sw, sh, screen, feeds, wall.as_ref(), blur.as_ref(), None, screen);
     let mut img = Image::blank(w, h);
     let t = &p.theme;

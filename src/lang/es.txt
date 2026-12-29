@@ -372,3 +372,6 @@ Nada mira ni escucha
 La cámara está activa
 {} usa la cámara
 {} usa el micrófono
+Juegos de Steam
+Juego de Steam
+No hay juegos de Steam en este PC

@@ -372,3 +372,6 @@ Nada está vendo nem ouvindo
 A câmera está ligada
 {} usa a câmera
 {} usa o microfone
+Jogos da Steam
+Jogo da Steam
+Nenhum jogo da Steam neste PC

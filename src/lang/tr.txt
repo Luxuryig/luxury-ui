@@ -372,3 +372,6 @@ Hiçbir şey izlemiyor ya da dinlemiyor
 Kamera açık
 {} kamerayı kullanıyor
 {} mikrofonu kullanıyor
+Steam oyunları
+Steam oyunu
+Bu bilgisayarda Steam oyunu bulunamadı

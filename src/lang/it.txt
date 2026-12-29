@@ -372,3 +372,6 @@ Nessuno guarda o ascolta
 La fotocamera è attiva
 {} usa la fotocamera
 {} usa il microfono
+Giochi di Steam
+Gioco di Steam
+Nessun gioco di Steam su questo PC

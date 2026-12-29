@@ -281,11 +281,8 @@ Escribe en una nota, mueve un widget con Alt, mantenlo sobre las ventanas
 El lanzador hace más cosas
 Archivos, dinero, avisos, tus palabras. Escribe ? para ver ideas
 El dock hace más cosas
-Grupos de apps tras un icono y los últimos archivos con clic derecho
 Sonido, micrófono, mantener activo
 Elige un altavoz y apaga el micrófono en los ajustes rápidos
-Relojes y gráficos nuevos
-Relojes Flip y Anillo, carga y calor de la gráfica, apps más activas
 Un Studio mejor
 Setups y widgets compartidos, otros ya hechos, búsqueda y copia de seguridad
 Hora
@@ -945,3 +942,9 @@ Diario de la mañana
 Reloj y los últimos titulares
 Menos movimiento si Windows no usa animaciones
 Marcar las apps que piden atención
+Tus últimos juegos, a un clic
+Mostrar los nombres
+Cuántos
+Grupos de apps, últimos archivos con clic derecho y una marca si una app te llama
+Juegos, relojes y gráficos
+Tus últimos juegos de Steam con portada, nuevos relojes, apps más activas

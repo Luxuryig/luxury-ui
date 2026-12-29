@@ -372,3 +372,6 @@ Nic nie patrzy ani nie słucha
 Kamera jest włączona
 {} używa kamery
 {} używa mikrofonu
+Gry ze Steama
+Gra ze Steama
+Nie znaleziono gier ze Steama na tym PC

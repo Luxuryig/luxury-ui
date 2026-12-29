@@ -368,6 +368,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         put("agenda", (1040.0, 340.0, 400.0, 300.0), &[("size", "16")]);
         put("devices", (1040.0, 660.0, 230.0, 170.0), &[]);
         put("watched", (1500.0, 510.0, 190.0, 130.0), &[]);
+        put("games", (1500.0, 660.0, 400.0, 170.0), &[]);
         put("news", (1500.0, 60.0, 400.0, 420.0), &[("size", "16")]);
         put("clock", (1290.0, 660.0, 190.0, 170.0), &[("face", "Ring"), ("size", "30")]);
         put("todo", (550.0, 660.0, 460.0, 170.0), &[("size", "17"), ("items", "[x] Water the plants\nCall home\nBack up photos")]);

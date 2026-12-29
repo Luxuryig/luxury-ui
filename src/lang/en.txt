@@ -372,3 +372,6 @@ Nothing is watching or listening
 Camera is on
 {} uses the camera
 {} uses the microphone
+Steam games
+Steam game
+No Steam games found on this PC

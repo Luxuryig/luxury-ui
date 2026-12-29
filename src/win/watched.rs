@@ -62,7 +62,10 @@ fn name_of(key: &str) -> String {
     let bare = match last.len().checked_sub(4).and_then(|n| last.split_at_checked(n)) {
         Some((name, end)) if end.eq_ignore_ascii_case(".exe") => name,
         _ if key.contains('#') => last,
-        _ => last.split('_').next().and_then(|f| f.rsplit('.').next()).unwrap_or(last),
+        _ => {
+            let parts = last.split('_').next().unwrap_or(last).rsplit('.');
+            parts.into_iter().find(|p| !p.is_empty() && !["stable", "beta", "dev", "app"].contains(&p.to_lowercase().as_str())).unwrap_or(last)
+        }
     };
     let mut letters = bare.chars();
     letters.next().map_or(String::new(), |c| c.to_uppercase().chain(letters).collect())
@@ -87,50 +90,64 @@ pub fn list() -> Vec<Use> {
     out
 }
 
-type Tell = Box<dyn Fn() + Send + Sync>;
+type Tell = (Box<dyn Fn(usize) + Send>, usize);
 
-pub struct Watch {
-    keys: Vec<Key>,
+struct One {
+    key: Key,
     event: HANDLE,
     wait: HANDLE,
     tell: *mut Tell,
 }
 
+pub struct Watch(Vec<One>);
+
 unsafe extern "system" fn changed(tell: *mut core::ffi::c_void, _: bool) {
-    unsafe { (*(tell as *const Tell))() }
+    let (tell, n) = unsafe { &*(tell as *const Tell) };
+    tell(*n);
 }
 
-impl Watch {
-    pub fn new(tell: impl Fn() + Send + Sync + 'static) -> Option<Self> {
-        let keys: Vec<Key> = PLACES.iter().filter_map(|p| Key::open(HKEY_CURRENT_USER, &format!(r"{STORE}\{p}"), KEY_NOTIFY)).collect();
-        if keys.is_empty() {
-            return None;
-        }
+impl One {
+    fn new(key: Key, tell: Tell) -> Option<Self> {
         unsafe {
             let event = CreateEventW(None, false, false, PCWSTR::null()).ok()?;
-            let mut me = Self { keys, event, wait: HANDLE::default(), tell: Box::into_raw(Box::new(Box::new(tell))) };
+            let mut me = Self { key, event, wait: HANDLE::default(), tell: Box::into_raw(Box::new(tell)) };
             me.arm();
             RegisterWaitForSingleObject(&mut me.wait, event, Some(changed), Some(me.tell as _), INFINITE, WT_EXECUTEDEFAULT).ok()?;
             Some(me)
         }
     }
 
-    pub fn arm(&self) {
-        for k in &self.keys {
-            unsafe {
-                let _ = RegNotifyChangeKeyValue(k.0, true, REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC, Some(self.event), true);
-            }
+    fn arm(&self) {
+        unsafe {
+            let _ = RegNotifyChangeKeyValue(self.key.0, true, REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC, Some(self.event), true);
         }
     }
 }
 
-impl Drop for Watch {
+impl Watch {
+    pub fn new(tell: impl Fn(usize) + Clone + Send + 'static) -> Option<Self> {
+        Self::on(PLACES.map(|p| format!(r"{STORE}\{p}")), tell)
+    }
+
+    fn on(paths: impl IntoIterator<Item = String>, tell: impl Fn(usize) + Clone + Send + 'static) -> Option<Self> {
+        let keys = paths.into_iter().filter_map(|p| Key::open(HKEY_CURRENT_USER, &p, KEY_NOTIFY));
+        let all: Vec<One> = keys.enumerate().filter_map(|(n, k)| One::new(k, (Box::new(tell.clone()), n))).collect();
+        (!all.is_empty()).then_some(Self(all))
+    }
+
+    pub fn arm(&self, n: usize) {
+        if let Some(one) = self.0.get(n) {
+            one.arm();
+        }
+    }
+}
+
+impl Drop for One {
     fn drop(&mut self) {
         unsafe {
             if !self.wait.is_invalid() {
                 let _ = UnregisterWaitEx(self.wait, Some(INVALID_HANDLE_VALUE));
             }
-            self.keys.clear();
             let _ = CloseHandle(self.event);
             drop(Box::from_raw(self.tell));
         }
@@ -150,6 +167,7 @@ mod tests {
     fn names_are_short() {
         assert_eq!(name_of("C:#Program Files#Google#Chrome#Application#chrome.exe"), "Chrome");
         assert_eq!(name_of("Microsoft.WindowsCamera_8wekyb3d8bbwe"), "WindowsCamera");
+        assert_eq!(name_of("Microsoft.MicrosoftEdge.Stable_8wekyb3d8bbwe"), "MicrosoftEdge");
         assert_eq!((name_of(""), name_of("C:#a\u{E9}"), name_of("\u{E9}xe")), (String::new(), "A\u{E9}".into(), "\u{C9}xe".into()));
     }
 
@@ -159,15 +177,14 @@ mod tests {
         static TOLD: AtomicUsize = AtomicUsize::new(0);
         let path = r"Software\LuxuryUITest";
         super::super::registry::set_u32(path, "a", 1);
-        let mut w = Watch { keys: vec![Key::open(HKEY_CURRENT_USER, path, KEY_NOTIFY).unwrap()], event: unsafe { CreateEventW(None, false, false, PCWSTR::null()).unwrap() }, wait: HANDLE::default(), tell: Box::into_raw(Box::new(Box::new(|| {
+        let w = Watch::on([path.to_string()], |_| {
             TOLD.fetch_add(1, Ordering::SeqCst);
-        }))) };
+        });
+        let w = w.unwrap();
         let wait = |n: usize| (0..200).any(|_| TOLD.load(Ordering::SeqCst) >= n || { std::thread::sleep(std::time::Duration::from_millis(10)); false });
-        w.arm();
-        unsafe { RegisterWaitForSingleObject(&mut w.wait, w.event, Some(changed), Some(w.tell as _), INFINITE, WT_EXECUTEDEFAULT).unwrap() };
         super::super::registry::set_u32(path, "a", 2);
         assert!(wait(1));
-        w.arm();
+        w.arm(0);
         super::super::registry::set_u32(path, "a", 3);
         assert!(wait(2));
         drop(w);

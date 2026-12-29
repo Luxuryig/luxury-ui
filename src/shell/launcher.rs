@@ -544,6 +544,12 @@ impl Launcher {
                 found.push((s + self.usage.get(&a.id).copied().unwrap_or(0).min(40) as i32 * 12, app_row(&a.id, &a.name)));
             }
         }
+        for g in feeds.games.iter().filter(|g| !feeds.apps.iter().any(|a| a.name.eq_ignore_ascii_case(&g.name))) {
+            if let Some(s) = score(&g.name, &q) {
+                known |= s > 1000;
+                found.push((s - 10, Row { face: Face::Glyph("\u{E7FC}"), title: g.name.clone(), note: tr("Steam game").into(), pick: Pick::Do(Act::Open(g.link())) }));
+            }
+        }
         if !known {
             found.extend(feeds.apps.iter().filter(|a| tricks::alike(&a.name, &q) && score(&a.name, &q).is_none()).map(|a| (880, app_row(&a.id, &a.name))));
         }

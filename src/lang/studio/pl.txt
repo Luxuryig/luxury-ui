@@ -281,11 +281,8 @@ Pisz na notatce, przesuń widżet z Alt, trzymaj go nad oknami
 Launcher potrafi więcej
 Pliki, pieniądze, przypomnienia, twoje własne słowa. Wpisz ?, a zobaczysz pomysły
 Dock potrafi więcej
-Grupy aplikacji pod jedną ikoną i ostatnie pliki pod prawym przyciskiem
 Dźwięk, mikrofon, nie usypiaj
 Wybierz głośnik i wyłącz mikrofon w szybkich ustawieniach
-Nowe zegary i wykresy
-Zegar klapkowy i pierścień, obciążenie i temperatura grafiki, najaktywniejsze aplikacje
 Lepsze Studio
 Udostępnione setupy i widżety, gotowe zestawy, wyszukiwanie i kopia zapasowa
 Czas
@@ -945,3 +942,9 @@ Poranna gazeta
 Zegar i najnowsze nagłówki
 Mniej ruchu, gdy animacje Windows są wyłączone
 Oznacz aplikacje, które wołają
+Ostatnio grane gry, o jedno kliknięcie
+Pokaż nazwy
+Ile
+Grupy aplikacji, ostatnie pliki pod prawym przyciskiem, znak, gdy aplikacja woła
+Gry, zegary i wykresy
+Ostatnie gry ze Steama z okładkami, nowe zegary, najaktywniejsze aplikacje

@@ -11,6 +11,7 @@ pub mod devices;
 pub mod dialog;
 pub mod dropper;
 pub mod files;
+pub mod games;
 pub mod hotkey;
 pub mod icons;
 pub mod install;

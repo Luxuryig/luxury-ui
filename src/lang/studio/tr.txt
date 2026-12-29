@@ -281,11 +281,8 @@ Bir nota yaz, widget'ı Alt ile taşı, pencerelerin üstünde tut
 Başlatıcı daha çok şey yapıyor
 Dosyalar, para, hatırlatıcılar, kendi kelimelerin. Fikirler için ? yaz
 Dock daha çok şey yapıyor
-Tek simgenin arkasında uygulama grupları, sağ tıkta son dosyalar
 Ses, mikrofon, uyanık kalma
 Hızlı ayarlardan hoparlör seç ve mikrofonu kapat
-Yeni saatler ve grafikler
-Yapraklı ve Halka saatler, ekran kartı yükü ve ısısı, en yoğun uygulamalar
 Daha iyi bir Stüdyo
 Paylaşılan kurulumlar ve widget'lar, hazır olanlar, arama ve yedek
 Zaman
@@ -945,3 +942,9 @@ Sabah gazetesi
 Saat ve en son haberler
 Windows animasyonları kapalıyken daha az hareket
 Dikkat isteyen uygulamaları işaretle
+Son oynadığın oyunlar, bir tık uzakta
+Adları göster
+Kaç tane
+Uygulama grupları, sağ tıkla son dosyalar, bir uygulama çağırınca işaret
+Oyunlar, saatler ve grafikler
+Kapaklarıyla son Steam oyunların, yeni saatler, en yoğun uygulamalar

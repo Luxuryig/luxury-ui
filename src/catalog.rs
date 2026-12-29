@@ -156,6 +156,12 @@ pub static ALL: &[Def] = &[
         toggle("bars", "Bars (widgets)", true),
         toggle("warn", "Tell me when one is nearly empty", true),
     ]),
+    widget_only(def("games", "Steam games", "The games you played last, one click away", "\u{E7FC}", (440.0, 210.0), &[
+        slider("count", "How many", "4", 1.0, 8.0, 1.0, ""),
+        toggle("names", "Show the names", true),
+        slider("round", "Corner radius", "10", 0.0, 40.0, 1.0, "px"),
+        slider("size", "Text size", "12", 9.0, 20.0, 1.0, "px"),
+    ])),
     def("watched", "Camera and microphone", "Lights up while an app uses them", "\u{E722}", (240.0, 100.0), &[
         slider("size", "Size", "14", 10.0, 40.0, 1.0, "px"),
         toggle("names", "Show the app's name", true),

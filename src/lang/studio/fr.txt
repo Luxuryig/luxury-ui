@@ -281,11 +281,8 @@ Directement sur le bureau
 Le lanceur en fait plus
 Fichiers, argent, rappels, vos propres mots. Tapez ? pour des idées
 Le dock en fait plus
-Des groupes d'applis derrière une icône, et les derniers fichiers d'un clic droit
 Son, micro, rester éveillé
 Choisissez un haut-parleur et coupez le micro dans les paramètres rapides
-Nouvelles horloges et nouveaux graphiques
-Horloges Volets et Anneau, charge et chaleur du GPU, applis les plus gourmandes
 Un meilleur Studio
 Setups et widgets partagés, d'autres tout prêts, une recherche et une sauvegarde
 Heure
@@ -945,3 +942,9 @@ Journal du matin
 Horloge et dernières actualités
 Moins de mouvement si Windows n'anime plus
 Marquer les applis qui vous appellent
+Vos derniers jeux, à un clic
+Afficher les noms
+Combien
+Groupes d'applis, derniers fichiers au clic droit, un repère quand une appli appelle
+Jeux, horloges et graphiques
+Vos derniers jeux Steam avec jaquette, nouvelles horloges, applis les plus actives

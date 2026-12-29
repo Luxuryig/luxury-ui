@@ -958,6 +958,9 @@ impl Host {
             _ => {}
         }
         if last.is_some() || !own.is_empty() {
+            if self.late.contains(&News::Timer) && !self.feeds.rang.is_empty() {
+                said.insert(0, std::mem::take(&mut self.feeds.rang));
+            }
             self.feeds.rang = said.join(", ");
             self.feeds.naps = !own.is_empty();
             self.tell(News::Timer);
@@ -2519,6 +2522,7 @@ impl Host {
         self.close_previews();
         self.feeds.load_apps();
         self.feeds.searching = true;
+        self.feeds.find_games();
         let changed = self.feeds.scan_windows();
         self.touch(changed);
         let (x, y) = window::cursor_pos();
@@ -2537,6 +2541,7 @@ impl Host {
         if self.launcher.take().is_some() {
             self.feeds.searching = false;
             self.feeds.found = None;
+            self.feeds.forget_games();
             (self.feeds.rates, self.feeds.asked_rates) = (None, false);
             self.jobs.remove(&Job::Files);
             self.list_changed();
@@ -3099,9 +3104,11 @@ impl Host {
         }
         if self.glance.as_mut().is_some_and(|g| !g.step(&self.feeds, now)) {
             self.glance = None;
-            let late = (!self.late.is_empty()).then(|| self.late.remove(0));
-            if let Some(news) = late.filter(|n| *n != News::Low || self.low > 0) {
-                self.tell(news);
+            while self.glance.is_none() && !self.late.is_empty() {
+                let news = self.late.remove(0);
+                if news != News::Low || self.low > 0 {
+                    self.tell(news);
+                }
             }
         }
         self.feeds.load_wanted();

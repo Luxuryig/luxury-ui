@@ -281,11 +281,8 @@ Schreib auf eine Notiz, verschiebe ein Widget mit Alt, halte es über den Fenste
 Der Launcher kann mehr
 Dateien, Geld, Erinnerungen, deine eigenen Wörter. ? zeigt Ideen
 Das Dock kann mehr
-App-Gruppen hinter einem Symbol und die letzten Dateien per Rechtsklick
 Ton, Mikrofon, wach bleiben
 Wähle in den Schnelleinstellungen einen Lautsprecher und schalte das Mikrofon aus
-Neue Uhren und Graphen
-Klapp- und Ringuhr, Last und Temperatur der Grafikkarte, aktivste Apps
 Ein besseres Studio
 Geteilte Setups und Widgets, fertige Vorlagen, Suche und eine Sicherung
 Zeit
@@ -945,3 +942,9 @@ Morgenzeitung
 Uhr und die neuesten Schlagzeilen
 Weniger Bewegung, wenn Windows-Animationen aus sind
 Apps markieren, die etwas von dir wollen
+Deine zuletzt gespielten Spiele, einen Klick entfernt
+Namen anzeigen
+Wie viele
+App-Gruppen, letzte Dateien per Rechtsklick, eine Marke, wenn eine App ruft
+Spiele, Uhren und Graphen
+Deine letzten Steam-Spiele mit Cover, neue Uhren, aktivste Apps
