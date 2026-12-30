@@ -41,7 +41,11 @@ Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11
 
 ## Make it yours
 
-Studio shows a live copy of your screen. Click anything to change it, drag to move it, pull the handles to resize. `Ctrl+K` finds any setting by a word.
+**Make your own** builds a setup in five easy steps: wallpaper, colours, layout, style and widgets. The colours match your wallpaper by themselves, and **Surprise me** rolls a whole new one until you like it.
+
+<img src="docs/images/studio-make.webp" alt="The first step of Make your own: a forest wallpaper in six moods, with a preview beside it">
+
+After that, change anything. Studio shows a live copy of your screen: click a thing to change it, drag to move it, pull the handles to resize. **Tidy up** puts every widget in line, and `Ctrl+K` finds any setting by a word.
 
 <img src="docs/images/studio-layout.webp" alt="The Layout page in Studio, with a bar selected and its settings on the right">
 
