@@ -479,6 +479,13 @@ fn blend(base: &Value, mine: Value, theirs: Value) -> Value {
         (Value::Array(b), Value::Array(m), Value::Array(t)) if lines_up(b, &m) && lines_up(b, &t) => {
             Value::Array(b.iter().zip(m).zip(t).map(|((b, m), t)| blend(b, m, t)).collect())
         }
+        (Value::Array(b), Value::Array(m), Value::Array(t)) if m.iter().all(|v| v.get("id").is_some()) => {
+            let same = |all: &[Value], one: &Value| all.iter().find(|v| v.get("id") == one.get("id")).cloned();
+            Value::Array(m.into_iter().map(|m| match (same(b, &m), same(&t, &m)) {
+                (Some(b), Some(t)) => blend(&b, m, t),
+                _ => m,
+            }).collect())
+        }
         (_, mine, _) => mine,
     }
 }
@@ -486,6 +493,16 @@ fn blend(base: &Value, mine: Value, theirs: Value) -> Value {
 pub fn merge<T: Serialize + DeserializeOwned + Clone>(base: &T, mine: &T, theirs: &T) -> T {
     let value = |v: &T| serde_json::to_value(v).unwrap_or_default();
     serde_json::from_value(blend(&value(base), value(mine), value(theirs))).unwrap_or_else(|_| mine.clone())
+}
+
+pub fn carry(steps: &mut [Profile], from: &Profile, to: &Profile) {
+    let value = |v: &Profile| serde_json::to_value(v).unwrap_or_default();
+    let (from, to) = (value(from), value(to));
+    for p in steps {
+        if let Ok(new) = serde_json::from_value(blend(&from, value(p), to.clone())) {
+            *p = new;
+        }
+    }
 }
 
 fn pinned(p: &Profile) -> Option<String> {
@@ -591,7 +608,27 @@ mod tests {
         let base = json!([{"id": "a", "n": 1}, {"id": "b", "n": 2}]);
         let mine = json!([{"id": "b", "n": 2}, {"id": "a", "n": 1}]);
         let theirs = json!([{"id": "a", "n": 5}, {"id": "b", "n": 2}]);
-        assert_eq!(merge(&base, &mine, &theirs), mine);
+        assert_eq!(merge(&base, &mine, &theirs), json!([{"id": "b", "n": 2}, {"id": "a", "n": 5}]));
+        let more = json!([{"id": "c", "n": 7}, {"id": "a", "n": 1}, {"id": "b", "n": 2}]);
+        assert_eq!(merge(&base, &more, &theirs), json!([{"id": "c", "n": 7}, {"id": "a", "n": 5}, {"id": "b", "n": 2}]));
+        assert_eq!(merge(&base, &json!([{"id": "b", "n": 2}]), &theirs), json!([{"id": "b", "n": 2}]));
+    }
+
+    #[test]
+    fn undo_keeps_what_the_desktop_wrote() {
+        let mut note = Module::new("note");
+        (note.id, note.settings) = ("n".into(), [("text".to_string(), "old".to_string())].into());
+        let first = Profile { surfaces: vec![Surface { id: "s".into(), modules: vec![note], ..Default::default() }], ..Default::default() };
+        let mut second = first.clone();
+        second.theme.radius += 5.0;
+        let mut now = second.clone();
+        now.surfaces.push(Surface { id: "t".into(), ..Default::default() });
+        let mut written = now.clone();
+        written.surfaces[0].modules[0].set("text", "new");
+        let mut steps = vec![first.clone(), second.clone()];
+        carry(&mut steps, &now, &written);
+        assert!(steps.iter().all(|p| p.surfaces.len() == 1 && p.surfaces[0].modules[0].str("text") == "new"));
+        assert_eq!((steps[0].theme.radius, steps[1].theme.radius), (first.theme.radius, second.theme.radius));
     }
 
     #[test]

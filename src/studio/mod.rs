@@ -812,10 +812,10 @@ impl Studio {
         if p.id != self.profile.id {
             self.sel = Selection { surface: None, module: None };
             self.undo.clear();
+            self.redo.clear();
         } else {
-            self.undo.push(self.profile.clone());
+            self.carry(&self.profile.clone(), &p);
         }
-        self.redo.clear();
         self.last.0 = 0;
         self.profile = p;
         self.base = self.profile.clone();
@@ -850,6 +850,11 @@ impl Studio {
         self.save_state();
     }
 
+    fn carry(&mut self, from: &Profile, to: &Profile) {
+        store::carry(&mut self.undo, from, to);
+        store::carry(&mut self.redo, from, to);
+    }
+
     fn merge_desktop(&mut self) {
         if self.base.id != self.profile.id || store::stamps(&self.profile.id)[1] == self.seen[1] {
             return;
@@ -857,6 +862,7 @@ impl Studio {
         let Some(disk) = store::load_profile(&self.profile.id).filter(|p| *p != self.base) else { return };
         let mut p = store::merge(&self.base, &self.profile, &disk);
         if store::normalize(&mut p).is_ok() && p != self.profile {
+            self.carry(&self.base.clone(), &disk);
             self.profile = p;
             self.stage.stale = true;
             self.dirty = true;
