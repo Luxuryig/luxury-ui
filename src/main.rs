@@ -73,7 +73,8 @@ fn main() {
         Some("--find") => win::search::answer(&std::env::args().nth(2).unwrap_or_default()),
         Some("--uninstall") => setup::run(Job::Remove),
         _ if win::install::is_setup() => setup::run(Job::Install),
-        _ => studio::run(),
+        Some("--setting") => studio::run(std::env::args().nth(2)),
+        _ => studio::run(None),
     };
     std::process::exit(code);
 }

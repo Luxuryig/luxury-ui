@@ -389,6 +389,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("launcher-days", launcher("days until 1 march")),
         ("launcher-password", launcher("password 24")),
         ("launcher-commands", launcher("mu")),
+        ("launcher-setting", launcher("size")),
         ("launcher-ideas", launcher("?")),
         ("launcher-level", launcher("volume 40")),
         ("launcher-weather", launcher("weather")),
@@ -1302,6 +1303,7 @@ impl Host {
             },
             Verb::Reload => self.reload(false),
             Verb::Stop => self.stop = true,
+            Verb::Seek => {}
             Verb::Standby => {
                 let now = store::load_state();
                 self.state.standby = now.standby;
@@ -1981,7 +1983,7 @@ impl Host {
                 }
             }
             Act::Studio => {
-                if let Err(e) = win::spawn_self(None) {
+                if let Err(e) = win::spawn_self(&[]) {
                     log("shell", e);
                 }
             }
@@ -2616,6 +2618,7 @@ impl Host {
             Pick::Tile => self.perform(Act::Tile, None),
             Pick::Studio => self.perform(Act::Studio, None),
             Pick::Settings => win::open_settings(""),
+            Pick::Setting(name) => drop(win::spawn_self(&["--setting", name]).inspect_err(|e| log("shell", e))),
             Pick::Setup(id) => self.wear(&id),
             Pick::File(f) => win::shell_open(&f.to_string_lossy()),
             Pick::NextPaper => self.next_paper(),

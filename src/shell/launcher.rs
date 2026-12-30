@@ -1,7 +1,7 @@
 use super::page::{ICON, Page};
 use super::seen::Seen;
 use super::{asks, calc, emoji, finds, money, tricks, units};
-use crate::lang::{english, fill, tr};
+use crate::lang::{english, fill, from_settings, tr};
 use crate::events::Mods;
 use crate::feeds::Feeds;
 use crate::gfx::text::{Weight, fit, has_rtl, measure, places, rtl};
@@ -36,6 +36,7 @@ pub enum Pick {
     Tile,
     Studio,
     Settings,
+    Setting(&'static str),
     Setup(String),
     File(PathBuf),
     NextPaper,
@@ -599,6 +600,14 @@ impl Launcher {
         }
         for (s, glyph, name, page) in finds::pages(&q) {
             found.push((s - 180, Row { face: Face::Glyph(glyph), title: tr(name).into(), note: tr("Windows settings").into(), pick: Pick::Page(page) }));
+        }
+        if q.chars().count() > 2 {
+            let (glyphs, names): (Vec<_>, Vec<_>) = crate::studio::settings().unzip();
+            let mut own: Vec<_> = from_settings(&names).into_iter().enumerate().filter_map(|(i, name)| Some((score(name, &q).max(score(names[i], &q)).filter(|s| *s > 1100)?, i, name))).collect();
+            own.sort_by_key(|o| std::cmp::Reverse(o.0));
+            for (s, i, name) in own.into_iter().take(3) {
+                found.push((s - 190, Row { face: Face::Glyph(glyphs[i]), title: name.into(), note: tr("Luxury UI settings").into(), pick: Pick::Setting(names[i]) }));
+            }
         }
         for (id, name) in &self.setups {
             let every = q.len() > 3 && "setups".starts_with(q.as_str());

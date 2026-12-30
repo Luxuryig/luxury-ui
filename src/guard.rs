@@ -84,7 +84,7 @@ pub fn run() -> i32 {
     }
     let mut crashes: Vec<Instant> = Vec::new();
     loop {
-        let mut child = match win::spawn_self(Some("--shell")) {
+        let mut child = match win::spawn_self(&["--shell"]) {
             Ok(c) => c,
             Err(e) => {
                 log("guard", e);

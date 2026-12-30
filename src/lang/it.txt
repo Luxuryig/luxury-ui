@@ -379,3 +379,4 @@ a {}
 In attesa dei cambi
 Valuta sconosciuta
 Cambi del {}
+Impostazioni di Luxury UI

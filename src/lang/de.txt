@@ -379,3 +379,4 @@ bis {}
 Warte auf die Kurse
 Diese Währung gibt es nicht
 Kurse vom {}
+Luxury UI Einstellungen

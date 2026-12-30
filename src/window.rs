@@ -240,7 +240,7 @@ unsafe extern "system" fn wndproc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LR
             events::push(Event::Hotkey(w.0 as i32));
             return LRESULT(0);
         }
-        WM_COPYDATA if flags & HOST != 0 => unsafe {
+        WM_COPYDATA if flags & (HOST | APP) != 0 => unsafe {
             let c = &*(l.0 as *const COPYDATASTRUCT);
             if c.cbData > 4 << 20 || (c.lpData.is_null() && c.cbData > 0) {
                 return LRESULT(0);

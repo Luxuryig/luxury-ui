@@ -379,3 +379,4 @@ until {}
 Waiting for the rates
 No such currency
 Rates of {}
+Luxury UI settings

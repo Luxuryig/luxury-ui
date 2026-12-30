@@ -102,6 +102,13 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
     ),
 ];
 
+pub fn names() -> impl Iterator<Item = (&'static str, &'static str)> {
+    SETTINGS.iter().flat_map(|(page, list)| {
+        let glyph = PAGES.iter().find(|p| p.0 == *page).map_or("", |p| p.2);
+        list.iter().map(move |s| (glyph, s.0))
+    })
+}
+
 #[derive(Clone, Copy)]
 enum Hit {
     Setting(Page, &'static str),
@@ -132,6 +139,27 @@ impl Studio {
     pub(super) fn open_finder(&mut self) {
         self.dialog = Some(Dialog::Find(String::new(), 0));
         self.kit.type_in(key_of("find-setting"));
+    }
+
+    fn turn_to(&mut self, page: Page) {
+        self.facing = false;
+        self.open_apps.clear();
+        self.sel = Selection { surface: None, module: None };
+        self.page = page;
+        match page {
+            Page::Layout => self.sel.surface = self.profile.surfaces.iter().filter(|s| s.is_edge()).max_by_key(|s| s.enabled).map(|s| s.id.clone()),
+            Page::Windows => self.feeds.volume = win::audio::volume(),
+            _ => {}
+        }
+    }
+
+    pub(super) fn open_setting(&mut self, name: &str) {
+        let known = SETTINGS.iter().find_map(|(page, list)| list.iter().find(|s| s.0 == name).map(|s| (*page, s.0)));
+        if let Some((page, name)) = known.filter(|_| self.dialog.is_none()) {
+            self.kit.stop_typing();
+            self.turn_to(page);
+            self.kit.seek = Some((name, true));
+        }
     }
 
     pub(super) fn finder(&mut self, ui: &mut Ui, words: &mut String, chosen: &mut usize) -> bool {
@@ -180,21 +208,14 @@ impl Studio {
         ui.i.key = None;
         ui.k.stop_typing();
         ui.k.again = true;
-        self.facing = false;
-        self.open_apps.clear();
-        self.sel = Selection { surface: None, module: None };
         match hit {
             Hit::Setting(page, name) => {
-                self.page = page;
+                self.turn_to(page);
                 ui.k.seek = Some((name, true));
-                match page {
-                    Page::Layout => self.sel.surface = self.profile.surfaces.iter().filter(|s| s.is_edge()).max_by_key(|s| s.enabled).map(|s| s.id.clone()),
-                    Page::Windows => self.feeds.volume = win::audio::volume(),
-                    _ => {}
-                }
             }
             Hit::Part(d) => {
-                self.page = Page::Layout;
+                self.turn_to(Page::Layout);
+                self.sel.surface = None;
                 self.group = 0;
                 self.finds[1] = tr(d.name).to_string();
             }
@@ -260,6 +281,10 @@ mod tests {
         send(&mut s, Input::default());
         send(&mut s, key(VK_ESCAPE));
         assert!(s.dialog.is_none());
+        s.open_setting("Launcher on");
+        assert!(s.page == Page::Launcher && s.kit.seek == Some(("Launcher on", true)));
+        s.open_setting("No such thing");
+        assert!(s.page == Page::Launcher);
     }
 
     #[test]

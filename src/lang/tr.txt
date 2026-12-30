@@ -379,3 +379,4 @@ Bu bilgisayarda Steam oyunu bulunamadı
 Kurlar bekleniyor
 Böyle bir para birimi yok
 {} kurları
+Luxury UI ayarları

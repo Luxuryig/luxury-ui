@@ -379,3 +379,4 @@ até {}
 Aguardando as cotações
 Moeda desconhecida
 Cotações de {}
+Ajustes do Luxury UI

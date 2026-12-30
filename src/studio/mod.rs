@@ -9,6 +9,7 @@ pub mod setup;
 mod shots;
 mod stage;
 
+pub use finder::names as settings;
 pub use shots::export as export_shots;
 
 use crate::events::{self, Button, Event};
@@ -225,13 +226,16 @@ const TOP: f32 = 60.0;
 const SHELF: f32 = 176.0;
 const TABS: f32 = 42.0;
 
-pub fn run() -> i32 {
+pub fn run(setting: Option<String>) -> i32 {
     if ipc::host().is_none() && ipc::guard().is_none() && window::find("LuxuryStudio").is_none() && store::load_state().updates && update::start(false, false, true) {
         return 0;
     }
     unsafe {
         if let Ok(h) = FindWindowW(window::STUDIO_CLASS, PCWSTR::null()) {
             wins::activate(h);
+            if let Some(name) = setting {
+                ipc::post(h, Verb::Seek, &name);
+            }
             return 0;
         }
     }
@@ -257,6 +261,9 @@ pub fn run() -> i32 {
     }
     let mut s = Studio::new(hwnd, k);
     s.resize();
+    if let Some(name) = setting {
+        s.open_setting(&name);
+    }
     s.frame(Input::default());
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOW);
@@ -492,6 +499,10 @@ impl Studio {
                 self.dirty = true;
                 self.sync();
                 return;
+            }
+            Event::Command(Verb::Seek, ref name) => {
+                self.open_setting(name);
+                self.dirty = true;
             }
             Event::Close(_) => {
                 self.closing = self.keep();
@@ -1328,7 +1339,7 @@ impl Studio {
                 self.save();
                 let _ = std::fs::remove_file(store::root().join("crashed"));
                 store::remove_json(&win::wallpaper::worn_file());
-                match win::spawn_self(Some("--guard")) {
+                match win::spawn_self(&["--guard"]) {
                     Ok(_) => {
                         self.running = true;
                         self.pending = false;

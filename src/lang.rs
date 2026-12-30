@@ -63,6 +63,16 @@ pub fn tr(words: &str) -> &str {
     WORDS.read().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|w| w.get(words).copied()).unwrap_or(words)
 }
 
+pub fn from_settings(names: &[&'static str]) -> Vec<&'static str> {
+    let now = *NOW.read().unwrap_or_else(|e| e.into_inner());
+    let mut out = names.to_vec();
+    let Some(l) = ALL.iter().find(|l| l.0 == now && now != "en") else { return out };
+    for (en, own) in SETTINGS.lines().zip(l.4.lines()).chain(ENGLISH.lines().zip(l.3.lines())) {
+        names.iter().zip(&mut out).filter(|(n, _)| **n == en).for_each(|(_, o)| *o = own);
+    }
+    out
+}
+
 pub fn fill(words: &str, parts: &[&str]) -> String {
     let mut out = String::new();
     let mut parts = parts.iter();

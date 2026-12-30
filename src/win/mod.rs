@@ -118,9 +118,9 @@ pub fn show_code(file: &str) {
     start(w!("open"), "notepad.exe", &format!("\"{file}\""));
 }
 
-pub fn spawn_self(arg: Option<&str>) -> std::io::Result<std::process::Child> {
+pub fn spawn_self(args: &[&str]) -> std::io::Result<std::process::Child> {
     let mut c = std::process::Command::new(std::env::current_exe()?);
-    c.args(arg);
+    c.args(args);
     c.spawn()
 }
 

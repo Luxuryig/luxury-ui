@@ -379,3 +379,4 @@ do: {}
 Czekam na kursy
 Nie ma takiej waluty
 Kursy z {}
+Ustawienia Luxury UI

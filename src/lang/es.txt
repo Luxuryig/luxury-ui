@@ -379,3 +379,4 @@ hasta {}
 Esperando los tipos de cambio
 No existe esa moneda
 Tipos del {}
+Ajustes de Luxury UI
