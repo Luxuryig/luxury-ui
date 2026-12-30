@@ -283,7 +283,6 @@ Dock daha çok şey yapıyor
 Ses, mikrofon, uyanık kalma
 Hızlı ayarlardan hoparlör seç ve mikrofonu kapat
 Daha iyi bir Stüdyo
-Paylaşılan kurulumlar ve widget'lar, hazır olanlar, arama ve yedek
 Zaman
 Müzik
 Kişisel
@@ -971,3 +970,4 @@ Rapor kopyala
 Rapor kopyalandı. Oku, sonra sorunu anlattığın yere yapıştır
 Hata bildirmek için. Sürümünü, Windows'u, ekranları, kullandığın parça türlerini ve günlüğün son satırlarını içerir; ad, dosya veya adres yoktur. Hiçbir şey gönderilmez.
 Yardım
+Paylaşılan widget'lar, her şeye tek boyut, ayar arama

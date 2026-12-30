@@ -283,7 +283,6 @@ El dock hace más cosas
 Sonido, micrófono, mantener activo
 Elige un altavoz y apaga el micrófono en los ajustes rápidos
 Un Studio mejor
-Setups y widgets compartidos, otros ya hechos, búsqueda y copia de seguridad
 Hora
 Música
 Tuyos
@@ -971,3 +970,4 @@ Copiar un informe
 Informe copiado. Léelo y pégalo donde cuentes el problema
 Para contarnos un error. Contiene tu versión, Windows, pantallas, los tipos de piezas que usas y las últimas líneas del registro, sin nombres, archivos ni direcciones. No se envía nada.
 Ayuda
+Widgets compartidos, un tamaño para todo, un buscador de ajustes

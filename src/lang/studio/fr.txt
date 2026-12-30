@@ -283,7 +283,6 @@ Le dock en fait plus
 Son, micro, rester éveillé
 Choisissez un haut-parleur et coupez le micro dans les paramètres rapides
 Un meilleur Studio
-Setups et widgets partagés, d'autres tout prêts, une recherche et une sauvegarde
 Heure
 Musique
 À vous
@@ -971,3 +970,4 @@ Copier un rapport
 Rapport copié. Lisez-le, puis collez-le là où vous décrivez le problème
 Pour signaler un bug. Il contient votre version, Windows, vos écrans, les types d'éléments utilisés et les dernières lignes du journal, sans noms, fichiers ni adresses. Rien n'est envoyé.
 Aide
+Widgets partagés, une taille pour tout, une recherche de réglages

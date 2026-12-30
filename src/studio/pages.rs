@@ -51,7 +51,7 @@ const NEWS: [(&str, &str, &str); 9] = [
     ("\u{E787}", "Your calendar, habits and news", "The agenda reminds you. Headlines come from sites you follow"),
     ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E7FC}", "Games, clocks and graphs", "Your last Steam games with covers, new clocks, busiest apps"),
-    ("\u{E8A1}", "A better Studio", "Shared setups and widgets, ready-made ones, search and a backup"),
+    ("\u{E8A1}", "A better Studio", "Shared widgets, one size for everything, a search for any setting"),
     ("\u{F2B7}", "Nine languages", "The desktop and this window, in German, Spanish, French and more"),
 ];
 

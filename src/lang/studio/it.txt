@@ -283,7 +283,6 @@ Il dock fa di più
 Audio, microfono, resta attivo
 Scegli un altoparlante e spegni il microfono dalle impostazioni rapide
 Uno Studio migliore
-Setup e widget condivisi, altri già pronti, la ricerca e un backup
 Ora
 Musica
 Tuoi
@@ -971,3 +970,4 @@ Copia un rapporto
 Rapporto copiato. Leggilo e incollalo dove descrivi il problema
 Per segnalare un errore. Contiene versione, Windows, schermi, i tipi di parti che usi e le ultime righe del registro, senza nomi, file o indirizzi. Non viene inviato nulla.
 Aiuto
+Widget condivisi, una misura per tutto, la ricerca di ogni opzione

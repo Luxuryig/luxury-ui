@@ -283,7 +283,6 @@ Das Dock kann mehr
 Ton, Mikrofon, wach bleiben
 Wähle in den Schnelleinstellungen einen Lautsprecher und schalte das Mikrofon aus
 Ein besseres Studio
-Geteilte Setups und Widgets, fertige Vorlagen, Suche und eine Sicherung
 Zeit
 Musik
 Persönlich
@@ -971,3 +970,4 @@ Bericht kopieren
 Bericht kopiert. Lies ihn und füge ihn dort ein, wo du das Problem beschreibst
 Um einen Fehler zu melden. Er enthält Version, Windows, Bildschirme, die Arten deiner Teile und die letzten Zeilen des Protokolls, ohne Namen, Dateien oder Adressen. Es wird nichts gesendet.
 Hilfe
+Geteilte Widgets, eine Größe für alles, eine Suche für jede Einstellung

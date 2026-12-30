@@ -283,7 +283,6 @@ The dock does more
 Sound, microphone, stay awake
 Pick a speaker and switch the microphone off in quick settings
 A better Studio
-Shared setups and widgets, ready-made ones, search and a backup
 Time
 Music
 Yours
@@ -971,3 +970,4 @@ Copy a report
 Report copied. Read it, then paste it where you write about the problem
 For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.
 Help
+Shared widgets, one size for everything, a search for any setting

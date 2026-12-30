@@ -283,7 +283,6 @@ O dock faz mais
 Som, microfone, manter ativo
 Escolha um alto-falante e desligue o microfone nas configurações rápidas
 Um Studio melhor
-Setups e widgets compartilhados, outros prontos, busca e backup
 Hora
 Música
 Seus
@@ -971,3 +970,4 @@ Copiar um relatório
 Relatório copiado. Leia e cole onde você descrever o problema
 Para contar sobre um erro. Tem sua versão, Windows, telas, os tipos de partes que você usa e as últimas linhas do registro, sem nomes, arquivos ou endereços. Nada é enviado.
 Ajuda
+Widgets compartilhados, um tamanho para tudo, busca de opções
