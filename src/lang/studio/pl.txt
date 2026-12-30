@@ -148,7 +148,6 @@ Karteczka na pulpicie
 Odliczanie
 Dni do wydarzenia
 Co
-Nowy Rok
 Urodziny i inne dni, najbliższe na początku
 Pokaż datę
 Zaznacz je w kalendarzu
@@ -974,3 +973,13 @@ Kody i pliki nigdy nie zawierają twoich aplikacji, miasta, notatek, list ani wi
 Nie udało się tego sprawdzić, najpierw obejrzyj kod. Zapyta ponownie, zanim połączy się z siecią.
 {} i jeszcze {}, zobacz kod
 Obraz twojego setupu, gotowy do publikacji. Jeśli na pulpicie jest notatka, imię albo twoje miasto, będą też na obrazie.
+Podlać kwiaty
+Zadzwonić do domu
+Zrobić kopię zdjęć
+Woda
+Czytanie
+Spacer
+Nowy Rok
+Walentynki
+Halloween
+Boże Narodzenie

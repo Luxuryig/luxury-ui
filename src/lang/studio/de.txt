@@ -148,7 +148,6 @@ Ein Notizzettel auf dem Desktop
 Countdown
 Tage bis zu einem Ereignis
 Was
-Neujahr
 Geburtstage und andere Tage, der nächste zuerst
 Datum anzeigen
 Im Kalender markieren
@@ -974,3 +973,13 @@ Codes und Dateien enthalten nie deine Apps, Stadt, Notizen, Listen oder Foto-Wid
 Der Code ließ sich nicht prüfen, also sieh ihn dir zuerst an. Er fragt noch einmal, bevor er online geht.
 {} und {} weitere, siehe Code
 Ein Bild deines Setups, bereit zum Posten. Stehen eine Notiz, ein Name oder deine Stadt auf dem Desktop, sind sie auch im Bild.
+Blumen gießen
+Zu Hause anrufen
+Fotos sichern
+Wasser
+Lesen
+Rausgehen
+Neujahr
+Valentinstag
+Halloween
+Weihnachten

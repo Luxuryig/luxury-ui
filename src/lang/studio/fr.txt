@@ -148,7 +148,6 @@ Un pense-bête sur le bureau
 Compte à rebours
 Les jours avant un événement
 Quoi
-Nouvel An
 Anniversaires et autres jours, le plus proche en premier
 Afficher la date
 Les marquer dans le calendrier
@@ -974,3 +973,13 @@ Les codes et les fichiers ne contiennent jamais vos applis, votre ville, vos not
 La vérification a échoué, regardez d'abord le code. Il redemandera avant d'aller en ligne.
 {} et {} de plus, voir le code
 Une image de votre setup, prête à publier. Si une note, un nom ou votre ville est sur le bureau, on les voit aussi sur l'image.
+Arroser les plantes
+Appeler la maison
+Sauvegarder les photos
+Eau
+Lire
+Sortir
+Nouvel an
+Saint-Valentin
+Halloween
+Noël

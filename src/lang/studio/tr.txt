@@ -148,7 +148,6 @@ Masaüstünde yapışkan not
 Geri sayım
 Bir şeye kalan günler
 Ne için
-Yeni yıl
 Doğum günleri ve diğer günler, en yakını önce
 Tarihi göster
 Takvimde işaretle
@@ -974,3 +973,13 @@ Kodlar ve dosyalar uygulamalarını, şehrini, notlarını, listelerini veya fot
 Kontrol edilemedi, önce koda bak. İnternete bağlanmadan önce yeniden sorar.
 {} ve {} tane daha, koda bak
 Kurulumunun paylaşıma hazır bir resmi. Masaüstünde bir not, bir ad veya şehrin varsa resimde de görünür.
+Çiçekleri sula
+Evi ara
+Fotoğrafları yedekle
+Su iç
+Oku
+Dışarı çık
+Yılbaşı
+Sevgililer Günü
+Cadılar Bayramı
+Noel

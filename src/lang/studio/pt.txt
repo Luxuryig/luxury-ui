@@ -148,7 +148,6 @@ Uma nota adesiva na área de trabalho
 Contagem regressiva
 Dias que faltam para algo
 O quê
-Ano novo
 Aniversários e outros dias, o próximo primeiro
 Mostrar a data
 Marcar no calendário
@@ -974,3 +973,13 @@ Códigos e arquivos nunca incluem seus apps, cidade, notas, listas ou widgets de
 Não foi possível verificar, então olhe o código primeiro. Ele pergunta de novo antes de ficar online.
 {} e mais {}, veja o código
 Uma imagem do seu setup, pronta para postar. Se houver uma nota, um nome ou sua cidade na área de trabalho, eles também aparecem na imagem.
+Regar as plantas
+Ligar para casa
+Fazer backup das fotos
+Água
+Leitura
+Sair
+Ano-novo
+Dia de São Valentim
+Halloween
+Natal

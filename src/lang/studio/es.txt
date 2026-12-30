@@ -148,7 +148,6 @@ Una nota adhesiva en el escritorio
 Cuenta atrás
 Días que faltan para algo
 Qué
-Año nuevo
 Cumpleaños y otros días, el próximo primero
 Mostrar la fecha
 Marcarlos en el calendario
@@ -974,3 +973,13 @@ Los códigos y archivos nunca incluyen tus apps, ciudad, notas, listas ni widget
 No se pudo comprobar, así que mira el código primero. Volverá a preguntar antes de conectarse.
 {} y {} más, mira el código
 Una imagen de tu setup, lista para publicar. Si hay una nota, un nombre o tu ciudad en el escritorio, también salen en la imagen.
+Regar las plantas
+Llamar a casa
+Guardar copia de las fotos
+Agua
+Leer
+Salir
+Año Nuevo
+San Valentín
+Halloween
+Navidad

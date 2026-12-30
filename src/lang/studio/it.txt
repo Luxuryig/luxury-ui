@@ -148,7 +148,6 @@ Un foglietto sul desktop
 Conto alla rovescia
 I giorni che mancano a qualcosa
 Cosa
-Capodanno
 Compleanni e altri giorni, il prossimo per primo
 Mostra la data
 Segnali nel calendario
@@ -974,3 +973,13 @@ Codici e file non includono mai le tue app, la città, le note, le liste o i wid
 Non è stato possibile controllarlo, guarda prima il codice. Chiederà di nuovo prima di andare online.
 {} e altri {}, vedi il codice
 Un'immagine del tuo setup, pronta da pubblicare. Se sul desktop c'è una nota, un nome o la tua città, si vedono anche nell'immagine.
+Innaffiare le piante
+Chiamare casa
+Salvare le foto
+Acqua
+Leggere
+Uscire
+Capodanno
+San Valentino
+Halloween
+Natale

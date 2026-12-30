@@ -1918,6 +1918,7 @@ impl Studio {
         crate::layout::set_widget_position(&mut s, screen, x - w / 2.0, y - h / 2.0);
         s.id = new_id();
         s.modules.iter_mut().for_each(|m| m.id = new_id());
+        s.modules.iter_mut().for_each(own_examples);
         self.todo.push(Todo::AddPiece(Box::new(s)));
     }
 
@@ -1932,6 +1933,7 @@ impl Studio {
             None => self.sel.surface.clone(),
         };
         let mut m = Module::new(kind);
+        own_examples(&mut m);
         let id = m.id.clone();
         let fits = |s: &Surface| if s.is_edge() { d.in_bars } else { d.in_widgets };
         let mut slot = p.surfaces.iter().position(|s| Some(&s.id) == target.as_ref() && fits(s));
@@ -1972,6 +1974,20 @@ impl Studio {
         ui.c.shadow(r, 19.0, 18.0, 6.0, Color::BLACK.with_alpha(0.5));
         ui.c.fill(r, 19.0, INK);
         ui.c.text_center(s, &f, r, Color::rgb(0x1A1215));
+    }
+}
+
+fn own_examples(m: &mut Module) {
+    let lines: &[(&str, &str)] = match m.kind.as_str() {
+        "todo" => &[("", "Water the plants"), ("", "Call home"), ("", "Back up photos")],
+        "habits" => &[("", "Drink water"), ("", "Read a page"), ("", "Go outside")],
+        "dates" => &[("1 January ", "New year"), ("14 February ", "Valentine"), ("31 October ", "Halloween"), ("25 December ", "Christmas")],
+        "countdown" => &[("", "New year")],
+        _ => return,
+    };
+    let key = if m.kind == "countdown" { "title" } else { "items" };
+    if !crate::lang::english() && !m.settings.contains_key(key) {
+        m.set(key, lines.iter().map(|(day, name)| format!("{day}{}", crate::lang::tr(name))).collect::<Vec<_>>().join("\n"));
     }
 }
 

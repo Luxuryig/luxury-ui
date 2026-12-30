@@ -31,6 +31,7 @@ fn every(base: &Profile, parts: &[catalog::Def]) -> Profile {
     for (i, d) in parts.iter().enumerate() {
         if d.in_widgets {
             let mut m = Module::new(d.kind);
+            super::own_examples(&mut m);
             roomy(&mut m);
             if d.kind == "habits" {
                 m.set("done", some_habits());
@@ -453,6 +454,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         {
             let mut put = |kind: &str, (x, w, h): (f32, f32, f32), set: &[(&str, &str)]| {
                 let mut m = Module::new(kind);
+                super::own_examples(&mut m);
                 set.iter().for_each(|(k, v)| m.set(k, v));
                 p.surfaces.push(Surface { id: new_id(), kind: Kind::Widget, anchor_x: Align::Start, offset_x: x, offset_y: 40.0 + i as f32 * 200.0, width: w, height: h, modules: vec![m], ..Default::default() });
             };

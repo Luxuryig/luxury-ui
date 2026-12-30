@@ -148,7 +148,6 @@ A sticky note on the desktop
 Countdown
 Days until something
 What
-New year
 Birthdays and other days, the next one first
 Show the date
 Mark them in the calendar
@@ -974,3 +973,13 @@ Codes and files never include your apps, city, notes, lists or photo widgets. A 
 It could not be checked, so look at the code first. It asks again before it goes online.
 {} and {} more, see the code
 A picture of your setup, ready to post. If a note, a name or your city is on your desktop, it is in the picture too.
+Water the plants
+Call home
+Back up photos
+Drink water
+Read a page
+Go outside
+New year
+Valentine
+Halloween
+Christmas
