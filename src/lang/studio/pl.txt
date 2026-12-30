@@ -712,7 +712,6 @@ Cofnij (Ctrl+Z)
 {} (główny)
 W Windows zostało jeszcze kilka zmian z ostatniego razu.
 Luxury UI uległo awarii trzy razy i pozostało wyłączone. Twój setup jest bezpieczny.
-Zobacz dziennik
 Wersja {} jest gotowa. Potrwa to kilka sekund, a setupy zostaną zachowane.
 {}: najpierw potrzebny jest pasek lub dock
 Zaczynamy

@@ -712,7 +712,6 @@ Rückgängig (Strg+Z)
 {} (Haupt)
 In Windows sind noch ein paar Änderungen vom letzten Mal.
 Luxury UI ist dreimal abgestürzt und blieb aus. Dein Setup ist sicher.
-Protokoll ansehen
 Version {} ist bereit. Es dauert ein paar Sekunden, deine Setups bleiben erhalten.
 {} braucht zuerst eine Leiste oder ein Dock
 Los geht’s

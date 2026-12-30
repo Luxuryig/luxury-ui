@@ -712,7 +712,6 @@ Desfazer (Ctrl+Z)
 {} (principal)
 O Windows ainda tem algumas mudanças da última vez.
 O Luxury UI travou três vezes e ficou desligado. Seu setup está seguro.
-Ver o log
 A versão {} está pronta. Leva alguns segundos e mantém seus setups.
 {} precisa antes de uma barra ou um dock
 Começar

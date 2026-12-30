@@ -610,6 +610,9 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     snap(&mut s, "studio-sought");
     s.kit.seek = Some(("Help", true));
     snap(&mut s, "studio-report");
+    s.crashed = true;
+    snap(&mut s, "studio-crashed");
+    s.crashed = false;
     s.kit.seek = None;
     s.page = Page::Layout;
     s.finds[1] = "clock".into();

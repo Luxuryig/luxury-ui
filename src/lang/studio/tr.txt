@@ -712,7 +712,6 @@ Geri al (Ctrl+Z)
 {} (ana)
 Windows'ta geçen seferden kalan birkaç değişiklik var.
 Luxury UI üç kez çöktü ve kapalı kaldı. Kurulumun güvende.
-Günlüğü gör
 {} sürümü hazır. Birkaç saniye sürer ve kurulumların kalır.
 {}: önce bir çubuk veya dock gerekli
 Başla

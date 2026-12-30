@@ -712,7 +712,6 @@ Deshacer (Ctrl+Z)
 {} (principal)
 Windows aún tiene algunos cambios de la última vez.
 Luxury UI ha fallado tres veces y se ha quedado desactivado. Tu setup está a salvo.
-Ver el registro
 La versión {} está lista. Tarda unos segundos y conserva tus setups.
 {} necesita antes una barra o un dock
 Empezar

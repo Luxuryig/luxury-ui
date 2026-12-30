@@ -712,7 +712,6 @@ Annulla (Ctrl+Z)
 {} (principale)
 In Windows restano alcune modifiche dell'ultima volta.
 Luxury UI si è bloccato tre volte ed è rimasto disattivato. Il tuo setup è al sicuro.
-Vedi il registro
 La versione {} è pronta. Bastano pochi secondi e i tuoi setup restano.
 {} ha prima bisogno di una barra o di un dock
 Inizia

@@ -712,7 +712,6 @@ Undo (Ctrl+Z)
 {} (main)
 Windows still has a few changes from last time.
 Luxury UI crashed three times and stayed off. Your setup is safe.
-See the log
 Version {} is ready. It takes a few seconds and keeps your setups.
 {} needs a bar or dock first
 Get started

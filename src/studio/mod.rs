@@ -1817,7 +1817,7 @@ impl Studio {
         let mut room = room;
         let notice = match (self.pending, self.crashed, &self.feeds.update) {
             (true, ..) => Some(("Windows still has a few changes from last time.".to_string(), "Restore Windows", Todo::RestoreNow)),
-            (_, true, _) => Some(("Luxury UI crashed three times and stayed off. Your setup is safe.".into(), "See the log", Todo::OpenLogs)),
+            (_, true, _) => Some(("Luxury UI crashed three times and stayed off. Your setup is safe.".into(), "Copy a report", Todo::Report)),
             (_, _, Some(Status::Ready(v))) => Some((fill("Version {} is ready. It takes a few seconds and keeps your setups.", &[v]), "Update now", Todo::Update)),
             _ => None,
         };
