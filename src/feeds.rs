@@ -528,6 +528,17 @@ impl Feeds {
         }
     }
 
+    #[cfg(test)]
+    pub fn minute_for_tests(&mut self, turn: u32) {
+        if let Some(m) = &mut self.media {
+            m.title = format!("Song number {turn}");
+            m.artist = format!("Artist {}", turn * 7);
+        }
+        for (i, w) in self.windows.iter_mut().enumerate() {
+            w.title = format!("Window {i} at minute {turn}");
+        }
+    }
+
     pub fn show_as(&mut self, id: &str, img: Image) {
         self.icons.borrow_mut().insert(id.into(), (i32::MAX, Some(Rc::new(img))));
     }

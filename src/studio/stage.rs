@@ -392,6 +392,7 @@ mod odd {
     use crate::catalog::{self, Input};
     use crate::model::{Kind, Module, Surface};
     use std::panic::{AssertUnwindSafe, catch_unwind};
+    use windows::Win32::System::Threading::{GR_GDIOBJECTS, GR_USEROBJECTS, GetCurrentProcess, GetGuiResources, GetProcessHandleCount};
 
     fn variants(d: &catalog::Def) -> Vec<Vec<(&'static str, String)>> {
         let odd = ["", " ", "0", "-5", "NaN", "inf", "1e400", "\u{1F600}\u{200D}\u{1F525}", "\u{5E9}\u{5DC}\u{5D5}\u{5DD}\n\u{645}", "2027-02-31", "29 February 23:59", "a,b;c|d\n[x] e\n\n[ ]", "://", "C:\\gone\\nothing.png"];
@@ -434,6 +435,40 @@ mod odd {
                 }
             }
         });
+    }
+
+    #[test]
+    #[ignore]
+    fn drawing_for_hours_keeps_memory_flat() {
+        let now = || crate::win::sensors::process_memory(std::process::id()).unwrap_or(0) >> 10;
+        let setups: Vec<Profile> = crate::presets::all().into_iter().step_by(3).collect();
+        let mut feeds = Feeds::sample();
+        let screen = Rect::new(0.0, 0.0, 960.0, 540.0);
+        let all = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 960, bottom: 1080 };
+        let m = crate::win::monitor::Monitor { handle: 0, device: "test".into(), primary: true, bounds: all, work: all, scale: 1.0 };
+        let held = || unsafe {
+            let me = GetCurrentProcess();
+            let mut n = 0;
+            let _ = GetProcessHandleCount(me, &mut n);
+            n + GetGuiResources(me, GR_GDIOBJECTS) + GetGuiResources(me, GR_USEROBJECTS)
+        };
+        let (mut seen, mut handles) = (Vec::new(), Vec::new());
+        for turn in 0..240 {
+            feeds.minute_for_tests(turn);
+            for p in &setups {
+                compose(p, 480, 270, screen, &feeds, None, None, None, screen);
+            }
+            if turn % 8 == 0 {
+                crate::shell::pictures(&setups[turn as usize / 8 % setups.len()], &feeds, &m, &[], None);
+            }
+            if turn % 24 == 23 {
+                seen.push(now());
+                handles.push(held());
+            }
+        }
+        println!("{seen:?} KB, {handles:?} handles");
+        assert!(handles[handles.len() - 1] < handles[2] + 20, "{handles:?}");
+        assert!(seen[seen.len() - 1] < seen[2] + (6 << 10), "{seen:?}");
     }
 
     #[test]
