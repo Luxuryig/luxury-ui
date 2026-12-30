@@ -1,11 +1,18 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
+use windows::Win32::Storage::FileSystem::GetDriveTypeW;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::UI::Shell::Common::IObjectArray;
 use windows::Win32::UI::Shell::{ADLT_RECENT, ApplicationDocumentLists, IApplicationDocumentLists, IShellItem, SIGDN_FILESYSPATH};
 use windows::core::{HSTRING, Result};
 
 const MOST: usize = 5;
+
+fn here(path: &Path) -> bool {
+    const REMOTE: u32 = 4;
+    let p = path.to_string_lossy();
+    !p.starts_with(r"\\") && p.get(..3).is_some_and(|root| unsafe { GetDriveTypeW(&HSTRING::from(root)) } != REMOTE)
+}
 
 unsafe fn read(app: &str) -> Result<Vec<PathBuf>> {
     let mut out = Vec::new();
@@ -17,7 +24,7 @@ unsafe fn read(app: &str) -> Result<Vec<PathBuf>> {
             let Ok(name) = found.GetAt::<IShellItem>(i).and_then(|item| item.GetDisplayName(SIGDN_FILESYSPATH)) else { continue };
             let path = PathBuf::from(name.to_string().unwrap_or_default());
             CoTaskMemFree(Some(name.0 as _));
-            if out.len() < MOST && path.is_absolute() && !path.to_string_lossy().starts_with(r"\\") && path.is_file() {
+            if out.len() < MOST && path.is_absolute() && here(&path) && path.is_file() {
                 out.push(path);
             }
         }
