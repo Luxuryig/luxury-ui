@@ -92,11 +92,24 @@ pub struct Trust {
     pub uses: String,
     pub sites: Vec<String>,
     pub code: String,
+    pub odd: bool,
     pub passes: Vec<String>,
     pub next: Option<Todo>,
 }
 
 impl Trust {
+    pub fn sites_shown(&self) -> String {
+        let mut out = String::new();
+        for (n, s) in self.sites.iter().enumerate() {
+            if out.len() + s.len() > 420 {
+                return fill("{} and {} more, see the code", &[&out, &(self.sites.len() - n).to_string()]);
+            }
+            out += if n > 0 { ", " } else { "" };
+            out += s;
+        }
+        out
+    }
+
     fn add(&mut self, other: Self) {
         let mut uses: Vec<&str> = self.uses.split(", ").chain(other.uses.split(", ")).filter(|u| !u.is_empty()).collect();
         uses.sort();
@@ -107,6 +120,7 @@ impl Trust {
         self.sites.sort();
         self.sites.dedup();
         self.code.push_str(&other.code);
+        self.odd |= other.odd;
         self.passes.extend(other.passes);
     }
 }
@@ -1022,11 +1036,13 @@ impl Studio {
     }
 
     fn trust_for<'a>(&self, what: &str, list: impl Iterator<Item = &'a Module>) -> Option<Trust> {
-        let mut t = Trust { what: what.into(), uses: String::new(), sites: Vec::new(), code: String::new(), passes: Vec::new(), next: None };
+        let mut t = Trust { what: what.into(), uses: String::new(), sites: Vec::new(), code: String::new(), odd: false, passes: Vec::new(), next: None };
         let mut uses: Vec<String> = Vec::new();
         for m in list {
-            let info = script::look_into(m.str("code")).unwrap_or_default();
-            t.passes.push(script::pass(m, &info));
+            let found = script::look_into(m.str("code"));
+            t.odd |= found.is_err();
+            let info = found.unwrap_or_default();
+            t.passes.extend(script::passes(m, &info));
             t.sites.extend(info.sites);
             uses.extend(info.uses);
             t.code.push_str(m.str("code"));

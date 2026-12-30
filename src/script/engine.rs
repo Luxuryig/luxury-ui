@@ -312,8 +312,12 @@ impl Engine {
         }
         let pen = Rc::new(RefCell::new(Pen { marks: Vec::new(), cost: 0.0, room: (300.0, 200.0), turns: Vec::new(), open: false, fonts: (data.font.as_str().into(), data.numbers.as_str().into()) }));
         let info = Rc::new(RefCell::new(Info::default()));
-        let told = info.clone();
+        let (told, named_once) = (info.clone(), Rc::new(Cell::new(false)));
+        let done = named_once.clone();
         g.set("widget", lua.create_function(move |_, t: Table| {
+            if done.replace(true) {
+                return wrong("widget works once, at the top of the code");
+            }
             let mut i = told.borrow_mut();
             let side = |key: &str, usual: f32| Ok::<f32, mlua::Error>(named(Some(&t), key)?.unwrap_or(usual).clamp(16.0, 2000.0));
             i.size = (side("width", 300.0)?, side("height", 200.0)?);
@@ -359,6 +363,7 @@ impl Engine {
         }
         me.lua.sandbox(true)?;
         me.lua.load(code).set_name("=widget").set_mode(ChunkMode::Text).exec()?;
+        named_once.set(true);
         let mut me = me;
         me.info = info.borrow().clone();
         let has = |name: &str| matches!(me.lua.globals().get::<Value>(name), Ok(Value::Function(_)));
@@ -881,6 +886,25 @@ mod tests {
     fn code_can_draw() {
         let got = try_out("widget { width = 100, height = 50 }\nfunction draw(c)\n c:rect(0, 0, c.w, c.h, \"accent\")\n c:text(now().hour, 10, 10)\nend").unwrap();
         assert_eq!(got.len(), 2);
+    }
+
+    #[test]
+    fn websites_are_named_once_and_before_it_runs() {
+        let start = |code: &str| Engine::new(code, None, None, &Data::sample());
+        let late = "widget { }\nfunction draw(c)\n widget { sites = { \"a.example.com\" } }\nend";
+        let e = start(late).ok().unwrap();
+        assert!(e.info.sites.is_empty() && e.draw().unwrap_err().contains("once"));
+        let hidden = "function draw(c)\n pcall(widget, { sites = { \"a.example.com\" } })\n http.get(\"https://a.example.com/\", print)\nend";
+        let e = start(hidden).ok().unwrap();
+        assert!(e.draw().unwrap_err().contains("sites") && e.web().is_empty());
+        let twice = "widget { sites = { \"a.example.com\" } }\npcall(widget, { })\nfunction draw(c) end";
+        assert_eq!(start(twice).ok().unwrap().info.sites, ["a.example.com"]);
+        let mut m = crate::model::Module::new("script");
+        m.set("code", twice);
+        let one = |site: &str| Info { sites: vec![site.into()], ..Default::default() };
+        let (a, b) = (super::super::passes(&m, &one("a.example.com")), super::super::passes(&m, &one("b.example.com")));
+        assert!(a.len() == 2 && a[0] == b[0] && a[1] != b[1]);
+        assert_eq!(super::super::passes(&m, &Info::default()), a[..1]);
     }
 
     #[test]

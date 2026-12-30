@@ -247,8 +247,14 @@ pub fn pass_for_file(path: &str, sites: &[String]) -> String {
     hash(&["file", path, &sites.join(" ")])
 }
 
-pub fn pass(m: &Module, info: &Info) -> String {
-    if m.str("path").is_empty() { pass_for_code(m.str("code"), m.str("pictures")) } else { pass_for_file(m.str("path"), &info.sites) }
+fn pass_online(path: &str, code: &str, pictures: &str, info: &Info) -> String {
+    if path.is_empty() { hash(&["online", code, pictures, &info.sites.join(" "), &info.uses.join(" ")]) } else { pass_for_file(path, &info.sites) }
+}
+
+pub fn passes(m: &Module, info: &Info) -> Vec<String> {
+    let (path, code, pictures) = (m.str("path"), m.str("code"), m.str("pictures"));
+    let online = (!info.sites.is_empty() || !path.is_empty()).then(|| pass_online(path, code, pictures, info));
+    path.is_empty().then(|| pass_for_code(code, pictures)).into_iter().chain(online).collect()
 }
 
 pub fn look_into(code: &str) -> Result<Info, String> {
@@ -355,9 +361,7 @@ fn run(job: Job, post: Post, back: Sender<Ask>, rx: Receiver<Ask>) {
         Ok(e) => e,
         Err(e) => return send(News::Broken(e)),
     };
-    if let Some(path) = job.path.as_ref().filter(|_| !engine.info.sites.is_empty())
-        && !job.allowed.contains(&pass_for_file(path, &engine.info.sites))
-    {
+    if !engine.info.sites.is_empty() && !job.allowed.contains(&pass_online(job.path.as_deref().unwrap_or(""), &job.code, &job.pictures, &engine.info)) {
         return send(News::Asks(Box::new(engine.info.clone())));
     }
     send(News::Ready(Box::new(engine.info.clone())));
@@ -769,7 +773,7 @@ impl Feeds {
             };
             let mine = pass_for_code(code, pictures);
             let fine = !path.is_empty() || self.allowed.contains(&mine) || self.still;
-            let passes = if path.is_empty() { Vec::new() } else { self.allowed.clone() };
+            let passes = self.allowed.clone();
             let key = key_of(&(&words, path, pictures, fine, &passes));
             if self.widgets.get(&m.id).is_some_and(|r| r.key == key) {
                 continue;

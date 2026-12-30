@@ -15,7 +15,8 @@ pub enum Power {
 
 fn shutdown(args: &[&str]) {
     use std::os::windows::process::CommandExt;
-    let r = std::process::Command::new("shutdown.exe").args(args).creation_flags(0x0800_0000).spawn();
+    let own = std::env::var_os("SystemRoot").map_or_else(|| r"C:\Windows".into(), std::path::PathBuf::from).join(r"System32\shutdown.exe");
+    let r = std::process::Command::new(own).args(args).creation_flags(0x0800_0000).spawn();
     if let Err(e) = r {
         crate::store::log("power", e);
     }

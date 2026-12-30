@@ -148,7 +148,7 @@ impl Studio {
             Some(1) => self.todo.push(Todo::Import),
             _ => {}
         }
-        ui.wrapped("Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date.", &body(12.0), FAINT);
+        ui.wrapped("Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date. Text you typed into a part and the code of your own widgets do go along.", &body(12.0), FAINT);
         if self.seelen.is_some() {
             ui.rule();
             ui.heading("Coming from Seelen UI?");
@@ -706,7 +706,7 @@ impl Studio {
                         if shared {
                             self.trusting = self.trust_for(tr("This widget"), std::iter::once(m));
                         } else {
-                            let t = Trust { what: String::new(), uses: String::new(), sites: Vec::new(), code: String::new(), passes: vec![script::pass(m, i)], next: None };
+                            let t = Trust { what: String::new(), uses: String::new(), sites: Vec::new(), code: String::new(), odd: false, passes: script::passes(m, i), next: None };
                             self.todo.push(Todo::Allow(Box::new(t)));
                         }
                     }
@@ -1600,7 +1600,7 @@ impl Studio {
             Dialog::Brought(b) => (520.0, 236.0 + b.copied.len() as f32 * 24.0 + if b.missed.is_empty() { 0.0 } else { 34.0 + b.missed.len().min(5) as f32 * 22.0 }),
             Dialog::Clash => (440.0, 236.0),
             Dialog::Find(..) => super::finder::SIZE,
-            Dialog::Trust(t) => (500.0, if t.sites.is_empty() { 266.0 } else { 306.0 }),
+            Dialog::Trust(t) => (500.0, if t.sites.is_empty() { 266.0 } else { 306.0 + t.sites_shown().len().saturating_sub(40) as f32 / 48.0 * 18.0 }),
             Dialog::Paste(_) => (480.0, 290.0),
             _ => (440.0, 210.0),
         };
@@ -1729,10 +1729,10 @@ impl Studio {
             }
             Dialog::Trust(t) => {
                 self.head(ui, "This one has its own code", &fill("{} runs code that somebody else wrote. It can draw and react to your mouse. It can't open your files or start programs.", &[&t.what]));
-                ui.wrapped(&if t.uses.is_empty() { "It doesn't read anything from your PC.".to_string() } else { fill("It reads: {}.", &[&t.uses.split(", ").map(tr).collect::<Vec<_>>().join(", ")]) }, &body(13.0), INK);
+                ui.wrapped(&if t.odd { "It could not be checked, so look at the code first. It asks again before it goes online.".to_string() } else if t.uses.is_empty() { "It doesn't read anything from your PC.".to_string() } else { fill("It reads: {}.", &[&t.uses.split(", ").map(tr).collect::<Vec<_>>().join(", ")]) }, &body(13.0), INK);
                 if !t.sites.is_empty() {
                     ui.gap(4.0);
-                    let list: String = t.sites.join(", ").chars().take(160).collect();
+                    let list = t.sites_shown();
                     ui.wrapped(&fill("It goes online to: {}. What it reads could be sent there.", &[&list]), &body(13.0), Color::rgb(0xF2B27A));
                 }
                 let see = Rect::new(foot.x, foot.y, 128.0, foot.h);

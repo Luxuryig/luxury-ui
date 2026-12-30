@@ -320,7 +320,6 @@ Copiar código
 Pegar código
 Guardar archivo
 Abrir archivo
-Los códigos y archivos nunca incluyen tus apps, ciudad, notas, listas ni widgets de fotos. Un archivo sí lleva la imagen de tu fondo, sin su lugar ni su fecha.
 ¿Vienes de Seelen UI?
 Copia tu barra, dock, apps ancladas, colores y fondo en un setup nuevo. Seelen UI no se modifica.
 Copiar mi setup de Seelen
@@ -972,3 +971,6 @@ Un archivo con todos tus setups, apps, notas, escenas, atajos y palabras propias
 Nada nuevo que recuperar. Tus escenas se quedan como están
 Tus escenas, atajos y palabras han vuelto
 Setups recuperados: {}, con escenas, atajos y palabras. Los tuyos siguen igual
+Los códigos y archivos nunca incluyen tus apps, ciudad, notas, listas ni widgets de fotos. Un archivo sí lleva la imagen de tu fondo, sin su lugar ni su fecha. El texto que escribiste en una parte y el código de tus widgets sí van incluidos.
+No se pudo comprobar, así que mira el código primero. Volverá a preguntar antes de conectarse.
+{} y {} más, mira el código

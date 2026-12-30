@@ -745,8 +745,10 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.dialog = Some(Dialog::News);
     snap(&mut s, "studio-news");
     s.page = Page::Setups;
-    s.dialog = Some(Dialog::Trust(Box::new(Trust { what: "Rainy evening".into(), uses: "music, weather".into(), sites: vec!["api.example.com".into()], code: String::new(), passes: Vec::new(), next: Some(Todo::CopyCode) })));
+    s.dialog = Some(Dialog::Trust(Box::new(Trust { what: "Rainy evening".into(), uses: "music, weather".into(), sites: vec!["api.example.com".into()], code: String::new(), odd: false, passes: Vec::new(), next: Some(Todo::CopyCode) })));
     snap(&mut s, "studio-trust");
+    s.dialog = Some(Dialog::Trust(Box::new(Trust { what: "Rainy evening".into(), uses: "music, weather".into(), sites: (0..24).map(|n| format!("site-number-{n}.example.com")).collect(), code: String::new(), odd: false, passes: Vec::new(), next: Some(Todo::CopyCode) })));
+    snap(&mut s, "studio-trust-many");
     s.dialog = Some(Dialog::Card);
     snap(&mut s, "studio-show-off");
     s.dialog = Some(Dialog::Clash);

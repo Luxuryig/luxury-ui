@@ -320,7 +320,6 @@ Kodu kopyala
 Kod yapıştır
 Dosyayı kaydet
 Dosya aç
-Kodlar ve dosyalar uygulamalarını, şehrini, notlarını, listelerini veya fotoğraf widget'larını asla içermez. Dosyada duvar kâğıdı resmin bulunur, ama çekildiği yer ve tarih bulunmaz.
 Seelen UI'den mi geliyorsun?
 Çubuğunu, dock'unu, sabitlenmiş uygulamalarını, renklerini ve duvar kâğıdını yeni bir kuruluma kopyalar. Seelen UI'nin kendisi değişmez.
 Seelen kurulumumu kopyala
@@ -972,3 +971,6 @@ Tüm kurulumların, uygulamaların, notların, sahnelerin, kısayolların ve kel
 Geri getirilecek yeni bir şey yok. Kendi sahnelerin olduğu gibi kalır
 Sahnelerin, kısayolların ve kelimelerin geri geldi
 Geri getirilen kurulumlar: {}, sahneler, kısayollar ve kelimelerle. Seninkilere dokunulmadı
+Kodlar ve dosyalar uygulamalarını, şehrini, notlarını, listelerini veya fotoğraf widget'larını asla içermez. Dosyada duvar kâğıdı resmin bulunur, ama çekildiği yer ve tarih bulunmaz. Bir parçaya yazdığın metin ve kendi widget'larının kodu dahildir.
+Kontrol edilemedi, önce koda bak. İnternete bağlanmadan önce yeniden sorar.
+{} ve {} tane daha, koda bak

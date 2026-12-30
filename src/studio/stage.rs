@@ -453,7 +453,8 @@ mod odd {
             n + GetGuiResources(me, GR_GDIOBJECTS) + GetGuiResources(me, GR_USEROBJECTS)
         };
         let (mut seen, mut handles) = (Vec::new(), Vec::new());
-        for turn in 0..240 {
+        let turns = std::env::var("TURNS").ok().and_then(|t| t.parse().ok()).unwrap_or(240);
+        for turn in 0..turns {
             feeds.minute_for_tests(turn);
             for p in &setups {
                 compose(p, 480, 270, screen, &feeds, None, None, None, screen);
@@ -461,7 +462,7 @@ mod odd {
             if turn % 8 == 0 {
                 crate::shell::pictures(&setups[turn as usize / 8 % setups.len()], &feeds, &m, &[], None);
             }
-            if turn % 24 == 23 {
+            if turn % (turns / 10) == turns / 10 - 1 {
                 seen.push(now());
                 handles.push(held());
             }

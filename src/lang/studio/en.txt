@@ -320,7 +320,6 @@ Copy code
 Paste code
 Save file
 Open file
-Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date.
 Coming from Seelen UI?
 Copies your bar, dock, pinned apps, colours and wallpaper into a new setup. Seelen UI itself is not changed.
 Copy my Seelen setup
@@ -972,3 +971,6 @@ One file with all your setups, apps, notes, scenes, shortcuts and own words. Goo
 Nothing new to bring back. Your own scenes stay as they are
 Your scenes, shortcuts and words are back
 Setups brought back: {}, with scenes, shortcuts and words. Yours are untouched
+Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date. Text you typed into a part and the code of your own widgets do go along.
+It could not be checked, so look at the code first. It asks again before it goes online.
+{} and {} more, see the code

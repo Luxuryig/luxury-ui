@@ -320,7 +320,6 @@ Code kopieren
 Code einfügen
 Datei speichern
 Datei öffnen
-Codes und Dateien enthalten nie deine Apps, Stadt, Notizen, Listen oder Foto-Widgets. Eine Datei enthält aber dein Hintergrundbild, ohne Ort und Datum.
 Kommst du von Seelen UI?
 Kopiert deine Leiste, dein Dock, angeheftete Apps, Farben und Hintergrund in ein neues Setup. Seelen UI selbst wird nicht verändert.
 Mein Seelen-Setup kopieren
@@ -972,3 +971,6 @@ Eine Datei mit all deinen Setups, Apps, Notizen, Szenen, Kürzeln und eigenen W�
 Nichts Neues zum Zurückholen. Deine eigenen Szenen bleiben, wie sie sind
 Deine Szenen, Kürzel und Wörter sind zurück
 Setups zurückgeholt: {}, mit Szenen, Kürzeln und Wörtern. Deine bleiben unberührt
+Codes und Dateien enthalten nie deine Apps, Stadt, Notizen, Listen oder Foto-Widgets. Eine Datei enthält aber dein Hintergrundbild, ohne Ort und Datum. Text, den du in einen Teil geschrieben hast, und der Code eigener Widgets gehen mit.
+Der Code ließ sich nicht prüfen, also sieh ihn dir zuerst an. Er fragt noch einmal, bevor er online geht.
+{} und {} weitere, siehe Code

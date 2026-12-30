@@ -179,8 +179,10 @@ pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::
 }
 
 fn elsewhere(path: &str) -> bool {
-    let path = path.trim_start();
-    path.starts_with(['\\', '/']) || path.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("file:"))
+    let path = path.trim_start_matches(|c: char| c.is_whitespace() || c.is_control() || c == '"' || c == '\'');
+    let known = ["http", "https", "webcal", "webcals", "mailto", "ms-settings", "steam"];
+    let scheme = path.split_once(':').map(|p| p.0).filter(|s| s.len() > 1 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"+-.".contains(&b)));
+    path.starts_with(['\\', '/']) || scheme.is_some_and(|s| !known.iter().any(|k| s.eq_ignore_ascii_case(k)))
 }
 
 type Kept = (Vec<Profile>, Vec<Scene>, Vec<Shortcut>, Vec<Word>);
@@ -203,8 +205,12 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
         if mine.iter().any(|m| m.id == p.id && *m == p) {
             continue;
         }
-        for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| elsewhere(m.str("path"))) {
-            m.settings.remove("path");
+        for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules) {
+            for key in ["path", "target", "link", "second", "third"] {
+                if elsewhere(m.str(key)) {
+                    m.settings.remove(key);
+                }
+            }
         }
         [&mut p.wallpaper.image, &mut p.wallpaper.folder].into_iter().filter(|w| elsewhere(w)).for_each(String::clear);
         if !safe_id(&p.id) || mine.iter().chain(&back).any(|m| m.id == p.id) {
@@ -550,6 +556,16 @@ mod tests {
         fs::write(&file, "{}").unwrap();
         assert!(read_backup(&file, &[]).is_err());
         let _ = fs::remove_file(&file);
+    }
+
+    #[test]
+    fn other_places_are_seen() {
+        for far in [r"\\host\a.ics", "//host/a", " \"//host/a\"", "'//host/a", "file:///c:/a", "FILE:x", "made-up:x"] {
+            assert!(elsewhere(far), "{far}");
+        }
+        for near in ["", r"C:\a\b.exe", "\"C:/a b/c.ics\"", "https://a.com/x", "webcal://a.com/x", "a.com", "Notepad", "London", "ms-settings:display", "steam://rungameid/1"] {
+            assert!(!elsewhere(near), "{near}");
+        }
     }
 
     #[test]

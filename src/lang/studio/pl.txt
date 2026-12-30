@@ -320,7 +320,6 @@ Kopiuj kod
 Wklej kod
 Zapisz plik
 Otwórz plik
-Kody i pliki nigdy nie zawierają twoich aplikacji, miasta, notatek, list ani widżetów ze zdjęciami. Plik zawiera jednak obraz tapety, bez miejsca i daty.
 Przechodzisz z Seelen UI?
 Kopiuje twój pasek, dock, przypięte aplikacje, kolory i tapetę do nowego setupu. Samo Seelen UI pozostaje bez zmian.
 Kopiuj mój setup z Seelen
@@ -972,3 +971,6 @@ Jeden plik ze wszystkimi setupami, aplikacjami, notatkami, scenami, skrótami i 
 Nie ma nic nowego do przywrócenia. Twoje sceny zostają bez zmian
 Twoje sceny, skróty i słowa wróciły
 Przywrócone setupy: {}, ze scenami, skrótami i słowami. Twoje są nietknięte
+Kody i pliki nigdy nie zawierają twoich aplikacji, miasta, notatek, list ani widżetów ze zdjęciami. Plik zawiera jednak obraz tapety, bez miejsca i daty. Tekst wpisany w część i kod własnych widżetów są dołączane.
+Nie udało się tego sprawdzić, najpierw obejrzyj kod. Zapyta ponownie, zanim połączy się z siecią.
+{} i jeszcze {}, zobacz kod

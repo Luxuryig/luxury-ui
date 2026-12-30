@@ -113,7 +113,7 @@ function draw(c)
 end
 ```
 
-`api.example.com` stands for the website you want. Luxury UI asks you once before the widget goes online.
+`api.example.com` stands for the website you want. Luxury UI asks you once before the widget goes online. Write `widget { }` once, at the top. The websites can't change while it runs.
 
 ## What goes in widget
 

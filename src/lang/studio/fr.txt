@@ -320,7 +320,6 @@ Copier le code
 Coller un code
 Enregistrer
 Ouvrir un fichier
-Les codes et les fichiers ne contiennent jamais vos applis, votre ville, vos notes, vos listes ni vos widgets photo. Un fichier contient votre fond d'écran, sans son lieu ni sa date.
 Vous venez de Seelen UI ?
 Copie votre barre, votre dock, vos applis épinglées, vos couleurs et votre fond d'écran dans un nouveau setup. Seelen UI n'est pas modifié.
 Copier mon setup Seelen
@@ -972,3 +971,6 @@ Un fichier avec tous vos setups, applis, notes, scènes, raccourcis et mots. Uti
 Rien de nouveau à reprendre. Vos scènes restent telles quelles
 Vos scènes, raccourcis et mots sont de retour
 Setups repris : {}, avec scènes, raccourcis et mots. Les vôtres sont intacts
+Les codes et les fichiers ne contiennent jamais vos applis, votre ville, vos notes, vos listes ni vos widgets photo. Un fichier contient votre fond d'écran, sans son lieu ni sa date. Le texte saisi dans un élément et le code de vos widgets sont inclus.
+La vérification a échoué, regardez d'abord le code. Il redemandera avant d'aller en ligne.
+{} et {} de plus, voir le code
