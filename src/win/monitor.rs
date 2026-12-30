@@ -15,7 +15,7 @@ pub fn resize(percent: u32) -> bool {
 }
 
 fn sized(k: f32, percent: u32, (w, h): (f32, f32)) -> f32 {
-    let most = (w.max(h) / 960.0).min(w.min(h) / 600.0).max(k);
+    let most = (w.max(h) / 1088.0).min(w.min(h) / 680.0).max(k);
     (k * percent as f32 / 100.0).min(most)
 }
 
@@ -100,7 +100,7 @@ mod tests {
         assert_eq!(sized(1.25, 100, (1920.0, 1080.0)), 1.25);
         assert_eq!(sized(1.0, 150, (3840.0, 2160.0)), 1.5);
         assert_eq!(sized(1.0, 80, (1366.0, 768.0)), 0.8);
-        assert!(sized(1.0, 175, (1366.0, 768.0)) < 1.3);
+        assert!(sized(1.0, 175, (1366.0, 768.0)) < 1.2);
         assert_eq!(sized(2.0, 175, (1280.0, 800.0)), 2.0);
     }
 }

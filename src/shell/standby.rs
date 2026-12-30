@@ -205,7 +205,7 @@ fn cards(p: &Profile, how: crate::model::Standby, feeds: &Feeds, (w, h): (f32, f
         let room = wide - 32.0 - text::measure(&when, &font, 1.0, None).0;
         m.set("text", text::fit(&name, &font, 1.0, room) + &when);
         m.set("size", 17);
-        all.push(card(Align::Center, Align::End, (wide, 40.0), (drift.0, 56.0 + drift.1), m));
+        all.push(card(Align::Center, Align::End, (wide, 40.0), (drift.0, if w < 1080.0 { 164.0 } else { 56.0 } + drift.1), m));
     }
     let weather = part(p, "weather");
     if feeds.weather.contains_key(weather.str("city").trim()) {
