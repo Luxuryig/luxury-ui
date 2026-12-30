@@ -967,3 +967,7 @@ Adicionar um elemento
 Tamanho de tudo
 Barras, docks, widgets, pop-ups e o launcher, em todos os setups. A área de trabalho muda quando você fecha esta janela.
 Este setup esconde essa opção agora
+Copiar um relatório
+Relatório copiado. Leia e cole onde você descrever o problema
+Para contar sobre um erro. Tem sua versão, Windows, telas, os tipos de partes que você usa e as últimas linhas do registro, sem nomes, arquivos ou endereços. Nada é enviado.
+Ajuda

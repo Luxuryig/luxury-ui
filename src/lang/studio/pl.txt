@@ -967,3 +967,7 @@ Dodaj element
 Rozmiar wszystkiego
 Paski, doki, widżety, okienka i launcher, w każdym setupie. Pulpit zmieni się po zamknięciu tego okna.
 Ten setup teraz ukrywa to ustawienie
+Kopiuj raport
+Raport skopiowany. Przeczytaj go i wklej tam, gdzie opisujesz problem
+Do zgłaszania błędów. Zawiera wersję, Windows, ekrany, rodzaje używanych części i ostatnie wiersze dziennika, bez nazw, plików i adresów. Nic nie jest wysyłane.
+Pomoc

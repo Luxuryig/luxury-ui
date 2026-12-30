@@ -1256,6 +1256,12 @@ impl Studio {
             Some(1) => self.todo.push(Todo::ReloadApps),
             _ => {}
         }
+        ui.rule();
+        ui.heading("Help");
+        if ui.button("\u{EBE8}", "Copy a report", Tone::Plain) {
+            self.todo.push(Todo::Report);
+        }
+        ui.wrapped("For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.", &body(12.0), MUTED);
         match ui.buttons(&[("\u{E897}", "Show the guide", Tone::Plain), ("\u{E789}", "What is new", Tone::Plain)]) {
             Some(0) => self.dialog = Some(Dialog::Guide(Default::default())),
             Some(1) => self.dialog = Some(Dialog::News),

@@ -4,6 +4,7 @@ mod guide;
 pub mod kit;
 mod pages;
 pub mod palettes;
+mod report;
 pub mod setup;
 mod shots;
 mod stage;
@@ -147,6 +148,7 @@ pub enum Todo {
     CopyPiece(Box<Surface>),
     AddPiece(Box<Surface>),
     OpenLogs,
+    Report,
     Standby(bool),
     Look,
     Update,
@@ -1410,6 +1412,10 @@ impl Studio {
                 ipc::send(Verb::Standby, if show { "show" } else { "" });
             }
             Todo::OpenLogs => win::shell_open(&store::root().to_string_lossy()),
+            Todo::Report => {
+                let words = report::words(&self.profile, &self.state, &self.monitors, self.running);
+                self.say(if clipboard::write(self.hwnd, &words) { "Report copied. Read it, then paste it where you write about the problem" } else { "The clipboard is busy, try again" });
+            }
             Todo::ReloadApps => self.feeds.reload_apps(),
             Todo::Resize => {
                 self.resize_all();

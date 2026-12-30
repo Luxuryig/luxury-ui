@@ -967,3 +967,7 @@ Añadir un elemento
 Tamaño de todo
 Barras, docks, widgets, ventanas emergentes y el lanzador, en todos los setups. El escritorio cambia al cerrar esta ventana.
 Este setup oculta ese ajuste ahora mismo
+Copiar un informe
+Informe copiado. Léelo y pégalo donde cuentes el problema
+Para contarnos un error. Contiene tu versión, Windows, pantallas, los tipos de piezas que usas y las últimas líneas del registro, sin nombres, archivos ni direcciones. No se envía nada.
+Ayuda

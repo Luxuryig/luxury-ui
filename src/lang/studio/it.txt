@@ -967,3 +967,7 @@ Aggiungi un elemento
 Dimensione di tutto
 Barre, dock, widget, pop-up e launcher, in ogni setup. Il desktop si aggiorna quando chiudi questa finestra.
 Questo setup ora nasconde questa impostazione
+Copia un rapporto
+Rapporto copiato. Leggilo e incollalo dove descrivi il problema
+Per segnalare un errore. Contiene versione, Windows, schermi, i tipi di parti che usi e le ultime righe del registro, senza nomi, file o indirizzi. Non viene inviato nulla.
+Aiuto

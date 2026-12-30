@@ -967,3 +967,7 @@ Add a part
 Size of everything
 Bars, docks, widgets, pop-ups and the launcher, in every setup. The desktop follows when you close this window.
 This setup hides that setting right now
+Copy a report
+Report copied. Read it, then paste it where you write about the problem
+For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.
+Help

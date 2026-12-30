@@ -967,3 +967,7 @@ Bir kelime yaz, örneğin görev çubuğu
 Her şeyin boyutu
 Çubuklar, dock'lar, widget'lar, açılır pencereler ve başlatıcı, her kurulumda. Bu pencereyi kapatınca masaüstü de değişir.
 Bu kurulum şu anda o ayarı gizliyor
+Rapor kopyala
+Rapor kopyalandı. Oku, sonra sorunu anlattığın yere yapıştır
+Hata bildirmek için. Sürümünü, Windows'u, ekranları, kullandığın parça türlerini ve günlüğün son satırlarını içerir; ad, dosya veya adres yoktur. Hiçbir şey gönderilmez.
+Yardım

@@ -97,6 +97,7 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Backup", "export save new pc move"),
             ("Memory", "ram usage"),
             ("Safety", "restore windows fix start menu reset undo"),
+            ("Help", "bug report problem log feedback guide shortcuts keys new"),
         ],
     ),
 ];

@@ -608,6 +608,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.page = Page::Computer;
     s.kit.seek = Some(("Clock face", true));
     snap(&mut s, "studio-sought");
+    s.kit.seek = Some(("Help", true));
+    snap(&mut s, "studio-report");
     s.kit.seek = None;
     s.page = Page::Layout;
     s.finds[1] = "clock".into();

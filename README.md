@@ -149,7 +149,7 @@ More to read: [how it is built](docs/architecture.md), [what Windows allows](doc
 
 ## Feedback
 
-Suggestions and bugs are welcome. Send a DM on Discord to **itsnotluxury**. For a bug, say what happened and which version you have. It's at the bottom of the This PC page.
+Suggestions and bugs are welcome. Send a DM on Discord to **itsnotluxury**. For a bug, press **Copy a report** at the bottom of the This PC page, paste it and add what happened. The report has your version, Windows, screens and the last lines of the log, without names, files or addresses, and the app sends nothing by itself.
 
 ## Licence
 

@@ -967,3 +967,7 @@ Element hinzufügen
 Größe von allem
 Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup. Der Desktop folgt, wenn du dieses Fenster schließt.
 Dieses Setup blendet diese Einstellung gerade aus
+Bericht kopieren
+Bericht kopiert. Lies ihn und füge ihn dort ein, wo du das Problem beschreibst
+Um einen Fehler zu melden. Er enthält Version, Windows, Bildschirme, die Arten deiner Teile und die letzten Zeilen des Protokolls, ohne Namen, Dateien oder Adressen. Es wird nichts gesendet.
+Hilfe

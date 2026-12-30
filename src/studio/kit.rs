@@ -305,7 +305,7 @@ impl<'u, 'c> Ui<'u, 'c> {
     pub fn line(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
         if let Some((_, new)) = self.k.seek.as_mut().filter(|k| k.0 == s && self.within) {
             if std::mem::take(new) {
-                self.k.shown_at = Some(Rect::new(r.x, r.y, r.w, r.h + 56.0));
+                self.k.shown_at = Some(Rect::new(r.x, r.y, r.w, r.h + 200.0));
             }
             let (row, a) = (Rect::new(self.x - 6.0, r.y - 3.0, self.w + 12.0, r.h + 6.0), self.k.accent);
             self.c.fill(row, 8.0, a.with_alpha(0.16));
