@@ -1,4 +1,5 @@
 mod card;
+mod finder;
 mod guide;
 pub mod kit;
 mod pages;
@@ -74,6 +75,7 @@ pub enum Dialog {
     Brought(Box<seelen::Brought>),
     Trust(Box<Trust>),
     Keys,
+    Find(String, usize),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -531,6 +533,8 @@ impl Studio {
             VK_Z if i.ctrl => self.step_forward(),
             VK_F1 => self.dialog = Some(Dialog::Keys),
             VK_F if i.ctrl && matches!(self.page, Page::Setups | Page::Layout) => self.kit.type_in(key_of(&("find", self.page as u8))),
+            VK_K if i.ctrl && !i.alt => self.open_finder(),
+            VK_F if i.ctrl && !i.alt => self.open_finder(),
             VK_S if i.ctrl => {
                 self.save_at = Some(Instant::now());
                 self.say("Saved. It also saves by itself after every change");
@@ -1735,6 +1739,10 @@ impl Studio {
         if put(ui, 34.0, "\u{E7A7}", "", Tone::Quiet, "Undo (Ctrl+Z)", !self.undo.is_empty()) {
             self.todo_step(ui, true);
         }
+        if put(ui, 34.0, "\u{E721}", "", Tone::Quiet, "Find a setting (Ctrl+K)", true) {
+            self.dialog = Some(Dialog::Find(String::new(), 0));
+            ui.k.type_in(key_of("find-setting"));
+        }
         if std::mem::take(&mut self.stepped) {
             *p = self.profile.clone();
         }
@@ -1978,6 +1986,7 @@ pub fn said() -> Vec<String> {
     }
     out.extend(PAGES.iter().map(|p| p.1));
     out.extend(pages::said());
+    out.extend(finder::said());
     out.retain(|w| !cities.contains(w) && !["CPU", "GPU", "Celsius", "Fahrenheit"].contains(w));
     let ready = crate::ready::all();
     let made = ready.iter().flat_map(|(s, about)| [s.name.clone(), about.to_string()]);

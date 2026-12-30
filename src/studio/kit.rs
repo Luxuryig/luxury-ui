@@ -95,6 +95,7 @@ pub struct Kit {
     pub tip: Option<(String, Rect)>,
     pub reveal: bool,
     pub shown_at: Option<Rect>,
+    pub seek: Option<(&'static str, bool)>,
     grab: f32,
     hot: Option<u64>,
     order: Vec<u64>,
@@ -124,6 +125,7 @@ impl Default for Kit {
             tip: None,
             reveal: false,
             shown_at: None,
+            seek: None,
             grab: 0.0,
             hot: None,
             order: Vec::new(),
@@ -163,6 +165,9 @@ impl Kit {
         self.stop_typing();
         (self.focus, self.ring, self.again) = (id, true, true);
     }
+    pub fn ring_on_other(&self, id: u64) -> bool {
+        self.ring && self.focus != id && self.focus != 0
+    }
     pub fn stop_typing(&mut self) {
         self.edit = None;
         self.capture_keys = 0;
@@ -185,6 +190,7 @@ pub struct Ui<'u, 'c> {
     pub y: f32,
     pub w: f32,
     pub layer: u8,
+    pub within: bool,
 }
 
 pub fn plain(s: &str) -> String {
@@ -214,7 +220,7 @@ impl<'u, 'c> Ui<'u, 'c> {
         k.zones.clear();
         k.cursor = IDC_ARROW;
         k.tip = None;
-        Self { c, k, i, x: 0.0, y: 0.0, w: 0.0, layer: 0 }
+        Self { c, k, i, x: 0.0, y: 0.0, w: 0.0, layer: 0, within: false }
     }
 
     pub fn finish(&mut self) {
@@ -241,6 +247,9 @@ impl<'u, 'c> Ui<'u, 'c> {
         }
         if self.i.up {
             self.k.active = 0;
+        }
+        if self.i.down || self.i.key.is_some() {
+            self.k.seek = None;
         }
     }
 
@@ -294,9 +303,17 @@ impl<'u, 'c> Ui<'u, 'c> {
     }
 
     pub fn line(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+        if let Some((_, new)) = self.k.seek.as_mut().filter(|k| k.0 == s && self.within) {
+            if std::mem::take(new) {
+                self.k.shown_at = Some(Rect::new(r.x, r.y, r.w, r.h + 56.0));
+            }
+            let (row, a) = (Rect::new(self.x - 6.0, r.y - 3.0, self.w + 12.0, r.h + 6.0), self.k.accent);
+            self.c.fill(row, 8.0, a.with_alpha(0.16));
+            self.c.stroke(row, 8.0, 1.2, a.with_alpha(0.7));
+        }
         let (s, k) = (own(s), self.c.scale);
         let small = |by: f32| Font { size: f.size * by, ..f.clone() };
-        let tight = [1.0, 0.94, 0.88].iter().map(|by| small(*by)).find(|f| english() || measure(s, f, k, None).0 <= r.w);
+        let tight = [1.0, 0.94, 0.88].iter().map(|by| small(*by)).find(|f| measure(s, f, k, None).0 <= r.w);
         self.name(s, &tight.unwrap_or_else(|| small(0.88)), r, p);
     }
 
@@ -918,7 +935,9 @@ impl<'u, 'c> Ui<'u, 'c> {
         let clip = Rect::new(r.x - 6.0, r.y, r.w + 12.0, r.h);
         let prior = self.c.push_clip(clip);
         self.k.shown_at = None;
+        self.within = true;
         f(self);
+        self.within = false;
         self.c.pop_clip(prior);
         if let Some(b) = self.k.shown_at.take() {
             self.k.reveal = false;

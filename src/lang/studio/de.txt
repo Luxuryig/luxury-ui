@@ -960,3 +960,7 @@ Reise
 Drei Städte und was Geld wert ist
 Nächsten Termin zeigen
 Jeden Tag neu beginnen
+Einstellung finden
+Einstellung finden (Strg+K)
+Tippe ein Wort, z. B. Taskleiste oder Schrift
+Element hinzufügen

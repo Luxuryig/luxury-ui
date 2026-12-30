@@ -960,3 +960,7 @@ Seyahat
 Üç şehir ve paranın değeri
 Sıradaki randevuyu göster
 Her gün yeniden başla
+Ayar bul
+Ayar bul (Ctrl+K)
+Bir kelime yaz, örneğin görev çubuğu
+Öğe ekle

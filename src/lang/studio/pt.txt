@@ -960,3 +960,7 @@ Viagem
 Três cidades e quanto vale o dinheiro
 Mostrar o próximo compromisso
 Recomeçar todos os dias
+Encontrar um ajuste
+Encontrar um ajuste (Ctrl+K)
+Digite uma palavra, como fonte ou barra
+Adicionar um elemento

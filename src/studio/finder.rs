@@ -1,0 +1,274 @@
+use super::kit::*;
+use super::pages::matches_words;
+use super::{Dialog, PAGES, Page, Selection, Studio};
+use crate::catalog;
+use crate::lang::tr;
+use crate::model::Rect;
+use crate::view::key_of;
+use crate::win;
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+
+const SHOWN: usize = 8;
+const ROW: f32 = 40.0;
+pub(super) const SIZE: (f32, f32) = (520.0, 172.0 + SHOWN as f32 * ROW);
+
+const COMMON: [&str; SHOWN] = ["Hide the Windows taskbar", "Accent", "Text size", "Opens with", "Pop-ups", "Start with Windows", "Luxury UI speaks", "Standby clock"];
+
+const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
+    (Page::Setups, &[("Made by", "author name"), ("Share", "code file export import picture card"), ("Mix in parts of another setup", "combine merge")]),
+    (
+        Page::Look,
+        &[
+            ("Mac look", "apple macos menu bar"),
+            ("No background behind bars", "transparent clear bar"),
+            ("Colours", "color theme palette"),
+            ("Background", "color surface"),
+            ("Text", "color"),
+            ("Accent", "color highlight"),
+            ("Accent follows the music", "color cover song"),
+            ("Glass", "blur frosted liquid transparent"),
+            ("Opacity", "transparent see through"),
+            ("Shadow", ""),
+            ("Corners", "round radius"),
+            ("Outline", "border"),
+            ("Type", "font letters"),
+            ("Text size", "font bigger smaller"),
+            ("When you point at something", "hover"),
+            ("Animation", "motion movement"),
+        ],
+    ),
+    (
+        Page::Layout,
+        &[
+            ("Side of the screen", "position edge top bottom left right"),
+            ("Length", "width full"),
+            ("Thickness", "height bar size icons bigger"),
+            ("Gap to the edge", "floating distance"),
+            ("No background", "transparent clear"),
+            ("Hide until pointed at", "auto hide autohide"),
+            ("Hide when a window covers it", "dodge auto hide"),
+            ("Keep windows clear of it", "reserve space overlap"),
+        ],
+    ),
+    (Page::Wallpaper, &[("Wallpaper", "background picture slideshow folder"), ("Changes with the time of day", "day night"), ("Colours follow the wallpaper", "color match")]),
+    (
+        Page::Windows,
+        &[
+            ("Hide the Windows taskbar", ""),
+            ("Always show the bars", "topmost above fullscreen"),
+            ("Hide desktop icons", ""),
+            ("Windows colour mode", "dark light mode color"),
+            ("Coloured borders", "color outline frame"),
+            ("Dim the other windows", "focus darker"),
+            ("Pop-ups", "volume song osd notification timer charger battery"),
+            ("Tile windows by themselves", "tiling arrange grid"),
+            ("Gap between windows", "tiling"),
+            ("Screen", "hot corners round"),
+        ],
+    ),
+    (
+        Page::Launcher,
+        &[
+            ("Launcher on", "search start menu"),
+            ("Opens with", "launcher keys shortcut hotkey"),
+            ("Before you type", "launcher grid list full screen"),
+            ("Dim the screen behind it", "launcher"),
+            ("Find files", "launcher documents recent"),
+            ("Remember what you copy", "clipboard history paste"),
+            ("Your own words", "alias snippet text website"),
+            ("Your own shortcuts", "keys hotkey keyboard"),
+        ],
+    ),
+    (Page::Scenes, &[("Scenes", "switch by themselves evening night game battery second screen schedule")]),
+    (
+        Page::Computer,
+        &[
+            ("Start with Windows", "autostart boot startup"),
+            ("Step aside for games and full screen", "game mode fps"),
+            ("Move less in battery saver", "animations power"),
+            ("Move less when Windows animations are off", "motion"),
+            ("Show advanced settings", "more expert"),
+            ("Language", "german spanish french italian polish portuguese russian turkish"),
+            ("Luxury UI speaks", "language translate"),
+            ("Update by itself", "updates version automatic"),
+            ("Standby clock", "screensaver idle"),
+            ("Clock face", "standby digits flip analog"),
+            ("Backup", "export save new pc move"),
+            ("Memory", "ram usage"),
+            ("Safety", "restore windows fix start menu reset undo"),
+        ],
+    ),
+];
+
+#[derive(Clone, Copy)]
+enum Hit {
+    Setting(Page, &'static str),
+    Part(&'static catalog::Def),
+}
+
+fn hits(words: &str) -> Vec<Hit> {
+    let all = || SETTINGS.iter().flat_map(|(page, list)| list.iter().map(|(name, more)| (*page, *name, *more)));
+    if words.trim().is_empty() {
+        return COMMON.iter().filter_map(|c| all().find(|s| s.1 == *c)).map(|s| Hit::Setting(s.0, s.1)).collect();
+    }
+    let named = |name: &str| matches_words(&format!("{name} {}", tr(name)), words);
+    let mut found: Vec<(bool, Hit)> = Vec::new();
+    for (page, name, more) in all() {
+        let place = PAGES.iter().find(|p| p.0 == page).map_or("", |p| p.1);
+        if matches_words(&format!("{name} {} {more} {place} {}", tr(name), tr(place)), words) {
+            found.push((!named(name), Hit::Setting(page, name)));
+        }
+    }
+    for d in catalog::ALL.iter().filter(|d| matches_words(&format!("{} {} {} {}", d.name, tr(d.name), d.about, tr(d.about)), words)) {
+        found.push((!named(d.name), Hit::Part(d)));
+    }
+    found.sort_by_key(|f| f.0);
+    found.into_iter().map(|f| f.1).take(SHOWN).collect()
+}
+
+impl Studio {
+    pub(super) fn open_finder(&mut self) {
+        self.dialog = Some(Dialog::Find(String::new(), 0));
+        self.kit.type_in(key_of("find-setting"));
+    }
+
+    pub(super) fn finder(&mut self, ui: &mut Ui, words: &mut String, chosen: &mut usize) -> bool {
+        self.head(ui, "Find a setting", "");
+        let key = ui.i.key.map(VIRTUAL_KEY);
+        let r = ui.slot(38.0);
+        if ui.edit_at(key_of("find-setting"), r, words, "Type a word, like taskbar or font", 40, &body(14.0), false) {
+            *chosen = 0;
+        }
+        ui.gap(4.0);
+        let list = hits(words);
+        *chosen = match key {
+            Some(VK_DOWN) => *chosen + 1,
+            Some(VK_UP) => chosen.saturating_sub(1),
+            _ => *chosen,
+        }
+        .min(list.len().saturating_sub(1));
+        if list.is_empty() {
+            ui.line("Nothing matches. Try another word", &body(13.0), Rect::new(ui.x, ui.y, ui.w, 30.0), MUTED);
+        }
+        let mut go = None;
+        for (n, hit) in list.into_iter().enumerate() {
+            let q = Rect::new(ui.x - 10.0, ui.y, ui.w + 20.0, ROW - 2.0);
+            ui.y += ROW;
+            let id = key_of(&("found", n));
+            if ui.press(id, q) || (key == Some(VK_RETURN) && n == *chosen && !ui.k.ring_on_other(key_of("find-setting"))) {
+                go = Some(hit);
+            }
+            ui.c.fill(q, 10.0, INK.with_alpha(if n == *chosen { 0.09 } else { 0.05 * ui.heat(id) }));
+            let (glyph, name, place) = match hit {
+                Hit::Setting(page, name) => PAGES.iter().find(|p| p.0 == page).map_or(("", name, ""), |p| (p.2, name, p.1)),
+                Hit::Part(d) => (d.icon, d.name, "Add a part"),
+            };
+            let accent = ui.k.accent;
+            ui.glyph(glyph, 15.0, Rect::new(q.x + 8.0, q.y, 26.0, q.h), accent);
+            ui.line(name, &body(13.5), Rect::new(q.x + 46.0, q.y, q.w - 176.0, q.h), INK);
+            let small = body(12.0);
+            let w = crate::gfx::text::measure(tr(place), &small, ui.c.scale, None).0.min(118.0);
+            ui.line(place, &small, Rect::new(q.right() - 12.0 - w, q.y, w + 1.0, q.h), MUTED);
+            ui.ring(id, q, 10.0);
+        }
+        if key == Some(VK_ESCAPE) {
+            return false;
+        }
+        let Some(hit) = go else { return true };
+        ui.i.key = None;
+        ui.k.stop_typing();
+        ui.k.again = true;
+        self.facing = false;
+        self.open_apps.clear();
+        self.sel = Selection { surface: None, module: None };
+        match hit {
+            Hit::Setting(page, name) => {
+                self.page = page;
+                ui.k.seek = Some((name, true));
+                match page {
+                    Page::Layout => self.sel.surface = self.profile.surfaces.iter().filter(|s| s.is_edge()).max_by_key(|s| s.enabled).map(|s| s.id.clone()),
+                    Page::Windows => self.feeds.volume = win::audio::volume(),
+                    _ => {}
+                }
+            }
+            Hit::Part(d) => {
+                self.page = Page::Layout;
+                self.group = 0;
+                self.finds[1] = tr(d.name).to_string();
+            }
+        }
+        false
+    }
+}
+
+#[cfg(test)]
+pub(super) fn said() -> Vec<&'static str> {
+    vec!["Find a setting", "Type a word, like taskbar or font", "Add a part", "Find a setting (Ctrl+K)"]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::feeds::Feeds;
+    use crate::gfx::{Canvas, Image};
+
+    #[test]
+    fn a_word_finds_the_setting() {
+        let first = |q: &str| match hits(q).first() {
+            Some(Hit::Setting(_, name)) => *name,
+            Some(Hit::Part(d)) => d.kind,
+            None => "",
+        };
+        assert_eq!((first("taskbar"), first("font"), first("dark mode"), first("steam")), ("Hide the Windows taskbar", "Type", "Windows colour mode", "games"));
+        assert_eq!((first("autostart"), first("zzz")), ("Start with Windows", ""));
+        assert_eq!(hits("").len(), SHOWN);
+    }
+
+    #[test]
+    fn typing_and_enter_open_the_page() {
+        let mut s = Studio::bare(Feeds::sample(), 1.0, crate::presets::all().into_iter().next().unwrap());
+        s.size = (1360, 860);
+        s.open_finder();
+        let mut img = Image::blank(1360, 860);
+        let mut send = |s: &mut Studio, i: Input| {
+            let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+            s.compose(&mut c, Input { x: -1.0, y: -1.0, ..i });
+        };
+        let key = |k: VIRTUAL_KEY| Input { key: Some(k.0), ..Default::default() };
+        send(&mut s, Input::default());
+        "tiling".chars().for_each(|c| send(&mut s, Input { ch: Some(c), ..Default::default() }));
+        send(&mut s, key(VK_DOWN));
+        send(&mut s, key(VK_RETURN));
+        assert!(s.dialog.is_none() && s.page == Page::Windows && s.kit.seek == Some(("Gap between windows", true)));
+        send(&mut s, Input::default());
+        assert_eq!(s.kit.seek, Some(("Gap between windows", false)));
+        send(&mut s, key(VK_DOWN));
+        assert!(s.kit.seek.is_none());
+        s.open_finder();
+        send(&mut s, Input::default());
+        send(&mut s, key(VK_ESCAPE));
+        assert!(s.dialog.is_none());
+    }
+
+    #[test]
+    fn every_setting_is_where_the_search_says() {
+        let profile = crate::presets::all().into_iter().next().unwrap();
+        let mut s = Studio::bare(Feeds::sample(), 1.0, profile);
+        s.size = (1360, 860);
+        let mut img = Image::blank(1360, 860);
+        let mut lost = Vec::new();
+        for (page, list) in SETTINGS {
+            s.page = page;
+            s.sel.surface = s.profile.surfaces.iter().find(|x| page == Page::Layout && x.is_edge()).map(|x| x.id.clone());
+            for (name, _) in list {
+                s.kit.seek = Some((name, true));
+                let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+                s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
+                if s.kit.seek != Some((*name, false)) {
+                    lost.push(*name);
+                }
+            }
+        }
+        assert!(lost.is_empty(), "{lost:?}");
+    }
+}

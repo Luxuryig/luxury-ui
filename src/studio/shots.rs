@@ -597,6 +597,19 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     }
     s.sel.surface = None;
     s.page = Page::Layout;
+    s.dialog = Some(Dialog::Find(String::new(), 0));
+    s.kit.type_in(key_of("find-setting"));
+    snap(&mut s, "studio-finder");
+    s.dialog = Some(Dialog::Find("dark".into(), 0));
+    s.kit.type_in(key_of("find-setting"));
+    snap(&mut s, "studio-finder-word");
+    s.dialog = None;
+    s.kit.stop_typing();
+    s.page = Page::Computer;
+    s.kit.seek = Some(("Clock face", true));
+    snap(&mut s, "studio-sought");
+    s.kit.seek = None;
+    s.page = Page::Layout;
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();

@@ -64,8 +64,9 @@ pub(super) const GROUPS: [(&str, &[&str]); 6] = [
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "rates", "custom", "script", "separator", "spacer"]),
 ];
 
-const KEYS: [(&str, &str); 14] = [
+const KEYS: [(&str, &str); 15] = [
     ("Ctrl+1 to 8", "Go to a page"),
+    ("Ctrl+K", "Find a setting"),
     ("Ctrl+F", "Find a part or a setup"),
     ("Ctrl+Z, Ctrl+Y", "Undo, redo"),
     ("Ctrl+C, Ctrl+V", "Copy and paste a widget, bar or part"),
@@ -88,7 +89,7 @@ fn clearer(t: &Theme) -> Option<(String, String)> {
     (text.is_some() || muted.is_some()).then(|| (text.map_or(t.text.clone(), Color::to_hex), muted.map_or(t.muted.clone(), Color::to_hex)))
 }
 
-fn matches_words(text: &str, words: &str) -> bool {
+pub(super) fn matches_words(text: &str, words: &str) -> bool {
     let text = text.to_lowercase();
     words.to_lowercase().split_whitespace().all(|w| text.contains(w))
 }
@@ -1578,6 +1579,7 @@ impl Studio {
             Dialog::Keys => (500.0, 150.0 + KEYS.len() as f32 * 30.0),
             Dialog::Brought(b) => (520.0, 236.0 + b.copied.len() as f32 * 24.0 + if b.missed.is_empty() { 0.0 } else { 34.0 + b.missed.len().min(5) as f32 * 22.0 }),
             Dialog::Clash => (440.0, 236.0),
+            Dialog::Find(..) => super::finder::SIZE,
             Dialog::Trust(t) => (500.0, if t.sites.is_empty() { 266.0 } else { 306.0 }),
             Dialog::Paste(_) => (480.0, 290.0),
             _ => (440.0, 210.0),
@@ -1588,11 +1590,12 @@ impl Studio {
         let foot = Rect::new(r.x + 28.0, r.bottom() - 58.0, r.w - 56.0, 36.0);
         let right = Rect::new(foot.right() - 170.0, foot.y, 170.0, foot.h);
         let left = Rect::new(right.x - 118.0, foot.y, 110.0, foot.h);
-        let cancel = ui.button_at(key_of("cancel"), if d == Dialog::Keys { right } else { left }, "", if matches!(d, Dialog::News | Dialog::Keys) { "Close" } else { "Not now" }, Tone::Quiet);
+        let cancel = ui.button_at(key_of("cancel"), if matches!(d, Dialog::Keys | Dialog::Find(..)) { right } else { left }, "", if matches!(d, Dialog::News | Dialog::Keys | Dialog::Find(..)) { "Close" } else { "Not now" }, Tone::Quiet);
         let mut keep = !cancel;
         let enter = ui.i.key == Some(VK_RETURN.0) && !ui.k.ring && !ui.k.typing();
         match &mut d {
             Dialog::Guide(_) => {}
+            Dialog::Find(words, chosen) => keep &= self.finder(ui, words, chosen),
             Dialog::Keys => {
                 self.head(ui, "Keyboard shortcuts", "");
                 for (keys, what) in KEYS {

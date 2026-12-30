@@ -960,3 +960,7 @@ Podróż
 Trzy miasta i ile warte są pieniądze
 Pokaż następne spotkanie
 Zaczynaj od nowa każdego dnia
+Znajdź ustawienie
+Znajdź ustawienie (Ctrl+K)
+Wpisz słowo, np. pasek lub czcionka
+Dodaj element

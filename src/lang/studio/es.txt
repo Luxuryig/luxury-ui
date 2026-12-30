@@ -960,3 +960,7 @@ Viaje
 Tres ciudades y cuánto vale el dinero
 Mostrar la próxima cita
 Empezar de cero cada día
+Buscar un ajuste
+Buscar un ajuste (Ctrl+K)
+Escribe una palabra, como fuente o barra
+Añadir un elemento

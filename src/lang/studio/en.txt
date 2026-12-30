@@ -960,3 +960,7 @@ Travel
 Three cities and what money is worth
 Show the next appointment
 Start fresh every day
+Find a setting
+Find a setting (Ctrl+K)
+Type a word, like taskbar or font
+Add a part

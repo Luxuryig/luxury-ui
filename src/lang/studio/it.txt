@@ -960,3 +960,7 @@ Viaggio
 Tre città e quanto valgono i soldi
 Mostra il prossimo appuntamento
 Ricomincia ogni giorno
+Trova un'impostazione
+Trova un'impostazione (Ctrl+K)
+Scrivi una parola, come carattere o barra
+Aggiungi un elemento

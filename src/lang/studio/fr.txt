@@ -960,3 +960,7 @@ Voyage
 Trois villes et la valeur de l'argent
 Afficher le prochain rendez-vous
 Recommencer chaque jour
+Trouver un réglage
+Trouver un réglage (Ctrl+K)
+Tapez un mot, comme police ou barre
+Ajouter un élément
