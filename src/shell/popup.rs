@@ -268,7 +268,7 @@ impl Popup {
             }
             PopKind::Quick => {
                 let room = if l.blur == Blur::Liquid { 0.0 } else { 14.0 };
-                controls::grid(l, feeds, &self.links, k, self.monitor.size().1 as f32 / k >= 860.0).pad(room, room)
+                controls::grid(l, feeds, &self.links, k, self.monitor.size().1 as f32 / k).pad(room, room)
             }
             PopKind::Group(name, ids) => {
                 let apps: Vec<_> = ids.iter().filter_map(|id| feeds.app(id)).collect();

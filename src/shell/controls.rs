@@ -48,7 +48,8 @@ fn press(kid: Node, key: u64, act: Act) -> Node {
     Node::Press { act, alt: Act::None, key, plain: true, kid: Box::new(kid) }
 }
 
-pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node {
+pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, high: f32) -> Node {
+    let (tall, low) = (high >= 860.0, high < 700.0);
     let faint = l.text.with_alpha(0.72);
     let blue = Color::rgb(BLUE);
     let (lit, mark) = if l.text.luma() > 0.5 { (Color::WHITE, blue) } else { (blue, Color::WHITE) };
@@ -135,13 +136,13 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
                     let mark = if o.on { icon("\u{E73E}", 11.0, l.text) } else { fixed(0.0, 18.0, |_, _| {}) };
                     Node::Split { w: inside - 12.0, left: Box::new(body), right: Box::new(mark) }.pad(6.0, 5.0).press(key_of(&("output", &o.id)), Act::Output(o.id.clone()))
                 };
-                kids.push(column(0.0, Align::Start, links.outputs.iter().take(6).map(line).collect()));
+                kids.push(column(0.0, Align::Start, links.outputs.iter().take(if low { 4 } else { 6 }).map(line).collect()));
             }
             rows.push(titled(head, column(5.0, Align::Start, kids)));
         }
         None => rows.push(titled(name, sound)),
     }
-    if !feeds.mixer.is_empty() {
+    if !feeds.mixer.is_empty() && (tall || !links.choosing) {
         let one = |(i, s): (usize, &crate::win::audio::Source)| {
             let img = feeds.icon(&s.exe, (20.0 * k).ceil() as i32);
             let blank = l.text.with_alpha(0.2);
@@ -207,4 +208,24 @@ fn song(l: &Look, feeds: &Feeds, k: f32) -> Node {
     let keys = row(3.0, vec![b("\u{F8AC}", 14.0, Act::Previous, "prev"), b(play, 20.0, Act::PlayPause, "play"), b("\u{F8AD}", 14.0, Act::Next, "next")]);
     let body = column(5.0, Align::Start, vec![art, words, keys]);
     pane(left(body, k, HALF, HALF, 14.0), 28.0, None, 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn quick_settings_fit_low_screens() {
+        let mut feeds = Feeds::sample();
+        feeds.mixer.truncate(3);
+        let look = super::super::popup::floating(&Look::new(&Theme::default()));
+        let outputs: Vec<Output> = (0..6).map(|n| Output { id: n.to_string(), name: format!("Speakers {n}"), on: n == 0 }).collect();
+        for high in [617.0, 720.0, 864.0, 1080.0] {
+            for choosing in [false, true] {
+                let links = Links { outputs: outputs.clone(), choosing, ..Default::default() };
+                let tall = grid(&look, &feeds, &links, 1.0, high).pad(14.0, 14.0).size(1.0).1;
+                assert!(tall <= high, "{tall} on {high}, choosing {choosing}");
+            }
+        }
+    }
 }
