@@ -98,6 +98,8 @@ fn file_of(id: &str) -> PathBuf {
     profiles_dir().join(format!("{id}.json"))
 }
 
+pub const MOST_SHORTCUTS: usize = 12;
+pub const MOST_WORDS: usize = 40;
 pub const MOST_SURFACES: usize = 40;
 
 pub fn load_profiles() -> Vec<Profile> {
@@ -170,7 +172,9 @@ struct Backup {
 }
 
 pub fn write_backup(file: &Path, setups: &[Profile], state: &State) -> std::io::Result<()> {
-    let b = Backup { luxury_backup: 1, setups: setups.to_vec(), scenes: state.scenes.clone(), shortcuts: state.shortcuts.clone(), words: state.words.clone() };
+    let mut setups = setups.to_vec();
+    setups.iter_mut().for_each(crate::script::pack_most);
+    let b = Backup { luxury_backup: 1, setups, scenes: state.scenes.clone(), shortcuts: state.shortcuts.clone(), words: state.words.clone() };
     fs::write(file, serde_json::to_vec_pretty(&b)?)
 }
 
@@ -188,14 +192,21 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
     let text = fs::read_to_string(file).map_err(|e| e.to_string())?;
     let b: Backup = serde_json::from_str(&text).map_err(|_| "This is not a Luxury UI backup".to_string())?;
     let mut back: Vec<Profile> = Vec::new();
+    let packed = |p: &Profile| {
+        let mut p = p.clone();
+        crate::script::pack_most(&mut p);
+        p
+    };
+    let mine: Vec<Profile> = mine.iter().map(packed).collect();
     for mut p in b.setups.into_iter().take(500) {
         normalize(&mut p)?;
         if mine.iter().any(|m| m.id == p.id && *m == p) {
             continue;
         }
-        for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "script" && elsewhere(m.str("path"))) {
+        for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| elsewhere(m.str("path"))) {
             m.settings.remove("path");
         }
+        [&mut p.wallpaper.image, &mut p.wallpaper.folder].into_iter().filter(|w| elsewhere(w)).for_each(String::clear);
         if !safe_id(&p.id) || mine.iter().chain(&back).any(|m| m.id == p.id) {
             p.id = new_id();
             p.name = format!("{} (backup)", p.name.chars().take(50).collect::<String>());
@@ -207,6 +218,29 @@ pub fn read_backup(file: &Path, mine: &[Profile]) -> Result<Kept, String> {
         back.push(p);
     }
     Ok((back, b.scenes, b.shortcuts.into_iter().filter(|s| !elsewhere(&s.target)).collect(), b.words))
+}
+
+pub fn bring(state: &mut State, scenes: Vec<Scene>, shortcuts: Vec<Shortcut>, words: Vec<Word>) -> (usize, bool) {
+    let mut n = 0;
+    let own_scenes = !state.scenes.is_empty() && scenes.iter().any(|s| !state.scenes.contains(s));
+    if state.scenes.is_empty() {
+        n += scenes.len();
+        state.scenes = scenes;
+    }
+    for s in shortcuts {
+        let taken = |o: &Shortcut| o == &s || !s.keys.is_empty() && o.keys.eq_ignore_ascii_case(&s.keys);
+        if state.shortcuts.len() < MOST_SHORTCUTS && !state.shortcuts.iter().any(taken) {
+            state.shortcuts.push(s);
+            n += 1;
+        }
+    }
+    for w in words {
+        if state.words.len() < MOST_WORDS && !state.words.iter().any(|o| o.word.eq_ignore_ascii_case(&w.word)) {
+            state.words.push(w);
+            n += 1;
+        }
+    }
+    (n, own_scenes)
 }
 
 pub fn load_active() -> Profile {
@@ -483,6 +517,7 @@ mod tests {
             p
         };
         let (a, b) = (one("a", "First"), one("b", "Second"));
+        let b_again = b.clone();
         write_backup(&file, &[a.clone(), b.clone()], &State::default()).unwrap();
         let names = |mine: &[Profile]| read_backup(&file, mine).unwrap().0.into_iter().map(|p| (p.id == "a" || p.id == "b", p.name)).collect::<Vec<_>>();
         assert_eq!(names(&[]), [(true, "First".into()), (true, "Second".into())]);
@@ -500,11 +535,31 @@ mod tests {
         let (back, _, shortcuts, words) = read_backup(&file, &[]).unwrap();
         let paths: Vec<&str> = back[0].surfaces.last().unwrap().modules.iter().map(|m| m.str("path")).collect();
         assert_eq!(paths, ["", r"C:\near.lua"]);
+        let near = file.with_extension("lua");
+        fs::write(&near, "return text('hi')").unwrap();
+        let mut d = b_again.clone();
+        d.surfaces.push(Surface { modules: vec![code(&near.to_string_lossy())], ..Default::default() });
+        normalize(&mut d).unwrap();
+        write_backup(&file, std::slice::from_ref(&d), &State::default()).unwrap();
+        assert!(read_backup(&file, std::slice::from_ref(&d)).unwrap().0.is_empty());
+        fs::remove_file(&near).unwrap();
+        let kept = read_backup(&file, &[]).unwrap().0;
+        assert_eq!(kept[0].surfaces.last().unwrap().modules[0].str("code"), "return text('hi')");
         assert_eq!(words[0].text, "1 Main Street");
         assert_eq!(shortcuts.iter().map(|s| s.target.as_str()).collect::<Vec<_>>(), ["Chrome"]);
         fs::write(&file, "{}").unwrap();
         assert!(read_backup(&file, &[]).is_err());
         let _ = fs::remove_file(&file);
+    }
+
+    #[test]
+    fn a_backup_adds_what_is_missing() {
+        let word = |w: &str, t: &str| Word { word: w.into(), text: t.into() };
+        let keys = |k: &str| Shortcut { keys: k.into(), ..Default::default() };
+        let mut s = State { words: vec![word("mail", "mine")], shortcuts: vec![keys("Ctrl+1")], ..Default::default() };
+        assert_eq!(bring(&mut s, vec![Scene::default()], vec![keys("ctrl+1"), keys("Ctrl+2")], vec![word("Mail", "other"), word("addr", "x")]), (3, false));
+        assert_eq!((s.words[0].text.as_str(), s.words.len(), s.shortcuts.len(), s.scenes.len()), ("mine", 2, 2, 1));
+        assert_eq!(bring(&mut s, Vec::new(), vec![keys("Ctrl+2")], vec![word("addr", "x")]), (0, false));
     }
 
     #[test]

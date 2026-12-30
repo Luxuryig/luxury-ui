@@ -576,7 +576,6 @@ Clock face
 Show it now
 It waits while a video plays or an app fills the screen.
 Backup
-One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Pictures stay where they are.
 Save a backup
 Bring back
 Private memory of the desktop and its guard, measured now. This window uses its own while it is open.
@@ -671,9 +670,7 @@ Setup saved. Anyone with Luxury UI can open it
 Backup saved, setups in it: {}. Keep the file somewhere safe
 This backup
 You already have everything in that backup
-Your shortcuts and words are back
 Setups brought back: {}. Yours are untouched
-Setups brought back: {}, with your shortcuts and words. Yours are untouched
 {} setup
 Card saved
 That picture could not be used
@@ -971,3 +968,7 @@ Help
 Shared widgets, one size for everything, a search for any setting
 Bars, docks, widgets, pop-ups and the launcher, in every setup.
 Finds any setting by a word, like size or taskbar
+One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Your own pictures and text files are not in it.
+Nothing new to bring back. Your own scenes stay as they are
+Your scenes, shortcuts and words are back
+Setups brought back: {}, with scenes, shortcuts and words. Yours are untouched

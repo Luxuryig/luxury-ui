@@ -576,7 +576,6 @@ Zifferblatt
 Jetzt anzeigen
 Sie wartet, solange ein Video läuft oder eine App den Bildschirm füllt.
 Sicherung
-Eine Datei mit all deinen Setups, Apps, Notizen, Szenen, Tastenkürzeln und eigenen Wörtern. Gut vor einem neuen PC. Bilder bleiben, wo sie sind.
 Sicherung speichern
 Wiederherstellen
 Eigener Speicher des Desktops und seines Wächters, gerade gemessen. Dieses Fenster braucht zusätzlich welchen, solange es offen ist.
@@ -671,9 +670,7 @@ Setup gespeichert. Jeder mit Luxury UI kann es öffnen
 Sicherung gespeichert, Setups darin: {}. Bewahre die Datei sicher auf
 Diese Sicherung
 Du hast schon alles aus dieser Sicherung
-Deine Tastenkürzel und Wörter sind zurück
 Wiederhergestellte Setups: {}. Deine bleiben unverändert
-Wiederhergestellte Setups: {}, samt Tastenkürzeln und Wörtern. Deine bleiben unverändert
 {} Setup
 Karte gespeichert
 Dieses Bild konnte nicht verwendet werden
@@ -971,3 +968,7 @@ Hilfe
 Geteilte Widgets, eine Größe für alles, eine Suche für jede Einstellung
 Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup.
 Findet jede Einstellung mit einem Wort, etwa Größe oder Taskleiste
+Eine Datei mit all deinen Setups, Apps, Notizen, Szenen, Kürzeln und eigenen Wörtern. Gut vor einem neuen PC. Eigene Bilder und Textdateien sind nicht dabei.
+Nichts Neues zum Zurückholen. Deine eigenen Szenen bleiben, wie sie sind
+Deine Szenen, Kürzel und Wörter sind zurück
+Setups zurückgeholt: {}, mit Szenen, Kürzeln und Wörtern. Deine bleiben unberührt

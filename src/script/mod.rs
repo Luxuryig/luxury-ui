@@ -283,27 +283,37 @@ pub fn unpacked(pass: &str, still: bool) -> PathBuf {
 }
 
 pub fn pack(p: &mut Profile) -> Result<(), String> {
-    for m in p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "script" && !m.str("path").is_empty()) {
-        let path = PathBuf::from(m.str("path"));
-        let (code, whole) = win::files::read_most(m.str("path"), LONGEST).ok_or("The code file of a widget is gone. Choose it again first.")?;
-        if !whole {
-            return Err("The code file of a widget is too long to share.".into());
-        }
-        let mut pictures = Vec::new();
-        let mut total = 0;
-        for name in engine::pictures_in(&code) {
-            let Some(bytes) = path.parent().and_then(|d| std::fs::read(d.join(&name)).ok()) else { continue };
-            let clean = crate::privacy::strip(&bytes, Image::orientation_of(&bytes)).ok_or_else(|| format!("{name} can't be shared. Save it as PNG again."))?;
-            total += clean.len();
-            if total > LARGEST_PICTURES {
-                return Err("The pictures of a widget are too large to share. 40 KB together is the most.".into());
-            }
-            pictures.push(format!("{name}:{}", share::to_base64(&clean)));
-        }
-        m.set("code", code);
-        m.set("pictures", pictures.join("|"));
-        m.settings.remove("path");
+    from_files(p).try_for_each(pack_one)
+}
+
+pub fn pack_most(p: &mut Profile) {
+    from_files(p).for_each(|m| drop(pack_one(m)));
+}
+
+fn from_files(p: &mut Profile) -> impl Iterator<Item = &mut Module> {
+    p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "script" && !m.str("path").is_empty())
+}
+
+fn pack_one(m: &mut Module) -> Result<(), String> {
+    let path = PathBuf::from(m.str("path"));
+    let (code, whole) = win::files::read_most(m.str("path"), LONGEST).ok_or("The code file of a widget is gone. Choose it again first.")?;
+    if !whole {
+        return Err("The code file of a widget is too long to share.".into());
     }
+    let mut pictures = Vec::new();
+    let mut total = 0;
+    for name in engine::pictures_in(&code) {
+        let Some(bytes) = path.parent().and_then(|d| std::fs::read(d.join(&name)).ok()) else { continue };
+        let clean = crate::privacy::strip(&bytes, Image::orientation_of(&bytes)).ok_or_else(|| format!("{name} can't be shared. Save it as PNG again."))?;
+        total += clean.len();
+        if total > LARGEST_PICTURES {
+            return Err("The pictures of a widget are too large to share. 40 KB together is the most.".into());
+        }
+        pictures.push(format!("{name}:{}", share::to_base64(&clean)));
+    }
+    m.set("code", code);
+    m.set("pictures", pictures.join("|"));
+    m.settings.remove("path");
     Ok(())
 }
 

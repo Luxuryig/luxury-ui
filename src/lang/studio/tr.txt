@@ -576,7 +576,6 @@ Saat kadranı
 Şimdi göster
 Video oynarken veya bir uygulama ekranı doldururken bekler.
 Yedek
-Kurulumların, uygulamaların, notların, sahnelerin, kısayolların ve kelimelerin tek dosyada. Yeni bilgisayardan önce iyi olur. Resimler yerinde kalır.
 Yedek kaydet
 Geri yükle
 Masaüstünün ve koruyucusunun özel belleği, şu anda ölçüldü. Bu pencere açıkken kendi belleğini kullanır.
@@ -671,9 +670,7 @@ Kurulum kaydedildi. Luxury UI'si olan herkes açabilir
 Yedek kaydedildi, içindeki kurulumlar: {}. Dosyayı güvenli bir yerde sakla
 Bu yedek
 O yedekteki her şey sende zaten var
-Kısayolların ve kelimelerin geri geldi
 Geri getirilen kurulumlar: {}. Seninkilere dokunulmadı
-Geri getirilen kurulumlar: {}, kısayolların ve kelimelerinle birlikte. Seninkilere dokunulmadı
 {} kurulumu
 Kart kaydedildi
 O resim kullanılamadı
@@ -971,3 +968,7 @@ Yardım
 Paylaşılan widget'lar, her şeye tek boyut, ayar arama
 Çubuklar, dock'lar, widget'lar, açılır pencereler ve başlatıcı, her kurulumda.
 Boyut gibi bir kelimeyle her ayarı bulur
+Tüm kurulumların, uygulamaların, notların, sahnelerin, kısayolların ve kelimelerin tek dosyada. Yeni bir PC'den önce iyi olur. Kendi resimlerin ve metin dosyaların içinde değildir.
+Geri getirilecek yeni bir şey yok. Kendi sahnelerin olduğu gibi kalır
+Sahnelerin, kısayolların ve kelimelerin geri geldi
+Geri getirilen kurulumlar: {}, sahneler, kısayollar ve kelimelerle. Seninkilere dokunulmadı

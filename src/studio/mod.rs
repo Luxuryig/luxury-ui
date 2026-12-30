@@ -1193,26 +1193,16 @@ impl Studio {
                             n += 1;
                         }
                         self.all.sort_by_key(|p| p.name.to_lowercase());
-                        if self.state.scenes.is_empty() {
-                            self.state.scenes = scenes;
-                        }
-                        let keys = if self.state.shortcuts.is_empty() { shortcuts.len() } else { 0 };
-                        if keys > 0 {
-                            self.state.shortcuts = shortcuts;
-                        }
-                        let told = if self.state.words.is_empty() { words.len() } else { 0 };
-                        if told > 0 {
-                            self.state.words = words;
-                        }
-                        let keys = keys + told;
+                        let (more, own_scenes) = store::bring(&mut self.state, scenes, shortcuts, words);
                         self.save_state();
                         self.go_to(Page::Setups);
                         self.show_mine();
-                        self.say(match (n, keys) {
+                        self.say(match (n, more) {
+                            (0, 0) if own_scenes => "Nothing new to bring back. Your own scenes stay as they are".into(),
                             (0, 0) => "You already have everything in that backup".into(),
-                            (0, _) => "Your shortcuts and words are back".into(),
+                            (0, _) => "Your scenes, shortcuts and words are back".into(),
                             (n, 0) => fill("Setups brought back: {}. Yours are untouched", &[&n.to_string()]),
-                            (n, _) => fill("Setups brought back: {}, with your shortcuts and words. Yours are untouched", &[&n.to_string()]),
+                            (n, _) => fill("Setups brought back: {}, with scenes, shortcuts and words. Yours are untouched", &[&n.to_string()]),
                         });
                         if let Some(t) = ask {
                             self.dialog = Some(Dialog::Trust(Box::new(t)));
@@ -1319,7 +1309,7 @@ impl Studio {
                     palettes::apply(&mut p, &crate::gfx::art::palette_of(w));
                 }
                 self.recoloring = true;
-                self.change(0, p);
+                self.change(self.last.0, p);
                 self.recoloring = false;
             }
             Todo::Seelen => {

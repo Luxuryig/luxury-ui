@@ -576,7 +576,6 @@ Cadran de l'horloge
 L'afficher
 Elle attend tant qu'une vidéo est en lecture ou qu'une appli remplit l'écran.
 Sauvegarde
-Un fichier avec tous vos setups, applis, notes, scènes, raccourcis et mots. Pratique avant de changer de PC. Les images restent où elles sont.
 Sauvegarder
 Restaurer
 Mémoire privée du bureau et de son gardien, mesurée à l'instant. Cette fenêtre utilise la sienne tant qu'elle est ouverte.
@@ -671,9 +670,7 @@ Setup enregistré. Toute personne avec Luxury UI peut l'ouvrir
 Sauvegarde créée, setups inclus : {}. Gardez le fichier en lieu sûr
 Cette sauvegarde
 Vous avez déjà tout ce que contient cette sauvegarde
-Vos raccourcis et vos mots sont de retour
 Setups restaurés : {}. Les vôtres sont intacts
-Setups restaurés : {}, avec vos raccourcis et vos mots. Les vôtres sont intacts
 Setup {}
 Carte enregistrée
 Cette image n'a pas pu être utilisée
@@ -971,3 +968,7 @@ Aide
 Widgets partagés, une taille pour tout, une recherche de réglages
 Barres, docks, widgets, bulles et lanceur, dans tous les setups.
 Trouve tout réglage avec un mot, comme taille ou barre
+Un fichier avec tous vos setups, applis, notes, scènes, raccourcis et mots. Utile avant un nouveau PC. Vos images et fichiers texte n'y sont pas.
+Rien de nouveau à reprendre. Vos scènes restent telles quelles
+Vos scènes, raccourcis et mots sont de retour
+Setups repris : {}, avec scènes, raccourcis et mots. Les vôtres sont intacts

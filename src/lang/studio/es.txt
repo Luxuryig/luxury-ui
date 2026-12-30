@@ -576,7 +576,6 @@ Esfera del reloj
 Mostrarlo ahora
 Espera mientras se reproduce un vídeo o una app ocupa toda la pantalla.
 Copia de seguridad
-Un archivo con todos tus setups, apps, notas, escenas, atajos y palabras propias. Útil antes de cambiar de PC. Las imágenes se quedan donde están.
 Guardar copia
 Recuperar
 Memoria privada del escritorio y su guardián, medida ahora. Esta ventana usa la suya mientras está abierta.
@@ -671,9 +670,7 @@ Setup guardado. Cualquiera con Luxury UI puede abrirlo
 Copia guardada, setups que contiene: {}. Guarda el archivo en un lugar seguro
 Esta copia
 Ya tienes todo lo que hay en esa copia
-Tus atajos y palabras han vuelto
 Setups recuperados: {}. Los tuyos no se han tocado
-Setups recuperados: {}, con tus atajos y palabras. Los tuyos no se han tocado
 Setup de {}
 Tarjeta guardada
 No se ha podido usar esa imagen
@@ -971,3 +968,7 @@ Ayuda
 Widgets compartidos, un tamaño para todo, un buscador de ajustes
 Barras, docks, widgets, ventanas emergentes y el lanzador, en todos los setups.
 Encuentra cualquier ajuste con una palabra, como tamaño o barra
+Un archivo con todos tus setups, apps, notas, escenas, atajos y palabras propias. Útil antes de cambiar de PC. Tus imágenes y archivos de texto no van dentro.
+Nada nuevo que recuperar. Tus escenas se quedan como están
+Tus escenas, atajos y palabras han vuelto
+Setups recuperados: {}, con escenas, atajos y palabras. Los tuyos siguen igual

@@ -576,7 +576,6 @@ Mostrador do relógio
 Mostrar agora
 Ele espera enquanto um vídeo toca ou um app ocupa a tela inteira.
 Backup
-Um arquivo com todos os seus setups, apps, notas, cenas, atalhos e palavras próprias. Bom antes de trocar de PC. As imagens ficam onde estão.
 Salvar um backup
 Recuperar
 Memória privada da área de trabalho e do guardião dela, medida agora. Esta janela usa a própria enquanto está aberta.
@@ -671,9 +670,7 @@ Setup salvo. Qualquer pessoa com o Luxury UI pode abrir
 Backup salvo, setups nele: {}. Guarde o arquivo em um lugar seguro
 Este backup
 Você já tem tudo que há nesse backup
-Seus atalhos e palavras voltaram
 Setups recuperados: {}. Os seus não foram alterados
-Setups recuperados: {}, com seus atalhos e palavras. Os seus não foram alterados
 Setup de {}
 Cartão salvo
 Não foi possível usar essa imagem
@@ -971,3 +968,7 @@ Ajuda
 Widgets compartilhados, um tamanho para tudo, busca de opções
 Barras, docks, widgets, pop-ups e o launcher, em todos os setups.
 Encontra qualquer opção com uma palavra, como tamanho ou barra
+Um arquivo com todos os seus setups, apps, notas, cenas, atalhos e palavras. Bom antes de trocar de PC. Suas imagens e arquivos de texto não vão junto.
+Nada novo para trazer de volta. Suas cenas ficam como estão
+Suas cenas, atalhos e palavras voltaram
+Setups recuperados: {}, com cenas, atalhos e palavras. Os seus ficam intactos

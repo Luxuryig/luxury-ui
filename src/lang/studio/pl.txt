@@ -576,7 +576,6 @@ Tarcza zegara
 Pokaż teraz
 Czeka, gdy odtwarzany jest film lub aplikacja wypełnia ekran.
 Kopia zapasowa
-Jeden plik ze wszystkimi setupami, aplikacjami, notatkami, scenami, skrótami i własnymi słowami. Przyda się przed zmianą komputera. Obrazy zostają na swoim miejscu.
 Zapisz kopię
 Przywróć
 Pamięć prywatna pulpitu i jego strażnika, zmierzona teraz. To okno zużywa własną, gdy jest otwarte.
@@ -671,9 +670,7 @@ Setup zapisany. Może go otworzyć każdy, kto ma Luxury UI
 Kopia zapisana, setupy w niej: {}. Przechowuj plik w bezpiecznym miejscu
 Ta kopia zapasowa
 Masz już wszystko z tej kopii
-Twoje skróty i słowa wróciły
 Przywrócone setupy: {}. Twoje pozostały bez zmian
-Przywrócone setupy: {}, razem ze skrótami i słowami. Twoje pozostały bez zmian
 Setup {}
 Karta zapisana
 Nie udało się użyć tego obrazu
@@ -971,3 +968,7 @@ Pomoc
 Wspólne widżety, jeden rozmiar wszystkiego, szukanie ustawień
 Paski, doki, widżety, okienka i launcher, w każdym setupie.
 Znajdzie każde ustawienie po słowie, np. rozmiar albo pasek
+Jeden plik ze wszystkimi setupami, aplikacjami, notatkami, scenami, skrótami i słowami. Przyda się przed zmianą komputera. Twoich obrazów i plików tekstowych w nim nie ma.
+Nie ma nic nowego do przywrócenia. Twoje sceny zostają bez zmian
+Twoje sceny, skróty i słowa wróciły
+Przywrócone setupy: {}, ze scenami, skrótami i słowami. Twoje są nietknięte

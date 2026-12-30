@@ -858,8 +858,8 @@ impl Studio {
 
     fn windows(&mut self, ui: &mut Ui, p: &mut Profile) {
         self.head(ui, "Windows", "All of this is undone when you turn Luxury UI off.");
+        let covered = p.replaces_taskbar();
         let s = &mut p.system;
-        let covered = p.surfaces.iter().any(|x| x.enabled && x.is_edge() && x.modules.iter().any(|m| m.enabled && matches!(m.kind.as_str(), "apps" | "launcher")));
         ui.toggle("Hide the Windows taskbar", &mut s.hide_taskbar);
         if s.hide_taskbar && !covered {
             ui.wrapped("It stays for now: add Apps or a Launcher button to a bar first, so you can still open things.", &body(12.0), Color::rgb(0xF2B27A));
@@ -992,7 +992,7 @@ impl Studio {
         if let Some(n) = gone {
             self.state.words.remove(n);
         }
-        if self.state.words.len() < 40 && ui.button("\u{E710}", "Add a word", Tone::Plain) {
+        if self.state.words.len() < crate::store::MOST_WORDS && ui.button("\u{E710}", "Add a word", Tone::Plain) {
             self.state.words.push(Word::default());
         }
         if self.state.words != before {
@@ -1055,7 +1055,7 @@ impl Studio {
         if let Some(n) = gone {
             self.state.shortcuts.remove(n);
         }
-        if self.state.shortcuts.len() < 12 && ui.button("\u{E710}", "Add a shortcut", Tone::Plain) {
+        if self.state.shortcuts.len() < crate::store::MOST_SHORTCUTS && ui.button("\u{E710}", "Add a shortcut", Tone::Plain) {
             self.state.shortcuts.push(Shortcut::default());
         }
         if self.state.shortcuts != before {
@@ -1229,7 +1229,7 @@ impl Studio {
         }
         ui.rule();
         ui.heading("Backup");
-        ui.wrapped("One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Pictures stay where they are.", &body(12.0), MUTED);
+        ui.wrapped("One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Your own pictures and text files are not in it.", &body(12.0), MUTED);
         match ui.buttons(&[("\u{E74E}", "Save a backup", Tone::Plain), ("\u{E7A7}", "Bring back", Tone::Plain)]) {
             Some(0) => self.todo.push(Todo::Backup),
             Some(1) => self.todo.push(Todo::BringBack),
@@ -1604,6 +1604,7 @@ impl Studio {
             Dialog::Paste(_) => (480.0, 290.0),
             _ => (440.0, 210.0),
         };
+        let h = h.min(room.h - 20.0);
         let r = Rect::new((room.w - w) / 2.0, ((room.h - h) / 2.0).max(10.0), w, h);
         ui.panel(r, 20.0);
         (ui.x, ui.y, ui.w) = (r.x + 28.0, r.y + 24.0, r.w - 56.0);
@@ -1618,8 +1619,9 @@ impl Studio {
             Dialog::Find(words, chosen) => keep &= self.finder(ui, words, chosen),
             Dialog::Keys => {
                 self.head(ui, "Keyboard shortcuts", "");
+                let high = ((r.h - 150.0) / KEYS.len() as f32 - 8.0).clamp(14.0, 22.0);
                 for (keys, what) in KEYS {
-                    let q = ui.slot(22.0);
+                    let q = ui.slot(high);
                     ui.line(keys, &strong(12.5), Rect::new(q.x, q.y, 186.0, q.h), INK);
                     ui.line(what, &body(12.5), Rect::new(q.x + 194.0, q.y, q.w - 194.0, q.h), MUTED);
                 }
@@ -1627,8 +1629,11 @@ impl Studio {
             Dialog::News => {
                 self.head(ui, "What is new", &fill("You now have version {}. Your setups are just as you left them.", &[env!("CARGO_PKG_VERSION")]));
                 let a = ui.k.accent;
-                for (icon, name, text) in NEWS {
-                    let q = ui.slot(48.0);
+                let left = r.h - 178.0;
+                let shown = NEWS.len().min((left / 43.0) as usize);
+                let high = (left / shown.max(1) as f32).clamp(43.0, 56.0) - 8.0;
+                for (icon, name, text) in NEWS.into_iter().take(shown) {
+                    let q = ui.slot(high);
                     ui.glyph(icon, 18.0, Rect::new(q.x, q.y, 30.0, 40.0), a);
                     ui.line(name, &strong(13.5), Rect::new(q.x + 44.0, q.y, q.w - 44.0, 20.0), INK);
                     ui.line(text, &body(12.5), Rect::new(q.x + 44.0, q.y + 20.0, q.w - 44.0, 18.0), MUTED);
@@ -1643,7 +1648,7 @@ impl Studio {
             Dialog::Welcome => {
                 self.head(ui, "Ready to turn it on?", "Your setup will appear on the real desktop. Here is what changes:");
                 let s = &p.system;
-                let covered = s.hide_taskbar && p.surfaces.iter().any(|x| x.enabled && x.is_edge() && x.modules.iter().any(|m| matches!(m.kind.as_str(), "apps" | "launcher")));
+                let covered = s.hide_taskbar && p.replaces_taskbar();
                 let lines = [
                     (true, "\u{E90E}", "Bars, docks and widgets are shown on your desktop"),
                     (covered, "\u{ED1A}", "The Windows taskbar is hidden"),

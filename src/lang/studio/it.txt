@@ -576,7 +576,6 @@ Quadrante dell'orologio
 Mostralo ora
 Aspetta finché c'è un video in riproduzione o un'app a schermo intero.
 Backup
-Un solo file con tutti i tuoi setup, app, note, scene, scorciatoie e parole. Utile prima di un nuovo PC. Le immagini restano dove sono.
 Salva un backup
 Ripristina
 Memoria privata del desktop e del suo guardiano, misurata adesso. Questa finestra usa la sua finché è aperta.
@@ -671,9 +670,7 @@ Setup salvato. Chiunque abbia Luxury UI può aprirlo
 Backup salvato, setup inclusi: {}. Tieni il file in un posto sicuro
 Questo backup
 Hai già tutto ciò che c'è in quel backup
-Le tue scorciatoie e le tue parole sono tornate
 Setup ripristinati: {}. I tuoi non sono stati toccati
-Setup ripristinati: {}, con le tue scorciatoie e parole. I tuoi non sono stati toccati
 Setup {}
 Scheda salvata
 Impossibile usare quell'immagine
@@ -971,3 +968,7 @@ Aiuto
 Widget condivisi, una misura per tutto, la ricerca di ogni opzione
 Barre, dock, widget, pop-up e launcher, in ogni setup.
 Trova ogni impostazione con una parola, come dimensione o barra
+Un file con tutti i tuoi setup, app, note, scene, scorciatoie e parole. Utile prima di un nuovo PC. Le tue immagini e i file di testo non sono inclusi.
+Niente di nuovo da recuperare. Le tue scene restano così
+Scene, scorciatoie e parole sono tornate
+Setup recuperati: {}, con scene, scorciatoie e parole. I tuoi restano intatti
