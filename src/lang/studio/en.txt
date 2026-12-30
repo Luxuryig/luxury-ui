@@ -971,3 +971,4 @@ For telling us about a bug. It holds your version, Windows, screens, the kinds o
 Help
 Shared widgets, one size for everything, a search for any setting
 Bars, docks, widgets, pop-ups and the launcher, in every setup.
+Finds any setting by a word, like size or taskbar

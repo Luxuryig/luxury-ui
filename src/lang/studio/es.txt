@@ -971,3 +971,4 @@ Para contarnos un error. Contiene tu versión, Windows, pantallas, los tipos de 
 Ayuda
 Widgets compartidos, un tamaño para todo, un buscador de ajustes
 Barras, docks, widgets, ventanas emergentes y el lanzador, en todos los setups.
+Encuentra cualquier ajuste con una palabra, como tamaño o barra

@@ -971,3 +971,4 @@ Per segnalare un errore. Contiene versione, Windows, schermi, i tipi di parti ch
 Aiuto
 Widget condivisi, una misura per tutto, la ricerca di ogni opzione
 Barre, dock, widget, pop-up e launcher, in ogni setup.
+Trova ogni impostazione con una parola, come dimensione o barra

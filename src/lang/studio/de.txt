@@ -971,3 +971,4 @@ Um einen Fehler zu melden. Er enthält Version, Windows, Bildschirme, die Arten 
 Hilfe
 Geteilte Widgets, eine Größe für alles, eine Suche für jede Einstellung
 Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup.
+Findet jede Einstellung mit einem Wort, etwa Größe oder Taskleiste

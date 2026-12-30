@@ -971,3 +971,4 @@ Pour signaler un bug. Il contient votre version, Windows, vos écrans, les types
 Aide
 Widgets partagés, une taille pour tout, une recherche de réglages
 Barres, docks, widgets, bulles et lanceur, dans tous les setups.
+Trouve tout réglage avec un mot, comme taille ou barre

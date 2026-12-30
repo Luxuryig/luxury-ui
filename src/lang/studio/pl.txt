@@ -971,3 +971,4 @@ Do zgłaszania błędów. Zawiera wersję, Windows, ekrany, rodzaje używanych c
 Pomoc
 Wspólne widżety, jeden rozmiar wszystkiego, szukanie ustawień
 Paski, doki, widżety, okienka i launcher, w każdym setupie.
+Znajdzie każde ustawienie po słowie, np. rozmiar albo pasek

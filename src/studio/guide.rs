@@ -168,6 +168,7 @@ impl Studio {
                 guide_row(ui, glyph, name, text);
             }
         }
+        guide_row(ui, "\u{E713}", "Ctrl+K", "Finds any setting by a word, like size or taskbar");
         true
     }
 

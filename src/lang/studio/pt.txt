@@ -971,3 +971,4 @@ Para contar sobre um erro. Tem sua versão, Windows, telas, os tipos de partes q
 Ajuda
 Widgets compartilhados, um tamanho para tudo, busca de opções
 Barras, docks, widgets, pop-ups e o launcher, em todos os setups.
+Encontra qualquer opção com uma palavra, como tamanho ou barra
