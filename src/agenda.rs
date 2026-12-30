@@ -563,6 +563,31 @@ mod tests {
     }
 
     #[test]
+    fn a_muddled_calendar_is_quick_and_harmless() {
+        const BITS: &[&str] = &[
+            "BEGIN:VCALENDAR", "BEGIN:VEVENT", "END:VEVENT", "END:VCALENDAR", "BEGIN:VALARM", "END:VALARM", "SUMMARY:a\\,b\\n\u{E9}", "SUMMARY;LANGUAGE=\"x:y\":z", "LOCATION:", "DTSTART:20270115T120000Z", "DTSTART;VALUE=DATE:20270229", "DTSTART:99999999T999999", "DTSTART;TZ=:20270115T120000",
+            "DTSTART:00000000", "DTSTART:2027\u{E9}0115", "DTEND:20270115T100000Z", "DTEND:99991231", "DURATION:PT1H", "DURATION:-P99999999999D", "DURATION:P", "RRULE:FREQ=DAILY", "RRULE:FREQ=SECONDLY;INTERVAL=0", "RRULE:FREQ=WEEKLY;INTERVAL=0;BYDAY=MO,XX,", "RRULE:FREQ=MONTHLY;BYDAY=-5SU,99MO;BYMONTHDAY=31,-31,0,99",
+            "RRULE:FREQ=YEARLY;INTERVAL=4294967295;COUNT=-1", "RRULE:FREQ=YEARLY;BYMONTH=2,13;BYMONTHDAY=30", "RRULE:FREQ=DAILY;COUNT=99999999999999999999;UNTIL=x", "RRULE:FREQ=DAILY;UNTIL=00010101", "RRULE:;;=;", "EXDATE:20270116T120000Z,,x", "RECURRENCE-ID:20270115T120000Z", "UID:1", "UID:2", "STATUS:CANCELLED", ":", ";", " folded", "\t", "\u{1F600}:\u{1F600}", "",
+        ];
+        let mut n = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = |most: usize| {
+            n ^= n << 13;
+            n ^= n >> 7;
+            n ^= n << 17;
+            n as usize % most
+        };
+        let started = std::time::Instant::now();
+        for _ in 0..4000 {
+            let lines: Vec<&str> = (0..next(24)).map(|_| BITS[next(BITS.len())]).collect();
+            let text = format!("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\n{}\r\nEND:VEVENT\r\n", lines.join("\r\n"));
+            for e in read(&text, at(2027, 1, 1, 0, 0)).unwrap_or_default() {
+                let _ = (e.when(at(2027, 1, 1, 0, 0), true), e.day());
+            }
+        }
+        assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
+    }
+
+    #[test]
     fn links() {
         assert_eq!(address("webcal://p1.icloud.com/x?a=b"), Some(("p1.icloud.com".into(), "/x?a=b".into())));
         assert_eq!(address("https://a.com"), Some(("a.com".into(), "/".into())));
