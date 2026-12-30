@@ -4,8 +4,18 @@ use std::collections::BTreeMap;
 macro_rules! choices {
     ($($name:ident { $first:ident = $fl:literal $(, $var:ident = $label:literal)* $(,)? })*) => {
         $(
-            #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+            #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize)]
             pub enum $name { #[default] $first $(, $var)* }
+
+            impl<'de> Deserialize<'de> for $name {
+                fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+                    let word = String::deserialize(d)?;
+                    Ok(match word.as_str() {
+                        $(stringify!($var) => $name::$var,)*
+                        _ => $name::$first,
+                    })
+                }
+            }
 
             #[allow(dead_code)]
             impl $name {
@@ -742,6 +752,16 @@ impl Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choices_of_a_newer_version_do_no_harm() {
+        for f in Face::ALL {
+            assert_eq!(serde_json::from_str::<Face>(&serde_json::to_string(f).unwrap()).unwrap(), *f);
+        }
+        let s: State = serde_json::from_str(r#"{"active":"mine","scenes":[{"kind":"Moon","profile":"a"}],"shortcuts":[{"job":"Fly"}],"size":125}"#).unwrap();
+        assert_eq!((s.active.as_str(), s.size, s.scenes.len(), s.shortcuts.len()), ("mine", 125, 1, 1));
+        assert!(serde_json::from_str::<Face>("3").is_err());
+    }
 
     #[test]
     fn a_night_belongs_to_the_day_it_starts() {
