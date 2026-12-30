@@ -26,7 +26,7 @@ fn bell(x: f32) -> f32 {
     (-x * x).exp()
 }
 
-fn hash(n: i32, seed: u32) -> f32 {
+pub fn hash(n: i32, seed: u32) -> f32 {
     let mut x = (n as u32).wrapping_mul(0x9E37_79B1) ^ seed.wrapping_mul(0x85EB_CA77);
     x = (x ^ (x >> 15)).wrapping_mul(0x2C1B_3C6D);
     x = (x ^ (x >> 12)).wrapping_mul(0x297A_2D39);
@@ -497,7 +497,7 @@ fn slope(x: i32, y: i32, seed: u32) -> (f32, f32) {
     ((h & 0xFFFF) as f32 / 32768.0 - 1.0, (h >> 16) as f32 / 32768.0 - 1.0)
 }
 
-fn patch(x: f32, y: f32, seed: u32) -> f32 {
+pub fn noise(x: f32, y: f32, seed: u32) -> f32 {
     let (nx, ny, tx, ty) = (x.floor(), y.floor(), x - x.floor(), y - y.floor());
     let ease = |t: f32| t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
     let corner = |i: i32, j: i32| {
@@ -506,7 +506,11 @@ fn patch(x: f32, y: f32, seed: u32) -> f32 {
     };
     let (ex, ey) = (ease(tx), ease(ty));
     let (top, low) = (corner(0, 0) + (corner(1, 0) - corner(0, 0)) * ex, corner(0, 1) + (corner(1, 1) - corner(0, 1)) * ex);
-    (0.5 + 0.86 * (top + (low - top) * ey)).clamp(0.0, 1.0)
+    top + (low - top) * ey
+}
+
+fn patch(x: f32, y: f32, seed: u32) -> f32 {
+    (0.5 + 0.86 * noise(x, y, seed)).clamp(0.0, 1.0)
 }
 
 fn field(x: f32, y: f32, seed: u32, layers: u32) -> f32 {
@@ -690,6 +694,10 @@ pub fn silhouette(w: &Wallpaper, aspect: f32, pixel: f32) -> Option<(u32, Silhou
             let (cx, cy, r) = planet(p);
             (1, Box::new(move |_, u, v| ((r - ((u - cx) * aspect).hypot(v - cy)) / pixel + 0.5).clamp(0.0, 1.0)))
         }
+        ArtStyle::Alps => {
+            let front = super::alps::ahead(aspect, pixel, seed);
+            (1, Box::new(move |_, u, v| front(u, v)))
+        }
         _ => return None,
     })
 }
@@ -773,6 +781,7 @@ pub fn render(w: &Wallpaper, width: u32, height: u32) -> Image {
             ArtStyle::Swell => swell(u, v, aspect, pixel, p),
             ArtStyle::Reef => reef(u, v, aspect, seed, p),
             ArtStyle::Pixels => pixels(u, v, aspect, seed, p),
+            ArtStyle::Alps => (0.0, 0.0),
             ArtStyle::Orbit => {
                 let (cx, cy, r) = planet(p);
                 let (x, y) = ((u - cx) * aspect, v - cy);
@@ -790,6 +799,10 @@ pub fn render(w: &Wallpaper, width: u32, height: u32) -> Image {
         }
     };
 
+    let ready = w.art == ArtStyle::Alps;
+    if ready {
+        super::alps::fill(&mut img.data, width, height, seed);
+    }
     let threads = std::thread::available_parallelism().map_or(2, |n| n.get()).min(8);
     let rows = (height as usize).div_ceil(threads);
     std::thread::scope(|scope| {
@@ -801,7 +814,7 @@ pub fn render(w: &Wallpaper, width: u32, height: u32) -> Image {
                     let mut noise = (y as u32).wrapping_mul(7919).wrapping_add(w.seed.wrapping_mul(104_729)) | 1;
                     let v = y as f32 / height as f32;
                     for (x, px) in line.chunks_exact_mut(4).enumerate() {
-                        let (mb, mc) = shade(x as f32 / width as f32, v);
+                        let (mb, mc) = if ready { super::alps::get(px) } else { shade(x as f32 / width as f32, v) };
                         let (mb, mc) = (mb.clamp(0.0, 1.0), mc.clamp(0.0, 1.0));
                         noise ^= noise << 13;
                         noise ^= noise >> 17;

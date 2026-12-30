@@ -38,7 +38,7 @@ const B: Align = Align::Center;
 const C: Align = Align::End;
 
 pub fn all() -> Vec<Profile> {
-    vec![mac(false, true), mac(true, false), mac(false, false), lagoon(), night_rice(), moss_rice(), owner(), owner_two(), clean(), velvet(), redline(), porcelain(), brass(), monolith(), afterglow(), nightdesk(), linen(), harbour(), carbon(), eclipse(), midtown(), polaris(), downpour(), atlas(), low_tide(), summit()]
+    vec![mac(false, true), mac(true, false), mac(false, false), alpenglow(), lagoon(), night_rice(), moss_rice(), owner(), owner_two(), clean(), velvet(), redline(), porcelain(), brass(), monolith(), afterglow(), nightdesk(), linen(), harbour(), carbon(), eclipse(), midtown(), polaris(), downpour(), atlas(), low_tide(), summit()]
 }
 
 fn owner() -> Profile {
@@ -986,6 +986,71 @@ fn atlas() -> Profile {
             },
             widget("Month", (C, A, 40.0, 40.0), (280.0, 290.0), Style { padding: Some(18.0), ..Default::default() }, vec![m("calendar", A, &[])]),
             widget("Weather", (C, A, 40.0, 346.0), (280.0, 200.0), Style { padding: Some(18.0), ..Default::default() }, vec![m("weather", A, &[("forecast", "true"), ("size", "32")])]),
+        ],
+        ..Default::default()
+    }
+}
+
+fn alpenglow() -> Profile {
+    let card = |name: &str, side: Align, part: Module| widget(name, (side, C, 36.0, 28.0), (344.0, 164.0), Style { padding: Some(18.0), ..Default::default() }, vec![part]);
+    Profile {
+        id: "preset-alpenglow".into(),
+        name: "Alpenglow".into(),
+        author: "Luxury UI".into(),
+        tagline: "A clock behind snowy mountains, in the last warm light".into(),
+        theme: Theme {
+            surface: "#1A1230".into(),
+            surface_end: "#33203F".into(),
+            angle: 60.0,
+            text: "#FFF4EC".into(),
+            muted: "#D3BACB".into(),
+            accent: "#FFB98C".into(),
+            accent_end: "#FF7D9C".into(),
+            border: "#33FFD9C2".into(),
+            border_width: 1.0,
+            radius: 22.0,
+            opacity: 0.52,
+            blur: Blur::Acrylic,
+            shadow: 0.35,
+            ..Default::default()
+        },
+        wallpaper: paper(ArtStyle::Alps, "#0B0D27", "#A04A7E", "#FFC08E", 7),
+        system: System { hide_taskbar: true, hide_icons: true, color_mode: ColorMode::Dark, borders: true, active_border: "#FFB98C".into(), inactive_border: "#3A2748".into(), corners: Corners::Round, ..Default::default() },
+        surfaces: vec![
+            Surface {
+                id: new_id(),
+                name: "Top bar".into(),
+                thickness: 34.0,
+                edge_gap: 4.0,
+                side_gap: 14.0,
+                style: bare(),
+                modules: vec![
+                    m("launcher", A, &[]),
+                    m("title", A, &[]),
+                    m("volume", C, &[]),
+                    m("network", C, &[]),
+                    m("battery", C, &[]),
+                    m("tray", C, &[]),
+                    m("quick", C, &[]),
+                    m("notifications", C, &[]),
+                ],
+                ..Default::default()
+            },
+            widget("Clock", (B, A, 0.0, 36.0), (1000.0, 300.0), bare(), vec![m("clock", B, &[("size", "200"), ("stack", "Stacked"), ("date", "Long"), ("weight", "Bold"), ("depth", "true")])]),
+            card("Weather", A, m("weather", B, &[("layout", "Hours"), ("tone", "Colour")])),
+            card("Now playing", C, m("media", B, &[("layout", "Wide"), ("hide", "false")])),
+            Surface {
+                id: new_id(),
+                name: "Dock".into(),
+                kind: Kind::Dock,
+                edge: Edge::Bottom,
+                length: Length::Fit,
+                thickness: 68.0,
+                edge_gap: 28.0,
+                style: Style { radius: Some(24.0), padding: Some(12.0), ..Default::default() },
+                modules: vec![m("apps", B, &[("icon", "44"), ("magnify", "30")])],
+                ..Default::default()
+            },
         ],
         ..Default::default()
     }

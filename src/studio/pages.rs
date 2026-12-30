@@ -43,7 +43,8 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
     }
 }
 
-const NEWS: [(&str, &str, &str); 9] = [
+const NEWS: [(&str, &str, &str); 10] = [
+    ("\u{E8B9}", "A new setup: Alpenglow", "A clock behind snowy mountains, in the last warm light"),
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),

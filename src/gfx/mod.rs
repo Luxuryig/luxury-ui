@@ -1,3 +1,4 @@
+pub mod alps;
 pub mod art;
 pub mod canvas;
 pub mod depth;

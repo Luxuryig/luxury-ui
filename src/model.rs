@@ -36,7 +36,7 @@ choices! {
     Hover { None = "None", Fill = "Fill", Lift = "Lift", Glow = "Glow" }
     Motion { None = "Off", Glide = "Glide", Spring = "Spring" }
     PaperMode { Keep = "Mine", Art = "Generated", Image = "Picture", Folder = "Folder" }
-    ArtStyle { Silk = "Silk", Glow = "Glow", Horizon = "Horizon", Dunes = "Dunes", Peaks = "Peaks", Orbit = "Orbit", City = "City", Aurora = "Aurora", Rain = "Rain", Contours = "Contours", Tide = "Tide", Forest = "Forest", Petals = "Petals", Ribbons = "Ribbons", Bubbles = "Bubbles", Swell = "Swell", Reef = "Reef", Pixels = "Pixels" }
+    ArtStyle { Silk = "Silk", Glow = "Glow", Horizon = "Horizon", Dunes = "Dunes", Peaks = "Peaks", Orbit = "Orbit", City = "City", Aurora = "Aurora", Rain = "Rain", Contours = "Contours", Tide = "Tide", Forest = "Forest", Petals = "Petals", Ribbons = "Ribbons", Bubbles = "Bubbles", Swell = "Swell", Reef = "Reef", Pixels = "Pixels", Alps = "Alps" }
     Paints { Off = "Off", Words = "Words", Bubbles = "Bubbles" }
     Corners { Default = "Normal", Square = "Square", Round = "Round", Small = "Small" }
     ColorMode { Keep = "Mine", Dark = "Dark", Light = "Light" }

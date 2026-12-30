@@ -1,8 +1,9 @@
 use super::art;
-use crate::model::{PaperMode, Rect, Wallpaper};
+use crate::model::{ArtStyle, PaperMode, Rect, Wallpaper};
 
 const MOST: f32 = 0.2;
 const MOST_IN_ONE_PLACE: f32 = 0.36;
+const MOST_UNDER_A_PEAK: f32 = 0.43;
 const LEAST: f32 = 0.02;
 
 pub struct Front {
@@ -28,10 +29,11 @@ impl Front {
             let (u, v) = spot(x, y);
             (layer..layers).map(|i| cover(i, u, v)).fold(0.0, f32::max)
         };
+        let most = if w.art == ArtStyle::Alps { MOST_UNDER_A_PEAK } else { MOST_IN_ONE_PLACE };
         let layer = (0..layers).find(|layer| {
             let share = |c: usize| (0..12).map(|r| from(*layer, words.x + words.w * (c as f32 + 0.5) / 12.0, words.y + words.h * (r as f32 + 0.5) / 12.0)).sum::<f32>() / 12.0;
             let shares: [f32; 12] = std::array::from_fn(share);
-            shares.iter().sum::<f32>() / 12.0 <= MOST && shares.iter().all(|s| *s <= MOST_IN_ONE_PLACE)
+            shares.iter().sum::<f32>() / 12.0 <= MOST && shares.iter().all(|s| *s <= most)
         })?;
         let mut mask = vec![0u8; (wide * high) as usize];
         for (y, line) in mask.chunks_exact_mut(wide as usize).enumerate() {
@@ -51,7 +53,6 @@ impl Front {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::ArtStyle;
 
     fn front(style: ArtStyle, top: f32) -> Option<Front> {
         let w = Wallpaper { mode: PaperMode::Art, art: style, ..Default::default() };
@@ -60,7 +61,7 @@ mod tests {
 
     #[test]
     fn a_clock_is_never_buried() {
-        for style in [ArtStyle::Dunes, ArtStyle::Peaks, ArtStyle::Horizon, ArtStyle::City, ArtStyle::Tide] {
+        for style in [ArtStyle::Dunes, ArtStyle::Peaks, ArtStyle::Horizon, ArtStyle::City, ArtStyle::Tide, ArtStyle::Alps] {
             for top in (0..740).step_by(37) {
                 let Some(f) = front(style, top as f32) else { continue };
                 let share = f.cover.iter().map(|c| *c as f32 / 255.0).sum::<f32>() / f.cover.len() as f32;
