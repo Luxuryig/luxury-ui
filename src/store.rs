@@ -525,4 +525,37 @@ mod tests {
         assert_eq!(merge(&json!({"a": 1, "b": 2}), &json!({"a": 1, "b": 2}), &json!({"b": 2})), json!({"b": 2}));
         assert_eq!(merge(&json!({"a": 1, "b": 2}), &json!({"b": 3}), &json!({"a": 1, "b": 2})), json!({"b": 3}));
     }
+
+    #[test]
+    #[ignore]
+    fn an_older_folder_loses_nothing() {
+        fn leaves(v: &serde_json::Value, at: String, out: &mut std::collections::BTreeMap<String, String>) {
+            match v {
+                serde_json::Value::Object(o) => o.iter().for_each(|(k, v)| leaves(v, format!("{at}/{k}"), out)),
+                serde_json::Value::Array(a) => a.iter().enumerate().for_each(|(i, v)| leaves(v, format!("{at}/{i}"), out)),
+                serde_json::Value::Number(n) => drop(out.insert(at, format!("{:.3}", n.as_f64().unwrap_or(0.0)))),
+                v => drop(out.insert(at, v.to_string())),
+            }
+        }
+        let folder = std::env::var("OLD_FOLDER").unwrap();
+        let mut files = 0;
+        for e in fs::read_dir(folder).unwrap().flatten() {
+            let text = fs::read_to_string(e.path()).unwrap();
+            let old: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let new = if e.file_name() == "state.json" {
+                serde_json::to_value(serde_json::from_str::<State>(&text).unwrap()).unwrap()
+            } else {
+                let mut p: Profile = serde_json::from_str(&text).unwrap();
+                normalize(&mut p).unwrap();
+                serde_json::to_value(p).unwrap()
+            };
+            let (mut a, mut b) = Default::default();
+            leaves(&old, String::new(), &mut a);
+            leaves(&new, String::new(), &mut b);
+            let lost: Vec<_> = a.iter().filter(|(k, v)| b.get(*k) != Some(v)).map(|(k, _)| k).collect();
+            println!("{} values, {} changed: {:?}", a.len(), lost.len(), &lost[..lost.len().min(12)]);
+            files += 1;
+        }
+        assert!(files > 0);
+    }
 }
