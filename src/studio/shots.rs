@@ -629,6 +629,10 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             s.step = step;
             snap(&mut s, &format!("make-{}", step + 1));
         }
+        let art = s.profile.wallpaper.clone();
+        (s.step, s.profile.wallpaper.mode, s.profile.wallpaper.image) = (0, PaperMode::Image, "sample.png".into());
+        snap(&mut s, "make-picture");
+        s.profile.wallpaper = art;
         (s.page, s.made) = (Page::Layout, None);
         for (n, name) in ["arrange", "ready", "all"].into_iter().enumerate() {
             s.group = [pages::ARRANGE, pages::READY, 0][n];

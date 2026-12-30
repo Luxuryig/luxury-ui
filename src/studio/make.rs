@@ -289,8 +289,14 @@ impl Studio {
         match self.step {
             0 => {
                 self.moods(ui, p);
-                if p.wallpaper.mode == PaperMode::Art && ui.button("\u{E8B1}", "New shape", Tone::Plain) {
-                    p.wallpaper.seed = pages::next_shape(p.wallpaper.seed);
+                if p.wallpaper.mode == PaperMode::Art {
+                    self.shapes(ui, p);
+                } else {
+                    if ui.button("\u{E8B9}", if p.wallpaper.image.is_empty() { "Choose a picture" } else { "Choose another picture" }, Tone::Plain) {
+                        self.todo.push(Todo::PickWallpaper);
+                    }
+                    ui.slider("Darker", &mut p.wallpaper.dark, 0.0, 0.8, 0.05, "%");
+                    ui.slider("Softer", &mut p.wallpaper.soft, 0.0, 1.0, 0.05, "%");
                 }
                 ui.rule();
                 ui.wrapped("No idea yet? Roll the dice until you like one, then go on from there.", &body(12.0), FAINT);
@@ -404,6 +410,25 @@ impl Studio {
             }
             ui.k.again = true;
         }
+    }
+
+    pub(super) fn shapes(&mut self, ui: &mut Ui, p: &mut Profile) {
+        match ui.buttons(&[("\u{E8B1}", "New shape", Tone::Plain), ("\u{E8B9}", "Your picture", Tone::Plain)]) {
+            Some(0) => p.wallpaper.seed = pages::next_shape(p.wallpaper.seed),
+            Some(_) => self.todo.push(Todo::PickWallpaper),
+            None => {}
+        }
+    }
+
+    pub(super) fn wear_picture(&mut self, file: String) {
+        let mut p = self.profile.clone();
+        (p.wallpaper.mode, p.wallpaper.image) = (PaperMode::Image, file);
+        if self.page == Page::Make {
+            p.wallpaper.follow = true;
+        } else {
+            self.page = Page::Wallpaper;
+        }
+        self.remake(0, p);
     }
 
     pub(super) fn moods(&mut self, ui: &mut Ui, p: &mut Profile) {
@@ -641,6 +666,17 @@ mod tests {
             s.step_back();
         }
         assert!(s.profile.wallpaper.art == ArtStyle::Forest && s.profile != last);
+    }
+
+    #[test]
+    fn your_own_picture_keeps_you_in_the_steps() {
+        let mut s = studio();
+        (s.page, s.step) = (Page::Make, 0);
+        s.wear_picture("C:/a.png".into());
+        assert!(s.page == Page::Make && s.profile.wallpaper.follow && s.profile.wallpaper.mode == PaperMode::Image);
+        s.page = Page::Layout;
+        s.wear_picture("C:/b.png".into());
+        assert!(s.page == Page::Wallpaper && s.profile.wallpaper.image == "C:/b.png" && !s.undo.is_empty());
     }
 
     #[test]

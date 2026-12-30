@@ -1073,13 +1073,9 @@ impl Studio {
             },
             "jpg" | "jpeg" | "png" | "bmp" | "jfif" | "webp" | "gif" | "tif" | "tiff" | "heic" | "avif" | "jxl" => {
                 let Some(path) = store::plain_picture(path) else { return self.say("Windows can't open this kind of picture. Save it as PNG or JPG first") };
-                let mut p = self.profile.clone();
-                p.wallpaper.mode = PaperMode::Image;
-                p.wallpaper.image = path.to_string_lossy().into_owned();
                 self.kit.stop_typing();
                 window::take_alt_space(false);
-                self.page = Page::Wallpaper;
-                self.change(0, p);
+                self.wear_picture(path.to_string_lossy().into_owned());
             }
             "lua" | "luau" if self.sel.surface.is_some() && self.sel.module.is_some() => {
                 let (s, m) = (self.sel.surface.clone().unwrap_or_default(), self.sel.module.clone().unwrap_or_default());

@@ -904,12 +904,11 @@ impl Studio {
                 }
             }
             PaperMode::Art => {
-                if ui.button("\u{E8B1}", "New shape", Tone::Plain) {
-                    w.seed = next_shape(w.seed);
-                }
-                ui.toggle("Changes with the time of day", &mut w.daylight);
+                self.shapes(ui, p);
+                ui.toggle("Changes with the time of day", &mut p.wallpaper.daylight);
             }
         }
+        let w = &mut p.wallpaper;
         if matches!(w.mode, PaperMode::Image | PaperMode::Folder) {
             ui.gap(4.0);
             ui.slider("Darker", &mut w.dark, 0.0, 0.8, 0.05, "%");
