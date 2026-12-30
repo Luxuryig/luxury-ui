@@ -964,7 +964,6 @@ Einstellung finden (Strg+K)
 Tippe ein Wort, z. B. Taskleiste oder Schrift
 Element hinzufügen
 Größe von allem
-Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup. Der Desktop folgt, wenn du dieses Fenster schließt.
 Dieses Setup blendet diese Einstellung gerade aus
 Bericht kopieren
 Bericht kopiert. Lies ihn und füge ihn dort ein, wo du das Problem beschreibst

@@ -964,7 +964,6 @@ Encontrar um ajuste (Ctrl+K)
 Digite uma palavra, como fonte ou barra
 Adicionar um elemento
 Tamanho de tudo
-Barras, docks, widgets, pop-ups e o launcher, em todos os setups. A área de trabalho muda quando você fecha esta janela.
 Este setup esconde essa opção agora
 Copiar um relatório
 Relatório copiado. Leia e cole onde você descrever o problema

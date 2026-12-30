@@ -964,7 +964,6 @@ Trova un'impostazione (Ctrl+K)
 Scrivi una parola, come carattere o barra
 Aggiungi un elemento
 Dimensione di tutto
-Barre, dock, widget, pop-up e launcher, in ogni setup. Il desktop si aggiorna quando chiudi questa finestra.
 Questo setup ora nasconde questa impostazione
 Copia un rapporto
 Rapporto copiato. Leggilo e incollalo dove descrivi il problema
