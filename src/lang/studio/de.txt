@@ -586,7 +586,7 @@ Sicherheit
 Windows jetzt wiederherstellen
 Startmenü reparieren
 Nutze das, wenn die Windows-Taste oder die Start-Schaltfläche nichts tut. Deine Apps bleiben offen.
-Apps neu einlesen
+Apps neu laden
 Anleitung
 Was ist neu
 Nichts gefunden. Versuch ein anderes Wort
