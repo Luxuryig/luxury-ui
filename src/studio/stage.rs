@@ -472,6 +472,70 @@ mod odd {
         assert!(seen[seen.len() - 1] < seen[2] + (6 << 10), "{seen:?}");
     }
 
+    fn spots(v: &mut serde_json::Value, n: &mut usize, change: &mut dyn FnMut(&mut serde_json::Value)) {
+        if *n == 0 {
+            change(v);
+        }
+        *n = n.wrapping_sub(1);
+        match v {
+            serde_json::Value::Array(a) => a.iter_mut().for_each(|v| spots(v, n, change)),
+            serde_json::Value::Object(o) => o.values_mut().for_each(|v| spots(v, n, change)),
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn a_damaged_setup_is_refused_or_drawn() {
+        use serde_json::{Value, json};
+        let setups: Vec<Value> = crate::presets::all().iter().map(|p| serde_json::to_value(p).unwrap()).collect();
+        let feeds = Feeds::sample();
+        let screen = Rect::new(0.0, 0.0, 480.0, 270.0);
+        let mut seed = 0x51_7CC1_B727_220A95u64;
+        let mut next = |most: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed as usize % most
+        };
+        let (mut drawn, mut refused) = (0, 0);
+        for turn in 0..1500 {
+            let mut v = setups[turn % setups.len()].clone();
+            for _ in 0..1 + next(6) {
+                let mut count = usize::MAX;
+                spots(&mut v, &mut count, &mut |_| {});
+                let mut at = next(usize::MAX - count);
+                let pick = next(12);
+                spots(&mut v, &mut at, &mut |v| {
+                    *v = match (pick, &*v) {
+                        (0, Value::Array(a)) => Value::Array(a.iter().chain(a).chain(a).cloned().collect()),
+                        (1, Value::Array(_)) => json!([]),
+                        (0..=3, Value::Number(_)) => json!([-1e30, 1e30, 0.0, 0.0001][pick]),
+                        (4..=6, Value::Number(_)) => json!([-1i64, 4294967295, 7][pick - 4]),
+                        (0..=3, Value::String(_)) => json!(["", "\u{1F600}\u{0}\u{202E}", "#GGG", "Edge"][pick]),
+                        (4..=6, Value::String(s)) => json!(s.repeat(40)),
+                        (7, Value::Bool(b)) => json!(!b),
+                        (8, _) => Value::Null,
+                        (9, _) => json!({}),
+                        (_, v) => v.clone(),
+                    }
+                });
+            }
+            let Ok(mut p) = serde_json::from_value::<Profile>(v) else {
+                refused += 1;
+                continue;
+            };
+            if crate::store::normalize(&mut p).is_err() {
+                refused += 1;
+                continue;
+            }
+            compose(&p, 480, 270, screen, &feeds, None, None, None, screen);
+            crate::share::decode(&crate::share::encode(&p)).unwrap();
+            drawn += 1;
+        }
+        println!("{drawn} drawn, {refused} refused");
+        assert!(drawn > 300 && refused > 100, "{drawn} drawn, {refused} refused");
+    }
+
     #[test]
     fn no_setting_breaks_a_part() {
         std::panic::set_hook(Box::new(|_| {}));
