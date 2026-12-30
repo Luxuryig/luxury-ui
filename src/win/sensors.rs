@@ -59,7 +59,7 @@ pub fn disk() -> (f32, f32) {
     space(&(std::env::var("SystemDrive").unwrap_or("C:".into()) + "\\")).map_or((0.0, 0.0), |(free, total)| (1.0 - free / total, free))
 }
 
-pub fn drives() -> Vec<(String, f32, f32)> {
+pub fn drives() -> (Vec<(String, f32, f32)>, bool) {
     const FIXED: u32 = 3;
     let (send, wait) = std::sync::mpsc::channel();
     let mask = unsafe { GetLogicalDrives() };
@@ -75,11 +75,14 @@ pub fn drives() -> Vec<(String, f32, f32)> {
     drop(send);
     let end = Instant::now() + Duration::from_millis(250);
     let mut out = Vec::new();
-    while let Ok(d) = wait.recv_timeout(end.saturating_duration_since(Instant::now())) {
-        out.push(d);
-    }
+    let whole = loop {
+        match wait.recv_timeout(end.saturating_duration_since(Instant::now())) {
+            Ok(d) => out.push(d),
+            Err(e) => break e == std::sync::mpsc::RecvTimeoutError::Disconnected,
+        }
+    };
     out.sort_by(|a: &(String, f32, f32), b| a.0.cmp(&b.0));
-    out
+    (out, whole)
 }
 
 pub fn address() -> Option<String> {

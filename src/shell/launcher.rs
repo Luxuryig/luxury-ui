@@ -451,8 +451,12 @@ impl Launcher {
                 }
             }
             "disk" | "disks" | "drive" | "drives" | "storage" | "free space" => {
-                let drives = self.drives.get_or_insert_with(sensors::drives);
-                self.rows.extend(drives.clone().into_iter().map(|(d, free, total)| Row {
+                let drives = self.drives.clone().unwrap_or_else(|| {
+                    let (list, whole) = sensors::drives();
+                    self.drives = whole.then(|| list.clone());
+                    list
+                });
+                self.rows.extend(drives.into_iter().map(|(d, free, total)| Row {
                     face: Face::Glyph("\u{EDA2}"),
                     title: fill("{} has {} GB free", &[d.trim_end_matches('\\'), &format!("{free:.0}")]),
                     note: fill("of {} GB", &[&format!("{total:.0}")]),
