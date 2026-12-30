@@ -1763,7 +1763,8 @@ impl Studio {
             }
             Dialog::Card => {
                 self.head(ui, "Show it off", "A picture of your setup, ready to post.");
-                let pic = Rect::new(r.x + 60.0, ui.y, r.w - 120.0, (r.w - 120.0) * 0.625);
+                let wide = (r.w - 120.0 - (560.0 - r.h) * 1.6).max(160.0);
+                let pic = Rect::new(r.cx() - wide / 2.0, ui.y, wide, wide * 0.625);
                 let key = format!("card{}{}", self.card.specs, self.card.author);
                 let now = Profile { id: key, ..p.clone() };
                 if self.thumbs.get("card").is_none_or(|t| t.0 != now) {

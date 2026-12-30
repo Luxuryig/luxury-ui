@@ -747,6 +747,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.page = Page::Setups;
     s.dialog = Some(Dialog::Trust(Box::new(Trust { what: "Rainy evening".into(), uses: "music, weather".into(), sites: vec!["api.example.com".into()], code: String::new(), passes: Vec::new(), next: Some(Todo::CopyCode) })));
     snap(&mut s, "studio-trust");
+    s.dialog = Some(Dialog::Card);
+    snap(&mut s, "studio-show-off");
     s.dialog = Some(Dialog::Clash);
     snap(&mut s, "studio-clash");
     let say = |list: &[&str]| list.iter().map(|t| t.to_string()).collect();
