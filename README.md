@@ -40,7 +40,7 @@ Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11
 
 ## Make it yours
 
-Studio shows a live copy of your screen. Click anything to change it, drag to move it, pull the handles to resize.
+Studio shows a live copy of your screen. Click anything to change it, drag to move it, pull the handles to resize. `Ctrl+K` finds any setting by a word.
 
 <img src="docs/images/studio-layout.webp" alt="The Layout page in Studio, with a bar selected and its settings on the right">
 
