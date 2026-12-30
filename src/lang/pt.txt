@@ -380,3 +380,4 @@ Aguardando as cotações
 Moeda desconhecida
 Cotações de {}
 Ajustes do Luxury UI
+Ajustes do Luxury UI e do Windows

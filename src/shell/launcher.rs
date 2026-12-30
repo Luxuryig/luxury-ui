@@ -124,7 +124,7 @@ const ROW: f32 = 46.0;
 const CELL: f32 = 98.0;
 const SHOWN: usize = 8;
 
-const IDEAS: [(&str, &str, &str); 21] = [
+const IDEAS: [(&str, &str, &str); 22] = [
     ("\u{EA8F}", "remind me at 18:30 to call Mum", "Reminder"),
     ("\u{E916}", "timer 10 min tea", "Timer"),
     ("\u{E8EF}", "18% of 240", "Sum"),
@@ -144,6 +144,7 @@ const IDEAS: [(&str, &str, &str); 21] = [
     ("\u{E787}", "date 14 march Dentist", "Your dates"),
     ("\u{E8A1}", "news", "The latest headlines"),
     ("\u{E8BF}", "agenda", "What comes next in your calendar"),
+    ("\u{E713}", "text size", "Settings of Luxury UI and Windows"),
     ("\u{EDA2}", "disk", "Free space. Or ip, ram, uptime"),
     ("\u{E8B1}", "flip a coin", "Coin, or roll a dice"),
 ];

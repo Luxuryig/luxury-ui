@@ -380,3 +380,4 @@ In attesa dei cambi
 Valuta sconosciuta
 Cambi del {}
 Impostazioni di Luxury UI
+Impostazioni di Luxury UI e Windows

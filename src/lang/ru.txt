@@ -380,3 +380,4 @@ d MMM yyyy
 Нет такой валюты
 Курсы на {}
 Настройки Luxury UI
+Настройки Luxury UI и Windows

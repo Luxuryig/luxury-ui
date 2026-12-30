@@ -380,3 +380,4 @@ Warte auf die Kurse
 Diese Währung gibt es nicht
 Kurse vom {}
 Luxury UI Einstellungen
+Einstellungen von Luxury UI und Windows

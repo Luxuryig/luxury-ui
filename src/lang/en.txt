@@ -380,3 +380,4 @@ Waiting for the rates
 No such currency
 Rates of {}
 Luxury UI settings
+Settings of Luxury UI and Windows

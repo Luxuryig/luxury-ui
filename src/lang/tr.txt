@@ -380,3 +380,4 @@ Kurlar bekleniyor
 Böyle bir para birimi yok
 {} kurları
 Luxury UI ayarları
+Luxury UI ve Windows ayarları

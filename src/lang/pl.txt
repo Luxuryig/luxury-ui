@@ -380,3 +380,4 @@ Czekam na kursy
 Nie ma takiej waluty
 Kursy z {}
 Ustawienia Luxury UI
+Ustawienia Luxury UI i Windows

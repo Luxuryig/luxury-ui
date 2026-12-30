@@ -380,3 +380,4 @@ En attente des taux
 Devise inconnue
 Taux du {}
 Réglages de Luxury UI
+Réglages de Luxury UI et Windows
