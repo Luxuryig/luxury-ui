@@ -419,7 +419,7 @@ pub fn pictures(p: &Profile, feeds: &Feeds, monitor: &Monitor, setups: &[Profile
         ("popup-app", {
             let mut items = vec![MenuItem::new("\u{E7C4}", "Trip plan.docx - Word", Act::None), MenuItem::line()];
             items.extend(recent_rows("", &["Trip plan.docx", "Shopping list.docx", "Letter to the landlord.docx"].map(std::path::PathBuf::from)));
-            items.extend([("\u{E8A7}", "Open new window"), ("\u{E7EF}", "Open as administrator"), ("\u{E838}", "Open its folder"), ("\u{E77A}", "Unpin"), ("\u{E74A}", "Keep on top"), ("\u{E8BB}", "Close window")].map(|(g, name)| MenuItem::new(g, name, Act::None)));
+            items.extend([("\u{E8A7}", "Open new window"), ("\u{E7EF}", "Open as administrator"), ("\u{E838}", "Open its folder"), ("\u{E77A}", "Unpin"), ("\u{E74A}", "Keep on top"), ("\u{E8BB}", "Close window")].map(|(g, name)| MenuItem::new(g, tr(name), Act::None)));
             pop(PopKind::Menu(items))
         }),
         ("popup-menu", pop(PopKind::Menu(background_menu()))),

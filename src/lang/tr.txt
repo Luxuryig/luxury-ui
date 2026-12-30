@@ -179,7 +179,7 @@ Hatırlat: {}
 {}, {} sonra
 Durdur: {}
 {} kaldı
-{}: {} GB boş
+{} {} GB boş
 toplam {} GB
 Kullanılan bellek: {} / {} GB
 Pil: %{}
