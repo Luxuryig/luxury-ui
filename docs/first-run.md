@@ -40,4 +40,4 @@ Leave the desktop alone for five minutes. In Task Manager, open Details and add 
 
 **If something is wrong**
 
-Open `Restore Windows.cmd`. The log is `%LOCALAPPDATA%\LuxuryUI\log.txt`.
+Open `Restore Windows.cmd`. To report a problem, press **Copy a report** on the This PC page. The full log is `%LOCALAPPDATA%\LuxuryUI\log.txt`.
