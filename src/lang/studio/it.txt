@@ -971,3 +971,4 @@ Rapporto copiato. Leggilo e incollalo dove descrivi il problema
 Per segnalare un errore. Contiene versione, Windows, schermi, i tipi di parti che usi e le ultime righe del registro, senza nomi, file o indirizzi. Non viene inviato nulla.
 Aiuto
 Widget condivisi, una misura per tutto, la ricerca di ogni opzione
+Barre, dock, widget, pop-up e launcher, in ogni setup.

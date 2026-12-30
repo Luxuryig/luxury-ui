@@ -971,3 +971,4 @@ Bericht kopiert. Lies ihn und füge ihn dort ein, wo du das Problem beschreibst
 Um einen Fehler zu melden. Er enthält Version, Windows, Bildschirme, die Arten deiner Teile und die letzten Zeilen des Protokolls, ohne Namen, Dateien oder Adressen. Es wird nichts gesendet.
 Hilfe
 Geteilte Widgets, eine Größe für alles, eine Suche für jede Einstellung
+Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup.

@@ -971,3 +971,4 @@ Report copied. Read it, then paste it where you write about the problem
 For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.
 Help
 Shared widgets, one size for everything, a search for any setting
+Bars, docks, widgets, pop-ups and the launcher, in every setup.

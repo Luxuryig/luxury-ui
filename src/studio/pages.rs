@@ -1161,7 +1161,7 @@ impl Studio {
             self.state.size = sizes[at];
             self.todo.push(Todo::Resize);
         }
-        ui.wrapped("Bars, docks, widgets, pop-ups and the launcher, in every setup. The desktop follows when you close this window.", &body(12.0), MUTED);
+        ui.wrapped("Bars, docks, widgets, pop-ups and the launcher, in every setup.", &body(12.0), MUTED);
         ui.rule();
         ui.heading("Language");
         let names: Vec<String> = std::iter::once("Same as Windows").chain(lang::ALL.iter().map(|l| l.2)).map(String::from).collect();

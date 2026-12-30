@@ -971,3 +971,4 @@ Raport skopiowany. Przeczytaj go i wklej tam, gdzie opisujesz problem
 Do zgłaszania błędów. Zawiera wersję, Windows, ekrany, rodzaje używanych części i ostatnie wiersze dziennika, bez nazw, plików i adresów. Nic nie jest wysyłane.
 Pomoc
 Wspólne widżety, jeden rozmiar wszystkiego, szukanie ustawień
+Paski, doki, widżety, okienka i launcher, w każdym setupie.

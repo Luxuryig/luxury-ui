@@ -1430,7 +1430,8 @@ impl Studio {
             Todo::ReloadApps => self.feeds.reload_apps(),
             Todo::Resize => {
                 self.resize_all();
-                self.save_at = Some(Instant::now());
+                self.save();
+                ipc::send(Verb::Reload, "");
             }
         }
     }

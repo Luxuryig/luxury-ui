@@ -971,3 +971,4 @@ Informe copiado. Léelo y pégalo donde cuentes el problema
 Para contarnos un error. Contiene tu versión, Windows, pantallas, los tipos de piezas que usas y las últimas líneas del registro, sin nombres, archivos ni direcciones. No se envía nada.
 Ayuda
 Widgets compartidos, un tamaño para todo, un buscador de ajustes
+Barras, docks, widgets, ventanas emergentes y el lanzador, en todos los setups.
