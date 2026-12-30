@@ -1040,6 +1040,25 @@ mod tests {
     }
 
     #[test]
+    fn a_setting_is_found_but_never_before_an_app() {
+        let mut feeds = Feeds::sample();
+        feeds.windows.clear();
+        feeds.apps = ["Glass Notes", "Colour Studio"].iter().map(|n| App { id: n.to_string(), name: n.to_string(), target: String::new() }).collect();
+        let area = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let screen = Monitor { handle: 0, device: String::new(), primary: true, bounds: area, work: area, scale: 1.0 };
+        let mut l = Launcher::with(HWND::default(), &Profile::default(), screen, HashMap::new(), Vec::new());
+        let mut rows = |q: &str| {
+            l.try_out(q, &feeds);
+            l.rows.iter().map(|r| (r.title.clone(), matches!(r.pick, Pick::Setting(_)))).collect::<Vec<_>>()
+        };
+        let glass = rows("glass");
+        assert_eq!(glass[0], ("Glass Notes".to_string(), false));
+        assert!(glass.contains(&("Glass".to_string(), true)));
+        assert!(rows("size of ev")[0].1);
+        assert!(rows("gl").iter().all(|r| !r.1));
+    }
+
+    #[test]
     fn an_app_comes_before_a_search_on_a_website() {
         let mut feeds = Feeds::sample();
         feeds.windows.clear();
