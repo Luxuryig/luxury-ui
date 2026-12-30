@@ -1010,6 +1010,7 @@ impl Feeds {
         }
         if self.spends && now >= self.rates_at {
             self.rates_at = now + Duration::from_secs(6 * 3600 + 60);
+            self.asked_rates = false;
             self.want_rates();
         }
         if self.plays && now >= self.games_at {
@@ -1310,7 +1311,7 @@ impl Feeds {
                 Msg::Rates(r) => {
                     let old = r.as_ref().map_or(rates::FRESH, |r| unix().saturating_sub(r.at)).min(rates::FRESH);
                     self.rates_at = Instant::now() + Duration::from_secs(if old == rates::FRESH { 600 } else { rates::FRESH - old + 60 });
-                    self.asked_rates = false;
+                    self.asked_rates = old == rates::FRESH;
                     self.rates = r.or(self.rates.take()).filter(|_| self.searching || self.spends);
                     self.new_rates = true;
                     if self.spends { bit::CLOCK } else { 0 }

@@ -62,7 +62,7 @@ struct Spot {
 pub struct Tiler {
     before: HashMap<isize, Spot>,
     unsaved: bool,
-    last: Option<(Tiling, Vec<RECT>, Vec<(isize, isize)>)>,
+    last: Option<(Tiling, Vec<(RECT, f32)>, Vec<(isize, isize)>)>,
     order: Vec<isize>,
     cell: Option<(isize, Cell)>,
 }
@@ -245,7 +245,7 @@ impl Tiler {
     pub fn keep(&mut self, t: &Tiling) {
         let mut now: Vec<_> = tileable(t).into_iter().map(|h| (h.0 as isize, monitor_of(h))).collect();
         now.sort_unstable();
-        let seen = Some((t.clone(), monitor::all().iter().map(|m| m.work).collect(), now));
+        let seen = Some((t.clone(), monitor::all().iter().map(|m| (m.work, m.scale)).collect(), now));
         if seen != self.last {
             self.last = seen;
             self.arrange(t);

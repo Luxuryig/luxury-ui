@@ -1350,15 +1350,23 @@ fn yesterdays(m: &Module) -> bool {
     m.on("fresh") && m.str("day") != clock::today().to_string()
 }
 
-pub fn tick(m: &mut Module, line: usize) -> bool {
+pub fn read_list(m: &Module) -> String {
     let old = yesterdays(m);
-    let mut lines: Vec<String> = m.str("items").lines().map(|l| if old { l.strip_prefix(TICK).unwrap_or(l) } else { l }.to_string()).collect();
-    let Some(l) = lines.get_mut(line) else { return false };
-    *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
-    m.set("items", lines.join("\n"));
+    if old { m.str("items").lines().map(|l| l.strip_prefix(TICK).unwrap_or(l)).collect::<Vec<_>>().join("\n") } else { m.str("items").into() }
+}
+
+pub fn write_list(m: &mut Module, items: &str) {
+    m.set("items", items);
     if m.on("fresh") {
         m.set("day", clock::today().to_string());
     }
+}
+
+pub fn tick(m: &mut Module, line: usize) -> bool {
+    let mut lines: Vec<String> = read_list(m).lines().map(String::from).collect();
+    let Some(l) = lines.get_mut(line) else { return false };
+    *l = l.strip_prefix(TICK).map_or_else(|| format!("{TICK}{l}"), String::from);
+    write_list(m, &lines.join("\n"));
     true
 }
 
@@ -1841,6 +1849,11 @@ mod tests {
         assert!(yesterdays(&m) && tick(&mut m, 1));
         assert_eq!(m.str("items"), "Vitamins\n[x] Walk\nRead");
         assert!(!yesterdays(&m) && tick(&mut m, 2) && !tick(&mut m, 9));
+        assert_eq!(read_list(&m), m.str("items"));
+        m.set("day", "1");
+        assert_eq!(read_list(&m), "Vitamins\nWalk\nRead");
+        write_list(&mut m, "Vitamins\n[x] Walk\n[x] Read");
+        assert!(!yesterdays(&m));
         assert_eq!(m.str("items"), "Vitamins\n[x] Walk\n[x] Read");
     }
 }

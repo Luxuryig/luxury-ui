@@ -966,3 +966,4 @@ Tapez un mot, comme police ou barre
 Ajouter un élément
 Taille de l'ensemble
 Barres, docks, widgets, bulles et lanceur, dans tous les setups. Le bureau suit quand vous fermez cette fenêtre.
+Ce setup masque ce réglage pour le moment

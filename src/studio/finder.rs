@@ -202,9 +202,19 @@ impl Studio {
     }
 }
 
+pub(super) fn stand_in(page: Page, name: &str) -> Option<&'static str> {
+    match (page, name) {
+        (_, "Launcher on" | "Hide until pointed at") => None,
+        (_, "Keep windows clear of it") => Some("Hide when a window covers it"),
+        (_, "Hide when a window covers it") => Some("Hide until pointed at"),
+        (Page::Launcher, _) => Some("Launcher on"),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 pub(super) fn said() -> Vec<&'static str> {
-    vec!["Find a setting", "Type a word, like taskbar or font", "Add a part", "Find a setting (Ctrl+K)"]
+    vec!["Find a setting", "Type a word, like taskbar or font", "Add a part", "Find a setting (Ctrl+K)", "This setup hides that setting right now"]
 }
 
 #[cfg(test)]
@@ -249,6 +259,29 @@ mod tests {
         send(&mut s, Input::default());
         send(&mut s, key(VK_ESCAPE));
         assert!(s.dialog.is_none());
+    }
+
+    #[test]
+    fn a_hidden_setting_leads_to_the_one_that_hides_it() {
+        let mut s = Studio::bare(Feeds::sample(), 1.0, crate::presets::all().into_iter().next().unwrap());
+        s.size = (1360, 860);
+        s.profile.launcher.enabled = false;
+        let mut img = Image::blank(1360, 860);
+        let mut look = |s: &mut Studio, page: Page, name: &'static str| {
+            (s.page, s.kit.seek) = (page, Some((name, true)));
+            for _ in 0..3 {
+                let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+                s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
+            }
+            s.kit.seek
+        };
+        let hidden = SETTINGS.iter().find(|p| p.0 == Page::Launcher).unwrap().1.iter().find(|n| n.0 != "Launcher on").unwrap().0;
+        assert_eq!(look(&mut s, Page::Launcher, hidden), Some(("Launcher on", false)));
+        assert!(s.toast.is_none());
+        s.profile.surfaces.clear();
+        s.sel.surface = None;
+        assert_eq!(look(&mut s, Page::Layout, "Keep windows clear of it"), None);
+        assert!(s.toast.is_some());
     }
 
     #[test]

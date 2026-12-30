@@ -769,6 +769,10 @@ impl Launcher {
         self.rows.len() < 2
     }
 
+    pub fn typing(&self) -> bool {
+        !self.query.trim().is_empty()
+    }
+
     pub fn settle(&mut self, now: Instant) {
         if !self.settled {
             self.settled = !self.opening(now);

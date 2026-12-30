@@ -2188,7 +2188,11 @@ impl Host {
     fn put_note(&mut self, part: &str, words: &str) -> bool {
         let Some(m) = self.profile.surfaces.iter_mut().flat_map(|s| &mut s.modules).find(|m| m.id == part) else { return false };
         let Some((key, _)) = pad::setting(&m.kind) else { return false };
-        m.set(key, words.trim_end());
+        if m.kind == "todo" {
+            crate::modules::write_list(m, words.trim_end());
+        } else {
+            m.set(key, words.trim_end());
+        }
         true
     }
 
@@ -3029,10 +3033,10 @@ impl Host {
         if std::mem::take(&mut self.feeds.new_rates)
             && let Some(l) = self.launcher.as_mut().filter(|l| l.money)
         {
-            l.search(&self.feeds);
+            l.show_files(&self.feeds);
         }
         if std::mem::take(&mut self.feeds.new_games)
-            && let Some(l) = self.launcher.as_mut().filter(|l| !l.empty())
+            && let Some(l) = self.launcher.as_mut().filter(|l| l.typing())
         {
             l.show_files(&self.feeds);
         }

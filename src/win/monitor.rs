@@ -14,6 +14,11 @@ pub fn resize(percent: u32) -> bool {
     SIZE.swap(percent, Ordering::Relaxed) != percent
 }
 
+fn sized(k: f32, percent: u32, (w, h): (f32, f32)) -> f32 {
+    let most = (w.max(h) / 960.0).min(w.min(h) / 600.0).max(k);
+    (k * percent as f32 / 100.0).min(most)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Monitor {
     pub handle: isize,
@@ -32,13 +37,14 @@ unsafe extern "system" fn each(m: HMONITOR, _: HDC, _: *mut RECT, out: LPARAM) -
         if GetMonitorInfoW(m, &mut info as *mut _ as *mut MONITORINFO).as_bool() {
             let (mut x, mut y) = (96, 96);
             let _ = GetDpiForMonitor(m, MDT_EFFECTIVE_DPI, &mut x, &mut y);
+            let b = info.monitorInfo.rcMonitor;
             list.push(Monitor {
                 handle: m.0 as isize,
                 device: from_wide(&info.szDevice),
                 primary: info.monitorInfo.dwFlags & 1 != 0,
                 bounds: info.monitorInfo.rcMonitor,
                 work: info.monitorInfo.rcWork,
-                scale: x as f32 / 96.0 * SIZE.load(Ordering::Relaxed) as f32 / 100.0,
+                scale: sized(x as f32 / 96.0, SIZE.load(Ordering::Relaxed), ((b.right - b.left) as f32, (b.bottom - b.top) as f32)),
             });
         }
         true.into()
@@ -82,5 +88,19 @@ impl Monitor {
     pub fn name(&self) -> String {
         let n = self.device.trim_start_matches(r"\\.\DISPLAY");
         format!("Display {n}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sized;
+
+    #[test]
+    fn a_big_size_leaves_room_on_a_small_screen() {
+        assert_eq!(sized(1.25, 100, (1920.0, 1080.0)), 1.25);
+        assert_eq!(sized(1.0, 150, (3840.0, 2160.0)), 1.5);
+        assert_eq!(sized(1.0, 80, (1366.0, 768.0)), 0.8);
+        assert!(sized(1.0, 175, (1366.0, 768.0)) < 1.3);
+        assert_eq!(sized(2.0, 175, (1280.0, 800.0)), 2.0);
     }
 }

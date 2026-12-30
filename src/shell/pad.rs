@@ -74,7 +74,7 @@ impl Pad {
         let h = (size(over.bottom - over.top) + 2.0 * PAD + HEAD).clamp(210.0, 520.0).min(size(b.bottom - b.top) - 20.0);
         let place = |at: i32, len: f32, low: i32, high: i32| ((at as f32 - (PAD * k)).min(high as f32 - (len + 10.0) * k).max(low as f32 + 10.0 * k) - edge * k) as i32;
         let origin = (place(over.left, w, b.left, b.right), place(over.top - (HEAD * k) as i32, h, b.top, b.bottom));
-        let text = m.str(key).to_string();
+        let text = if m.kind == "todo" { crate::modules::read_list(m) } else { m.str(key).to_string() };
         let mut kit = Kit::default();
         (kit.accent, kit.ink) = (look.accent, look.text);
         kit.write_in(FIELD, &text);

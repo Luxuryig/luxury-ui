@@ -35,7 +35,7 @@ pub fn render(p: &Profile, feeds: &Feeds, o: &Options) -> Image {
             "watched" => m.set("names", false),
             "games" => m.set("example", true),
             "rates" => {
-                m.set("mine", "EUR");
+                m.set("mine", if m.str("codes").trim().eq_ignore_ascii_case("EUR") { "USD" } else { "EUR" });
                 m.set("amount", "1");
             }
             _ => {}

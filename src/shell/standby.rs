@@ -1,5 +1,6 @@
 use crate::agenda;
 use crate::feeds::Feeds;
+use crate::gfx::text::{self, Font, Weight};
 use crate::gfx::{Canvas, Color, Image, Paint};
 use crate::layout;
 use crate::model::*;
@@ -166,9 +167,8 @@ fn card(x: Align, y: Align, (w, h): (f32, f32), offset: (f32, f32), mut m: Modul
 }
 
 fn next(p: &Profile, feeds: &Feeds) -> Option<(String, String)> {
-    let mine = part(p, "agenda");
     let now = agenda::now();
-    let links = agenda::links(&mine);
+    let links: Vec<String> = p.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled && m.kind == "agenda").flat_map(agenda::links).collect();
     let events = feeds.agendas.iter().filter(|(l, _)| links.contains(l)).flat_map(|(_, a)| a.left(now));
     let first = events.filter(|e| !e.whole && (now..now + agenda::DAY).contains(&e.start)).min_by_key(|e| e.start)?;
     Some((first.title().chars().take(60).collect(), first.when(now, part(p, "clock").on("hours24"))))
@@ -200,10 +200,12 @@ fn cards(p: &Profile, how: crate::model::Standby, feeds: &Feeds, (w, h): (f32, f
         all.push(card(Align::Start, Align::End, (350.0, 104.0), (56.0 + drift.0, 48.0 + drift.1), m));
     }
     if let Some((name, when)) = next(p, feeds).filter(|_| !how.discreet) {
-        let mut m = Module::new("text");
-        m.set("text", format!("{name}  \u{B7}  {when}"));
+        let (mut m, wide) = (Module::new("text"), (w - 860.0).clamp(240.0, 640.0));
+        let (font, when) = (Font { family: p.theme.font.as_str().into(), size: 17.0, weight: Weight::parse(m.str("weight")), tracking: 0.0 }, format!("  \u{B7}  {when}"));
+        let room = wide - 32.0 - text::measure(&when, &font, 1.0, None).0;
+        m.set("text", text::fit(&name, &font, 1.0, room) + &when);
         m.set("size", 17);
-        all.push(card(Align::Center, Align::End, ((w - 860.0).clamp(240.0, 640.0), 40.0), (drift.0, 56.0 + drift.1), m));
+        all.push(card(Align::Center, Align::End, (wide, 40.0), (drift.0, 56.0 + drift.1), m));
     }
     let weather = part(p, "weather");
     if feeds.weather.contains_key(weather.str("city").trim()) {

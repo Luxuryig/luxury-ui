@@ -583,6 +583,10 @@ impl Studio {
                     let mut v = m.on(s.key);
                     if ui.toggle(s.label, &mut v) {
                         m.set(s.key, v);
+                        if v && s.key == "fresh" {
+                            let items = m.str("items").to_string();
+                            crate::modules::write_list(m, &items);
+                        }
                     }
                     if v && s.key == "depth" {
                         ui.wrapped("Move the clock down until the wallpaper crosses it. It stays in front where it would be hard to read.", &body(12.0), MUTED);
@@ -614,9 +618,10 @@ impl Studio {
                     }
                 }
                 catalog::Input::Lines => {
-                    let mut v = m.str(s.key).to_string();
+                    let list = m.kind == "todo";
+                    let mut v = if list { crate::modules::read_list(m) } else { m.str(s.key).to_string() };
                     if ui.area(s.label, &mut v, 4000) {
-                        m.set(s.key, v);
+                        if list { crate::modules::write_list(m, &v) } else { m.set(s.key, v) }
                     }
                 }
                 catalog::Input::Picture => {

@@ -966,3 +966,4 @@ Wpisz słowo, np. pasek lub czcionka
 Dodaj element
 Rozmiar wszystkiego
 Paski, doki, widżety, okienka i launcher, w każdym setupie. Pulpit zmieni się po zamknięciu tego okna.
+Ten setup teraz ukrywa to ustawienie

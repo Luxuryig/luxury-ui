@@ -966,3 +966,4 @@ Escribe una palabra, como fuente o barra
 Añadir un elemento
 Tamaño de todo
 Barras, docks, widgets, ventanas emergentes y el lanzador, en todos los setups. El escritorio cambia al cerrar esta ventana.
+Este setup oculta ese ajuste ahora mismo

@@ -761,6 +761,7 @@ impl Studio {
 
     fn resize_all(&mut self) {
         if monitor::resize(self.state.size) {
+            self.usable = None;
             self.monitors = monitor::all();
             self.monitor = self.monitor.min(self.monitors.len().saturating_sub(1));
             self.stage.stale = true;
@@ -1561,9 +1562,17 @@ impl Studio {
         let mut kit = std::mem::take(&mut self.kit);
         kit.modal = self.dialog.is_some();
         kit.accent = lifted(Color::hex(&self.profile.theme.accent));
+        let sought = kit.seek.filter(|s| s.1 && !kit.modal);
         let mut ui = Ui::new(c, &mut kit, i);
         self.view(&mut ui);
         ui.finish();
+        if let Some((name, _)) = sought.filter(|_| kit.seek == sought) {
+            kit.seek = finder::stand_in(self.page, name).map(|n| (n, true));
+            kit.again = true;
+            if kit.seek.is_none() {
+                self.say("This setup hides that setting right now");
+            }
+        }
         self.kit = kit;
     }
 
