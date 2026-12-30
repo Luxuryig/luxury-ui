@@ -511,7 +511,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     let crisp = Monitor { scale: 1.5, ..sample.clone() };
     if want("shell") {
         feeds.plates = name.starts_with("Mac");
-        for (name, img) in crate::shell::pictures(samples().iter().find(|p| !name.is_empty() && p.name == name).unwrap_or(&first), &feeds, &crisp, &samples(), Image::load(&dir.join("page.png"), 1920)) {
+        for (name, img) in crate::shell::pictures(samples().iter().find(|p| !name.is_empty() && p.name == name).unwrap_or(&first), &feeds, &crisp, &samples(), Some(dir.join("page.png")).filter(|p| p.is_file()).and_then(|p| Image::load(&p, 1920))) {
             write(dir, name, &img);
         }
     }

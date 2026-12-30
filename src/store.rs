@@ -28,13 +28,16 @@ pub fn journal_file() -> PathBuf {
 }
 
 pub fn log(area: &str, message: impl std::fmt::Display) {
+    if cfg!(test) {
+        return;
+    }
     let path = root().join("log.txt");
     let _ = fs::create_dir_all(root());
     if fs::metadata(&path).is_ok_and(|m| m.len() > 512 * 1024) {
         let _ = fs::rename(&path, root().join("log.old.txt"));
     }
     if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(&path) {
-        let _ = writeln!(f, "{} [{area}] {message}", crate::win::clock::stamp());
+        let _ = f.write_all(format!("{} [{area}] {message}\n", crate::win::clock::stamp()).as_bytes());
     }
 }
 

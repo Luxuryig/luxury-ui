@@ -40,6 +40,17 @@ fn shown(line: &str) -> Option<String> {
     Some(format!("{stamp} [{area}] {}", message.chars().take(200).collect::<String>()))
 }
 
+fn short(lines: impl Iterator<Item = String>) -> Vec<String> {
+    let mut out: Vec<(String, usize)> = Vec::new();
+    for l in lines {
+        match out.last_mut().filter(|o| o.0.get(19..) == l.get(19..)) {
+            Some(o) => *o = (l, o.1 + 1),
+            None => out.push((l, 1)),
+        }
+    }
+    out.into_iter().map(|(l, n)| if n > 1 { format!("{l} (\u{D7}{n})") } else { l }).collect()
+}
+
 pub fn words(p: &Profile, state: &State, monitors: &[Monitor], running: bool) -> String {
     let mut parts: BTreeMap<&str, usize> = BTreeMap::new();
     for m in p.surfaces.iter().filter(|s| s.enabled).flat_map(|s| &s.modules).filter(|m| m.enabled) {
@@ -51,8 +62,8 @@ pub fn words(p: &Profile, state: &State, monitors: &[Monitor], running: bool) ->
     let widgets = p.surfaces.iter().filter(|s| s.enabled && !s.is_edge()).count();
     let log = std::fs::read(store::root().join("log.txt")).unwrap_or_default();
     let log = String::from_utf8_lossy(&log[log.len().saturating_sub(16 << 10)..]).into_owned();
-    let mut last: Vec<String> = log.lines().rev().filter_map(shown).take(LINES).collect();
-    last.reverse();
+    let mut last = short(log.lines().filter_map(shown));
+    last.drain(..last.len().saturating_sub(LINES));
     let language = if state.language.is_empty() { "same as Windows" } else { &state.language };
     [
         format!("Luxury UI {} ({}, {})", env!("CARGO_PKG_VERSION"), if install::installed().is_some() { "installed" } else { "portable" }, if running { "on" } else { "off" }),
@@ -87,6 +98,8 @@ mod tests {
         assert_eq!(covered("plain words: nothing to hide"), "plain words: nothing to hide");
         assert_eq!(shown("2026-12-30 02:16:43 [open] some.app: no"), Some("2026-12-30 02:16:43 [open] (hidden)".into()));
         assert_eq!(shown("a loose second line"), None);
+        let twice = ["2026-12-30 02:16:43 [a] no", "2026-12-30 02:17:00 [a] no", "2026-12-30 02:18:00 [b] no"];
+        assert_eq!(short(twice.into_iter().map(String::from)), ["2026-12-30 02:17:00 [a] no (\u{D7}2)", "2026-12-30 02:18:00 [b] no"]);
     }
 
     #[test]
