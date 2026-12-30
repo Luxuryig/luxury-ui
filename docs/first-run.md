@@ -2,6 +2,8 @@
 
 A list for trying Luxury UI on a real machine. Save your work first.
 
+Coming from an older version? Press **Open its folder** on the This PC page and copy that folder somewhere else. An older version may forget your settings when you go back to it, and the copy brings them back.
+
 **Before Turn on**
 1. Open `luxury.exe`. Only Studio opens. The taskbar and wallpaper stay as they are.
 2. Click through every page and drag a widget in the preview.
@@ -27,12 +29,16 @@ A list for trying Luxury UI on a real machine. Save your work first.
 6. Set a reminder for the next minute and open a full screen video. The reminder should still show.
 7. Plan a shutdown in the launcher, then cancel it.
 8. Make a scene for today and one for the weekend. Only the first should start. Then one for a second screen, and unplug it.
-
 9. In the launcher, type `pick`. A magnifier follows the mouse, a click copies the colour, Esc stops it. Try it on a second screen too.
 10. Keep a window on top from the dock's right-click menu, then turn Luxury UI off. The window should behave normally again.
 11. In the launcher, type part of a file name, then `100 usd to eur`.
 12. Click a note on the desktop and type. Esc or a click elsewhere saves it. Right-click a to-do list and choose Edit the text.
 13. Hold Alt and drag a widget, on each screen. Then right-click it and choose Move, drag it, and hide it. Customize should show it as off. Choose Keep above windows and open a window over it, then go full screen in a video.
+14. On the This PC page, pick another language and a bigger size, then go back to yours.
+15. Press Ctrl+K and type `font`. Enter should lead to the setting.
+16. Put two apps behind one icon in the dock. Right-click an app: its last files are at the top.
+17. If you have them: headphones on Bluetooth for the battery part, a calendar link for the agenda, a Steam game started from the games part.
+18. Press **Copy a report** and read what it says. There should be nothing private in it.
 
 **Memory**
 
