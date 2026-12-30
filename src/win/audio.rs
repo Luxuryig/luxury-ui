@@ -97,7 +97,7 @@ pub fn use_output(id: &str) {
     }
 }
 
-static ASLEEP: Mutex<Vec<String>> = Mutex::new(Vec::new());
+static OURS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 fn microphones() -> Result<Vec<(String, IAudioEndpointVolume)>> {
     let open = |d: IMMDevice| unsafe {
@@ -121,14 +121,24 @@ fn is_off(m: &IAudioEndpointVolume) -> bool {
     unsafe { m.GetMute() }.is_ok_and(|m| m.as_bool())
 }
 
+fn to_switch(all: &[(String, bool)], ours: &mut Vec<String>, on: bool) -> Vec<String> {
+    let off = |want: bool| all.iter().filter(move |m| m.1 == want).map(|m| m.0.clone());
+    if !on {
+        let now: Vec<String> = off(false).collect();
+        ours.extend(now.iter().filter(|m| !ours.contains(m)).cloned().collect::<Vec<_>>());
+        return now;
+    }
+    let mine: Vec<String> = off(true).filter(|m| ours.contains(m)).collect();
+    ours.clear();
+    if mine.is_empty() { off(true).collect() } else { mine }
+}
+
 pub fn set_hears(on: bool) {
     let all = microphones().unwrap_or_default();
-    let mut asleep = ASLEEP.lock().unwrap_or_else(|e| e.into_inner());
-    if !on {
-        *asleep = all.iter().filter(|m| is_off(&m.1)).map(|m| m.0.clone()).collect();
-    }
-    let left = if on { std::mem::take(&mut *asleep) } else { Vec::new() };
-    for (_, m) in all.iter().filter(|m| !left.contains(&m.0)) {
+    let mut ours = OURS.lock().unwrap_or_else(|e| e.into_inner());
+    let states: Vec<(String, bool)> = all.iter().map(|m| (m.0.clone(), is_off(&m.1))).collect();
+    let turn = to_switch(&states, &mut ours, on);
+    for (_, m) in all.iter().filter(|m| turn.contains(&m.0)) {
         if let Err(e) = unsafe { m.SetMute(!on, std::ptr::null()) } {
             log("microphone", e);
         }
@@ -350,5 +360,23 @@ fn fft(re: &mut [f32], im: &mut [f32]) {
             }
         }
         len <<= 1;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_switch;
+
+    #[test]
+    fn the_microphone_button_undoes_what_it_did() {
+        let state = |list: &[(&str, bool)]| list.iter().map(|(n, off)| (n.to_string(), *off)).collect::<Vec<_>>();
+        let mut ours = Vec::new();
+        assert_eq!(to_switch(&state(&[("a", false), ("own", true)]), &mut ours, false), ["a"]);
+        assert_eq!(to_switch(&state(&[("a", true), ("own", true), ("b", false)]), &mut ours, false), ["b"]);
+        assert_eq!(to_switch(&state(&[("a", true), ("own", true), ("b", true)]), &mut ours, true), ["a", "b"]);
+        assert!(ours.is_empty());
+        assert_eq!(to_switch(&state(&[("a", true), ("b", true)]), &mut ours, true), ["a", "b"]);
+        ours.push("gone".into());
+        assert_eq!(to_switch(&state(&[("a", true)]), &mut ours, true), ["a"]);
     }
 }

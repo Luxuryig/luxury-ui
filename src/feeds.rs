@@ -237,6 +237,7 @@ pub struct Feeds {
     toned: RefCell<HashMap<(String, u64), (Rc<Image>, Rc<Image>)>>,
     wanted_icons: RefCell<Vec<(String, i32)>>,
     wanted_pictures: RefCell<Vec<(String, (u32, u32))>>,
+    two_sizes: RefCell<HashSet<String>>,
     turns: HashMap<String, Turn>,
     needs: u32,
     cities: HashSet<String>,
@@ -365,6 +366,7 @@ impl Feeds {
             toned: RefCell::default(),
             wanted_icons: RefCell::default(),
             wanted_pictures: RefCell::default(),
+            two_sizes: RefCell::default(),
             turns: HashMap::new(),
             needs: 0,
             cities: HashSet::new(),
@@ -1509,6 +1511,7 @@ impl Feeds {
         let me = parts().any(|m| m.kind == "user");
         self.pictures.borrow_mut().retain(|path, _| photos.contains(path.as_str()) || (me && *path == self.person.picture));
         self.icons.borrow_mut().shrink_to_fit();
+        self.two_sizes.borrow_mut().clear();
     }
 
     pub fn picture(&self, path: &str, (w, h): (u32, u32)) -> Option<Rc<Image>> {
@@ -1520,14 +1523,18 @@ impl Feeds {
         if known.as_ref().is_some_and(|(had, img)| (had.0 >= size.0 && had.1 >= size.1 && (had.0 <= size.0 * 2 || had.1 <= size.1 * 2)) || img.is_none()) {
             return known.and_then(|k| k.1);
         }
+        let had = known.as_ref().map_or((0, 0), |k| k.0);
+        let far = had.0 > size.0 * 2 && had.1 > size.1 * 2;
+        if far && self.two_sizes.borrow().contains(path) {
+            return known.and_then(|k| k.1);
+        }
+        if !far && had != (0, 0) {
+            self.two_sizes.borrow_mut().insert(path.into());
+        }
         let mut w = self.wanted_pictures.borrow_mut();
         match w.iter_mut().find(|(k, _)| k == path) {
             Some(w) => w.1 = (w.1.0.max(size.0), w.1.1.max(size.1)),
-            None => {
-                let had = known.as_ref().map_or((0, 0), |k| k.0);
-                let far = had.0 > size.0 * 2 && had.1 > size.1 * 2;
-                w.push((path.into(), if far { size } else { (had.0.max(size.0), had.1.max(size.1)) }));
-            }
+            None => w.push((path.into(), if far { size } else { (had.0.max(size.0), had.1.max(size.1)) })),
         }
         known.and_then(|k| k.1)
     }
@@ -1629,6 +1636,24 @@ impl Feeds {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_photo_at_two_sizes_comes_to_rest() {
+        let f = Feeds::sample();
+        let blank = |size: (u32, u32)| (size, Some(Rc::new(Image::blank(1, 1))));
+        f.pictures.borrow_mut().insert("a.jpg".into(), blank((640, 480)));
+        let mut loads = 0;
+        for _ in 0..20 {
+            f.picture("a.jpg", (600, 400));
+            f.picture("a.jpg", (160, 120));
+            for (path, size) in std::mem::take(&mut *f.wanted_pictures.borrow_mut()) {
+                f.pictures.borrow_mut().insert(path, blank(size));
+                loads += 1;
+            }
+        }
+        assert!(loads <= 2, "{loads}");
+        assert!(f.pictures.borrow()["a.jpg"].0.0 >= 600);
+    }
 
     #[test]
     fn a_call_is_told_once() {
