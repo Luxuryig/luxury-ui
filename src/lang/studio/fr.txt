@@ -636,7 +636,6 @@ Coller un code
 Un setup est ajouté à côté des vôtres. Un widget, une barre ou un dock est ajouté au setup ouvert.
 Ajouter
 Le montrer
-Une image de votre setup, prête à publier.
 Afficher les specs de mon PC
 Afficher qui l'a créé
 Enregistrer l'image
@@ -974,3 +973,4 @@ Setups repris : {}, avec scènes, raccourcis et mots. Les vôtres sont intacts
 Les codes et les fichiers ne contiennent jamais vos applis, votre ville, vos notes, vos listes ni vos widgets photo. Un fichier contient votre fond d'écran, sans son lieu ni sa date. Le texte saisi dans un élément et le code de vos widgets sont inclus.
 La vérification a échoué, regardez d'abord le code. Il redemandera avant d'aller en ligne.
 {} et {} de plus, voir le code
+Une image de votre setup, prête à publier. Si une note, un nom ou votre ville est sur le bureau, on les voit aussi sur l'image.

@@ -1595,7 +1595,7 @@ impl Studio {
         let (w, h) = match &d {
             Dialog::Welcome => (520.0, if p.system.tiling.auto { 440.0 } else { 408.0 }),
             Dialog::News => (540.0, 178.0 + NEWS.len() as f32 * 56.0),
-            Dialog::Card => (640.0, 560.0),
+            Dialog::Card => (640.0, 580.0),
             Dialog::Keys => (500.0, 150.0 + KEYS.len() as f32 * 30.0),
             Dialog::Brought(b) => (520.0, 236.0 + b.copied.len() as f32 * 24.0 + if b.missed.is_empty() { 0.0 } else { 34.0 + b.missed.len().min(5) as f32 * 22.0 }),
             Dialog::Clash => (440.0, 236.0),
@@ -1762,8 +1762,8 @@ impl Studio {
                 }
             }
             Dialog::Card => {
-                self.head(ui, "Show it off", "A picture of your setup, ready to post.");
-                let wide = (r.w - 120.0 - (560.0 - r.h) * 1.6).max(160.0);
+                self.head(ui, "Show it off", "A picture of your setup, ready to post. If a note, a name or your city is on your desktop, it is in the picture too.");
+                let wide = (r.w - 120.0 - (580.0 - r.h) * 1.6).max(160.0);
                 let pic = Rect::new(r.cx() - wide / 2.0, ui.y, wide, wide * 0.625);
                 let key = format!("card{}{}", self.card.specs, self.card.author);
                 let now = Profile { id: key, ..p.clone() };

@@ -636,7 +636,6 @@ Colar um código
 Um setup é adicionado ao lado dos seus. Um widget, uma barra ou um dock entra no setup que você tem aberto.
 Adicionar
 Mostrar
-Uma imagem do seu setup, pronta para postar.
 Mostrar as especificações do meu PC
 Mostrar quem fez
 Salvar imagem
@@ -974,3 +973,4 @@ Setups recuperados: {}, com cenas, atalhos e palavras. Os seus ficam intactos
 Códigos e arquivos nunca incluem seus apps, cidade, notas, listas ou widgets de foto. Um arquivo leva a imagem do seu papel de parede, sem o local e a data dela. O texto que você digitou em uma parte e o código dos seus widgets vão junto.
 Não foi possível verificar, então olhe o código primeiro. Ele pergunta de novo antes de ficar online.
 {} e mais {}, veja o código
+Uma imagem do seu setup, pronta para postar. Se houver uma nota, um nome ou sua cidade na área de trabalho, eles também aparecem na imagem.

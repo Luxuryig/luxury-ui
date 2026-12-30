@@ -636,7 +636,6 @@ Incolla un codice
 Un setup viene aggiunto accanto ai tuoi. Un widget, una barra o un dock viene aggiunto al setup aperto.
 Aggiungi
 Mostralo
-Un'immagine del tuo setup, pronta da pubblicare.
 Mostra le specifiche del mio PC
 Mostra chi l'ha creato
 Salva immagine
@@ -974,3 +973,4 @@ Setup recuperati: {}, con scene, scorciatoie e parole. I tuoi restano intatti
 Codici e file non includono mai le tue app, la città, le note, le liste o i widget foto. Un file contiene il tuo sfondo, senza luogo né data. Il testo scritto in una parte e il codice dei tuoi widget sono inclusi.
 Non è stato possibile controllarlo, guarda prima il codice. Chiederà di nuovo prima di andare online.
 {} e altri {}, vedi il codice
+Un'immagine del tuo setup, pronta da pubblicare. Se sul desktop c'è una nota, un nome o la tua città, si vedono anche nell'immagine.

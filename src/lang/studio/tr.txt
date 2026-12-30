@@ -636,7 +636,6 @@ Kod yapıştır
 Bir kurulum, seninkilerin yanına eklenir. Widget, çubuk veya dock ise açık olan kuruluma eklenir.
 Ekle
 Göster
-Kurulumunun paylaşıma hazır bir resmi.
 Bilgisayar özellikleri
 Kimin yaptığını göster
 Resmi kaydet
@@ -974,3 +973,4 @@ Geri getirilen kurulumlar: {}, sahneler, kısayollar ve kelimelerle. Seninkilere
 Kodlar ve dosyalar uygulamalarını, şehrini, notlarını, listelerini veya fotoğraf widget'larını asla içermez. Dosyada duvar kâğıdı resmin bulunur, ama çekildiği yer ve tarih bulunmaz. Bir parçaya yazdığın metin ve kendi widget'larının kodu dahildir.
 Kontrol edilemedi, önce koda bak. İnternete bağlanmadan önce yeniden sorar.
 {} ve {} tane daha, koda bak
+Kurulumunun paylaşıma hazır bir resmi. Masaüstünde bir not, bir ad veya şehrin varsa resimde de görünür.

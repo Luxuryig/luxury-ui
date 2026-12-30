@@ -636,7 +636,6 @@ Wklej kod
 Setup zostanie dodany obok twoich. Widżet, pasek lub dock zostanie dodany do otwartego setupu.
 Dodaj
 Pochwal się
-Obraz twojego setupu, gotowy do publikacji.
 Pokaż parametry komputera
 Pokaż autora
 Zapisz obraz
@@ -974,3 +973,4 @@ Przywrócone setupy: {}, ze scenami, skrótami i słowami. Twoje są nietknięte
 Kody i pliki nigdy nie zawierają twoich aplikacji, miasta, notatek, list ani widżetów ze zdjęciami. Plik zawiera jednak obraz tapety, bez miejsca i daty. Tekst wpisany w część i kod własnych widżetów są dołączane.
 Nie udało się tego sprawdzić, najpierw obejrzyj kod. Zapyta ponownie, zanim połączy się z siecią.
 {} i jeszcze {}, zobacz kod
+Obraz twojego setupu, gotowy do publikacji. Jeśli na pulpicie jest notatka, imię albo twoje miasto, będą też na obrazie.

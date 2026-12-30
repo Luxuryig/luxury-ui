@@ -636,7 +636,6 @@ Paste a code
 A setup is added next to your own. A widget, bar or dock is added to the setup you have open.
 Add
 Show it off
-A picture of your setup, ready to post.
 Show my PC specs
 Show who made it
 Save picture
@@ -974,3 +973,4 @@ Setups brought back: {}, with scenes, shortcuts and words. Yours are untouched
 Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date. Text you typed into a part and the code of your own widgets do go along.
 It could not be checked, so look at the code first. It asks again before it goes online.
 {} and {} more, see the code
+A picture of your setup, ready to post. If a note, a name or your city is on your desktop, it is in the picture too.

@@ -636,7 +636,6 @@ Pegar un código
 Un setup se añade junto a los tuyos. Un widget, una barra o un dock se añade al setup que tienes abierto.
 Añadir
 Presúmelo
-Una imagen de tu setup, lista para publicar.
 Mostrar las especificaciones de mi PC
 Mostrar quién lo hizo
 Guardar imagen
@@ -974,3 +973,4 @@ Setups recuperados: {}, con escenas, atajos y palabras. Los tuyos siguen igual
 Los códigos y archivos nunca incluyen tus apps, ciudad, notas, listas ni widgets de fotos. Un archivo sí lleva la imagen de tu fondo, sin su lugar ni su fecha. El texto que escribiste en una parte y el código de tus widgets sí van incluidos.
 No se pudo comprobar, así que mira el código primero. Volverá a preguntar antes de conectarse.
 {} y {} más, mira el código
+Una imagen de tu setup, lista para publicar. Si hay una nota, un nombre o tu ciudad en el escritorio, también salen en la imagen.
