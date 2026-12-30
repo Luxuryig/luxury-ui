@@ -279,9 +279,6 @@ Pisz na notatce, przesuń widżet z Alt, trzymaj go nad oknami
 Launcher potrafi więcej
 Pliki, pieniądze, przypomnienia, twoje własne słowa. Wpisz ?, a zobaczysz pomysły
 Dock potrafi więcej
-Dźwięk, mikrofon, nie usypiaj
-Wybierz głośnik i wyłącz mikrofon w szybkich ustawieniach
-Lepsze Studio
 Czas
 Muzyka
 Osobiste
@@ -342,8 +339,6 @@ Przechodzi w
 Kierunek przejścia
 Stonowany tekst
 Koniec akcentu
-Część tekstu trudno odczytać na tym tle.
-Popraw czytelność
 Akcent podąża za muzyką
 Gdy coś gra, pulpit pożycza akcent z okładki albumu. Potem wraca twój własny.
 Krycie
@@ -366,7 +361,6 @@ Kliknij cokolwiek na ekranie, aby to zmienić. Przeciągnij, aby przesunąć, a 
 Ukryj
 Dock
 Widżet
-Wybierz element z półki poniżej lub przeciągnij go na ekran.
 Wszystko
 Ekran główny
 Każdy ekran
@@ -394,7 +388,6 @@ Zakotwiczenie w pionie
 Odległość w poziomie
 Odległość w pionie
 W środku
-Pusto. Wybierz element z półki poniżej.
 W górę
 W dół
 Własny styl
@@ -594,12 +587,9 @@ Otwórz teraz
 {}, autor: {}
 Zaskocz mnie
 Za każdym razem nowy wygląd
-Z tapety
-Dopasuj do tego, co w tle
 Twój obraz
 Zamknij
 Nie teraz
-Zobacz elementy
 Gotowe do włączenia?
 Twój setup pojawi się na prawdziwym pulpicie. Oto, co się zmieni:
 Na pulpicie pojawią się paski, docki i widżety
@@ -909,8 +899,6 @@ Smukły pasek menu, szeroki dock i okrągłe widżety
 Dźwięk i światło
 Słońce
 Gdzie indziej
-Dziewięć języków
-Pulpit i to okno po niemiecku, hiszpańsku, francusku i nie tylko
 Mój widżet
 Normalne
 Najnowsze ze stron, które śledzisz
@@ -962,7 +950,6 @@ Kopiuj raport
 Raport skopiowany. Przeczytaj go i wklej tam, gdzie opisujesz problem
 Do zgłaszania błędów. Zawiera wersję, Windows, ekrany, rodzaje używanych części i ostatnie wiersze dziennika, bez nazw, plików i adresów. Nic nie jest wysyłane.
 Pomoc
-Wspólne widżety, jeden rozmiar wszystkiego, szukanie ustawień
 Paski, doki, widżety, okienka i launcher, w każdym setupie.
 Znajdzie każde ustawienie po słowie, np. rozmiar albo pasek
 Jeden plik ze wszystkimi setupami, aplikacjami, notatkami, scenami, skrótami i słowami. Przyda się przed zmianą komputera. Twoich obrazów i plików tekstowych w nim nie ma.
@@ -984,5 +971,132 @@ Walentynki
 Halloween
 Boże Narodzenie
 Zegar za ośnieżonymi górami, w ostatnim ciepłym świetle
-Nowy setup: Alpenglow
 Alpy
+Pasek u góry, dock na dole, zegar
+Cienka linia w twoim kolorze
+Układ
+Ułożone. Cofnij przywraca poprzedni układ
+Jesień
+Jesień, blask księżyca, mgła i inne, z pasującymi kolorami
+Wstecz
+Pasek i dock
+Zagina tapetę za sobą
+Lepiej. Cofnij przywraca poprzednie
+Duży i lekki
+Duży zegar
+Rozmyte szkło
+Bąbelki
+Spokojne, prawie szare
+Wiśnia
+Kliknij widżet poniżej, a sam znajdzie miejsce. Kliknij widżet na ekranie, aby go przesunąć.
+Kawa
+Centrum kontroli
+Okładka
+Krem
+Panel
+Głęboka zieleń
+Eleganckie litery z szeryfami
+Pusto. Dodaj element.
+Tu są wszystkie ustawienia, gdy chcesz pójść dalej.
+Każda tapeta w sześciu nastrojach
+Cała reszta wynika z tego jednego koloru, więc zawsze do siebie pasuje.
+Wszystko jest już równo
+Mniej ustawień po drodze
+Dopasuj do treści
+Pięć prostych kroków
+Pięć prostych kroków do ładnego pulpitu
+Napraw to za mnie
+Płaski
+Nadaj nazwę
+Kontynuuj od miejsca przerwania
+Złota godzina
+Wskazówki
+Jak się ma twój komputer
+Znów równo. Przesunięte widżety: {}
+W jednej linii
+Słownie
+W twoim kolorze
+Wyspy
+Najlepiej wygląda, gdy baza jest najciemniejsza, a światło najjaśniejsze.
+Prowadzi jej drugi kolor
+Tylko teraz
+Duży
+Lawenda
+Jasno zamiast ciemno lub odwrotnie
+Płynne szkło
+Główny kolor
+Stwórz własny
+Dopasowane
+Mięta
+Mgła
+Zmieszaj własne kolory
+Więcej ustawień
+Poranek
+Mój setup
+Neon
+Brak pomysłu? Rzucaj kostką, aż coś ci się spodoba, i idź dalej.
+Nic więcej nie przeszkadza
+Teraz kliknij element na dole, a trafi tutaj.
+Ocean
+Jeden pasek na dole, jak w Windows
+Jedno kliknięcie wyrównuje widżety. Nowe znajdują wolne miejsce
+Jeden główny kolor, gotowe style i układy. Kliknij podgląd, aby coś zmienić
+Tylko dock
+Tylko dziś
+Wybierz układ poniżej. Na ekranie możesz wszystko przeciągać.
+Wybierz, jak wszystko ma wyglądać.
+Wybierz jedną poniżej. Kolory dopasują się same.
+Wybierz coś z półki poniżej. Kliknięcie znajdzie wolne miejsce albo przeciągnij, gdzie chcesz.
+Miejsce i rozmiar
+Spokojne
+Przestronny
+Okrągłe rogi, delikatny cień
+Piasek
+Drugi kolor
+Ostry
+Łupek
+Małe bąbelki i kolumna po prawej
+Mały miesiąc
+Miękki
+Pełny, bez linii i cienia
+Część tekstu trudno odczytać
+Niektóre widżety są nierówno
+Niektóre widżety nachodzą na siebie
+Kwadratowe rogi, wąskie litery
+Krok {} z {}
+Styl
+Włącz
+Pasek zadań
+Zegar pośrodku, niewiele więcej
+Kolory nie pasują do tapety
+Kolory tapety
+Najbliższe dni
+Najbliższe godziny
+Odwrotnie
+Już pasują. Wybierz inne dopasowanie poniżej albo własny główny kolor.
+To może wyglądać lepiej
+Ten jest twój. Inne setupy zostają bez zmian
+Odrzuć
+Odrzucone. Znów masz poprzedni setup
+Uporządkuj
+Uporządkuj: wyrównuje wszystkie widżety
+Tytuł
+Lista zadań, kalendarz i minutnik
+Litery jak z maszyny do pisania
+Bardzo okrągły i przestronny
+Cały miesiąc
+Widżety
+Widżety po obu stronach
+Zima
+Dzień pracy
+Twoje aplikacje przy lewej krawędzi
+Twój setup jest gotowy i na pulpicie
+Twój setup jest gotowy. Kliknij Włącz, aby zobaczyć go na pulpicie
+{} jest ucięty
+{} słabo widać na tapecie
+Terminal
+Pogrubiony
+Róż
+Żar
+Zmierzch
+Północ

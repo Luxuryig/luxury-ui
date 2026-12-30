@@ -15,12 +15,13 @@ pub(super) const SIZE: (f32, f32) = (520.0, 172.0 + SHOWN as f32 * ROW);
 const COMMON: [&str; SHOWN] = ["Hide the Windows taskbar", "Accent", "Text size", "Opens with", "Pop-ups", "Start with Windows", "Luxury UI speaks", "Standby clock"];
 
 const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
-    (Page::Setups, &[("Made by", "author name"), ("Share", "code file export import picture card"), ("Mix in parts of another setup", "combine merge")]),
+    (Page::Setups, &[("Make your own", "new setup start create easy steps"), ("Made by", "author name"), ("Share", "code file export import picture card"), ("Mix in parts of another setup", "combine merge")]),
     (
         Page::Look,
         &[
             ("Mac look", "apple macos menu bar"),
             ("No background behind bars", "transparent clear bar"),
+            ("Main colour", "color accent theme palette light dark"),
             ("Colours", "color theme palette"),
             ("Background", "color surface"),
             ("Text", "color"),
@@ -40,6 +41,8 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
     (
         Page::Layout,
         &[
+            ("Place and size", "width height move screen"),
+            ("Its own style", "color colour background"),
             ("Side of the screen", "position edge top bottom left right"),
             ("Length", "width full"),
             ("Thickness", "height bar size icons bigger"),
@@ -50,7 +53,7 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Keep windows clear of it", "reserve space overlap"),
         ],
     ),
-    (Page::Wallpaper, &[("Wallpaper", "background picture slideshow folder"), ("Changes with the time of day", "day night"), ("Colours follow the wallpaper", "color match")]),
+    (Page::Wallpaper, &[("Wallpaper", "background picture slideshow folder"), ("Changes with the time of day", "day night"), ("Colours follow the wallpaper", "color match"), ("Mix your own colours", "color base body light")]),
     (
         Page::Windows,
         &[
@@ -216,7 +219,7 @@ impl Studio {
             Hit::Part(d) => {
                 self.turn_to(Page::Layout);
                 self.sel.surface = None;
-                self.group = 0;
+                self.group = 2;
                 self.finds[1] = tr(d.name).to_string();
             }
         }

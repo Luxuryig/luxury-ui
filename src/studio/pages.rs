@@ -44,20 +44,19 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
 }
 
 const NEWS: [(&str, &str, &str); 10] = [
-    ("\u{E8B9}", "A new setup: Alpenglow", "A clock behind snowy mountains, in the last warm light"),
+    ("\u{E710}", "Make your own", "Five easy steps to a desktop that looks good"),
+    ("\u{E8B9}", "Every wallpaper in six moods", "Autumn, moonlight, mist and more, each with matching colours"),
+    ("\u{E8A9}", "Tidy up", "One click puts all widgets in line. New ones find a free place"),
+    ("\u{E790}", "Fewer settings in the way", "One main colour, ready styles and layouts. Click the preview to change a thing"),
     ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
     ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
     ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
     ("\u{E7C4}", "The dock does more", "App groups, last files on a right-click, a mark when an app calls"),
     ("\u{E787}", "Your calendar, habits and news", "The agenda reminds you. Headlines come from sites you follow"),
-    ("\u{E995}", "Sound, microphone, stay awake", "Pick a speaker and switch the microphone off in quick settings"),
     ("\u{E7FC}", "Games, clocks and graphs", "Your last Steam games with covers, new clocks, busiest apps"),
-    ("\u{E8A1}", "A better Studio", "Shared widgets, one size for everything, a search for any setting"),
-    ("\u{F2B7}", "Nine languages", "The desktop and this window, in German, Spanish, French and more"),
 ];
 
-pub(super) const GROUPS: [(&str, &[&str]); 6] = [
-    ("New", &["agenda", "news", "games", "habits", "dates", "group", "rates", "devices", "watched", "busy"]),
+pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Time", &["clock", "calendar", "weather", "world", "clocks", "sun", "moon", "agenda", "news", "countdown", "dates", "timer", "progress", "greeting", "habits"]),
     ("Apps", &["apps", "launcher", "search", "title", "shortcut", "group", "folder", "bin", "desktops", "tile", "desk", "games"]),
     ("PC", &["quick", "volume", "network", "bluetooth", "devices", "watched", "battery", "monitor", "rings", "levels", "busy", "specs", "tray", "notifications", "power", "language", "awake"]),
@@ -83,11 +82,15 @@ const KEYS: [(&str, &str); 15] = [
     (PANIC_KEYS, "Turn everything off, anywhere"),
 ];
 
-fn clearer(t: &Theme) -> Option<(String, String)> {
+pub(super) fn clearer(t: &Theme) -> Option<(String, String)> {
     let back = [Color::hex(&t.surface), Color::hex(&t.surface_end)];
     let new = |c: &str, goal: f32| Some(Color::hex(c).clear_on(&back, goal)).filter(|n| t.opacity > 0.5 && n.to_hex() != Color::hex(c).to_hex());
     let (text, muted) = (new(&t.text, 4.5), new(&t.muted, 2.6));
     (text.is_some() || muted.is_some()).then(|| (text.map_or(t.text.clone(), Color::to_hex), muted.map_or(t.muted.clone(), Color::to_hex)))
+}
+
+pub(super) fn next_shape(seed: u32) -> u32 {
+    seed.wrapping_mul(1_103_515_245).wrapping_add(12345) % 9973 + 1
 }
 
 pub(super) fn matches_words(text: &str, words: &str) -> bool {
@@ -110,6 +113,7 @@ impl Studio {
             }
             Page::Scenes => self.scenes(ui),
             Page::Computer => self.computer(ui),
+            Page::Make => self.making(ui, p),
         }
     }
 
@@ -125,6 +129,16 @@ impl Studio {
 
     fn setups(&mut self, ui: &mut Ui, p: &mut Profile) {
         self.head(ui, "This setup", "");
+        self.health(ui);
+        if self.made.is_some() {
+            if ui.button("\u{E72A}", "Go on where you were", Tone::Primary) {
+                self.go_to(Page::Make);
+                ui.k.again = true;
+            }
+        } else if ui.button("\u{E710}", "Make your own", Tone::Plain) {
+            self.todo.push(Todo::Begin);
+        }
+        ui.rule();
         ui.field("Made by", &mut p.author, "Your name", 60);
         ui.field("In a few words", &mut p.tagline, "What makes it yours", 140);
         ui.gap(4.0);
@@ -184,11 +198,90 @@ impl Studio {
 
     fn look(&mut self, ui: &mut Ui, p: &mut Profile) {
         self.load_fonts();
-        let pro = self.state.advanced;
         self.head(ui, "Look", "Applies to every bar, dock and widget that has no style of its own.");
+        self.health(ui);
+        self.main_colour(ui, p);
+        if ui.toggle("Colours follow the wallpaper", &mut p.wallpaper.follow) && p.wallpaper.follow {
+            self.todo.push(Todo::PickPreview);
+        }
+        ui.rule();
+        self.shape(ui, p);
+        ui.rule();
+        ui.wrapped("Every single setting is in here, for when you want to go further.", &body(12.0), FAINT);
+        self.fold(ui, "Colours", |_, ui| {
+            let t = &mut p.theme;
+            let one = t.surface == t.surface_end;
+            if ui.color("Background", &mut t.surface, false) && one {
+                t.surface_end = t.surface.clone();
+            }
+            ui.color("Fades into", &mut t.surface_end, false);
+            if t.surface != t.surface_end {
+                ui.slider("Fade direction", &mut t.angle, 0.0, 360.0, 15.0, "\u{B0}");
+            }
+            ui.color("Text", &mut t.text, false);
+            ui.color("Quiet text", &mut t.muted, false);
+            ui.color("Accent", &mut t.accent, false);
+            ui.color("Accent end", &mut t.accent_end, false);
+            ui.toggle("Accent follows the music", &mut t.music);
+            if t.music {
+                ui.wrapped("While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.", &body(12.0), FAINT);
+            }
+        });
+        self.fold(ui, "Glass", |_, ui| {
+            let t = &mut p.theme;
+            let was = t.blur;
+            choose!(ui, "", Blur, t.blur);
+            if t.blur != was {
+                match (was == Blur::Liquid, t.blur == Blur::Liquid) {
+                    (false, true) if t.opacity > 0.4 => t.opacity = 0.18,
+                    (true, false) if t.opacity < 0.4 => t.opacity = 0.86,
+                    _ => {}
+                }
+            }
+            if t.blur == Blur::Liquid {
+                ui.slider("Frost", &mut t.frost, 0.0, 1.0, 0.01, "%");
+            }
+            if !t.blur.by_windows() {
+                ui.slider("Shadow", &mut t.shadow, 0.0, 1.0, 0.01, "%");
+            }
+            if p.surfaces.iter().any(|s| s.is_edge()) {
+                let mut clear = p.surfaces.iter().filter(|s| s.is_edge()).all(|s| s.clear);
+                if ui.toggle("No background behind bars", &mut clear) {
+                    p.surfaces.iter_mut().filter(|s| s.is_edge()).for_each(|s| s.clear = clear);
+                }
+            }
+        });
+        self.fold(ui, "Shape", |_, ui| {
+            let t = &mut p.theme;
+            ui.slider("Outline", &mut t.border_width, 0.0, 6.0, 0.5, "px");
+            if t.border_width > 0.0 {
+                ui.toggle("Outline uses the accent", &mut t.accent_border);
+                if !t.accent_border {
+                    ui.color("Outline colour", &mut t.border, true);
+                }
+            }
+            ui.slider("Inner space", &mut t.padding, 0.0, 40.0, 1.0, "px");
+            ui.slider("Space between items", &mut t.gap, 0.0, 40.0, 1.0, "px");
+        });
+        self.fold(ui, "Type", |s, ui| {
+            font_combo(ui, "Text font", &s.fonts, &mut p.theme.font);
+            font_combo(ui, "Number font", &s.fonts, &mut p.theme.number_font);
+        });
+        self.fold(ui, "Movement", |_, ui| {
+            let t = &mut p.theme;
+            choose!(ui, "When you point at something", Hover, t.hover);
+            choose!(ui, "Animation", Motion, t.motion);
+            if t.motion != Motion::None {
+                ui.slider("Animation speed", &mut t.speed, 0.25, 3.0, 0.05, "\u{D7}");
+            }
+        });
+        self.fold(ui, "Mac look", |s, ui| s.mac_look(ui, p));
+    }
+
+    fn mac_look(&mut self, ui: &mut Ui, p: &mut Profile) {
         let on = self.state.mac.contains_key(&p.id);
         let mut mac = on;
-        if ui.toggle("Mac look", &mut mac) {
+        if ui.toggle("Switch it on", &mut mac) {
             self.todo.push(Todo::Mac(mac, false));
         }
         if on {
@@ -203,85 +296,9 @@ impl Studio {
             }
         }
         ui.wrapped(if on { "Turn this off to go back to your own setup." } else { "A menu bar, a glass dock and round widgets. Your own setup is kept for when you turn it off." }, &body(12.0), FAINT);
-        ui.rule();
-        if p.surfaces.iter().any(|s| s.is_edge()) {
-            let mut clear = p.surfaces.iter().filter(|s| s.is_edge()).all(|s| s.clear);
-            if ui.toggle("No background behind bars", &mut clear) {
-                p.surfaces.iter_mut().filter(|s| s.is_edge()).for_each(|s| s.clear = clear);
-            }
-            ui.rule();
-        }
-        let t = &mut p.theme;
-        ui.heading("Colours");
-        let one = t.surface == t.surface_end;
-        if ui.color("Background", &mut t.surface, false) && one {
-            t.surface_end = t.surface.clone();
-        }
-        ui.color("Fades into", &mut t.surface_end, false);
-        if t.surface != t.surface_end {
-            ui.slider("Fade direction", &mut t.angle, 0.0, 360.0, 15.0, "\u{B0}");
-        }
-        ui.color("Text", &mut t.text, false);
-        ui.color("Quiet text", &mut t.muted, false);
-        ui.color("Accent", &mut t.accent, false);
-        ui.color("Accent end", &mut t.accent_end, false);
-        if let Some((text, muted)) = clearer(t) {
-            ui.wrapped("Some text is hard to read on this background.", &body(12.0), INK);
-            if ui.buttons(&[("\u{E890}", "Make it readable", Tone::Plain)]).is_some() {
-                (t.text, t.muted) = (text, muted);
-            }
-        }
-        ui.toggle("Accent follows the music", &mut t.music);
-        if t.music {
-            ui.wrapped("While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.", &body(12.0), FAINT);
-        }
-        ui.rule();
-        ui.heading("Glass");
-        let was = t.blur;
-        choose!(ui, "", Blur, t.blur);
-        if t.blur != was {
-            match (was == Blur::Liquid, t.blur == Blur::Liquid) {
-                (false, true) if t.opacity > 0.4 => t.opacity = 0.18,
-                (true, false) if t.opacity < 0.4 => t.opacity = 0.86,
-                _ => {}
-            }
-        }
-        ui.slider("Opacity", &mut t.opacity, 0.0, 1.0, 0.01, "%");
-        if t.blur == Blur::Liquid {
-            ui.slider("Frost", &mut t.frost, 0.0, 1.0, 0.01, "%");
-        }
-        if !t.blur.by_windows() {
-            ui.slider("Shadow", &mut t.shadow, 0.0, 1.0, 0.01, "%");
-        }
-        ui.rule();
-        ui.heading("Shape");
-        ui.slider("Corners", &mut t.radius, 0.0, 40.0, 1.0, "px");
-        ui.slider("Outline", &mut t.border_width, 0.0, 6.0, 0.5, "px");
-        if t.border_width > 0.0 {
-            ui.toggle("Outline uses the accent", &mut t.accent_border);
-            if !t.accent_border {
-                ui.color("Outline colour", &mut t.border, true);
-            }
-        }
-        if pro {
-            ui.slider("Inner space", &mut t.padding, 0.0, 40.0, 1.0, "px");
-            ui.slider("Space between items", &mut t.gap, 0.0, 40.0, 1.0, "px");
-        }
-        ui.rule();
-        ui.heading("Type");
-        font_combo(ui, "Text font", &self.fonts, &mut t.font);
-        font_combo(ui, "Number font", &self.fonts, &mut t.number_font);
-        ui.slider("Text size", &mut t.font_size, 9.0, 24.0, 0.5, "px");
-        ui.rule();
-        ui.heading("Movement");
-        choose!(ui, "When you point at something", Hover, t.hover);
-        choose!(ui, "Animation", Motion, t.motion);
-        if t.motion != Motion::None {
-            ui.slider("Animation speed", &mut t.speed, 0.25, 3.0, 0.05, "\u{D7}");
-        }
     }
 
-    fn layout(&mut self, ui: &mut Ui, p: &mut Profile) {
+    pub(super) fn layout(&mut self, ui: &mut Ui, p: &mut Profile) {
         let id = self.sel.surface.clone();
         let Some(i) = id.and_then(|id| p.surfaces.iter().position(|s| s.id == id)) else {
             self.surfaces(ui, p);
@@ -308,6 +325,17 @@ impl Studio {
 
     fn surfaces(&mut self, ui: &mut Ui, p: &mut Profile) {
         self.head(ui, "Layout", "Click anything on the screen to change it. Drag to move, pull the white handles to resize.");
+        self.health(ui);
+        self.rows(ui, p);
+        match ui.buttons(&[("\u{E8A9}", "Tidy up", Tone::Plain), ("\u{E77F}", "Paste code", Tone::Plain)]) {
+            Some(0) => self.todo.push(Todo::Tidy),
+            Some(_) => self.ask_for_code(),
+            None => {}
+        }
+        ui.wrapped("Pick something from the shelf below. A click finds a free place for it, or drag it where you want it.", &body(12.0), FAINT);
+    }
+
+    pub(super) fn rows(&mut self, ui: &mut Ui, p: &mut Profile) {
         for i in 0..p.surfaces.len() {
             let s = &p.surfaces[i];
             let glyph = match s.kind {
@@ -352,10 +380,6 @@ impl Studio {
             Some(2) => self.add_module(p, "clock", None),
             _ => {}
         }
-        if ui.button("\u{E77F}", "Paste code", Tone::Plain) {
-            self.ask_for_code();
-        }
-        ui.wrapped("Pick a part from the shelf below, or drag it onto the screen.", &body(12.0), FAINT);
     }
 
     fn ask_for_code(&mut self) {
@@ -382,7 +406,6 @@ impl Studio {
             self.sel.surface = None;
             ui.k.again = true;
         }
-        let pro = self.state.advanced;
         let theme = p.theme.clone();
         let edge = p.surfaces[i].is_edge();
         let all: Vec<(String, String)> = [("primary".to_string(), "Main screen".to_string()), ("all".into(), "Every screen".into())]
@@ -392,68 +415,16 @@ impl Studio {
         {
             let s = &mut p.surfaces[i];
             ui.field("", &mut s.name, "Name", 60);
-            if self.monitors.len() > 1 {
-                let names: Vec<String> = all.iter().map(|a| a.1.clone()).collect();
-                let mut at = all.iter().position(|a| a.0 == s.monitor).unwrap_or(0);
-                if ui.combo("Screen", &names, &mut at, false) {
-                    s.monitor = all[at].0.clone();
-                }
-            }
             if edge {
                 choose!(ui, "Side of the screen", Edge, s.edge);
-                let words: &[&str] = if s.vertical() { &["Full height", "Fit content"] } else { Length::LABELS };
-                let mut n = s.length.index();
-                if ui.segmented("Length", words, &mut n) {
-                    s.length = Length::ALL[n];
-                }
-                if s.length == Length::Fit {
-                    choose!(ui, "Sits at", Align, s.align);
-                }
                 ui.slider("Thickness", &mut s.thickness, 24.0, 160.0, 1.0, "px");
-                ui.slider("Gap to the edge", &mut s.edge_gap, 0.0, 80.0, 1.0, "px");
-                if s.length == Length::Fill || s.align != Align::Center {
-                    ui.slider("Gap at the ends", &mut s.side_gap, 0.0, 800.0, 1.0, "px");
-                }
-                ui.toggle("No background", &mut s.clear);
-                if !s.clear {
-                    ui.toggle("A bubble behind each part", &mut s.bubbles);
-                }
-                if !s.clear || s.paints != Paints::Off {
-                    choose!(ui, "A colour for each part", Paints, s.paints);
-                }
-                if !s.clear && !s.bubbles {
-                    ui.toggle("A tile behind each icon", &mut s.tiles);
-                }
-                ui.toggle("Hide until pointed at", &mut s.auto_hide);
-                if !s.auto_hide {
-                    ui.toggle("Hide when a window covers it", &mut s.dodge);
-                }
-                if !s.auto_hide && !s.dodge {
-                    ui.toggle("Keep windows clear of it", &mut s.reserve);
-                }
-            } else {
-                ui.slider("Width", &mut s.width, 40.0, 1600.0, 1.0, "px");
-                ui.slider("Height", &mut s.height, 30.0, 1200.0, 1.0, "px");
-                match ui.buttons(&[("\u{E8E3}", "Centre across", Tone::Plain), ("\u{E8E3}", "Centre down", Tone::Plain)]) {
-                    Some(0) => (s.anchor_x, s.offset_x) = (Align::Center, 0.0),
-                    Some(1) => (s.anchor_y, s.offset_y) = (Align::Center, 0.0),
-                    _ => {}
-                }
-                ui.toggle("Its name in the border", &mut s.framed);
-                ui.toggle("Stay above windows", &mut s.above);
-                if pro {
-                    choose!(ui, "Sticks to, across", Align, s.anchor_x);
-                    choose!(ui, "Sticks to, down", Align, s.anchor_y);
-                    ui.slider("Distance across", &mut s.offset_x, -2000.0, 2000.0, 1.0, "px");
-                    ui.slider("Distance down", &mut s.offset_y, -2000.0, 2000.0, 1.0, "px");
-                }
             }
         }
         ui.rule();
         ui.heading("Inside");
         let count = p.surfaces[i].modules.len();
         if count == 0 {
-            ui.wrapped("Empty. Pick a part from the shelf below.", &body(12.5), MUTED);
+            ui.wrapped("Empty. Add a part to it.", &body(12.5), MUTED);
         }
         let mut swap = None;
         for n in 0..count {
@@ -491,46 +462,127 @@ impl Studio {
                 list.swap(a, b);
             }
         }
+        if self.inside || edge {
+            ui.wrapped("Now click a part on the shelf below and it goes in here.", &body(12.0), if self.inside { INK } else { FAINT });
+        }
+        let look = p.theme.clone();
+        let small = tidy::too_small(&p.surfaces[i], &look, &self.feeds);
+        let some = [("\u{E710}", "Add a part", Tone::Plain), ("\u{E9A6}", "Fit to content", if small { Tone::Primary } else { Tone::Plain })];
+        match ui.buttons(&some[..if edge { 1 } else { 2 }]) {
+            Some(0) => {
+                self.inside = true;
+                self.group = self.group.max(2);
+                ui.k.again = true;
+            }
+            Some(_) => {
+                tidy::fit(&mut p.surfaces[i], &look, &self.feeds, true);
+            }
+            None => {}
+        }
         ui.rule();
-        ui.heading("Its own style");
-        let s = &mut p.surfaces[i].style;
-        let r = s.resolve(&theme);
-        own(&mut s.surface, r.surface, |v| {
-            ui.color("Background", v, false);
+        self.fold(ui, "Place and size", |studio, ui| {
+            let pro = studio.state.advanced;
+            let s = &mut p.surfaces[i];
+            if studio.monitors.len() > 1 {
+                let names: Vec<String> = all.iter().map(|a| a.1.clone()).collect();
+                let mut at = all.iter().position(|a| a.0 == s.monitor).unwrap_or(0);
+                if ui.combo("Screen", &names, &mut at, false) {
+                    s.monitor = all[at].0.clone();
+                }
+            }
+            if edge {
+                let words: &[&str] = if s.vertical() { &["Full height", "Fit content"] } else { Length::LABELS };
+                let mut n = s.length.index();
+                if ui.segmented("Length", words, &mut n) {
+                    s.length = Length::ALL[n];
+                }
+                if s.length == Length::Fit {
+                    choose!(ui, "Sits at", Align, s.align);
+                }
+                ui.slider("Gap to the edge", &mut s.edge_gap, 0.0, 80.0, 1.0, "px");
+                if s.length == Length::Fill || s.align != Align::Center {
+                    ui.slider("Gap at the ends", &mut s.side_gap, 0.0, 800.0, 1.0, "px");
+                }
+                ui.toggle("Hide until pointed at", &mut s.auto_hide);
+                if !s.auto_hide {
+                    ui.toggle("Hide when a window covers it", &mut s.dodge);
+                }
+                if !s.auto_hide && !s.dodge {
+                    ui.toggle("Keep windows clear of it", &mut s.reserve);
+                }
+            } else {
+                ui.slider("Width", &mut s.width, 40.0, 1600.0, 1.0, "px");
+                ui.slider("Height", &mut s.height, 30.0, 1200.0, 1.0, "px");
+                match ui.buttons(&[("\u{E8E3}", "Centre across", Tone::Plain), ("\u{E8E3}", "Centre down", Tone::Plain)]) {
+                    Some(0) => (s.anchor_x, s.offset_x) = (Align::Center, 0.0),
+                    Some(1) => (s.anchor_y, s.offset_y) = (Align::Center, 0.0),
+                    _ => {}
+                }
+                ui.toggle("Stay above windows", &mut s.above);
+                if pro {
+                    choose!(ui, "Sticks to, across", Align, s.anchor_x);
+                    choose!(ui, "Sticks to, down", Align, s.anchor_y);
+                    ui.slider("Distance across", &mut s.offset_x, -2000.0, 2000.0, 1.0, "px");
+                    ui.slider("Distance down", &mut s.offset_y, -2000.0, 2000.0, 1.0, "px");
+                }
+            }
         });
-        own(&mut s.accent, r.accent, |v| {
-            ui.color("Accent", v, false);
+        self.fold(ui, "Its own style", |studio, ui| {
+            let pro = studio.state.advanced;
+            let whole = &mut p.surfaces[i];
+            if edge {
+                ui.toggle("No background", &mut whole.clear);
+                if !whole.clear {
+                    ui.toggle("A bubble behind each part", &mut whole.bubbles);
+                }
+                if !whole.clear || whole.paints != Paints::Off {
+                    choose!(ui, "A colour for each part", Paints, whole.paints);
+                }
+                if !whole.clear && !whole.bubbles {
+                    ui.toggle("A tile behind each icon", &mut whole.tiles);
+                }
+            } else {
+                ui.toggle("Its name in the border", &mut whole.framed);
+            }
+            let s = &mut whole.style;
+            let r = s.resolve(&theme);
+            own(&mut s.surface, r.surface, |v| {
+                ui.color("Background", v, false);
+            });
+            own(&mut s.accent, r.accent, |v| {
+                ui.color("Accent", v, false);
+            });
+            own(&mut s.text, r.text, |v| {
+                ui.color("Text", v, false);
+            });
+            own(&mut s.opacity, r.opacity, |v| {
+                ui.slider("Opacity", v, 0.0, 1.0, 0.01, "%");
+            });
+            own(&mut s.radius, r.radius, |v| {
+                ui.slider("Corners", v, 0.0, 80.0, 1.0, "px");
+            });
+            own(&mut s.border_width, r.border_width, |v| {
+                ui.slider("Outline", v, 0.0, 6.0, 0.5, "px");
+            });
+            if pro {
+                own(&mut s.blur, r.blur, |v| choose!(ui, "Glass", Blur, *v));
+                own(&mut s.shadow, r.shadow, |v| {
+                ui.slider("Shadow", v, 0.0, 1.0, 0.01, "%");
+            });
+                own(&mut s.font_size, r.font_size, |v| {
+                ui.slider("Text size", v, 9.0, 28.0, 0.5, "px");
+            });
+                own(&mut s.padding, r.padding, |v| {
+                ui.slider("Inner space", v, 0.0, 60.0, 1.0, "px");
+            });
+                own(&mut s.gap, r.gap, |v| {
+                ui.slider("Space between items", v, 0.0, 60.0, 1.0, "px");
+            });
+            }
+            if *s != Style::default() && ui.button("\u{E7A7}", "Follow the main look again", Tone::Plain) {
+                *s = Style::default();
+            }
         });
-        own(&mut s.text, r.text, |v| {
-            ui.color("Text", v, false);
-        });
-        own(&mut s.opacity, r.opacity, |v| {
-            ui.slider("Opacity", v, 0.0, 1.0, 0.01, "%");
-        });
-        own(&mut s.radius, r.radius, |v| {
-            ui.slider("Corners", v, 0.0, 80.0, 1.0, "px");
-        });
-        own(&mut s.border_width, r.border_width, |v| {
-            ui.slider("Outline", v, 0.0, 6.0, 0.5, "px");
-        });
-        if pro {
-            own(&mut s.blur, r.blur, |v| choose!(ui, "Glass", Blur, *v));
-            own(&mut s.shadow, r.shadow, |v| {
-            ui.slider("Shadow", v, 0.0, 1.0, 0.01, "%");
-        });
-            own(&mut s.font_size, r.font_size, |v| {
-            ui.slider("Text size", v, 9.0, 28.0, 0.5, "px");
-        });
-            own(&mut s.padding, r.padding, |v| {
-            ui.slider("Inner space", v, 0.0, 60.0, 1.0, "px");
-        });
-            own(&mut s.gap, r.gap, |v| {
-            ui.slider("Space between items", v, 0.0, 60.0, 1.0, "px");
-        });
-        }
-        if *s != Style::default() && ui.button("\u{E7A7}", "Follow the main look again", Tone::Plain) {
-            *s = Style::default();
-        }
         ui.rule();
         if ui.button("\u{E8C8}", "Copy code", Tone::Plain) {
             self.todo.push(Todo::CopyPiece(Box::new(p.surfaces[i].clone())));
@@ -564,6 +616,7 @@ impl Studio {
         let surface = p.surfaces[i].id.clone();
         let Some(d) = catalog::find(&p.surfaces[i].modules[n].kind) else { return };
         self.head(ui, d.name, d.about);
+        self.designs(ui, p, i, n);
         let vertical = p.surfaces[i].vertical();
         let widget = !p.surfaces[i].is_edge();
         let deep = p.surfaces[i].may_go_behind() && crate::gfx::depth::has_front(&p.wallpaper);
@@ -577,78 +630,20 @@ impl Studio {
         if ui.segmented("Position", words, &mut z) {
             m.zone = Align::ALL[z];
         }
-        let pro = self.state.advanced;
-        for s in d.settings.iter().filter(|s| (!s.advanced || pro) && (s.key != "depth" || deep)) {
-            match s.input {
-                catalog::Input::Toggle => {
-                    let mut v = m.on(s.key);
-                    if ui.toggle(s.label, &mut v) {
-                        m.set(s.key, v);
-                        if v && s.key == "fresh" {
-                            let items = m.str("items").to_string();
-                            crate::modules::write_list(m, &items);
-                        }
-                    }
-                    if v && s.key == "depth" {
-                        ui.wrapped("Move the clock down until the wallpaper crosses it. It stays in front where it would be hard to read.", &body(12.0), MUTED);
-                    }
-                }
-                catalog::Input::Slider { min, max, step, unit } => {
-                    let mut v = m.num(s.key);
-                    if ui.slider(s.label, &mut v, min, max, step, unit) {
-                        m.set(s.key, v);
-                    }
-                }
-                catalog::Input::Choice(options) => {
-                    let mut v = options.iter().position(|o| *o == m.str(s.key)).unwrap_or(0);
-                    let changed = if options.len() > 4 { ui.combo(s.label, &labels(options), &mut v, false) } else {
-                        let plain: Vec<String> = options.iter().map(|o| if s.key == "weight" || *o == "Windows" { plain(o) } else { o.to_string() }).collect();
-                        ui.segmented(s.label, &plain.iter().map(String::as_str).collect::<Vec<_>>(), &mut v)
-                    };
-                    if changed {
-                        m.set(s.key, options[v]);
-                    }
-                }
-                catalog::Input::Text => {
-                    let mut v = m.str(s.key).to_string();
-                    let link = m.kind == "agenda" && matches!(s.key, "link" | "second");
-                    let feed = m.kind == "news" && s.input == catalog::Input::Text;
-                    let hint = if feed { "For example nasa.gov" } else if s.key == "city" { "For example Lisbon" } else if link { "https://\u{2026}/basic.ics" } else { "" };
-                    if ui.field(s.label, &mut v, hint, if link || feed || s.key == "target" { 2000 } else { 200 }) {
-                        m.set(s.key, v);
-                    }
-                }
-                catalog::Input::Lines => {
-                    let list = m.kind == "todo";
-                    let mut v = if list { crate::modules::read_list(m) } else { m.str(s.key).to_string() };
-                    if ui.area(s.label, &mut v, 4000) {
-                        if list { crate::modules::write_list(m, &v) } else { m.set(s.key, v) }
-                    }
-                }
-                catalog::Input::Picture => {
-                    if ui.button("\u{E8B9}", "Choose a picture", Tone::Plain) {
-                        self.todo.push(Todo::PickPhoto(surface.clone(), m.id.clone()));
-                    }
-                }
-                catalog::Input::Folder if m.str("place") != "Another folder" => {}
-                catalog::Input::Folder | catalog::Input::File => {
-                    let folder = s.input == catalog::Input::Folder;
-                    let now = std::path::Path::new(m.str("path")).file_name().map(|n| n.to_string_lossy().into_owned());
-                    if let Some(name) = now {
-                        ui.wrapped(&name, &body(12.0), FAINT);
-                    }
-                    if ui.button("\u{E8B7}", if folder { "Choose a folder" } else { "Choose a text file" }, Tone::Plain) {
-                        self.todo.push(Todo::PickPart(surface.clone(), m.id.clone(), folder));
-                    }
-                    if !folder && ui.button("\u{E943}", "Make an example to edit", Tone::Plain) {
-                        self.todo.push(Todo::Example(surface.clone(), m.id.clone()));
-                    }
-                }
-                catalog::Input::Code => self.code(ui, &surface, m),
-                catalog::Input::Hidden => {}
-                catalog::Input::Apps => self.pinned(ui, m, s.key),
-            }
+        let before = p.surfaces[i].modules[n].clone();
+        let (first, rest): (Vec<_>, Vec<_>) = d.settings.iter().filter(|s| s.key != "depth" || deep).filter(|s| !matches!(s.input, catalog::Input::Hidden)).partition(|s| !s.advanced && designs::first(s.key));
+        let (first, rest) = if first.is_empty() || rest.len() < 3 { ([first, rest].concat(), Vec::new()) } else { (first, rest) };
+        for s in &first {
+            self.setting(ui, &mut p.surfaces[i].modules[n], s, &surface);
         }
+        if !rest.is_empty() {
+            self.fold(ui, "More settings", |studio, ui| rest.iter().for_each(|s| studio.setting(ui, &mut p.surfaces[i].modules[n], s, &surface)));
+        }
+        if widget && before != p.surfaces[i].modules[n] && !ui.k.typing() {
+            let look = p.theme.clone();
+            tidy::fit(&mut p.surfaces[i], &look, &self.feeds, false);
+        }
+        let m = &mut p.surfaces[i].modules[n];
         if matches!(d.kind, "weather" | "sun") {
             ui.wrapped("Weather comes from Open-Meteo. Only the city you type is sent.", &body(12.0), FAINT);
         }
@@ -686,6 +681,78 @@ impl Studio {
             p.surfaces[i].modules.remove(n);
             self.sel.module = None;
             self.say(REMOVED);
+        }
+    }
+
+    fn setting(&mut self, ui: &mut Ui, m: &mut Module, s: &catalog::Setting, surface: &str) {
+        match s.input {
+            catalog::Input::Toggle => {
+                let mut v = m.on(s.key);
+                if ui.toggle(s.label, &mut v) {
+                    m.set(s.key, v);
+                    if v && s.key == "fresh" {
+                        let items = m.str("items").to_string();
+                        crate::modules::write_list(m, &items);
+                    }
+                }
+                if v && s.key == "depth" {
+                    ui.wrapped("Move the clock down until the wallpaper crosses it. It stays in front where it would be hard to read.", &body(12.0), MUTED);
+                }
+            }
+            catalog::Input::Slider { min, max, step, unit } => {
+                let mut v = m.num(s.key);
+                if ui.slider(s.label, &mut v, min, max, step, unit) {
+                    m.set(s.key, v);
+                }
+            }
+            catalog::Input::Choice(options) => {
+                let mut v = options.iter().position(|o| *o == m.str(s.key)).unwrap_or(0);
+                let changed = if options.len() > 4 { ui.combo(s.label, &labels(options), &mut v, false) } else {
+                    let plain: Vec<String> = options.iter().map(|o| if s.key == "weight" || *o == "Windows" { plain(o) } else { o.to_string() }).collect();
+                    ui.segmented(s.label, &plain.iter().map(String::as_str).collect::<Vec<_>>(), &mut v)
+                };
+                if changed {
+                    m.set(s.key, options[v]);
+                }
+            }
+            catalog::Input::Text => {
+                let mut v = m.str(s.key).to_string();
+                let link = m.kind == "agenda" && matches!(s.key, "link" | "second");
+                let feed = m.kind == "news" && s.input == catalog::Input::Text;
+                let hint = if feed { "For example nasa.gov" } else if s.key == "city" { "For example Lisbon" } else if link { "https://\u{2026}/basic.ics" } else { "" };
+                if ui.field(s.label, &mut v, hint, if link || feed || s.key == "target" { 2000 } else { 200 }) {
+                    m.set(s.key, v);
+                }
+            }
+            catalog::Input::Lines => {
+                let list = m.kind == "todo";
+                let mut v = if list { crate::modules::read_list(m) } else { m.str(s.key).to_string() };
+                if ui.area(s.label, &mut v, 4000) {
+                    if list { crate::modules::write_list(m, &v) } else { m.set(s.key, v) }
+                }
+            }
+            catalog::Input::Picture => {
+                if ui.button("\u{E8B9}", "Choose a picture", Tone::Plain) {
+                    self.todo.push(Todo::PickPhoto(surface.to_string(), m.id.clone()));
+                }
+            }
+            catalog::Input::Folder if m.str("place") != "Another folder" => {}
+            catalog::Input::Folder | catalog::Input::File => {
+                let folder = s.input == catalog::Input::Folder;
+                let now = std::path::Path::new(m.str("path")).file_name().map(|n| n.to_string_lossy().into_owned());
+                if let Some(name) = now {
+                    ui.wrapped(&name, &body(12.0), FAINT);
+                }
+                if ui.button("\u{E8B7}", if folder { "Choose a folder" } else { "Choose a text file" }, Tone::Plain) {
+                    self.todo.push(Todo::PickPart(surface.to_string(), m.id.clone(), folder));
+                }
+                if !folder && ui.button("\u{E943}", "Make an example to edit", Tone::Plain) {
+                    self.todo.push(Todo::Example(surface.to_string(), m.id.clone()));
+                }
+            }
+            catalog::Input::Code => self.code(ui, surface, m),
+            catalog::Input::Hidden => {}
+            catalog::Input::Apps => self.pinned(ui, m, s.key),
         }
     }
 
@@ -799,9 +866,11 @@ impl Studio {
 
     fn wallpaper(&mut self, ui: &mut Ui, p: &mut Profile) {
         self.head(ui, "Wallpaper", "Your current one is kept safe and comes back when you turn Luxury UI off.");
-        let w = &mut p.wallpaper;
-        choose!(ui, "", PaperMode, w.mode);
+        self.health(ui);
+        choose!(ui, "", PaperMode, p.wallpaper.mode);
         ui.gap(4.0);
+        self.moods(ui, p);
+        let w = &mut p.wallpaper;
         match w.mode {
             PaperMode::Keep => ui.wrapped("Windows keeps the wallpaper you already have.", &body(12.5), MUTED),
             PaperMode::Image => {
@@ -824,22 +893,10 @@ impl Studio {
                 }
             }
             PaperMode::Art => {
-                ui.color("Base", &mut w.a, false);
-                ui.color("Body", &mut w.b, false);
-                ui.color("Light", &mut w.c, false);
-                ui.toggle("Changes with the time of day", &mut w.daylight);
-                ui.gap(4.0);
-                match ui.buttons(&[("\u{E8B1}", "New shape", Tone::Primary), ("\u{E790}", "Use my look", Tone::Plain)]) {
-                    Some(0) => w.seed = w.seed.wrapping_mul(1_103_515_245).wrapping_add(12345) % 9973 + 1,
-                    Some(1) => {
-                        let (s, a, e) = (Color::hex(&p.theme.surface), Color::hex(&p.theme.accent), &p.theme.accent_end);
-                        let base = if s.luma() > 0.5 { a.mix(Color::BLACK, 0.8) } else { s };
-                        w.a = base.to_hex();
-                        w.b = a.mix(base, 0.45).to_hex();
-                        w.c = e.clone();
-                    }
-                    _ => {}
+                if ui.button("\u{E8B1}", "New shape", Tone::Plain) {
+                    w.seed = next_shape(w.seed);
                 }
+                ui.toggle("Changes with the time of day", &mut w.daylight);
             }
         }
         if matches!(w.mode, PaperMode::Image | PaperMode::Folder) {
@@ -855,6 +912,23 @@ impl Studio {
         if !w.follow && ui.button("\u{EF3C}", "Take its colours once", Tone::Plain) {
             self.todo.push(Todo::PickPreview);
         }
+        if w.mode != PaperMode::Art {
+            return;
+        }
+        self.fold(ui, "Mix your own colours", |_, ui| {
+            let w = &mut p.wallpaper;
+            ui.color("Base", &mut w.a, false);
+            ui.color("Body", &mut w.b, false);
+            ui.color("Light", &mut w.c, false);
+            ui.wrapped("It looks best when the base is the darkest and the light is the brightest.", &body(12.0), FAINT);
+            if ui.button("\u{E790}", "Use my look", Tone::Plain) {
+                let (s, a, e) = (Color::hex(&p.theme.surface), Color::hex(&p.theme.accent), &p.theme.accent_end);
+                let base = if s.luma() > 0.5 { a.mix(Color::BLACK, 0.8) } else { s };
+                w.a = base.to_hex();
+                w.b = a.mix(base, 0.45).to_hex();
+                w.c = e.clone();
+            }
+        });
     }
 
     fn windows(&mut self, ui: &mut Ui, p: &mut Profile) {
@@ -1281,6 +1355,8 @@ impl Studio {
         let id = key_of(&("shelf", self.page as u8, match self.page {
             Page::Setups => self.tab,
             Page::Layout => self.group,
+            Page::Look => self.looks,
+            Page::Make => self.step,
             _ => 0,
         }));
         let wide = ui.k.tall.get(&id).copied().unwrap_or(0.0);
@@ -1298,8 +1374,14 @@ impl Studio {
         let end = match self.page {
             Page::Setups if self.tab == 3 => self.shelf_shared(ui, start, r, p),
             Page::Setups => self.shelf_setups(ui, start, r),
-            Page::Look => self.shelf_looks(ui, start, r, p),
-            Page::Layout if self.ready() => self.shelf_ready(ui, start, r, p),
+            Page::Look if self.looks == 0 => self.shelf_looks(ui, start, r, p),
+            Page::Look => self.shelf_feels(ui, start, r, p),
+            Page::Make if self.step == 0 => self.shelf_papers(ui, start, r, p),
+            Page::Make if self.step == 1 => self.shelf_looks(ui, start, r, p),
+            Page::Make if self.step == 3 => self.shelf_feels(ui, start, r, p),
+            Page::Layout if self.group == 0 => self.shelf_plans(ui, start, r, p),
+            Page::Make if self.step == 2 => self.shelf_plans(ui, start, r, p),
+            Page::Layout | Page::Make if self.ready() => self.shelf_ready(ui, start, r, p),
             Page::Layout => self.shelf_parts(ui, start, r, p),
             Page::Wallpaper => self.shelf_papers(ui, start, r, p),
             _ => self.shelf_tiles(ui, start, r, p),
@@ -1350,6 +1432,20 @@ impl Studio {
         };
         list.retain(|q| matches_words(&format!("{} {}", q.name, q.tagline), &self.finds[0]));
         list.sort_by_key(|q| q.id != self.profile.id);
+        if self.tab != 1 && self.finds[0].is_empty() {
+            let b = Rect::new(x, r.y + 12.0, 170.0, 150.0);
+            x += 184.0;
+            let id = key_of("make-own");
+            if self.card(ui, id, b, false) {
+                self.todo.push(Todo::Begin);
+            }
+            let a = ui.k.accent;
+            ui.c.fill(b, 12.0, a.with_alpha(0.1));
+            ui.c.stroke(b, 12.0, 1.0, a.with_alpha(0.4 + 0.5 * ui.heat(id)));
+            ui.glyph("\u{E710}", 24.0, Rect::new(b.x, b.y + 22.0, b.w, 44.0), a);
+            ui.middle("Make your own", &strong(13.5), Rect::new(b.x, b.y + 78.0, b.w, 20.0), INK);
+            ui.middle("Five easy steps", &body(11.5), Rect::new(b.x, b.y + 99.0, b.w, 18.0), MUTED);
+        }
         for q in list {
             let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
             let pic = Rect::new(b.x, b.y, 200.0, 112.5);
@@ -1425,24 +1521,28 @@ impl Studio {
     }
 
     fn shelf_looks(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        for (n, (icon, name, note)) in [("\u{E8B1}", "Surprise me", "A new look every time"), ("\u{EF3C}", "From wallpaper", "Match what is behind")].iter().enumerate() {
-            let b = Rect::new(x, r.y + 14.0, 136.0, r.h - 32.0);
-            x += 146.0;
-            if self.card(ui, key_of(&("quick", name)), b, false) {
-                if n == 0 { palettes::surprise(p) } else { self.todo.push(Todo::PickPreview) }
-            }
-            let a = ui.k.accent;
-            ui.glyph(icon, 24.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), a);
-            ui.middle(name, &strong(13.0), Rect::new(b.x, b.y + 74.0, b.w, 20.0), INK);
-            ui.middle(note, &body(11.0), Rect::new(b.x, b.y + 94.0, b.w, 18.0), MUTED);
+        if self.matches.is_none() {
+            self.matches = self.stage.wall().map(art::matches_of);
         }
-        for (n, (name, ..)) in palettes::CURATED.iter().enumerate() {
-            let b = Rect::new(x, r.y + 14.0, 118.0, r.h - 32.0);
-            x += 128.0;
-            let c = palettes::curated(n);
-            let on = p.theme.accent == c.accent.to_hex() && p.theme.surface == c.surface.to_hex();
-            if self.card(ui, key_of(&("palette", name)), b, on) {
-                palettes::apply(p, &c);
+        let from_wall = self.matches.iter().flatten().enumerate().map(|(n, c)| (palettes::MATCHES[n].0, Some(palettes::MATCHES[n].1), *c));
+        let own = palettes::CURATED.iter().enumerate().map(|(n, c)| (c.0, None, palettes::curated(n)));
+        let list: Vec<_> = from_wall.chain(own).collect();
+        for (n, (name, about, c)) in list.into_iter().enumerate() {
+            let wide = if about.is_some() { 142.0 } else { 118.0 };
+            let b = Rect::new(x, r.y + 14.0, wide, r.h - 32.0);
+            x += wide + 10.0;
+            let on = p.theme.accent == c.accent.to_hex() && p.theme.surface == c.surface.to_hex() && p.theme.accent_end == c.accent_end.to_hex();
+            let id = key_of(&("palette", n, name));
+            if self.card(ui, id, b, on) {
+                if about.is_some() && n == 0 {
+                    p.wallpaper.follow |= self.page == Page::Make;
+                    self.todo.push(Todo::PickPreview);
+                } else {
+                    palettes::apply(p, &c);
+                }
+            }
+            if let Some(about) = about {
+                ui.tip(id, b, about);
             }
             let q = Rect::new(b.x + 10.0, b.y + 10.0, b.w - 20.0, 82.0);
             ui.c.fill(q, 9.0, Paint::Linear(c.surface, c.surface_end, 45.0));
@@ -1450,7 +1550,19 @@ impl Studio {
             ui.c.text("Aa", &title(24.0), q.x + 10.0, q.y + 6.0, c.text);
             ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 30.0, 40.0, 4.0), 2.0, c.muted);
             ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 18.0, q.w - 20.0, 8.0), 4.0, Paint::Linear(c.accent, c.accent_end, 0.0));
-            ui.middle(&plain(name), &body(12.5), Rect::new(b.x, q.bottom() + 8.0, b.w, 26.0), INK);
+            let name = if about.is_some() { name.to_string() } else { plain(name) };
+            ui.middle(&name, &body(12.5), Rect::new(b.x, q.bottom() + 8.0, b.w, 26.0), INK);
+        }
+        if self.page == Page::Look {
+            let b = Rect::new(x, r.y + 14.0, 136.0, r.h - 32.0);
+            x += 146.0;
+            if self.card(ui, key_of("surprise"), b, false) {
+                palettes::surprise(p);
+            }
+            let a = ui.k.accent;
+            ui.glyph("\u{E8B1}", 24.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), a);
+            ui.middle("Surprise me", &strong(13.0), Rect::new(b.x, b.y + 74.0, b.w, 20.0), INK);
+            ui.middle("A new look every time", &body(11.0), Rect::new(b.x, b.y + 94.0, b.w, 18.0), MUTED);
         }
         x
     }
@@ -1459,10 +1571,10 @@ impl Studio {
         let kind = self.sel.surface.as_ref().and_then(|id| p.surfaces.iter().find(|s| s.id == *id)).map(|s| s.is_edge());
         let fits = |d: &Def| match kind {
             Some(true) => d.in_bars,
-            Some(false) => d.in_widgets,
-            None => true,
+            Some(false) if self.inside => d.in_widgets,
+            _ => true,
         };
-        let inside = |d: &Def| match self.group.checked_sub(1).and_then(|g| GROUPS.get(g)) {
+        let inside = |d: &Def| match self.group.checked_sub(3).and_then(|g| GROUPS.get(g)) {
             Some(g) => g.1.contains(&d.kind),
             None => true,
         };
@@ -1527,29 +1639,21 @@ impl Studio {
     }
 
     fn shelf_papers(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        let base = if p.wallpaper.mode == PaperMode::Art { p.wallpaper.clone() } else { Wallpaper { mode: PaperMode::Art, ..p.wallpaper.clone() } };
         for (n, style) in ArtStyle::ALL.iter().enumerate() {
             let b = Rect::new(x, r.y + 14.0, 200.0, 112.5);
             x += 214.0;
             let id = key_of(&("paper", n));
             let hit = ui.press(id, b);
             let on = p.wallpaper.mode == PaperMode::Art && p.wallpaper.art == *style;
-            let w = Wallpaper { art: *style, ..base.clone() };
-            let key = format!("paper-{n}");
-            let fake = Profile { wallpaper: w.clone(), ..Default::default() };
-            if self.thumbs.get(&key).is_none_or(|t| t.0 != fake) {
-                let img = art::render(&w, (200.0 * self.scale) as u32, (112.5 * self.scale) as u32);
-                self.thumbs.insert(key.clone(), (fake, img));
-            }
-            if let Some((_, img)) = self.thumbs.get(&key) {
-                ui.c.image(img, b, 10.0, 1.0, false);
-            }
+            let w = if on { Wallpaper { daylight: false, ..p.wallpaper.clone() } } else { crate::moods::paper(*style, 0, &Wallpaper::default()) };
+            self.paper_thumb(ui, &format!("paper-{n}"), &w, b);
             let a = ui.k.accent;
             ui.c.stroke(if on { b.inset(-2.0) } else { b }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, if on { a } else { INK.with_alpha(0.14 + 0.3 * ui.heat(id)) });
             ui.name(ArtStyle::LABELS[n], &strong(12.5), Rect::new(b.x + 2.0, b.bottom() + 7.0, 190.0, 20.0), INK);
             ui.ring(id, b, 10.0);
-            if hit {
-                p.wallpaper = w;
+            if hit && !on {
+                p.wallpaper = crate::moods::paper(*style, 0, &p.wallpaper);
+                p.wallpaper.follow |= self.page == Page::Make;
             }
         }
         let b = Rect::new(x, r.y + 14.0, 150.0, 112.5);
@@ -1639,10 +1743,8 @@ impl Studio {
                     ui.line(name, &strong(13.5), Rect::new(q.x + 44.0, q.y, q.w - 44.0, 20.0), INK);
                     ui.line(text, &body(12.5), Rect::new(q.x + 44.0, q.y + 20.0, q.w - 44.0, 18.0), MUTED);
                 }
-                if ui.button_at(key_of("go"), right, "\u{E710}", "See the parts", Tone::Primary) || enter {
-                    self.page = Page::Layout;
-                    self.group = 1;
-                    self.sel = Selection { surface: None, module: None };
+                if ui.button_at(key_of("go"), right, "\u{E710}", "Make your own", Tone::Primary) || enter {
+                    self.todo.push(Todo::Begin);
                     keep = false;
                 }
             }
@@ -1821,7 +1923,7 @@ mod tests {
 
     #[test]
     fn every_part_is_in_a_group() {
-        let missing: Vec<&str> = catalog::ALL.iter().map(|d| d.kind).filter(|k| !GROUPS[1..].iter().any(|g| g.1.contains(k))).collect();
+        let missing: Vec<&str> = catalog::ALL.iter().map(|d| d.kind).filter(|k| !GROUPS.iter().any(|g| g.1.contains(k))).collect();
         assert!(missing.is_empty(), "{missing:?}");
         assert!(GROUPS.iter().flat_map(|g| g.1).all(|k| catalog::find(k).is_some()));
     }

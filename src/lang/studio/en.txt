@@ -279,9 +279,6 @@ Write on a note, move a widget with Alt, keep it above windows
 The launcher does more
 Files, money, reminders, your own words. Type ? for ideas
 The dock does more
-Sound, microphone, stay awake
-Pick a speaker and switch the microphone off in quick settings
-A better Studio
 Time
 Music
 Yours
@@ -342,8 +339,6 @@ Fades into
 Fade direction
 Quiet text
 Accent end
-Some text is hard to read on this background.
-Make it readable
 Accent follows the music
 While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.
 Opacity
@@ -366,7 +361,6 @@ Click anything on the screen to change it. Drag to move, pull the white handles 
 Hide
 Dock
 Widget
-Pick a part from the shelf below, or drag it onto the screen.
 Everything
 Main screen
 Every screen
@@ -394,7 +388,6 @@ Sticks to, down
 Distance across
 Distance down
 Inside
-Empty. Pick a part from the shelf below.
 Move up
 Move down
 Its own style
@@ -594,12 +587,9 @@ Open now
 {} by {}
 Surprise me
 A new look every time
-From wallpaper
-Match what is behind
 Your picture
 Close
 Not now
-See the parts
 Ready to turn it on?
 Your setup will appear on the real desktop. Here is what changes:
 Bars, docks and widgets are shown on your desktop
@@ -909,8 +899,6 @@ A slim menu bar, a wide dock and round widgets
 Sound and light
 Sun
 Elsewhere
-Nine languages
-The desktop and this window, in German, Spanish, French and more
 My widget
 Normal
 The latest from the sites you follow
@@ -962,7 +950,6 @@ Copy a report
 Report copied. Read it, then paste it where you write about the problem
 For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.
 Help
-Shared widgets, one size for everything, a search for any setting
 Bars, docks, widgets, pop-ups and the launcher, in every setup.
 Finds any setting by a word, like size or taskbar
 One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Your own pictures and text files are not in it.
@@ -984,5 +971,132 @@ Valentine
 Halloween
 Christmas
 A clock behind snowy mountains, in the last warm light
-A new setup: Alpenglow
 Alps
+A bar on top, a dock below, a clock
+A thin line in your colour
+Arrange
+Arranged. Undo brings your old layout back
+Autumn
+Autumn, moonlight, mist and more, each with matching colours
+Back
+Bar and dock
+Bends the wallpaper behind it
+Better. Undo brings the old one back
+Big and light
+Big clock
+Blurred glass
+Bubbly
+Calm, almost grey
+Cherry
+Click a widget below and it finds its own place. Click one on the screen to move it.
+Coffee
+Control room
+Cover
+Cream
+Dashboard
+Deep green
+Elegant letters with serifs
+Empty. Add a part to it.
+Every single setting is in here, for when you want to go further.
+Every wallpaper in six moods
+Everything else is worked out from this one colour, so it always fits together.
+Everything is in line already
+Fewer settings in the way
+Fit to content
+Five easy steps
+Five easy steps to a desktop that looks good
+Fix it for me
+Flat
+Give it a name
+Go on where you were
+Golden hour
+Hands
+How your PC is doing
+In line again. Widgets moved: {}
+In one line
+In words
+In your colour
+Islands
+It looks best when the base is the darkest and the light is the brightest.
+Its other colour leads
+Just now
+Large
+Lavender
+Light instead of dark, or back
+Liquid glass
+Main colour
+Make your own
+Matched
+Mint
+Mist
+Mix your own colours
+More settings
+Morning
+My setup
+Neon
+No idea yet? Roll the dice until you like one, then go on from there.
+Nothing else in the way
+Now click a part on the shelf below and it goes in here.
+Ocean
+One bar below, like Windows
+One click puts all widgets in line. New ones find a free place
+One main colour, ready styles and layouts. Click the preview to change a thing
+Only a dock
+Only today
+Pick an arrangement below. You can drag things around on the screen.
+Pick how everything is drawn.
+Pick one below. The colours of your setup follow it by themselves.
+Pick something from the shelf below. A click finds a free place for it, or drag it where you want it.
+Place and size
+Quiet
+Roomy
+Round corners, a gentle shadow
+Sand
+Second colour
+Sharp
+Slate
+Small bubbles and a column on the right
+Small month
+Soft
+Solid, no lines, no shadow
+Some text is hard to read
+Some widgets are not quite in line
+Some widgets lie on top of each other
+Square corners, narrow letters
+Step {} of {}
+Style
+Switch it on
+Taskbar
+The clock in the middle, little else
+The colours don't match the wallpaper
+The colours of the wallpaper
+The next days
+The next hours
+The other way
+They already match. Pick another match below, or your own main colour.
+This could look better
+This one is yours. Your other setups stay as they are
+Throw it away
+Thrown away. You are back in your old setup
+Tidy up
+Tidy up: puts every widget in line
+Title
+To-do list, calendar and a timer
+Typewriter letters
+Very round and roomy
+Whole month
+Widgets
+Widgets on both sides
+Winter
+Work day
+Your apps on the left edge
+Your setup is ready and on the desktop
+Your setup is ready. Press Turn on to see it on the desktop
+{} is cut off
+{} is hard to see on the wallpaper
+Terminal
+Bold
+Rose
+Ember
+Dusk
+Midnight

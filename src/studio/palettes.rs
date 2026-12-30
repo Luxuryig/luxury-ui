@@ -1,3 +1,4 @@
+use crate::gfx::Color;
 use crate::gfx::art::{Palette, harmonize};
 use crate::model::*;
 
@@ -35,6 +36,88 @@ pub fn apply(p: &mut Profile, c: &Palette) {
         s.style.clear_colors();
         s.style.font = font;
     });
+}
+
+pub const MATCHES: [(&str, &str); 4] = [("Matched", "The colours of the wallpaper"), ("Second colour", "Its other colour leads"), ("Quiet", "Calm, almost grey"), ("The other way", "Light instead of dark, or back")];
+
+pub fn from_main(main: Color, light: bool) -> Palette {
+    let (hue, sat, _) = main.to_hsv();
+    let base = harmonize(hue, (hue + 28.0) % 360.0, light);
+    let k = (sat / 0.35).min(1.0);
+    let calm = |c: Color| {
+        let (h, s, v) = c.to_hsv();
+        Color::from_hsv(h, s * k, v)
+    };
+    let main = main.with_alpha(1.0);
+    let accent = main.clear_on(&[calm(base.surface), calm(base.surface_end)], if light { 2.6 } else { 3.0 });
+    let (_, s, v) = accent.to_hsv();
+    Palette { surface: calm(base.surface), surface_end: calm(base.surface_end), text: calm(base.text), muted: calm(base.muted), accent, accent_end: if k < 0.3 { accent } else { Color::from_hsv((hue + 28.0) % 360.0, s * 0.92, (v * 1.04).min(1.0)) } }
+}
+
+pub fn is_light(t: &Theme) -> bool {
+    Color::hex(&t.surface).luma() > 0.5
+}
+
+pub const FEELS: [(&str, &str); 9] = [
+    ("Soft", "Round corners, a gentle shadow"),
+    ("Frosted", "Blurred glass"),
+    ("Liquid glass", "Bends the wallpaper behind it"),
+    ("Flat", "Solid, no lines, no shadow"),
+    ("Sharp", "Square corners, narrow letters"),
+    ("Outline", "A thin line in your colour"),
+    ("Bubbly", "Very round and roomy"),
+    ("Terminal", "Typewriter letters"),
+    ("Classic", "Elegant letters with serifs"),
+];
+
+pub fn feel(p: &mut Profile, n: usize) {
+    let old = p.theme.clone();
+    let soft = Theme { radius: 18.0, ..Theme::default() };
+    let new = match n {
+        1 => Theme { radius: 20.0, opacity: 0.56, blur: Blur::Acrylic, shadow: 0.3, ..soft },
+        2 => Theme { radius: 26.0, opacity: 0.2, blur: Blur::Liquid, frost: 0.45, shadow: 0.24, number_font: "Segoe UI Variable Display".into(), motion: Motion::Spring, ..soft },
+        3 => Theme { radius: 12.0, opacity: 1.0, border_width: 0.0, shadow: 0.0, number_font: "Segoe UI Variable Display".into(), ..soft },
+        4 => Theme { radius: 0.0, opacity: 0.96, shadow: 0.0, font: "Bahnschrift".into(), hover: Hover::Glow, speed: 1.6, ..soft },
+        5 => Theme { radius: 14.0, opacity: 0.72, border_width: 1.5, accent_border: true, shadow: 0.0, hover: Hover::Glow, ..soft },
+        6 => Theme { radius: 32.0, opacity: 0.92, border_width: 0.0, shadow: 0.35, padding: 11.0, gap: 8.0, number_font: "Segoe UI Variable Display".into(), hover: Hover::Lift, motion: Motion::Spring, ..soft },
+        7 => Theme { radius: 4.0, opacity: 0.9, accent_border: true, shadow: 0.0, font: "Cascadia Mono".into(), number_font: "Cascadia Mono".into(), font_size: 12.5, hover: Hover::Fill, ..soft },
+        8 => Theme { radius: 8.0, opacity: 0.94, shadow: 0.35, font: "Georgia".into(), number_font: "Georgia".into(), hover: Hover::Lift, ..soft },
+        _ => soft,
+    };
+    p.theme = Theme {
+        surface: old.surface,
+        surface_end: old.surface_end,
+        angle: old.angle,
+        text: old.text,
+        muted: old.muted,
+        accent: old.accent,
+        accent_end: old.accent_end,
+        border: old.border,
+        music: old.music,
+        ..new
+    };
+    p.system.corners = match n {
+        4 => Corners::Square,
+        7 => Corners::Small,
+        _ => Corners::Round,
+    };
+    for s in &mut p.surfaces {
+        let y = &mut s.style;
+        if y.opacity == Some(0.0) {
+            continue;
+        }
+        let flush = s.kind != Kind::Widget && s.edge_gap == 0.0;
+        (y.opacity, y.blur, y.shadow, y.border_width, y.font) = (None, None, None, None, None);
+        y.radius = flush.then_some(0.0);
+    }
+}
+
+pub fn feel_of(t: &Theme) -> Option<usize> {
+    (0..FEELS.len()).find(|n| {
+        let mut p = Profile { theme: t.clone(), ..Default::default() };
+        feel(&mut p, *n);
+        p.theme == *t
+    })
 }
 
 pub fn colors(p: &Profile) -> Vec<Option<String>> {

@@ -1,13 +1,17 @@
 mod card;
+mod designs;
 mod finder;
 mod guide;
 pub mod kit;
+mod make;
 mod pages;
 pub mod palettes;
+mod plans;
 mod report;
 pub mod setup;
 mod shots;
 mod stage;
+mod tidy;
 
 pub use finder::names as settings;
 pub use shots::export as export_shots;
@@ -30,7 +34,7 @@ use crate::shell::Extra;
 use crate::{presets, script, seelen, share, window};
 use kit::*;
 use stage::{Selection, Stage};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::{DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE, DwmFlush, DwmSetWindowAttribute};
@@ -51,6 +55,7 @@ pub enum Page {
     Launcher,
     Scenes,
     Computer,
+    Make,
 }
 
 const PAGES: [(Page, &str, &str); 8] = [
@@ -170,6 +175,13 @@ pub enum Todo {
     FixStart,
     ReloadApps,
     Resize,
+    Begin,
+    ThrowAway,
+    Luck,
+    Mend,
+    Tidy,
+    Settle,
+    Plan(usize),
 }
 
 pub struct Studio {
@@ -231,6 +243,17 @@ pub struct Studio {
     stage_rect: Rect,
     facing: bool,
     start: usize,
+    made: Option<String>,
+    step: usize,
+    looks: usize,
+    inside: bool,
+    plan: Option<(String, usize)>,
+    plans: Option<(Theme, Wallpaper, Vec<Vec<Surface>>)>,
+    matches: Option<[crate::gfx::art::Palette; 4]>,
+    open: HashSet<&'static str>,
+    troubles: Vec<tidy::Trouble>,
+    fine: Vec<tidy::Trouble>,
+    checked: Option<Profile>,
 }
 
 const REMOVED: &str = "Removed. Ctrl+Z brings it back";
@@ -419,6 +442,17 @@ impl Studio {
             stage_rect: Rect::default(),
             facing: false,
             start: 0,
+            made: None,
+            step: 0,
+            looks: 0,
+            inside: false,
+            plan: None,
+            plans: None,
+            matches: None,
+            open: HashSet::new(),
+            troubles: Vec::new(),
+            fine: Vec::new(),
+            checked: None,
             profile,
             state: State::default(),
             trusting: None,
@@ -531,7 +565,7 @@ impl Studio {
             _ => return,
         }
         let hovering = matches!(e, Event::Move(..) | Event::Leave(_)) && !i.held && !self.dirty && self.carry.is_none();
-        let editing = self.page == Page::Layout && self.dialog.is_none() && [(self.mouse.x, self.mouse.y), (i.x, i.y)].iter().any(|p| self.stage_rect.contains(p.0, p.1));
+        let editing = (self.arranging() || self.pointing()) && self.dialog.is_none() && [(self.mouse.x, self.mouse.y), (i.x, i.y)].iter().any(|p| self.stage_rect.contains(p.0, p.1));
         (self.mouse.x, self.mouse.y, self.mouse.held) = (i.x, i.y, i.held);
         if !hovering || editing || !self.kit.settled(i.x * self.scale, i.y * self.scale) {
             self.frame(i);
@@ -568,14 +602,14 @@ impl Studio {
                 self.save_at = Some(Instant::now());
                 self.say("Saved. It also saves by itself after every change");
             }
-            VK_C if i.ctrl && self.page == Page::Layout => self.copy_selected(),
+            VK_C if i.ctrl && self.arranging() => self.copy_selected(),
             VK_V if i.ctrl && !i.alt => self.todo.push(Todo::Paste),
             VIRTUAL_KEY(d @ 0x31..=0x38) if i.ctrl && !i.alt => self.go_to(PAGES[(d - 0x31) as usize].0),
-            VK_D if i.ctrl && self.page == Page::Layout => self.duplicate_surface(),
-            VK_DELETE if self.page == Page::Layout => self.remove_selected(),
+            VK_D if i.ctrl && self.arranging() => self.duplicate_surface(),
+            VK_DELETE if self.arranging() => self.remove_selected(),
             VK_ESCAPE if self.sel.module.is_some() => self.sel.module = None,
             VK_ESCAPE => self.sel.surface = None,
-            VK_LEFT | VK_RIGHT | VK_UP | VK_DOWN if self.page == Page::Layout && !self.kit.ring => {
+            VK_LEFT | VK_RIGHT | VK_UP | VK_DOWN if self.arranging() && !self.kit.ring => {
                 let n = if i.shift { 10.0 } else { 1.0 };
                 let (dx, dy) = match k {
                     VK_LEFT => (-n, 0.0),
@@ -588,6 +622,14 @@ impl Studio {
             _ => return false,
         }
         true
+    }
+
+    fn arranging(&self) -> bool {
+        self.page == Page::Layout || (self.page == Page::Make && matches!(self.step, 2 | 4))
+    }
+
+    fn pointing(&self) -> bool {
+        matches!(self.page, Page::Setups | Page::Look | Page::Wallpaper)
     }
 
     fn nudge(&mut self, dx: f32, dy: f32) {
@@ -711,6 +753,12 @@ impl Studio {
         self.redo.clear();
         self.last = (key, now);
         self.touched(modules);
+    }
+
+    fn remake(&mut self, key: u64, p: Profile) {
+        self.recoloring = true;
+        self.change(key, p);
+        self.recoloring = false;
     }
 
     fn touched(&mut self, modules: bool) {
@@ -886,6 +934,7 @@ impl Studio {
         }
         self.base = p.clone();
         self.profile = p;
+        self.made = None;
         self.state.active = id.into();
         self.undo.clear();
         self.redo.clear();
@@ -1330,9 +1379,9 @@ impl Studio {
                 if let Some(w) = self.stage.wall() {
                     palettes::apply(&mut p, &crate::gfx::art::palette_of(w));
                 }
-                self.recoloring = true;
-                self.change(self.last.0, p);
-                self.recoloring = false;
+                let placed = self.stage.placed.clone();
+                self.suit_walls(&mut p, &placed);
+                self.remake(self.last.0, p);
             }
             Todo::Seelen => {
                 let Some(dir) = self.seelen.clone() else { return };
@@ -1408,8 +1457,11 @@ impl Studio {
                 store::keep_pins(&mut p, &self.profile);
                 self.kit.stop_typing();
                 window::take_alt_space(false);
-                self.page = Page::Layout;
-                self.change(0, p);
+                if !self.arranging() {
+                    self.page = Page::Layout;
+                }
+                self.suit_new(&mut p, &id);
+                self.remake(0, p);
                 self.sel = Selection { surface: Some(id), module: None };
                 self.say(note);
             }
@@ -1440,6 +1492,13 @@ impl Studio {
                 self.say(if clipboard::write(self.hwnd, &words) { "Report copied. Read it, then paste it where you write about the problem" } else { "The clipboard is busy, try again" });
             }
             Todo::ReloadApps => self.feeds.reload_apps(),
+            Todo::Begin => self.begin(),
+            Todo::ThrowAway => self.throw_away(),
+            Todo::Luck => self.luck(),
+            Todo::Mend => self.mend(),
+            Todo::Tidy => self.tidy_up(),
+            Todo::Settle => self.settle_style(),
+            Todo::Plan(n) => self.use_plan(n),
             Todo::Resize => {
                 self.resize_all();
                 self.save();
@@ -1610,7 +1669,7 @@ impl Studio {
         let room = self.dips();
         self.background(ui);
         let mut p = self.profile.clone();
-        if self.page != Page::Layout || !self.ready() {
+        if !self.ready() {
             self.thumbs.retain(|k, _| !k.starts_with("ready-"));
         }
         if self.page != Page::Setups || self.tab != 3 {
@@ -1618,29 +1677,39 @@ impl Studio {
         }
         self.nav(ui, room);
         self.topbar(ui, room, &mut p);
-        let shelf = matches!(self.page, Page::Setups | Page::Look | Page::Layout | Page::Wallpaper | Page::Windows);
-        let tabs = matches!(self.page, Page::Setups | Page::Layout);
+        let shelf = matches!(self.page, Page::Setups | Page::Look | Page::Layout | Page::Wallpaper | Page::Windows | Page::Make);
+        let tabs = matches!(self.page, Page::Setups | Page::Look | Page::Layout);
         let side = Rect::new(room.w - SIDE - 14.0, TOP, SIDE, room.h - TOP - 14.0);
         let mid = Rect::new(NAV, TOP, side.x - NAV - 16.0, room.h - TOP - 14.0 - if shelf { SHELF + 12.0 } else { 0.0 } - if tabs { TABS } else { 0.0 });
         self.stage_view(ui, mid, &mut p);
         if shelf {
             let mut r = Rect::new(NAV, mid.bottom() + 12.0, mid.w, SHELF);
             if tabs {
-                let (n, wide): (bool, f32) = (self.page == Page::Layout, if self.page == Page::Layout { 540.0 } else { 420.0 });
+                let n = self.page == Page::Layout;
+                let wide: f32 = match self.page {
+                    Page::Layout => 560.0,
+                    Page::Look => 240.0,
+                    _ => 420.0,
+                };
                 let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
                 if n {
-                    let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made"]).collect();
+                    let names: Vec<&str> = ["Arrange", "Ready made", "All"].into_iter().chain(pages::GROUPS.iter().map(|g| g.0)).collect();
                     ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
+                } else if self.page == Page::Look {
+                    ui.segments_at(key_of("look-tabs"), bar, &["Colours", "Style"], &mut self.looks);
                 } else {
                     let yours = fill("Yours ({})", &[&self.all.len().to_string()]);
                     ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours, "Shared"], &mut self.tab);
                 }
+                let searched = self.page == Page::Setups || (n && self.group > 0);
                 let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
                 let f = Rect::new(f.x, f.y, r.right() - f.x, f.h);
                 let hint = if n && self.ready() { "Find a widget" } else if n { "Find a part" } else { "Find a setup" };
                 let words = &mut self.finds[n as usize];
-                ui.edit_at(key_of(&("find", self.page as u8)), f, words, hint, 40, &body(13.0), false);
-                if !words.is_empty() {
+                if searched {
+                    ui.edit_at(key_of(&("find", self.page as u8)), f, words, hint, 40, &body(13.0), false);
+                }
+                if searched && !words.is_empty() {
                     let x = Rect::new(f.right() - 32.0, f.y + 2.0, 30.0, 30.0);
                     if ui.button_at(key_of("find-clear"), x, "\u{E711}", "", Tone::Quiet) {
                         words.clear();
@@ -1654,13 +1723,18 @@ impl Studio {
         }
         ui.c.fill(side, 16.0, Color::rgb(0x1C1619).with_alpha(0.82));
         ui.c.stroke(side, 16.0, 1.0, INK.with_alpha(0.07));
-        let inner = Rect::new(side.x + 18.0, side.y + 6.0, side.w - 38.0, side.h - 12.0);
-        let name = format!("{:?}{}{}", self.page, self.sel.surface.is_some(), self.sel.module.is_some());
+        let foot = if self.page == Page::Make { 52.0 } else { 0.0 };
+        let inner = Rect::new(side.x + 18.0, side.y + 6.0, side.w - 38.0, side.h - 12.0 - foot);
+        let step = if self.page == Page::Make { self.step } else { 0 };
+        let name = format!("{:?}{step}{}{}", self.page, self.sel.surface.is_some(), self.sel.module.is_some());
         ui.scroll(&name, inner, |ui| {
             ui.gap(8.0);
             self.inspector(ui, &mut p);
             ui.gap(14.0);
         });
+        if foot > 0.0 {
+            self.making_foot(ui, Rect::new(side.x + 14.0, side.bottom() - 48.0, side.w - 28.0, 36.0));
+        }
         self.carried(ui, &mut p);
         if let Some(t) = self.trusting.take() {
             self.dialog = Some(Dialog::Trust(Box::new(t)));
@@ -1718,7 +1792,7 @@ impl Studio {
                 self.open_apps.clear();
                 ui.k.again = true;
             }
-            let on = self.page == page;
+            let on = self.page == page || (self.page == Page::Make && page == Page::Setups);
             if on {
                 if ui.k.anim.target(key_of("nav-at")) == 0.0 {
                     ui.k.anim.set(key_of("nav-at"), y);
@@ -1794,6 +1868,9 @@ impl Studio {
         if put(ui, 34.0, "\u{E7A7}", "", Tone::Quiet, "Undo (Ctrl+Z)", !self.undo.is_empty()) {
             self.todo_step(ui, true);
         }
+        if put(ui, 34.0, "\u{E8A9}", "", Tone::Quiet, "Tidy up: puts every widget in line", self.profile.surfaces.iter().any(|s| !s.is_edge())) {
+            self.todo.push(Todo::Tidy);
+        }
         if put(ui, 34.0, "\u{E721}", "", Tone::Quiet, "Find a setting (Ctrl+K)", true) {
             self.dialog = Some(Dialog::Find(String::new(), 0));
             ui.k.type_in(key_of("find-setting"));
@@ -1850,6 +1927,7 @@ impl Studio {
         let area = self.area();
         if self.stage.refresh(&self.profile, &m, &self.monitors, &self.feeds, w, h, area, self.extra()) {
             self.backdrop = None;
+            (self.matches, self.checked) = (None, None);
             ui.k.again = true;
             if p.wallpaper.follow {
                 self.todo.push(Todo::PickPreview);
@@ -1860,8 +1938,13 @@ impl Studio {
             ui.c.image(i, r, 12.0, 1.0, false);
         }
         ui.c.stroke(r, 12.0, 1.0, INK.with_alpha(0.16));
-        if self.page == Page::Layout {
+        self.check(ui, area, screen);
+        if self.arranging() {
+            let was = self.sel.surface.clone();
             self.stage.edit(ui, r, screen, area, p, &mut self.sel);
+            self.inside &= was == self.sel.surface;
+        } else if self.pointing() && self.dialog.is_none() {
+            self.point(ui, r, screen, p);
         }
         self.stage_rect = r;
     }
@@ -1913,15 +1996,14 @@ impl Studio {
     }
 
     fn ready(&self) -> bool {
-        self.group > pages::GROUPS.len()
+        (self.page == Page::Layout && self.group == 1) || (self.page == Page::Make && self.step == 4)
     }
 
     fn add_ready(&mut self, mut s: Surface, at: Option<(f32, f32)>) {
         let screen = self.area();
-        let taken = self.profile.surfaces.iter().filter(|o| o.name == s.name).count() as f32;
-        let (x, y) = at.unwrap_or((screen.cx() + 24.0 * taken, screen.cy() + 24.0 * taken));
-        let (w, h) = (s.width, s.height);
-        crate::layout::set_widget_position(&mut s, screen, x - w / 2.0, y - h / 2.0);
+        tidy::fit(&mut s, &self.profile.theme, &self.feeds, false);
+        let p = self.profile.clone();
+        self.put(&p, &mut s, screen, at);
         s.id = new_id();
         s.modules.iter_mut().for_each(|m| m.id = new_id());
         s.modules.iter_mut().for_each(own_examples);
@@ -1936,7 +2018,7 @@ impl Studio {
         let screen = self.area();
         let target = match at {
             Some((x, y)) => self.stage.at(x, y).map(|s| s.id.clone()),
-            None => self.sel.surface.clone(),
+            None => self.sel.surface.clone().filter(|id| self.inside || p.surfaces.iter().any(|s| s.id == *id && s.is_edge())),
         };
         let mut m = Module::new(kind);
         own_examples(&mut m);
@@ -1960,16 +2042,27 @@ impl Studio {
                 _ => s.modules.last().map_or(Align::Center, |l| l.zone),
             };
             s.modules.push(m);
+            tidy::fit(s, &p.theme, &self.feeds, false);
             self.sel = Selection { surface: Some(s.id.clone()), module: Some(id) };
             return;
         }
         roomy(&mut m);
         let padding = (m.zone == Align::Start && kind != "media").then_some(16.0);
         let mut s = Surface { style: Style { padding, ..Default::default() }, id: new_id(), name: d.name.into(), monitor: self.target(), kind: Kind::Widget, width: d.size.0, height: d.size.1, reserve: false, modules: vec![m], ..Default::default() };
-        let (x, y) = at.unwrap_or((screen.cx(), screen.cy()));
-        crate::layout::set_widget_position(&mut s, screen, x - d.size.0 / 2.0, y - d.size.1 / 2.0);
+        tidy::fit(&mut s, &p.theme, &self.feeds, false);
+        self.put(p, &mut s, screen, at);
+        self.inside = false;
         self.sel = Selection { surface: Some(s.id.clone()), module: None };
         p.surfaces.push(s);
+    }
+
+    fn put(&self, p: &Profile, s: &mut Surface, screen: Rect, at: Option<(f32, f32)>) {
+        let (w, h) = (s.width, s.height);
+        let found = if at.is_none() { tidy::spot(p, &self.stage.placed, screen, (w, h)) } else { None };
+        let taken = p.surfaces.iter().filter(|o| o.name == s.name).count() as f32 * 24.0;
+        let middle = at.unwrap_or((screen.cx() + taken, screen.cy() + taken));
+        let (x, y) = found.unwrap_or((middle.0 - w / 2.0, middle.1 - h / 2.0));
+        crate::layout::set_widget_position(s, screen, x, y);
     }
 
     fn toasts(&mut self, ui: &mut Ui, room: Rect) {
@@ -2058,6 +2151,8 @@ pub fn said() -> Vec<String> {
     out.extend(PAGES.iter().map(|p| p.1));
     out.extend(pages::said());
     out.extend(finder::said());
+    out.extend(make::said());
+    out.extend(crate::moods::said());
     out.retain(|w| !cities.contains(w) && !["CPU", "GPU", "Celsius", "Fahrenheit"].contains(w));
     let ready = crate::ready::all();
     let made = ready.iter().flat_map(|(s, about)| [s.name.clone(), about.to_string()]);

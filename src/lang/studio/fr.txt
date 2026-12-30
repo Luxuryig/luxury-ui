@@ -279,9 +279,6 @@ Directement sur le bureau
 Le lanceur en fait plus
 Fichiers, argent, rappels, vos propres mots. Tapez ? pour des idées
 Le dock en fait plus
-Son, micro, rester éveillé
-Choisissez un haut-parleur et coupez le micro dans les paramètres rapides
-Un meilleur Studio
 Heure
 Musique
 À vous
@@ -342,8 +339,6 @@ Se fond en
 Direction du fondu
 Texte discret
 Fin de l'accent
-Certains textes sont difficiles à lire sur ce fond.
-Le rendre lisible
 L'accent suit la musique
 Pendant la lecture, le bureau emprunte sa couleur d'accent à la pochette. La vôtre revient ensuite.
 Opacité
@@ -366,7 +361,6 @@ Cliquez sur n'importe quoi à l'écran pour le modifier. Glissez pour déplacer,
 Masquer
 Dock
 Widget
-Choisissez un élément dans la rangée du bas, ou faites-le glisser sur l'écran.
 Tout
 Écran principal
 Tous les écrans
@@ -394,7 +388,6 @@ Ancrage vertical
 Distance horizontale
 Distance verticale
 Contenu
-Vide. Choisissez un élément dans la rangée du bas.
 Monter
 Descendre
 Son propre style
@@ -594,12 +587,9 @@ Ouvrir
 {} par {}
 Surprenez-moi
 Un nouveau style à chaque fois
-D'après le fond
-S'accorde à l'image derrière
 Votre image
 Fermer
 Pas maintenant
-Voir les éléments
 Activer maintenant ?
 Votre setup va apparaître sur le vrai bureau. Voici ce qui change :
 Barres, docks et widgets s'affichent sur votre bureau
@@ -909,8 +899,6 @@ Barre de menus fine, dock large et widgets ronds
 Son et lumière
 Soleil
 Ailleurs
-Neuf langues
-Le bureau et cette fenêtre, en allemand, espagnol, français et plus
 Mon widget
 Normal
 Les dernières nouvelles des sites que vous suivez
@@ -962,7 +950,6 @@ Copier un rapport
 Rapport copié. Lisez-le, puis collez-le là où vous décrivez le problème
 Pour signaler un bug. Il contient votre version, Windows, vos écrans, les types d'éléments utilisés et les dernières lignes du journal, sans noms, fichiers ni adresses. Rien n'est envoyé.
 Aide
-Widgets partagés, une taille pour tout, une recherche de réglages
 Barres, docks, widgets, bulles et lanceur, dans tous les setups.
 Trouve tout réglage avec un mot, comme taille ou barre
 Un fichier avec tous vos setups, applis, notes, scènes, raccourcis et mots. Utile avant un nouveau PC. Vos images et fichiers texte n'y sont pas.
@@ -984,5 +971,132 @@ Saint-Valentin
 Halloween
 Noël
 Une horloge derrière des montagnes enneigées, dans la dernière lumière chaude
-Un nouveau setup : Alpenglow
 Alpes
+Une barre en haut, un dock en bas, une horloge
+Un trait fin dans votre couleur
+Disposer
+C'est disposé. Annuler rétablit l'ancienne disposition
+Automne
+Automne, clair de lune, brume et plus, avec des couleurs assorties
+Retour
+Barre et dock
+Déforme le fond d'écran derrière
+C'est mieux. Annuler rétablit l'ancien
+Grand et léger
+Grande horloge
+Verre flou
+Bulles
+Calme, presque gris
+Cerise
+Cliquez sur un widget en bas et il trouve sa place. Cliquez sur un widget à l'écran pour le déplacer.
+Café
+Salle de contrôle
+Pochette
+Crème
+Tableau de bord
+Vert profond
+Lettres élégantes à empattements
+Vide. Ajoutez un élément.
+Tous les réglages sont ici, si vous voulez aller plus loin.
+Chaque fond d'écran en six ambiances
+Tout le reste est calculé à partir de cette couleur, donc tout va ensemble.
+Tout est déjà aligné
+Moins de réglages dans le passage
+Ajuster au contenu
+Cinq étapes faciles
+Cinq étapes faciles vers un beau bureau
+Corriger pour moi
+Plat
+Donnez-lui un nom
+Reprendre où vous en étiez
+Heure dorée
+Aiguilles
+Comment va votre PC
+De nouveau aligné. Widgets déplacés : {}
+Sur une ligne
+En toutes lettres
+Dans votre couleur
+Îlots
+C'est plus beau quand la base est la plus sombre et la lumière la plus claire.
+Son autre couleur domine
+Maintenant seulement
+Grand
+Lavande
+Clair au lieu de sombre, ou l'inverse
+Verre liquide
+Couleur principale
+Créer le vôtre
+Assorti
+Menthe
+Brume
+Mélangez vos couleurs
+Plus de réglages
+Matin
+Mon setup
+Néon
+Pas encore d'idée ? Lancez les dés jusqu'à trouver, puis partez de là.
+Rien d'autre à l'écran
+Cliquez maintenant sur un élément en bas et il vient ici.
+Océan
+Une barre en bas, comme Windows
+Un clic aligne tous les widgets. Les nouveaux trouvent une place libre
+Une couleur principale, des styles prêts. Cliquez sur l'aperçu pour modifier
+Seulement un dock
+Seulement aujourd'hui
+Choisissez une disposition en bas. Vous pouvez tout déplacer à l'écran.
+Choisissez l'aspect de l'ensemble.
+Choisissez-en un en bas. Les couleurs suivent d'elles-mêmes.
+Prenez un élément en bas. Un clic lui trouve une place libre, ou glissez-le où vous voulez.
+Place et taille
+Discret
+Aéré
+Coins ronds, ombre douce
+Sable
+Seconde couleur
+Net
+Ardoise
+De petites bulles et une colonne à droite
+Petit mois
+Doux
+Plein, sans traits ni ombre
+Du texte est difficile à lire
+Des widgets ne sont pas bien alignés
+Des widgets se chevauchent
+Coins carrés, lettres étroites
+Étape {} sur {}
+Style
+L'activer
+Barre des tâches
+L'horloge au milieu, presque rien d'autre
+Les couleurs jurent avec le fond
+Les couleurs du fond d'écran
+Les prochains jours
+Les prochaines heures
+À l'inverse
+Elles sont déjà assorties. Choisissez un autre accord en bas ou votre propre couleur.
+Cela pourrait être plus beau
+Celui-ci est à vous. Vos autres setups ne changent pas
+Jeter
+C'est jeté. Vous revoilà dans l'ancien setup
+Ranger
+Ranger : aligne tous les widgets
+Titre
+Liste de tâches, calendrier et minuteur
+Lettres de machine à écrire
+Très rond et aéré
+Mois entier
+Widgets
+Des widgets des deux côtés
+Hiver
+Journée de travail
+Vos applis sur le bord gauche
+Votre setup est prêt et sur le bureau
+Votre setup est prêt. Cliquez sur Activer pour le voir sur le bureau
+{} est coupé
+{} se voit mal sur le fond d'écran
+Terminal
+Gras
+Rose
+Braise
+Crépuscule
+Minuit

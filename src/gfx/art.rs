@@ -961,6 +961,7 @@ fn prune(dir: &Path, start: &str, most: usize) {
     old.into_iter().take(extra).for_each(|(_, p)| drop(std::fs::remove_file(p)));
 }
 
+#[derive(Clone, Copy, PartialEq)]
 pub struct Palette {
     pub surface: Color,
     pub surface_end: Color,
@@ -976,7 +977,7 @@ pub fn harmonize(hue: f32, second: f32, light: bool) -> Palette {
             surface: Color::from_hsv(hue, 0.02, 1.0),
             surface_end: Color::from_hsv(hue, 0.06, 0.96),
             text: Color::from_hsv(hue, 0.35, 0.15),
-            muted: Color::from_hsv(hue, 0.18, 0.47),
+            muted: Color::from_hsv(hue, 0.2, 0.4),
             accent: Color::from_hsv(hue, 0.72, 0.68),
             accent_end: Color::from_hsv(second, 0.6, 0.88),
         }
@@ -985,14 +986,14 @@ pub fn harmonize(hue: f32, second: f32, light: bool) -> Palette {
             surface: Color::from_hsv(hue, 0.32, 0.11),
             surface_end: Color::from_hsv(second, 0.36, 0.15),
             text: Color::from_hsv(hue, 0.04, 0.97),
-            muted: Color::from_hsv(hue, 0.14, 0.67),
+            muted: Color::from_hsv(hue, 0.12, 0.76),
             accent: Color::from_hsv(hue, 0.5, 0.96),
             accent_end: Color::from_hsv(second, 0.46, 0.98),
         }
     }
 }
 
-fn hues(img: &Image) -> (f32, f32, f32, f32) {
+fn count(img: &Image) -> ([f32; 24], f32) {
     let small = img.resized(64.min(img.w), 40.min(img.h));
     let mut bins = [0.0f32; 24];
     let mut luma = 0.0;
@@ -1002,18 +1003,47 @@ fn hues(img: &Image) -> (f32, f32, f32, f32) {
         luma += c.luma();
         bins[(h / 15.0) as usize % 24] += s * s * v;
     }
-    luma /= (small.w * small.h) as f32;
+    let all = (small.w * small.h).max(1) as f32;
+    (bins.map(|b| b / all), luma / all)
+}
+
+pub fn hues_of(img: &Image) -> Vec<f32> {
+    let (bins, _) = count(img);
+    let most = bins.iter().copied().fold(0.0, f32::max);
+    let mut strong: Vec<usize> = (0..24).filter(|i| most > 0.0025 && bins[*i] > most * 0.2).collect();
+    strong.sort_by(|a, b| bins[*b].total_cmp(&bins[*a]));
+    strong.into_iter().map(|i| i as f32 * 15.0 + 7.5).collect()
+}
+
+fn hues(img: &Image) -> (f32, f32, f32, f32) {
+    let (bins, luma) = count(img);
     let best = (0..24).max_by(|a, b| bins[*a].total_cmp(&bins[*b])).unwrap_or(0);
     let far = |i: usize| (i as i32 - best as i32).rem_euclid(24).min((best as i32 - i as i32).rem_euclid(24));
     let next = (0..24).filter(|i| (2..=6).contains(&far(*i))).max_by(|a, b| bins[*a].total_cmp(&bins[*b])).unwrap_or(best);
     let hue = best as f32 * 15.0 + 7.5;
     let second = if bins[next] > bins[best] * 0.08 { next as f32 * 15.0 + 7.5 } else { hue + 28.0 };
-    (hue, second % 360.0, luma, bins[best] / (small.w * small.h) as f32)
+    (hue, second % 360.0, luma, bins[best])
 }
 
 pub fn palette_of(img: &Image) -> Palette {
     let (hue, second, luma, _) = hues(img);
     harmonize(hue, second, luma > 0.62)
+}
+
+pub fn matches_of(img: &Image) -> [Palette; 4] {
+    let (hue, second, luma, _) = hues(img);
+    let light = luma > 0.62;
+    let own = harmonize(hue, second, light);
+    let turned = harmonize(second, hue, light);
+    let quiet = |light: bool| {
+        let p = harmonize(hue, hue, light);
+        let grey = |c: Color, k: f32| {
+            let (h, s, v) = c.to_hsv();
+            Color::from_hsv(h, s * k, v)
+        };
+        Palette { surface: grey(p.surface, 0.35), surface_end: grey(p.surface_end, 0.35), text: p.text, muted: grey(p.muted, 0.6), accent: grey(p.accent, 0.45), accent_end: grey(p.accent_end, 0.45) }
+    };
+    [own, Palette { accent: turned.accent, accent_end: turned.accent_end, ..own }, quiet(light), harmonize(hue, second, !light)]
 }
 
 pub fn accents_of(img: &Image, light: bool) -> Option<(Color, Color)> {

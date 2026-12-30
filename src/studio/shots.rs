@@ -165,6 +165,14 @@ fn site(dir: &Path, only: &str, s: &mut Studio, snap: &dyn Fn(&mut Studio, &str)
             s.sel = Selection { surface: s.profile.surfaces.first().filter(|_| page == Page::Layout).map(|x| x.id.clone()), module: None };
             snap(s, &format!("site-{slug}-{name}"));
         }
+        if !only.is_empty() {
+            s.profile = make::first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
+            pin(&mut s.profile, &pinned);
+            (s.page, s.made, s.step, s.stage.stale) = (Page::Make, Some(String::new()), 0, true);
+            s.sel = Selection { surface: None, module: None };
+            snap(s, &format!("site-{slug}-make"));
+            (s.page, s.made) = (Page::Setups, None);
+        }
     }
 }
 
@@ -503,6 +511,34 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             write(dir, &format!("depth-{art:?}-{n}").to_lowercase(), &img);
         }
     }
+    if only == "moods" {
+        for style in ArtStyle::ALL {
+            for n in 0..crate::moods::EACH {
+                let paper = crate::moods::paper(*style, n, &Wallpaper::default());
+                write(dir, &format!("mood-{style:?}-{n}").to_lowercase(), &crate::gfx::art::render(&paper, 480, 270));
+            }
+        }
+        return 0;
+    }
+    if only == "own" {
+        let turn: usize = name.parse().unwrap_or(0);
+        for n in 0..plans::PLANS.len() {
+            let mut p = make::first_try(&first, screen, &feeds);
+            let k = n + turn * 7;
+            p.wallpaper = crate::moods::paper(ArtStyle::ALL[k % ArtStyle::ALL.len()], k % crate::moods::EACH, &p.wallpaper);
+            let wall = crate::gfx::art::render(&p.wallpaper, 1600, 900);
+            palettes::apply(&mut p, &crate::gfx::art::palette_of(&wall));
+            palettes::feel(&mut p, k % palettes::FEELS.len());
+            let list = plans::build(n, &p.theme, &p.wallpaper, screen, &feeds);
+            plans::wear(&mut p, list);
+            p.surfaces.iter_mut().flat_map(|s| &mut s.modules).filter(|m| m.kind == "apps").for_each(|m| m.set("pinned", "Files"));
+            let blur = wall.blurred();
+            stage::compose(&p, 1600, 900, screen, &feeds, None, None, None, screen);
+            feeds.fetch_now();
+            write(dir, &format!("own-{turn}-{n}"), &stage::compose(&p, 1600, 900, screen, &feeds, Some(&wall), Some(&blur), None, screen).0);
+        }
+        return 0;
+    }
     for hour in [7, 12, 18, 23].into_iter().filter(|_| only == "art") {
         write(dir, &format!("art-hour-{hour}"), &crate::gfx::art::render(&crate::gfx::art::at_hour(&sea, hour), 960, 540));
     }
@@ -522,7 +558,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
             write(dir, name, &img);
         }
     }
-    if !want("studio") && only != "seelen" && only != "site" {
+    if !want("studio") && !["seelen", "site", "make"].contains(&only) {
         return 0;
     }
 
@@ -585,6 +621,48 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         snap(&mut s, "seelen-dialog");
         return 0;
     }
+    if only == "make" || want("studio") {
+        let fresh = make::first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
+        let old = std::mem::replace(&mut s.profile, fresh);
+        (s.page, s.made) = (Page::Make, Some(old.id.clone()));
+        for step in 0..make::STEPS.len() {
+            s.step = step;
+            snap(&mut s, &format!("make-{}", step + 1));
+        }
+        (s.page, s.made) = (Page::Layout, None);
+        for (n, name) in ["arrange", "ready", "all"].into_iter().enumerate() {
+            s.group = n;
+            snap(&mut s, &format!("make-layout-{name}"));
+        }
+        let own = s.profile.surfaces.iter().find(|x| !x.is_edge()).cloned();
+        if let Some(own) = own {
+            s.sel.surface = Some(own.id.clone());
+            snap(&mut s, "make-widget");
+            s.sel.module = own.modules.first().map(|m| m.id.clone());
+            snap(&mut s, "make-part");
+        }
+        s.sel = Selection { surface: None, module: None };
+        (s.page, s.looks) = (Page::Look, 1);
+        snap(&mut s, "make-style");
+        s.looks = 0;
+        s.open.extend(["Colours", "Glass", "Shape"]);
+        snap(&mut s, "make-look-open");
+        s.open.clear();
+        s.page = Page::Wallpaper;
+        snap(&mut s, "make-wallpaper");
+        for x in s.profile.surfaces.iter_mut().filter(|x| !x.is_edge()) {
+            (x.anchor_y, x.offset_y) = (Align::Start, 0.0);
+        }
+        s.profile.wallpaper.follow = false;
+        s.profile.theme.accent = "#F03080".into();
+        s.profile.theme.accent_end = "#F03080".into();
+        s.page = Page::Setups;
+        snap(&mut s, "make-troubles");
+        (s.profile, s.group) = (old, 0);
+        if only == "make" {
+            return 0;
+        }
+    }
     s.seelen = Some(Default::default());
     if only == "site" {
         site(dir, name, &mut s, &snap);
@@ -617,12 +695,11 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.crashed = false;
     s.kit.seek = None;
     s.page = Page::Layout;
+    s.group = 2;
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();
     s.group = 1;
-    snap(&mut s, "studio-fresh");
-    s.group = pages::GROUPS.len() + 1;
     snap(&mut s, "studio-ready");
     s.group = 0;
     s.page = Page::Setups;

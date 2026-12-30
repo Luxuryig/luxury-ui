@@ -279,9 +279,6 @@ Bir nota yaz, widget'ı Alt ile taşı, pencerelerin üstünde tut
 Başlatıcı daha çok şey yapıyor
 Dosyalar, para, hatırlatıcılar, kendi kelimelerin. Fikirler için ? yaz
 Dock daha çok şey yapıyor
-Ses, mikrofon, uyanık kalma
-Hızlı ayarlardan hoparlör seç ve mikrofonu kapat
-Daha iyi bir Stüdyo
 Zaman
 Müzik
 Kişisel
@@ -342,8 +339,6 @@ Geçiş rengi
 Geçiş yönü
 Soluk metin
 Vurgu bitişi
-Bazı metinler bu arka planda zor okunuyor.
-Okunur yap
 Vurgu müziği izlesin
 Bir şey çalarken masaüstü vurgu rengini albüm kapağından alır. Sonra kendi vurgun geri gelir.
 Opaklık
@@ -366,7 +361,6 @@ Değiştirmek için ekranda bir şeye tıkla. Taşımak için sürükle, boyutla
 Gizle
 Dock
 Widget
-Aşağıdaki raftan bir öğe seç ya da ekrana sürükle.
 Her şey
 Ana ekran
 Tüm ekranlar
@@ -394,7 +388,6 @@ Dikeyde bağlı olduğu yer
 Yatay uzaklık
 Dikey uzaklık
 İçindekiler
-Boş. Aşağıdaki raftan bir öğe seç.
 Yukarı taşı
 Aşağı taşı
 Kendi stili
@@ -594,12 +587,9 @@ Henüz paylaşılan yok. İlk seninki olabilir
 {}, {}
 Şaşırt beni
 Her seferinde yeni görünüm
-Duvar kâğıdından
-Arkadakine uydur
 Kendi resmin
 Kapat
 Şimdi değil
-Öğeleri gör
 Etkinleştirmeye hazır mısın?
 Kurulumun gerçek masaüstünde görünecek. Değişecek olanlar:
 Çubuklar, dock'lar ve widget'lar masaüstünde görünür
@@ -909,8 +899,6 @@ Duvar kâğıdını büken berrak cam
 Ses ve ışık
 Güneş
 Başka yerler
-Dokuz dil
-Masaüstü ve bu pencere Almanca, İspanyolca, Fransızca ve daha fazlasıyla
 Widget'ım
 Normal
 Takip ettiğin sitelerden en yeniler
@@ -962,7 +950,6 @@ Rapor kopyala
 Rapor kopyalandı. Oku, sonra sorunu anlattığın yere yapıştır
 Hata bildirmek için. Sürümünü, Windows'u, ekranları, kullandığın parça türlerini ve günlüğün son satırlarını içerir; ad, dosya veya adres yoktur. Hiçbir şey gönderilmez.
 Yardım
-Paylaşılan widget'lar, her şeye tek boyut, ayar arama
 Çubuklar, dock'lar, widget'lar, açılır pencereler ve başlatıcı, her kurulumda.
 Boyut gibi bir kelimeyle her ayarı bulur
 Tüm kurulumların, uygulamaların, notların, sahnelerin, kısayolların ve kelimelerin tek dosyada. Yeni bir PC'den önce iyi olur. Kendi resimlerin ve metin dosyaların içinde değildir.
@@ -984,5 +971,132 @@ Sevgililer Günü
 Cadılar Bayramı
 Noel
 Karlı dağların ardında bir saat, günün son sıcak ışığında
-Yeni kurulum: Alpenglow
 Alpler
+Üstte bir çubuk, altta bir dock, bir saat
+Senin renginde ince bir çizgi
+Diz
+Dizildi. Geri al eski düzenini getirir
+Sonbahar
+Sonbahar, ay ışığı, sis ve dahası, hepsi uyumlu renklerle
+Geri
+Çubuk ve dock
+Arkasındaki duvar kâğıdını büker
+Daha iyi. Geri al eskisini getirir
+Büyük ve ince
+Büyük saat
+Bulanık cam
+Baloncuk
+Sakin, neredeyse gri
+Kiraz
+Aşağıdan bir widget'a tıkla, yerini kendi bulur. Taşımak için ekrandakine tıkla.
+Kahve
+Kontrol odası
+Kapak
+Krem
+Gösterge paneli
+Koyu yeşil
+Tırnaklı zarif harfler
+Boş. İçine bir öğe ekle.
+Daha ileri gitmek istersen bütün ayarlar burada.
+Her duvar kâğıdı altı havada
+Geri kalan her şey bu tek renkten hesaplanır, bu yüzden hep uyumludur.
+Her şey zaten hizalı
+Ayak altında daha az ayar
+İçeriğe sığdır
+Beş kolay adım
+Güzel bir masaüstüne beş kolay adım
+Benim için düzelt
+Düz
+Bir ad ver
+Kaldığın yerden sürdür
+Altın saat
+Akrep yelkovan
+Bilgisayarının durumu
+Yeniden hizalı. Taşınan widget: {}
+Tek satırda
+Yazıyla
+Senin renginde
+Adalar
+Taban en koyu, ışık en parlak olunca en güzeli olur.
+Öbür rengi öne çıkar
+Yalnızca şimdi
+Büyük
+Lavanta
+Koyu yerine açık, ya da tersi
+Sıvı cam
+Ana renk
+Kendin yap
+Uyumlu
+Nane
+Sis
+Kendi renklerini karıştır
+Daha fazla ayar
+Sabah
+Kurulumum
+Neon
+Henüz fikrin yok mu? Beğenene kadar zar at, sonra oradan sürdür.
+Ortalıkta başka bir şey yok
+Şimdi aşağıdan bir öğeye tıkla, buraya gelir.
+Okyanus
+Altta tek çubuk, Windows gibi
+Tek tık bütün widget'ları hizalar. Yeniler boş yer bulur
+Tek ana renk, hazır stiller ve düzenler. Değiştirmek için önizlemeye tıkla
+Yalnızca bir dock
+Yalnızca bugün
+Aşağıdan bir düzen seç. Ekranda her şeyi sürükleyebilirsin.
+Her şeyin nasıl çizileceğini seç.
+Aşağıdan birini seç. Renkler ona kendiliğinden uyar.
+Aşağıdaki raftan bir şey seç. Tıklayınca boş yer bulur, ya da istediğin yere sürükle.
+Yer ve boyut
+Sakin
+Ferah
+Yuvarlak köşeler, hafif gölge
+Kum
+İkinci renk
+Keskin
+Arduvaz
+Küçük baloncuklar ve sağda bir sütun
+Küçük ay
+Yumuşak
+Dolgun, çizgisiz, gölgesiz
+Bazı yazılar zor okunuyor
+Bazı widget'lar tam hizalı değil
+Bazı widget'lar üst üste biniyor
+Köşeli, dar harfler
+Adım {} / {}
+Stil
+Aç
+Görev çubuğu
+Ortada saat, başka pek bir şey yok
+Renkler duvar kâğıdına uymuyor
+Duvar kâğıdının renkleri
+Önümüzdeki günler
+Önümüzdeki saatler
+Tam tersi
+Zaten uyumlu. Aşağıdan başka bir uyum ya da kendi ana rengini seç.
+Bu daha güzel olabilir
+Bu senin. Öbür kurulumların olduğu gibi kalır
+Vazgeç
+Vazgeçildi. Eski kurulumundasın
+Toparla
+Toparla: bütün widget'ları hizalar
+Başlık
+Yapılacaklar, takvim ve zamanlayıcı
+Daktilo harfleri
+Çok yuvarlak ve ferah
+Bütün ay
+Widget'lar
+İki yanda widget'lar
+Kış
+İş günü
+Uygulamaların sol kenarda
+Kurulumun hazır ve masaüstünde
+Kurulumun hazır. Masaüstünde görmek için Etkinleştir'e bas
+{} kesiliyor
+{} duvar kâğıdında zor görünüyor
+Terminal
+Kalın
+Gül
+Kor
+Alacakaranlık
+Gece yarısı

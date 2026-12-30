@@ -145,8 +145,13 @@ impl Studio {
             ui.ring(id, pic, 10.0);
         }
         ui.y += 2.0 * (tall + high + 6.0) + 4.0;
+        let own = Rect::new(ui.x, ui.y, 200.0, 34.0);
+        if ui.button_at(key_of("guide-own"), own, "\u{E710}", "Make your own", Tone::Plain) && live {
+            self.todo.push(Todo::Begin);
+            return false;
+        }
         if self.seelen.is_some() {
-            let b = Rect::new(ui.x, ui.y, 240.0, 34.0);
+            let b = Rect::new(ui.x + 212.0, ui.y, 240.0, 34.0);
             if ui.button_at(key_of("guide-seelen"), b, "\u{E896}", "Copy my Seelen setup", Tone::Plain) && live {
                 self.todo.push(Todo::Seelen);
                 return false;

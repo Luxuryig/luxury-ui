@@ -1,4 +1,5 @@
 use super::kit::*;
+use super::tidy::{GAP, SIDE};
 use crate::feeds::Feeds;
 use crate::gfx::depth::Front;
 use crate::gfx::{Canvas, Color, Image, art};
@@ -331,12 +332,17 @@ impl Stage {
     }
 
     fn snap(&mut self, pos: f32, size: f32, total: f32, across: bool, id: &str, near: f32) -> f32 {
-        let mut lines = vec![48.0, total / 2.0, total - 48.0];
+        let mut lines = vec![SIDE, total / 2.0, total - SIDE];
+        let mut beside = Vec::new();
         for o in self.placed.iter().filter(|o| o.id != id) {
             let r = o.rect;
-            lines.extend(if across { [r.x, r.cx(), r.right()] } else { [r.y, r.cy(), r.bottom()] });
+            let (from, mid, to) = if across { (r.x, r.cx(), r.right()) } else { (r.y, r.cy(), r.bottom()) };
+            lines.extend([from, mid, to]);
+            beside.extend([(to + GAP, to + GAP), (from - GAP, from - GAP - size)]);
         }
-        match layout::nearest(pos, size, &lines, near) {
+        let beside = beside.into_iter().filter(|b| (b.1 - pos).abs() < near).min_by(|a, b| (a.1 - pos).abs().total_cmp(&(b.1 - pos).abs()));
+        let level = layout::nearest(pos, size, &lines, near);
+        match level.filter(|l| beside.is_none_or(|b| (l.1 - pos).abs() <= (b.1 - pos).abs())).or(beside) {
             Some((line, to)) => {
                 self.guides.push((across, line));
                 to

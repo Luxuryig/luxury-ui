@@ -302,7 +302,7 @@ impl<'u, 'c> Ui<'u, 'c> {
         self.c.text(s, f, x, y, p).0
     }
 
-    pub fn line(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+    fn sought(&mut self, s: &str, r: Rect) {
         if let Some((_, new)) = self.k.seek.as_mut().filter(|k| k.0 == s && self.within) {
             if std::mem::take(new) {
                 self.k.shown_at = Some(Rect::new(r.x, r.y, r.w, r.h + 200.0));
@@ -311,6 +311,10 @@ impl<'u, 'c> Ui<'u, 'c> {
             self.c.fill(row, 8.0, a.with_alpha(0.16));
             self.c.stroke(row, 8.0, 1.2, a.with_alpha(0.7));
         }
+    }
+
+    pub fn line(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+        self.sought(s, r);
         let (s, k) = (own(s), self.c.scale);
         let small = |by: f32| Font { size: f.size * by, ..f.clone() };
         let tight = [1.0, 0.94, 0.88].iter().map(|by| small(*by)).find(|f| measure(s, f, k, None).0 <= r.w);
@@ -408,6 +412,7 @@ impl<'u, 'c> Ui<'u, 'c> {
     pub fn button(&mut self, icon: &str, label: &str, tone: Tone) -> bool {
         let id = key_of(&("button", label));
         let r = self.slot(34.0);
+        self.sought(label, r);
         self.button_at(id, r, icon, label, tone)
     }
 

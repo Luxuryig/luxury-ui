@@ -279,9 +279,6 @@ Scrivi su una nota, sposta un widget con Alt, tienilo sopra le finestre
 Il launcher fa di più
 File, denaro, promemoria, le tue parole. Scrivi ? per le idee
 Il dock fa di più
-Audio, microfono, resta attivo
-Scegli un altoparlante e spegni il microfono dalle impostazioni rapide
-Uno Studio migliore
 Ora
 Musica
 Tuoi
@@ -342,8 +339,6 @@ Sfuma in
 Direzione sfumatura
 Testo tenue
 Fine dell'accento
-Una parte del testo si legge male su questo sfondo.
-Rendilo leggibile
 L'accento segue la musica
 Durante la riproduzione, il desktop prende il colore di accento dalla copertina dell'album. Poi torna il tuo.
 Opacità
@@ -366,7 +361,6 @@ Fai clic su qualsiasi cosa sullo schermo per cambiarla. Trascina per spostare, t
 Nascondi
 Dock
 Widget
-Scegli un elemento dalla fila in basso, o trascinalo sullo schermo.
 Tutto
 Schermo principale
 Tutti gli schermi
@@ -394,7 +388,6 @@ Ancoraggio verticale
 Distanza orizzontale
 Distanza verticale
 Contenuto
-Vuoto. Scegli un elemento dalla fila in basso.
 Sposta su
 Sposta giù
 Stile proprio
@@ -594,12 +587,9 @@ Apri ora
 {} di {}
 Sorprendimi
 Ogni volta un nuovo stile
-Dallo sfondo
-Si adatta a ciò che c'è dietro
 La tua immagine
 Chiudi
 Non ora
-Vedi gli elementi
 Vuoi attivarlo?
 Il tuo setup apparirà sul desktop vero. Ecco cosa cambia:
 Barre, dock e widget compaiono sul tuo desktop
@@ -909,8 +899,6 @@ Barra dei menu sottile, dock largo e widget tondi
 Suono e luce
 Sole
 Altrove
-Nove lingue
-Il desktop e questa finestra, in tedesco, spagnolo, francese e altro
 Il mio widget
 Normale
 Le novità dai siti che segui
@@ -962,7 +950,6 @@ Copia un rapporto
 Rapporto copiato. Leggilo e incollalo dove descrivi il problema
 Per segnalare un errore. Contiene versione, Windows, schermi, i tipi di parti che usi e le ultime righe del registro, senza nomi, file o indirizzi. Non viene inviato nulla.
 Aiuto
-Widget condivisi, una misura per tutto, la ricerca di ogni opzione
 Barre, dock, widget, pop-up e launcher, in ogni setup.
 Trova ogni impostazione con una parola, come dimensione o barra
 Un file con tutti i tuoi setup, app, note, scene, scorciatoie e parole. Utile prima di un nuovo PC. Le tue immagini e i file di testo non sono inclusi.
@@ -984,5 +971,132 @@ San Valentino
 Halloween
 Natale
 Un orologio dietro montagne innevate, nell'ultima luce calda
-Un nuovo setup: Alpenglow
 Alpi
+Una barra in alto, un dock in basso, un orologio
+Una linea sottile nel tuo colore
+Disponi
+Disposto. Annulla riporta la disposizione di prima
+Autunno
+Autunno, chiaro di luna, foschia e altro, con colori abbinati
+Indietro
+Barra e dock
+Piega lo sfondo che ha dietro
+Meglio. Annulla riporta quello di prima
+Grande e leggero
+Orologio grande
+Vetro sfocato
+Bolle
+Calmo, quasi grigio
+Ciliegia
+Fai clic su un widget qui sotto e trova il suo posto. Fai clic su uno sullo schermo per spostarlo.
+Caffè
+Sala di controllo
+Copertina
+Crema
+Pannello
+Verde profondo
+Lettere eleganti con grazie
+Vuoto. Aggiungi un elemento.
+Qui ci sono tutte le impostazioni, se vuoi andare oltre.
+Ogni sfondo in sei atmosfere
+Tutto il resto nasce da questo colore, quindi sta sempre bene insieme.
+È già tutto allineato
+Meno impostazioni di mezzo
+Adatta al contenuto
+Cinque passi facili
+Cinque passi facili verso un desktop bello
+Sistemalo tu
+Piatto
+Dagli un nome
+Riprendi da dove eri
+Ora d'oro
+Lancette
+Come sta il tuo PC
+Di nuovo allineato. Widget spostati: {}
+In una riga
+A parole
+Nel tuo colore
+Isole
+Rende meglio se la base è la più scura e la luce la più chiara.
+Guida l'altro suo colore
+Solo adesso
+Grande
+Lavanda
+Chiaro invece di scuro, o viceversa
+Vetro liquido
+Colore principale
+Crea il tuo
+Abbinato
+Menta
+Foschia
+Mescola i tuoi colori
+Altre impostazioni
+Mattino
+Il mio setup
+Neon
+Nessuna idea? Tira i dadi finché non ti piace, poi parti da lì.
+Nient'altro di mezzo
+Ora fai clic su un elemento qui sotto e finisce qui dentro.
+Oceano
+Una barra in basso, come Windows
+Un clic allinea tutti i widget. I nuovi trovano un posto libero
+Un colore principale, stili pronti. Fai clic sull'anteprima per cambiare
+Solo un dock
+Solo oggi
+Scegli una disposizione qui sotto. Puoi trascinare le cose sullo schermo.
+Scegli come viene disegnato tutto.
+Scegline uno qui sotto. I colori lo seguono da soli.
+Scegli qualcosa qui sotto. Un clic gli trova un posto libero, oppure trascinalo dove vuoi.
+Posto e dimensioni
+Tranquillo
+Spazioso
+Angoli tondi, ombra leggera
+Sabbia
+Secondo colore
+Netto
+Ardesia
+Piccole bolle e una colonna a destra
+Mese piccolo
+Morbido
+Pieno, senza linee né ombra
+Alcuni testi si leggono male
+Alcuni widget non sono allineati
+Alcuni widget si sovrappongono
+Angoli retti, lettere strette
+Passo {} di {}
+Stile
+Attivalo
+Barra delle applicazioni
+L'orologio al centro e poco altro
+I colori non si abbinano allo sfondo
+I colori dello sfondo
+I prossimi giorni
+Le prossime ore
+Al contrario
+Sono già abbinati. Scegli un altro abbinamento qui sotto o il tuo colore principale.
+Potrebbe essere più bello
+Questo è tuo. Gli altri setup restano come sono
+Butta via
+Buttato via. Sei tornato al setup di prima
+Riordina
+Riordina: allinea tutti i widget
+Titolo
+Lista di cose da fare, calendario e timer
+Lettere da macchina da scrivere
+Molto tondo e spazioso
+Mese intero
+Widget
+Widget su entrambi i lati
+Inverno
+Giornata di lavoro
+Le tue app sul bordo sinistro
+Il tuo setup è pronto e sul desktop
+Il tuo setup è pronto. Premi Attiva per vederlo sul desktop
+{} è tagliato
+{} si vede male sullo sfondo
+Terminale
+Grassetto
+Rosa
+Brace
+Crepuscolo
+Mezzanotte

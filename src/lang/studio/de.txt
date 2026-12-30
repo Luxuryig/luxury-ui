@@ -279,9 +279,6 @@ Schreib auf eine Notiz, verschiebe ein Widget mit Alt, halte es über den Fenste
 Der Launcher kann mehr
 Dateien, Geld, Erinnerungen, deine eigenen Wörter. ? zeigt Ideen
 Das Dock kann mehr
-Ton, Mikrofon, wach bleiben
-Wähle in den Schnelleinstellungen einen Lautsprecher und schalte das Mikrofon aus
-Ein besseres Studio
 Zeit
 Musik
 Persönlich
@@ -342,8 +339,6 @@ Geht über in
 Verlaufsrichtung
 Dezenter Text
 Akzent bis
-Mancher Text ist auf diesem Hintergrund schwer zu lesen.
-Lesbar machen
 Akzent folgt der Musik
 Während etwas läuft, übernimmt der Desktop den Akzent vom Albumcover. Danach kommt dein eigener Akzent zurück.
 Deckkraft
@@ -366,7 +361,6 @@ Klick auf dem Bildschirm an, was du ändern willst. Zieh zum Verschieben, die we
 Ausblenden
 Dock
 Widget
-Wähle unten ein Element aus oder zieh es auf den Bildschirm.
 Alles
 Hauptbildschirm
 Alle Bildschirme
@@ -394,7 +388,6 @@ Haftet senkrecht an
 Abstand waagerecht
 Abstand senkrecht
 Inhalt
-Leer. Wähle unten ein Element aus.
 Nach oben
 Nach unten
 Eigener Stil
@@ -594,12 +587,9 @@ Jetzt öffnen
 {} von {}
 Überrasch mich
 Jedes Mal ein neuer Look
-Vom Hintergrund
-Passend zum Hintergrund
 Dein Bild
 Schließen
 Nicht jetzt
-Elemente ansehen
 Bereit zum Einschalten?
 Dein Setup erscheint auf dem echten Desktop. Das ändert sich:
 Leisten, Docks und Widgets erscheinen auf deinem Desktop
@@ -909,8 +899,6 @@ Schmale Menüleiste, breites Dock und runde Widgets
 Ton und Licht
 Sonne
 Anderswo
-Neun Sprachen
-Der Desktop und dieses Fenster, auf Deutsch, Spanisch, Französisch und mehr
 Mein Widget
 Normal
 Das Neueste von den Seiten, denen du folgst
@@ -962,7 +950,6 @@ Bericht kopieren
 Bericht kopiert. Lies ihn und füge ihn dort ein, wo du das Problem beschreibst
 Um einen Fehler zu melden. Er enthält Version, Windows, Bildschirme, die Arten deiner Teile und die letzten Zeilen des Protokolls, ohne Namen, Dateien oder Adressen. Es wird nichts gesendet.
 Hilfe
-Geteilte Widgets, eine Größe für alles, eine Suche für jede Einstellung
 Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup.
 Findet jede Einstellung mit einem Wort, etwa Größe oder Taskleiste
 Eine Datei mit all deinen Setups, Apps, Notizen, Szenen, Kürzeln und eigenen Wörtern. Gut vor einem neuen PC. Eigene Bilder und Textdateien sind nicht dabei.
@@ -984,5 +971,132 @@ Valentinstag
 Halloween
 Weihnachten
 Eine Uhr hinter verschneiten Bergen, im letzten warmen Licht
-Ein neues Setup: Alpenglow
 Alpen
+Oben eine Leiste, unten ein Dock, eine Uhr
+Eine dünne Linie in deiner Farbe
+Anordnen
+Angeordnet. Rückgängig bringt dein altes Layout zurück
+Herbst
+Herbst, Mondlicht, Nebel und mehr, jeweils mit passenden Farben
+Zurück
+Leiste und Dock
+Verbiegt das Hintergrundbild dahinter
+Besser. Rückgängig bringt das Alte zurück
+Groß und leicht
+Große Uhr
+Unscharfes Glas
+Blasig
+Ruhig, fast grau
+Kirsche
+Klicke unten auf ein Widget und es findet selbst seinen Platz. Klicke eins auf dem Bildschirm an, um es zu verschieben.
+Kaffee
+Leitstand
+Cover
+Creme
+Übersicht
+Tiefgrün
+Elegante Buchstaben mit Serifen
+Leer. Füge ein Element hinzu.
+Hier stecken alle Einstellungen, falls du weiter gehen willst.
+Jedes Hintergrundbild in sechs Stimmungen
+Alles andere wird aus dieser einen Farbe berechnet und passt so immer zusammen.
+Alles steht schon in einer Linie
+Weniger Einstellungen im Weg
+An Inhalt anpassen
+Fünf einfache Schritte
+Fünf einfache Schritte zu einem schönen Desktop
+Für mich beheben
+Flach
+Gib ihm einen Namen
+Dort weitermachen, wo du warst
+Goldene Stunde
+Zeiger
+Wie es deinem PC geht
+Wieder in einer Linie. Verschobene Widgets: {}
+In einer Zeile
+In Worten
+In deiner Farbe
+Inseln
+Am besten sieht es aus, wenn die Basis am dunkelsten und das Licht am hellsten ist.
+Seine zweite Farbe führt
+Nur jetzt
+Groß
+Lavendel
+Hell statt dunkel oder zurück
+Flüssiges Glas
+Hauptfarbe
+Selbst gestalten
+Passend
+Minze
+Nebel
+Eigene Farben mischen
+Mehr Einstellungen
+Morgen
+Mein Setup
+Neonlicht
+Noch keine Idee? Würfle, bis dir etwas gefällt, und mach dann dort weiter.
+Sonst nichts im Weg
+Klicke jetzt unten auf ein Element und es kommt hier hinein.
+Ozean
+Eine Leiste unten, wie bei Windows
+Ein Klick richtet alle Widgets aus. Neue finden einen freien Platz
+Eine Hauptfarbe, fertige Stile und Layouts. Zum Ändern in die Vorschau klicken
+Nur ein Dock
+Nur heute
+Wähle unten eine Anordnung. Auf dem Bildschirm kannst du alles verschieben.
+Wähle, wie alles aussieht.
+Wähle unten eins aus. Die Farben deines Setups folgen von selbst.
+Wähle etwas aus dem Regal unten. Ein Klick findet einen freien Platz, oder zieh es dorthin, wo du es willst.
+Platz und Größe
+Ruhig
+Geräumig
+Runde Ecken, ein sanfter Schatten
+Sand
+Zweite Farbe
+Kantig
+Schiefer
+Kleine Blasen und rechts eine Spalte
+Kleiner Monat
+Sanft
+Deckend, ohne Linien und Schatten
+Mancher Text ist schwer zu lesen
+Manche Widgets stehen etwas schief
+Manche Widgets liegen übereinander
+Eckig, schmale Buchstaben
+Schritt {} von {}
+Stil
+Einschalten
+Taskleiste
+Die Uhr in der Mitte, sonst wenig
+Die Farben passen nicht zum Hintergrund
+Die Farben des Hintergrundbilds
+Die nächsten Tage
+Die nächsten Stunden
+Andersherum
+Sie passen schon. Wähle unten eine andere Kombination oder deine eigene Hauptfarbe.
+Das könnte besser aussehen
+Das hier gehört dir. Deine anderen Setups bleiben, wie sie sind
+Verwerfen
+Verworfen. Du bist wieder in deinem alten Setup
+Aufräumen
+Aufräumen: richtet alle Widgets aus
+Titel
+Aufgabenliste, Kalender und ein Timer
+Schreibmaschinenschrift
+Sehr rund und geräumig
+Ganzer Monat
+Widgets
+Widgets auf beiden Seiten
+Winter
+Arbeitstag
+Deine Apps am linken Rand
+Dein Setup ist fertig und auf dem Desktop
+Dein Setup ist fertig. Schalte es ein, um es auf dem Desktop zu sehen
+{} ist abgeschnitten
+{} ist schwer zu erkennen
+Terminal
+Fett
+Rosé
+Glut
+Dämmerung
+Mitternacht

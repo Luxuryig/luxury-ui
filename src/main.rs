@@ -16,6 +16,7 @@ mod lang;
 mod layout;
 mod model;
 mod modules;
+mod moods;
 mod presets;
 mod privacy;
 mod ready;
