@@ -631,7 +631,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         }
         (s.page, s.made) = (Page::Layout, None);
         for (n, name) in ["arrange", "ready", "all"].into_iter().enumerate() {
-            s.group = n;
+            s.group = [pages::ARRANGE, pages::READY, 0][n];
             snap(&mut s, &format!("make-layout-{name}"));
         }
         let own = s.profile.surfaces.iter().find(|x| !x.is_edge()).cloned();
@@ -695,11 +695,11 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.crashed = false;
     s.kit.seek = None;
     s.page = Page::Layout;
-    s.group = 2;
+    s.group = 0;
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();
-    s.group = 1;
+    s.group = pages::READY;
     snap(&mut s, "studio-ready");
     s.group = 0;
     s.page = Page::Setups;
@@ -714,7 +714,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.dialog = Some(Dialog::Keys);
     snap(&mut s, "studio-keys");
     s.page = Page::Setups;
-    for step in 0..4 {
+    for step in 0..5 {
         let pick = (step == 1).then(|| "preset-owner-1".to_string());
         s.dialog = Some(Dialog::Guide(guide::Guide { step, pick, ..Default::default() }));
         snap(&mut s, &format!("studio-guide-{}", step + 1));

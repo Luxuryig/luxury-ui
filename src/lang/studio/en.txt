@@ -718,7 +718,6 @@ Bottom left. Press it again to turn everything off
 Works anywhere and puts Windows back to how it was
 Top right. Makes a picture of your setup to post
 This guide
-Open it again from the This PC page
 Shortcut on the desktop
 Luxury UI Setup
 Remove Luxury UI
@@ -1100,3 +1099,7 @@ Rose
 Ember
 Dusk
 Midnight
+Or make your own
+A whole new setup with every click, until you like one
+Shows up when something is cut off, hard to read or in the way
+Open it again with the button next to the search

@@ -718,7 +718,6 @@ Lewy dolny róg. Naciśnij ponownie, aby wszystko wyłączyć
 Działa wszędzie i przywraca poprzedni stan Windows
 Prawy górny róg. Tworzy obraz setupu do publikacji
 Ten przewodnik
-Otworzysz go ponownie na stronie „Ten komputer”
 Skrót na pulpicie
 Instalator Luxury UI
 Usuń Luxury UI
@@ -1100,3 +1099,7 @@ Róż
 Żar
 Zmierzch
 Północ
+Albo stwórz własny
+Nowy setup po każdym kliknięciu, aż któryś ci się spodoba
+Pojawia się, gdy coś jest ucięte, nieczytelne lub przeszkadza
+Otwórz go znów przyciskiem obok wyszukiwania

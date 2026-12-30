@@ -718,7 +718,6 @@ En bas à gauche. Appuyez de nouveau pour tout désactiver
 Fonctionne partout et remet Windows comme avant
 En haut à droite. Crée une image de votre setup à publier
 Ce guide
-Rouvrez-le depuis la page Ce PC
 Raccourci sur le bureau
 Installation de Luxury UI
 Désinstaller Luxury UI
@@ -1100,3 +1099,7 @@ Rose
 Braise
 Crépuscule
 Minuit
+Ou créez le vôtre
+Un nouveau setup à chaque clic, jusqu'au bon
+Apparaît si quelque chose est coupé, illisible ou gênant
+Rouvrez-le avec le bouton à côté de la recherche

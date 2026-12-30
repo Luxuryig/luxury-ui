@@ -51,7 +51,7 @@ fn common(list: &[f32], low: f32, high: f32) -> Option<f32> {
     fits.iter().copied().filter(|v| many(*v) > 1).max_by_key(|v| many(*v))
 }
 
-fn see_through(s: &Surface, theme: &Theme) -> bool {
+pub fn see_through(s: &Surface, theme: &Theme) -> bool {
     let t = s.dress(theme);
     t.opacity < 0.3 && t.blur != Blur::Liquid
 }

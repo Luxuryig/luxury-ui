@@ -718,7 +718,6 @@ Sol altta. Her şeyi kapatmak için yeniden bas
 Her yerde çalışır ve Windows'u eski hâline getirir
 Sağ üstte. Paylaşman için kurulumunun resmini yapar
 Bu rehber
-“Bu bilgisayar” sayfasından yeniden aç
 Masaüstünde kısayol
 Luxury UI Yükleyicisi
 Luxury UI'yi kaldır
@@ -1100,3 +1099,7 @@ Gül
 Kor
 Alacakaranlık
 Gece yarısı
+Ya da kendin yap
+Her tıkta yepyeni bir kurulum, beğenene kadar
+Bir şey kesilince, zor okununca ya da yol kapatınca çıkar
+Aramanın yanındaki düğmeyle yeniden aç

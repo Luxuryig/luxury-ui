@@ -219,7 +219,7 @@ impl Studio {
             Hit::Part(d) => {
                 self.turn_to(Page::Layout);
                 self.sel.surface = None;
-                self.group = 2;
+                self.group = 0;
                 self.finds[1] = tr(d.name).to_string();
             }
         }

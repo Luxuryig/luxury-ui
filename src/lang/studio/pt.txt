@@ -718,7 +718,6 @@ Canto inferior esquerdo. Clique de novo para desligar tudo
 Funciona em qualquer lugar e deixa o Windows como era
 Canto superior direito. Cria uma imagem do seu setup para postar
 Este guia
-Abra de novo na página “Este PC”
 Atalho na área de trabalho
 Instalação do Luxury UI
 Desinstalar o Luxury UI
@@ -1100,3 +1099,7 @@ Rosa
 Brasa
 Anoitecer
 Meia-noite
+Ou crie o seu
+Um setup novo a cada clique, até você gostar de um
+Aparece quando algo está cortado, ilegível ou atrapalhando
+Abra de novo com o botão ao lado da busca

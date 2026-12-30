@@ -202,6 +202,25 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
+    #[ignore]
+    fn cost() {
+        crate::win::com();
+        let now = || crate::win::sensors::process_memory(std::process::id()).unwrap_or(0) as f32 / 1048576.0;
+        println!("start {:.1}", now());
+        let list = super::list().unwrap();
+        println!("list of {} {:.1}", list.len(), now());
+        crate::win::give_back_memory();
+        println!("given back {:.1}", now());
+        for size in [32, 48, 64, 96, 256] {
+            let n = list.iter().take(12).filter(|a| super::icon(&a.id, size).is_some()).count();
+            crate::win::give_back_memory();
+            println!("{n} icons of {size}: {:.1}", now());
+        }
+        let n = list.iter().take(40).filter(|a| super::icon(&a.id, 64).is_some()).count();
+        println!("{n} icons of 64: {:.1}", now());
+    }
+
+    #[test]
     fn icon_packs_find_their_apps() {
         let files: Vec<PathBuf> = ["chrome.png", "Visual Studio Code.png", "spotify.ico", "ok.png"].map(PathBuf::from).into();
         let found = |app| best_match(app, &files).map(|f| f.to_string_lossy().into_owned());

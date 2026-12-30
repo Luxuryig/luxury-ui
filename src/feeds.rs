@@ -14,7 +14,7 @@ use crate::headlines::{self, Paper};
 use crate::win::weather::{self, Weather};
 use crate::win::windows::{self as wins, Win};
 use crate::win::clock::unix;
-use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, games::{self, Game}, keyboard, registry, rates::{self, Rates}, search, thread, watched::{self, Use, Watch}};
+use crate::win::{bin, brightness, clock, desktops, devices::{self, Device}, files, games::{self, Game}, helper, keyboard, registry, rates::{self, Rates}, search, thread, watched::{self, Use, Watch}};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -779,7 +779,7 @@ impl Feeds {
 
     pub fn reload_apps(&self) {
         let post = self.post.clone();
-        thread("apps", move || match apps::list() {
+        thread("apps", move || match helper::apps() {
             Ok(list) => drop(post.send(Msg::Apps(list))),
             Err(e) => {
                 crate::store::log("apps", e);
@@ -1564,13 +1564,17 @@ impl Feeds {
         let post = self.post.clone();
         let own: HashMap<String, std::path::PathBuf> = icons.iter().filter_map(|(id, _)| Some((id.clone(), apps::chosen_icon(&self.app(id)?.name)?))).collect();
         thread("images", move || {
+            let any = !icons.is_empty();
             for (id, size) in icons {
-                let img = own.get(&id).and_then(|f| Image::load(f, size as u32)).or_else(|| apps::icon(&id, size));
+                let img = own.get(&id).and_then(|f| Image::load(f, size as u32)).or_else(|| helper::icon(&id, size));
                 post.send(Msg::Icon(id, img));
             }
             for (path, size) in pictures {
                 let img = Image::load_to_cover(std::path::Path::new(&path), size);
                 post.send(Msg::Picture(path, size, img));
+            }
+            if any {
+                helper::rest();
             }
         });
     }

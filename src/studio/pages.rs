@@ -63,6 +63,15 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Music", &["media", "visualizer", "volume"]),
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "rates", "custom", "script", "separator", "spacer"]),
 ];
+pub const READY: usize = GROUPS.len() + 1;
+pub const ARRANGE: usize = GROUPS.len() + 2;
+
+pub fn window_of(s: &Surface) -> (f32, Rect) {
+    let k = (112.5 / s.height).clamp(0.52, 1.0);
+    let wide = (s.width * k).clamp(140.0, 240.0);
+    let k = k.min(wide / s.width);
+    (wide, Rect::new(0.0, 0.0, wide / k, 112.5 / k))
+}
 
 const KEYS: [(&str, &str); 15] = [
     ("Ctrl+1 to 8", "Go to a page"),
@@ -471,7 +480,9 @@ impl Studio {
         match ui.buttons(&some[..if edge { 1 } else { 2 }]) {
             Some(0) => {
                 self.inside = true;
-                self.group = self.group.max(2);
+                if self.group >= READY {
+                    self.group = 0;
+                }
                 ui.k.again = true;
             }
             Some(_) => {
@@ -1379,7 +1390,7 @@ impl Studio {
             Page::Make if self.step == 0 => self.shelf_papers(ui, start, r, p),
             Page::Make if self.step == 1 => self.shelf_looks(ui, start, r, p),
             Page::Make if self.step == 3 => self.shelf_feels(ui, start, r, p),
-            Page::Layout if self.group == 0 => self.shelf_plans(ui, start, r, p),
+            Page::Layout if self.group == ARRANGE => self.shelf_plans(ui, start, r, p),
             Page::Make if self.step == 2 => self.shelf_plans(ui, start, r, p),
             Page::Layout | Page::Make if self.ready() => self.shelf_ready(ui, start, r, p),
             Page::Layout => self.shelf_parts(ui, start, r, p),
@@ -1574,7 +1585,7 @@ impl Studio {
             Some(false) if self.inside => d.in_widgets,
             _ => true,
         };
-        let inside = |d: &Def| match self.group.checked_sub(3).and_then(|g| GROUPS.get(g)) {
+        let inside = |d: &Def| match self.group.checked_sub(1).and_then(|g| GROUPS.get(g)) {
             Some(g) => g.1.contains(&d.kind),
             None => true,
         };
@@ -1615,9 +1626,10 @@ impl Studio {
             if !matches_words(&format!("{} {about}", s.name), &words) {
                 continue;
             }
-            let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
-            let pic = Rect::new(b.x, b.y, 200.0, 112.5);
-            x += 214.0;
+            let wide = window_of(&s).0;
+            let b = Rect::new(x, r.y + 12.0, wide, 150.0);
+            let pic = Rect::new(b.x, b.y, wide, 112.5);
+            x += wide + 14.0;
             if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
                 continue;
             }
@@ -1631,8 +1643,8 @@ impl Studio {
             }
             self.thumb(ui, &Profile { id: kind, theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), surfaces: vec![s], ..Default::default() }, pic);
             ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
-            ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
-            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
+            ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, wide - 4.0, 20.0), INK);
+            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, wide - 4.0, 16.0), MUTED);
             ui.ring(id, pic, 10.0);
         }
         x

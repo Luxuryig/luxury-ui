@@ -718,7 +718,6 @@ Unten links. Noch ein Klick schaltet alles aus
 Funktioniert überall und setzt Windows auf vorher zurück
 Oben rechts. Macht ein Bild deines Setups zum Posten
 Diese Anleitung
-Öffne sie wieder über die Seite „Dieser PC“
 Verknüpfung auf dem Desktop
 Luxury UI-Installation
 Luxury UI entfernen
@@ -1100,3 +1099,7 @@ Rosé
 Glut
 Dämmerung
 Mitternacht
+Oder gestalte selbst
+Mit jedem Klick ein ganz neues Setup, bis dir eins gefällt
+Erscheint, wenn etwas abgeschnitten, schwer lesbar oder im Weg ist
+Öffne ihn wieder mit dem Knopf neben der Suche

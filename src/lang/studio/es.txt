@@ -718,7 +718,6 @@ Abajo a la izquierda. Púlsalo otra vez para desactivarlo todo
 Funciona en cualquier sitio y deja Windows como estaba
 Arriba a la derecha. Crea una imagen de tu setup para publicar
 Esta guía
-Ábrela otra vez desde la página «Este PC»
 Acceso directo en el escritorio
 Instalación de Luxury UI
 Desinstalar Luxury UI
@@ -1100,3 +1099,7 @@ Rosa
 Brasa
 Anochecer
 Medianoche
+O crea el tuyo
+Un setup nuevo con cada clic, hasta que te guste uno
+Aparece si algo se corta, se lee mal o estorba
+Ábrela otra vez con el botón junto a la búsqueda

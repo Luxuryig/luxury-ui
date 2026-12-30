@@ -72,6 +72,8 @@ fn main() {
             None => 1,
         },
         Some("--find") => win::search::answer(&std::env::args().nth(2).unwrap_or_default()),
+        Some("--icons") => win::helper::give_icons(),
+        Some("--apps") => win::helper::give_apps(),
         Some("--uninstall") => setup::run(Job::Remove),
         _ if win::install::is_setup() => setup::run(Job::Install),
         Some("--setting") => studio::run(std::env::args().nth(2)),

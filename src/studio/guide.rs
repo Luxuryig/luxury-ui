@@ -1,7 +1,8 @@
 use super::*;
 use crate::guard::PANIC_KEYS;
 
-const STEPS: usize = 4;
+const STEPS: usize = 5;
+const CHANGED: [u32; 3] = [0, 6, 1];
 const REST: Duration = Duration::from_millis(280);
 
 #[derive(Clone, Default, PartialEq)]
@@ -10,6 +11,11 @@ pub struct Guide {
     pub pick: Option<String>,
     pub turned: f32,
     pub moved: Option<Instant>,
+}
+
+pub fn is_new_since(version: &str) -> bool {
+    let had: Vec<u32> = version.split('.').filter_map(|n| n.parse().ok()).collect();
+    had.as_slice() < CHANGED.as_slice()
 }
 
 impl Guide {
@@ -88,7 +94,8 @@ impl Studio {
                 open &= match step {
                     0 => self.guide_hello(ui, view.y + off + view.h),
                     1 => self.guide_pick(ui, g, live),
-                    2 => self.guide_edit(ui),
+                    2 => self.guide_make(ui, live),
+                    3 => self.guide_edit(ui),
                     _ => self.guide_on(ui),
                 };
             }
@@ -145,17 +152,26 @@ impl Studio {
             ui.ring(id, pic, 10.0);
         }
         ui.y += 2.0 * (tall + high + 6.0) + 4.0;
-        let own = Rect::new(ui.x, ui.y, 200.0, 34.0);
-        if ui.button_at(key_of("guide-own"), own, "\u{E710}", "Make your own", Tone::Plain) && live {
-            self.todo.push(Todo::Begin);
-            return false;
-        }
         if self.seelen.is_some() {
-            let b = Rect::new(ui.x + 212.0, ui.y, 240.0, 34.0);
+            let b = Rect::new(ui.x, ui.y, 240.0, 34.0);
             if ui.button_at(key_of("guide-seelen"), b, "\u{E896}", "Copy my Seelen setup", Tone::Plain) && live {
                 self.todo.push(Todo::Seelen);
                 return false;
             }
+        }
+        true
+    }
+
+    fn guide_make(&mut self, ui: &mut Ui, live: bool) -> bool {
+        self.head(ui, "Or make your own", "Five easy steps to a desktop that looks good");
+        guide_row(ui, "\u{E8B9}", "Every wallpaper in six moods", "Autumn, moonlight, mist and more, each with matching colours");
+        guide_row(ui, "\u{E8B1}", "Surprise me", "A whole new setup with every click, until you like one");
+        guide_row(ui, "\u{E8A9}", "Tidy up", "One click puts all widgets in line. New ones find a free place");
+        guide_row(ui, "\u{E8FB}", "Fix it for me", "Shows up when something is cut off, hard to read or in the way");
+        ui.y += 4.0;
+        if ui.button_at(key_of("guide-own"), Rect::new(ui.x, ui.y, 200.0, 34.0), "\u{E710}", "Make your own", Tone::Primary) && live {
+            self.todo.push(Todo::Begin);
+            return false;
         }
         true
     }
@@ -182,7 +198,7 @@ impl Studio {
         guide_row(ui, "\u{E7E8}", "Turn on", "Bottom left. Press it again to turn everything off");
         guide_row(ui, "\u{E7A7}", PANIC_KEYS, "Works anywhere and puts Windows back to how it was");
         guide_row(ui, "\u{E72D}", "Show it off", "Top right. Makes a picture of your setup to post");
-        guide_row(ui, "\u{E897}", "This guide", "Open it again from the This PC page");
+        guide_row(ui, "\u{E897}", "This guide", "Open it again with the button next to the search");
         true
     }
 }
@@ -195,4 +211,14 @@ fn guide_row(ui: &mut Ui, glyph: &str, name: &str, text: &str) {
     ui.line(name, &strong(14.0), Rect::new(r.x + 62.0, r.y + 11.0, r.w - 76.0, 20.0), INK);
     ui.line(text, &body(12.5), Rect::new(r.x + 62.0, r.y + 32.0, r.w - 76.0, 18.0), MUTED);
     ui.y += 70.0;
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_new_guide_shows_once() {
+        let new = super::is_new_since;
+        assert!(new("0.5.1") && new("0.6.0") && new("") && new("0.4.7"));
+        assert!(!new("0.6.1") && !new("0.6.2") && !new("0.10.0") && !new("1.0.0"));
+    }
 }

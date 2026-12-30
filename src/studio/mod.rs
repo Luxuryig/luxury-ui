@@ -365,10 +365,11 @@ impl Studio {
         s.seen = store::stamps(&s.profile.id);
         s.all = store::load_profiles();
         s.page = if s.state.welcomed { Page::Look } else { Page::Setups };
-        let updated = std::mem::replace(&mut s.state.version, env!("CARGO_PKG_VERSION").into()) != env!("CARGO_PKG_VERSION");
-        if updated && s.state.guided {
+        let before = std::mem::replace(&mut s.state.version, env!("CARGO_PKG_VERSION").into());
+        if before != env!("CARGO_PKG_VERSION") && s.state.guided {
             s.save_at = Some(Instant::now());
             s.dialog = Some(Dialog::News);
+            s.state.guided = !guide::is_new_since(&before);
         }
         if !s.state.guided {
             s.state.guided = true;
@@ -1601,8 +1602,21 @@ impl Studio {
         [self.push_at, self.save_at, self.redo_at, Some(self.check_at), self.toast.as_ref().map(|t| t.1), self.feeds.next(now)].into_iter().flatten().min()
     }
 
-    fn make_thumb(&mut self, p: Profile) {
+    fn make_thumb(&mut self, mut p: Profile) {
         let k = self.scale;
+        if p.id.starts_with("ready-") && p.surfaces.len() == 1 {
+            let kept = p.clone();
+            let (wide, screen) = pages::window_of(&p.surfaces[0]);
+            let (w, h) = ((wide * k) as u32, (112.5 * k) as u32);
+            let s = &mut p.surfaces[0];
+            (s.width, s.height) = (screen.w, s.height.max(screen.h));
+            (s.style.border_width, s.style.shadow) = (Some(0.0), Some(0.0));
+            let wall = crate::gfx::art::preview(&p.wallpaper, w, h).map(|i| i.softened(0.45, 2.0));
+            let blur = wall.as_ref().map(Image::blurred);
+            let (img, _) = stage::compose(&p, w, h, screen, &self.feeds, wall.as_ref(), blur.as_ref(), None, screen);
+            self.thumbs.insert(kept.id.clone(), (kept, img));
+            return;
+        }
         let (w, h) = ((200.0 * k) as u32, (112.5 * k) as u32);
         let screen = match p.surfaces.as_slice() {
             [s] if p.id == s.id => {
@@ -1612,6 +1626,7 @@ impl Studio {
             _ => Rect::new(0.0, 0.0, 1600.0, 900.0),
         };
         let wall = crate::gfx::art::preview(&p.wallpaper, w, h);
+        let wall = if p.id == "plan-paper" { wall.map(|i| i.softened(0.2, 1.4)) } else { wall };
         let blur = wall.as_ref().map(Image::blurred);
         let (img, _) = stage::compose(&p, w, h, screen, &self.feeds, wall.as_ref(), blur.as_ref(), None, screen);
         self.thumbs.insert(p.id.clone(), (p, img));
@@ -1693,7 +1708,7 @@ impl Studio {
                 };
                 let bar = Rect::new(r.x, r.y, wide.min(r.w - 130.0), 34.0);
                 if n {
-                    let names: Vec<&str> = ["Arrange", "Ready made", "All"].into_iter().chain(pages::GROUPS.iter().map(|g| g.0)).collect();
+                    let names: Vec<&str> = std::iter::once("All").chain(pages::GROUPS.iter().map(|g| g.0)).chain(["Ready made", "Arrange"]).collect();
                     ui.segments_at(key_of("part-tabs"), bar, &names, &mut self.group);
                 } else if self.page == Page::Look {
                     ui.segments_at(key_of("look-tabs"), bar, &["Colours", "Style"], &mut self.looks);
@@ -1701,7 +1716,7 @@ impl Studio {
                     let yours = fill("Yours ({})", &[&self.all.len().to_string()]);
                     ui.segments_at(key_of("setup-tabs"), bar, &["Ready made", "Mac", &yours, "Shared"], &mut self.tab);
                 }
-                let searched = self.page == Page::Setups || (n && self.group > 0);
+                let searched = self.page == Page::Setups || (n && self.group != pages::ARRANGE);
                 let f = Rect::new((bar.right() + 12.0).max(r.right() - 220.0), r.y, 0.0, 34.0);
                 let f = Rect::new(f.x, f.y, r.right() - f.x, f.h);
                 let hint = if n && self.ready() { "Find a widget" } else if n { "Find a part" } else { "Find a setup" };
@@ -1875,6 +1890,10 @@ impl Studio {
             self.dialog = Some(Dialog::Find(String::new(), 0));
             ui.k.type_in(key_of("find-setting"));
         }
+        if put(ui, 34.0, "\u{E897}", "", Tone::Quiet, "Show the guide", true) {
+            self.dialog = Some(Dialog::Guide(Default::default()));
+            ui.k.again = true;
+        }
         if std::mem::take(&mut self.stepped) {
             *p = self.profile.clone();
         }
@@ -1996,7 +2015,7 @@ impl Studio {
     }
 
     fn ready(&self) -> bool {
-        (self.page == Page::Layout && self.group == 1) || (self.page == Page::Make && self.step == 4)
+        (self.page == Page::Layout && self.group == pages::READY) || (self.page == Page::Make && self.step == 4)
     }
 
     fn add_ready(&mut self, mut s: Surface, at: Option<(f32, f32)>) {

@@ -718,7 +718,6 @@ In basso a sinistra. Premilo di nuovo per disattivare tutto
 Funziona ovunque e riporta Windows com'era
 In alto a destra. Crea un'immagine del tuo setup da pubblicare
 Questa guida
-Riaprila dalla pagina Questo PC
 Collegamento sul desktop
 Installazione di Luxury UI
 Rimuovi Luxury UI
@@ -1100,3 +1099,7 @@ Rosa
 Brace
 Crepuscolo
 Mezzanotte
+O crea il tuo
+Un setup nuovo a ogni clic, finché non ne trovi uno
+Compare se qualcosa è tagliato, illeggibile o di intralcio
+Riaprila con il pulsante accanto alla ricerca

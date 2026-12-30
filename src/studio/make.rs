@@ -33,6 +33,60 @@ pub(super) fn first_try(from: &Profile, area: Rect, feeds: &Feeds) -> Profile {
     p
 }
 
+fn sketch(ui: &mut Ui, list: &[Surface], t: &Theme, area: Rect, pic: Rect) {
+    let k = pic.w / area.w;
+    let (card, ink, accent) = (Color::hex(&t.surface), Color::hex(&t.text), Color::hex(&t.accent));
+    let on = |r: Rect| Rect::new(pic.x + r.x * k, pic.y + r.y * k, r.w * k, r.h * k);
+    for s in list {
+        let apps = s.modules.iter().any(|m| m.kind == "apps");
+        if s.is_edge() {
+            let tall = matches!(s.edge, Edge::Left | Edge::Right);
+            let r = on(crate::layout::place(s, area, if tall { (s.thickness, 470.0) } else { (470.0, s.thickness) }));
+            let r = if tall { Rect::new(r.x + 2.0, r.y, r.w.max(11.0), r.h) } else { Rect::new(r.x, if s.edge == Edge::Bottom { r.bottom() - r.h.max(11.0) } else { r.y }, r.w, if apps { r.h.max(11.0) } else { r.h.max(7.0) }) };
+            let r = if r.w > pic.w - 12.0 { Rect::new(pic.x + 6.0, if s.edge == Edge::Bottom { r.y - 5.0 } else { pic.y + 5.0 }, pic.w - 12.0, r.h) } else { r };
+            let round = 3.5;
+            ui.c.fill(r, round, card.with_alpha(0.94));
+            ui.c.stroke(r, round, 1.0, ink.with_alpha(0.28));
+            if apps {
+                for n in 0..5 {
+                    let at = (n as f32 - 2.0) * 9.0;
+                    let b = if tall { Rect::new(r.cx() - 3.0, r.cy() + at - 3.0, 6.0, 6.0) } else { Rect::new(r.cx() + at - 3.0, r.cy() - 3.0, 6.0, 6.0) };
+                    ui.c.fill(b, 2.0, if n == 0 { accent } else { ink.with_alpha(0.55) });
+                }
+            } else {
+                for (x, w) in [(5.0, 16.0), (r.w / 2.0 - 7.0, 14.0), (r.w - 25.0, 20.0)] {
+                    ui.c.fill(Rect::new(r.x + x, r.cy() - 1.0, w, 2.0), 1.0, ink.with_alpha(0.55));
+                }
+            }
+            continue;
+        }
+        let r = on(crate::layout::place(s, area, (s.width, s.height)));
+        let Some(first) = s.modules.first() else { continue };
+        let bare = tidy::see_through(s, t);
+        if bare && first.kind == "clock" {
+            let size = (first.num("size") * k * 1.5).clamp(15.0, 27.0);
+            let wide = size * 3.0;
+            let x = if s.anchor_x == Align::Center { r.cx() - wide / 2.0 } else { r.x };
+            let at = Rect::new(x, r.cy() - size * 0.8, wide, size * 1.3);
+            if s.anchor_x == Align::Center { ui.middle("10:10", &strong(size), at, Color::WHITE) } else { ui.name("10:10", &strong(size), at, Color::WHITE) }
+            continue;
+        }
+        if bare {
+            let n = (r.w / 4.0) as usize;
+            for i in 0..n {
+                let h = r.h.max(16.0) * (0.3 + 0.35 * ((i as f32 * 0.9).sin() + 1.0));
+                ui.c.fill(Rect::new(r.x + i as f32 * 4.0, r.cy() - h / 2.0, 2.0, h), 1.0, accent);
+            }
+            continue;
+        }
+        ui.c.fill(r, 4.0, card.with_alpha(0.94));
+        ui.c.stroke(r, 4.0, 1.0, ink.with_alpha(0.28));
+        if let Some(d) = crate::catalog::find(&first.kind) {
+            ui.glyph(d.icon, (r.h * 0.62).clamp(8.0, 13.0), r, accent);
+        }
+    }
+}
+
 impl Studio {
     pub(super) fn begin(&mut self) {
         let before = self.profile.id.clone();
@@ -441,8 +495,8 @@ impl Studio {
             }
             let id = key_of(&("plan", n));
             let hit = ui.press(id, b);
-            let q = Profile { id: format!("plan-{n}"), theme: theme.clone(), wallpaper: paper.clone(), surfaces: lists[n].clone(), ..Default::default() };
-            self.thumb(ui, &q, pic);
+            self.thumb(ui, &Profile { id: "plan-paper".into(), wallpaper: paper.clone(), ..Default::default() }, pic);
+            sketch(ui, &lists[n], &theme, area, pic);
             self.picked(ui, id, pic, self.plan.as_ref().is_some_and(|k| k.0 == p.id && k.1 == n));
             ui.line(name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
             ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
