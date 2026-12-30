@@ -1149,6 +1149,15 @@ impl Studio {
             self.save_at = Some(Instant::now());
         }
         ui.rule();
+        ui.heading("Size");
+        let sizes = crate::win::monitor::SIZES;
+        let mut at = sizes.iter().position(|s| *s == self.state.size).unwrap_or(2);
+        if ui.combo("Size of everything", &sizes.map(|s| format!("{s}%")), &mut at, false) {
+            self.state.size = sizes[at];
+            self.todo.push(Todo::Resize);
+        }
+        ui.wrapped("Bars, docks, widgets, pop-ups and the launcher, in every setup. The desktop follows when you close this window.", &body(12.0), MUTED);
+        ui.rule();
         ui.heading("Language");
         let names: Vec<String> = std::iter::once("Same as Windows").chain(lang::ALL.iter().map(|l| l.2)).map(String::from).collect();
         let mut at = lang::ALL.iter().position(|l| l.0 == self.state.language).map_or(0, |i| i + 1);

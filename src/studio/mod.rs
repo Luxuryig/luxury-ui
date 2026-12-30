@@ -152,6 +152,7 @@ pub enum Todo {
     Update,
     FixStart,
     ReloadApps,
+    Resize,
 }
 
 pub struct Studio {
@@ -332,6 +333,7 @@ impl Studio {
         if s.state.updates && update::possible() {
             s.feeds.look_for_update(!update::due());
         }
+        monitor::resize(s.state.size);
         s.monitors = monitor::all();
         s.monitor = s.monitors.iter().position(|m| m.primary).unwrap_or(0);
         s.running = ipc::host().is_some();
@@ -757,6 +759,15 @@ impl Studio {
         }
     }
 
+    fn resize_all(&mut self) {
+        if monitor::resize(self.state.size) {
+            self.monitors = monitor::all();
+            self.monitor = self.monitor.min(self.monitors.len().saturating_sub(1));
+            self.stage.stale = true;
+            self.dirty = true;
+        }
+    }
+
     fn sync(&mut self) {
         let now = store::stamps(&self.profile.id);
         if now == self.seen || self.save_at.is_some() || self.mouse.held || self.dialog.is_some() {
@@ -767,6 +778,7 @@ impl Studio {
         self.saved = self.state.clone();
         self.dirty = true;
         crate::lang::choose(&self.state.language);
+        self.resize_all();
         let Some(p) = store::load_profile(&self.state.active).filter(|p| *p != self.profile) else { return };
         self.kit.stop_typing();
         if p.id != self.profile.id {
@@ -1398,6 +1410,10 @@ impl Studio {
             }
             Todo::OpenLogs => win::shell_open(&store::root().to_string_lossy()),
             Todo::ReloadApps => self.feeds.reload_apps(),
+            Todo::Resize => {
+                self.resize_all();
+                self.save_at = Some(Instant::now());
+            }
         }
     }
 

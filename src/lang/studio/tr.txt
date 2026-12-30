@@ -964,3 +964,5 @@ Ayar bul
 Ayar bul (Ctrl+K)
 Bir kelime yaz, örneğin görev çubuğu
 Öğe ekle
+Her şeyin boyutu
+Çubuklar, dock'lar, widget'lar, açılır pencereler ve başlatıcı, her kurulumda. Bu pencereyi kapatınca masaüstü de değişir.

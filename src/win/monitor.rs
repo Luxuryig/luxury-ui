@@ -3,7 +3,16 @@ use crate::model::Rect;
 use windows::Win32::Foundation::{LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+use std::sync::atomic::{AtomicU32, Ordering};
 use windows::core::BOOL;
+
+static SIZE: AtomicU32 = AtomicU32::new(100);
+pub const SIZES: [u32; 7] = [80, 90, 100, 110, 125, 150, 175];
+
+pub fn resize(percent: u32) -> bool {
+    let percent = percent.clamp(SIZES[0], SIZES[SIZES.len() - 1]);
+    SIZE.swap(percent, Ordering::Relaxed) != percent
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Monitor {
@@ -29,7 +38,7 @@ unsafe extern "system" fn each(m: HMONITOR, _: HDC, _: *mut RECT, out: LPARAM) -
                 primary: info.monitorInfo.dwFlags & 1 != 0,
                 bounds: info.monitorInfo.rcMonitor,
                 work: info.monitorInfo.rcWork,
-                scale: x as f32 / 96.0,
+                scale: x as f32 / 96.0 * SIZE.load(Ordering::Relaxed) as f32 / 100.0,
             });
         }
         true.into()

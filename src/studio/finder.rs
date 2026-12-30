@@ -88,6 +88,7 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Move less in battery saver", "animations power"),
             ("Follow the Windows animation setting", "motion"),
             ("Show advanced settings", "more expert"),
+            ("Size of everything", "scale bigger smaller zoom dpi accessibility"),
             ("Language", "german spanish french italian polish portuguese russian turkish"),
             ("Luxury UI speaks", "language translate"),
             ("Update by itself", "updates version automatic"),

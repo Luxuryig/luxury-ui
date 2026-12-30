@@ -964,3 +964,5 @@ Trova un'impostazione
 Trova un'impostazione (Ctrl+K)
 Scrivi una parola, come carattere o barra
 Aggiungi un elemento
+Dimensione di tutto
+Barre, dock, widget, pop-up e launcher, in ogni setup. Il desktop si aggiorna quando chiudi questa finestra.

@@ -698,6 +698,13 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let _ = std::fs::remove_file(&photo);
         s.profile.wallpaper = kept;
     }
+    (s.facing, s.state.size) = (false, 150);
+    s.monitors[0].scale *= 1.5;
+    s.stage.stale = true;
+    snap(&mut s, "studio-bigger");
+    s.monitors[0].scale /= 1.5;
+    s.state.size = 100;
+    s.stage.stale = true;
     s.page = Page::Launcher;
     s.profile.launcher.enabled = false;
     s.state.words = [("mail", "https://mail.example.com"), ("address", "12 Garden Street, Haarlem")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
@@ -709,6 +716,13 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     s.page = Page::Computer;
     (s.facing, s.state.standby.face) = (true, Face::Flip);
     snap(&mut s, "studio-standby");
+    (s.facing, s.state.size) = (false, 150);
+    s.monitors[0].scale *= 1.5;
+    s.stage.stale = true;
+    snap(&mut s, "studio-bigger");
+    s.monitors[0].scale /= 1.5;
+    s.state.size = 100;
+    s.stage.stale = true;
     s.page = Page::Launcher;
     s.profile.launcher.enabled = false;
     let app = s.feeds.apps.get(1).map(|a| a.id.clone()).unwrap_or_default();

@@ -964,3 +964,5 @@ Znajdź ustawienie
 Znajdź ustawienie (Ctrl+K)
 Wpisz słowo, np. pasek lub czcionka
 Dodaj element
+Rozmiar wszystkiego
+Paski, doki, widżety, okienka i launcher, w każdym setupie. Pulpit zmieni się po zamknięciu tego okna.

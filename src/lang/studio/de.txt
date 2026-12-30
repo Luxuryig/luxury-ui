@@ -964,3 +964,5 @@ Einstellung finden
 Einstellung finden (Strg+K)
 Tippe ein Wort, z. B. Taskleiste oder Schrift
 Element hinzufügen
+Größe von allem
+Leisten, Docks, Widgets, Einblendungen und der Launcher, in jedem Setup. Der Desktop folgt, wenn du dieses Fenster schließt.

@@ -584,6 +584,11 @@ impl Host {
     fn reload(&mut self, force: bool) {
         self.editing = false;
         self.state = store::load_state();
+        if monitor::resize(self.state.size) {
+            self.close_launcher();
+            self.close_popup();
+            self.close_pad();
+        }
         self.speak();
         self.bind_shortcuts();
         view::set_calm(self.rests());

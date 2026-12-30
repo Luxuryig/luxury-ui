@@ -964,3 +964,5 @@ Find a setting
 Find a setting (Ctrl+K)
 Type a word, like taskbar or font
 Add a part
+Size of everything
+Bars, docks, widgets, pop-ups and the launcher, in every setup. The desktop follows when you close this window.
