@@ -685,6 +685,39 @@ mod tests {
     }
 
     #[test]
+    fn damaged_files_do_no_harm() {
+        const DOCK: &str = "left:\n- type: Plugin\n  id: a\n  plugin: '@default/weg-start-menu'\n- type: AppOrFile\n  id: b\n  displayName: \u{E9}\u{1F600}\n  umid: null\n  path: C:\\files.exe\n  pinned: true\ncenter:\n- type: Separator\n  id: c\n";
+        const CSS: &str = "background: rgba(16, 22, 18, 0.80) !important;\nborder-radius: 18px;\ncolor: #B9C3BB;\nfont-family: \"\u{E9}\", x;\nbackground: linear-gradient(1deg, #A6D189 0%, rgb(1 2 3 / 40%));\ncolor: hsl(1, 2%, 3%);\n";
+        let mut n = 0xD1B5_4A32_D192_ED03u64;
+        let mut next = |most: usize| {
+            n ^= n << 13;
+            n ^= n >> 7;
+            n ^= n << 17;
+            n as usize % most
+        };
+        for _ in 0..4000 {
+            let mut hurt = |text: &str| {
+                let mut c: Vec<char> = text.chars().collect();
+                for _ in 0..1 + next(4) {
+                    let (a, b) = (next(c.len()), next(c.len()));
+                    match next(4) {
+                        0 => c.truncate(a.max(1)),
+                        1 => c.swap(a, b),
+                        2 => c[a] = ['\u{E9}', '\'', '"', ':', '\n', '(', ')', '-', '#', '9'][next(10)],
+                        _ => drop(c.drain(a.min(b)..a.max(b).min(a.min(b) + 12).min(c.len().saturating_sub(1)).max(a.min(b)))),
+                    }
+                }
+                c.into_iter().collect::<String>()
+            };
+            let (bar, dock, css) = (hurt(BAR), hurt(DOCK), hurt(CSS));
+            items(&bar).iter().for_each(|i| drop(bar_part(i, &css)));
+            dock_parts(&items(&dock), &Value::Null, &[], &mut Vec::new());
+            dress(&mut Theme::default(), &css);
+            let _ = (literal(&css), weather(&bar), clock(&dock));
+        }
+    }
+
+    #[test]
     fn literals_and_dates() {
         assert_eq!(literal("return \"|\"").as_deref(), Some("|"));
         assert_eq!(literal("return a ? \"-\" : \"\""), None);
