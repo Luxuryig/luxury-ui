@@ -939,7 +939,7 @@ My day
 The weather and your calendar
 Morning paper
 Clock and the latest headlines
-Move less when Windows animations are off
+Follow the Windows animation setting
 Mark apps that want your attention
 The games you played last, one click away
 Show the names

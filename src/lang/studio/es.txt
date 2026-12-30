@@ -599,7 +599,7 @@ Abrir ahora
 Sorpréndeme
 Un aspecto nuevo cada vez
 Del fondo
-A juego con lo que hay detrás
+A juego con el fondo
 Tu imagen
 Cerrar
 Ahora no
@@ -939,7 +939,7 @@ Mi día
 El tiempo y tu calendario
 Diario de la mañana
 Reloj y los últimos titulares
-Menos movimiento si Windows no usa animaciones
+Seguir las animaciones de Windows
 Marcar las apps que piden atención
 Tus últimos juegos, a un clic
 Mostrar los nombres

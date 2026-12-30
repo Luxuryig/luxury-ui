@@ -939,7 +939,7 @@ Mein Tag
 Das Wetter und dein Kalender
 Morgenzeitung
 Uhr und die neuesten Schlagzeilen
-Weniger Bewegung, wenn Windows-Animationen aus sind
+Den Windows-Animationen folgen
 Apps markieren, die etwas von dir wollen
 Deine zuletzt gespielten Spiele, einen Klick entfernt
 Namen anzeigen

@@ -939,7 +939,7 @@ La mia giornata
 Il meteo e il tuo calendario
 Giornale del mattino
 Orologio e ultime notizie
-Meno movimento se le animazioni di Windows sono spente
+Segui le animazioni di Windows
 Segna le app che chiedono attenzione
 Gli ultimi giochi, a un clic
 Mostra i nomi

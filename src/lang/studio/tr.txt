@@ -597,7 +597,7 @@ Henüz paylaşılan yok. İlk seninki olabilir
 Şu anda açık
 {}, {}
 Şaşırt beni
-Her seferinde yeni bir görünüm
+Her seferinde yeni görünüm
 Duvar kâğıdından
 Arkadakine uydur
 Kendi resmin
@@ -939,7 +939,7 @@ Günüm
 Hava durumu ve takvimin
 Sabah gazetesi
 Saat ve en son haberler
-Windows animasyonları kapalıyken daha az hareket
+Windows animasyonlarına uy
 Dikkat isteyen uygulamaları işaretle
 Son oynadığın oyunlar, bir tık uzakta
 Adları göster

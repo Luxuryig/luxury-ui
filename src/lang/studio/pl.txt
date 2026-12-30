@@ -939,7 +939,7 @@ Mój dzień
 Pogoda i twój kalendarz
 Poranna gazeta
 Zegar i najnowsze nagłówki
-Mniej ruchu, gdy animacje Windows są wyłączone
+Tak jak animacje w Windows
 Oznacz aplikacje, które wołają
 Ostatnio grane gry, o jedno kliknięcie
 Pokaż nazwy

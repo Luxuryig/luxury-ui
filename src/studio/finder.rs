@@ -86,7 +86,7 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Start with Windows", "autostart boot startup"),
             ("Step aside for games and full screen", "game mode fps"),
             ("Move less in battery saver", "animations power"),
-            ("Move less when Windows animations are off", "motion"),
+            ("Follow the Windows animation setting", "motion"),
             ("Show advanced settings", "more expert"),
             ("Language", "german spanish french italian polish portuguese russian turkish"),
             ("Luxury UI speaks", "language translate"),

@@ -939,7 +939,7 @@ Meu dia
 O tempo e sua agenda
 Jornal da manhã
 Relógio e as últimas manchetes
-Menos movimento se o Windows não usa animações
+Seguir as animações do Windows
 Marcar apps que pedem atenção
 Seus últimos jogos, a um clique
 Mostrar os nomes

@@ -939,7 +939,7 @@ Ma journée
 La météo et votre agenda
 Journal du matin
 Horloge et dernières actualités
-Moins de mouvement si Windows n'anime plus
+Suivre les animations de Windows
 Marquer les applis qui vous appellent
 Vos derniers jeux, à un clic
 Afficher les noms
