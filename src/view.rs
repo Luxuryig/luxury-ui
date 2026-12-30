@@ -419,6 +419,14 @@ impl Node {
         self
     }
 
+    pub fn snug(mut self, scale: f32, max: f32, least: f32) -> Node {
+        if let Node::Text { text, font, .. } = &mut self {
+            let w = measure(text, font, scale, None).0;
+            font.size *= (max / w.max(1.0)).clamp(least, 1.0);
+        }
+        self.capped(scale, max)
+    }
+
     pub fn size(&self, scale: f32) -> (f32, f32) {
         match self {
             Node::Text { text, font, wrap, min, .. } => {

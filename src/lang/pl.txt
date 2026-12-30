@@ -92,7 +92,7 @@ Brak połączenia
 Połączono
 Bluetooth
 Zasilanie
-Tryb ciemny
+Ciemny
 Wył.
 Wł.
 Mikrofon

@@ -92,7 +92,7 @@ Sin conexión
 Conectado
 Bluetooth
 Apagar
-Modo oscuro
+Oscuro
 No
 Sí
 Micrófono

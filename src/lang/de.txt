@@ -92,7 +92,7 @@ Nicht verbunden
 Verbunden
 Bluetooth
 Ein/Aus
-Dunkler Modus
+Dunkel
 Aus
 Ein
 Mikrofon

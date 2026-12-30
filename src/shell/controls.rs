@@ -62,8 +62,8 @@ pub fn grid(l: &Look, feeds: &Feeds, links: &Links, k: f32, tall: bool) -> Node 
     let capsule = |g: &'static str, name: &str, state: &str, on: bool, act: Act| {
         let room = HALF - 38.0 - 30.0;
         let words = column(0.0, Align::Start, vec![
-            text(name, l.font(13.0, Weight::SemiBold), l.text).capped(k, room),
-            text(state, l.font(11.5, Weight::Regular), faint).capped(k, room),
+            text(name, l.font(13.0, Weight::SemiBold), l.text).snug(k, room, 0.8),
+            text(state, l.font(11.5, Weight::Regular), faint).snug(k, room, 0.8),
         ]);
         let key = key_of(name);
         press(pane(left(row(8.0, vec![badge(g, on), words]), k, HALF, UNIT, 11.0), UNIT / 2.0, None, key), key, act)

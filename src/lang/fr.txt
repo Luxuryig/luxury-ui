@@ -92,7 +92,7 @@ Non connecté
 Connecté
 Bluetooth
 Alimentation
-Mode sombre
+Sombre
 Désactivé
 Activé
 Micro

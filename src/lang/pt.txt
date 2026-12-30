@@ -92,7 +92,7 @@ Não conectado
 Conectado
 Bluetooth
 Energia
-Modo escuro
+Escuro
 Desligado
 Ligado
 Microfone
