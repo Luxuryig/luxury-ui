@@ -272,17 +272,10 @@ Length
 Space around
 Spacer
 Empty space
-Click the weather, a song or a graph
-The next days, a big cover you can seek in, or how your PC is doing
-Right on the desktop
-Write on a note, move a widget with Alt, keep it above windows
-The launcher does more
-Files, money, reminders, your own words. Type ? for ideas
-The dock does more
 Time
 Music
 Yours
-Ctrl+1 to 8
+Ctrl+1 to 4
 Go to a page
 Find a part or a setup
 Undo, redo
@@ -304,7 +297,6 @@ As administrator, or show the folder
 Ctrl+1 to 9, in the launcher
 Open that result
 Turn everything off, anywhere
-This setup
 Made by
 In a few words
 What makes it yours
@@ -327,7 +319,6 @@ Window settings
 Mix in
 Mixed in {}. Undo brings the old one back
 Look
-Applies to every bar, dock and widget that has no style of its own.
 Mac look
 Classic
 Dark
@@ -357,11 +348,9 @@ Movement
 When you point at something
 Animation
 Animation speed
-Click anything on the screen to change it. Drag to move, pull the white handles to resize.
 Hide
 Dock
 Widget
-Everything
 Main screen
 Every screen
 Screen
@@ -468,7 +457,6 @@ A new song
 A finished timer
 Plugging in the charger
 A low battery
-Tiling
 Tile windows by themselves
 Gap between windows
 Main window size
@@ -489,7 +477,6 @@ Bottom right
 Type to open apps, jump to open windows, do a quick sum, lock or restart. Type ? to see what else it can do.
 Launcher on
 Opens with
-Works while your setup is on. Press Turn on at the bottom left first.
 Ctrl+Alt+Space opens it instead if another app already uses these keys.
 These keys type a letter on your keyboard, so they are left alone. Pick others.
 Before you type
@@ -641,7 +628,6 @@ Your own colour now. It no longer follows the wallpaper
 This setup could not be saved. Do that again to leave it without saving
 Could not save: {}
 Back to {}
-Your old setup is gone. Pick another one on the Setups page
 Liquid Glass is on
 Mac look is on
 Mac look is on. Your own setup is kept
@@ -689,8 +675,6 @@ Turn on
 Running
 Preview only
 Name this setup
-Make a picture of your setup to share
-Copy a code friends can paste
 Redo (Ctrl+Y)
 Undo (Ctrl+Z)
 {} (main)
@@ -705,18 +689,11 @@ Scroll or press Next
 Welcome to Luxury UI
 Give your desktop its own bars, docks, widgets and wallpaper. Nothing on your PC changes until you press Turn on.
 Pick a setup to start from
-Click one you like. There are more on the Setups page, and you can change everything about them.
 Make it yours
-Use the pages on the left. The big preview shows every change right away, and Ctrl+Z takes it back.
 Press {} once your setup is on. Type ? to see what it can do
-Colours, corners, fonts and animations
-Drag bars, docks and widgets where you want them
-A drawn one, your own picture or a whole folder
 Turn it on when you are ready
 The first time, it shows what will change before anything happens.
-Bottom left. Press it again to turn everything off
 Works anywhere and puts Windows back to how it was
-Top right. Makes a picture of your setup to post
 This guide
 Shortcut on the desktop
 Luxury UI Setup
@@ -837,7 +814,7 @@ A widget from the Seelen store
 Where your widgets sit, because Seelen UI is not running. Drag them into place in the preview
 Your wallpaper
 Window tiling
-Your city for the weather. Pick it on the Layout page
+Your city for the weather. Pick it under Change it
 Forest green bubbles, a tiled dock and a big clock
 The same layout under old trees and soft light
 Just your icons on your own wallpaper
@@ -910,8 +887,6 @@ Connected to {}.
 No news feed was found at {}. Try the address of its RSS feed.
 Looking for the news feed…
 Most news sites and blogs have a feed. It is read every half hour, straight from the site. Click a headline to open it.
-Your calendar, habits and news
-The agenda reminds you. Headlines come from sites you follow
 Lights up while an app uses them
 Hide when nothing uses them
 My day
@@ -923,9 +898,6 @@ Mark apps that want your attention
 The games you played last, one click away
 Show the names
 How many
-App groups, last files on a right-click, a mark when an app calls
-Games, clocks and graphs
-Your last Steam games with covers, new clocks, busiest apps
 Date, and a time if you like
 Exchange rates
 What other money is worth in yours
@@ -973,10 +945,8 @@ A clock behind snowy mountains, in the last warm light
 Alps
 A bar on top, a dock below, a clock
 A thin line in your colour
-Arrange
 Arranged. Undo brings your old layout back
 Autumn
-Autumn, moonlight, mist and more, each with matching colours
 Back
 Bar and dock
 Bends the wallpaper behind it
@@ -987,7 +957,6 @@ Blurred glass
 Bubbly
 Calm, almost grey
 Cherry
-Click a widget below and it finds its own place. Click one on the screen to move it.
 Coffee
 Control room
 Cover
@@ -996,14 +965,9 @@ Dashboard
 Deep green
 Elegant letters with serifs
 Empty. Add a part to it.
-Every single setting is in here, for when you want to go further.
-Every wallpaper in six moods
 Everything else is worked out from this one colour, so it always fits together.
 Everything is in line already
-Fewer settings in the way
 Fit to content
-Five easy steps
-Five easy steps to a desktop that looks good
 Fix it for me
 Flat
 Give it a name
@@ -1016,7 +980,6 @@ In one line
 In words
 In your colour
 Islands
-It looks best when the base is the darkest and the light is the brightest.
 Its other colour leads
 Just now
 Large
@@ -1033,19 +996,11 @@ More settings
 Morning
 My setup
 Neon
-No idea yet? Roll the dice until you like one, then go on from there.
 Nothing else in the way
-Now click a part on the shelf below and it goes in here.
 Ocean
 One bar below, like Windows
-One click puts all widgets in line. New ones find a free place
-One main colour, ready styles and layouts. Click the preview to change a thing
 Only a dock
 Only today
-Pick an arrangement below. You can drag things around on the screen.
-Pick how everything is drawn.
-Pick one below. The colours of your setup follow it by themselves.
-Pick something from the shelf below. A click finds a free place for it, or drag it where you want it.
 Place and size
 Quiet
 Roomy
@@ -1072,13 +1027,11 @@ The colours of the wallpaper
 The next days
 The next hours
 The other way
-They already match. Pick another match below, or your own main colour.
 This could look better
 This one is yours. Your other setups stay as they are
 Throw it away
 Thrown away. You are back in your old setup
 Tidy up
-Tidy up: puts every widget in line
 Title
 To-do list, calendar and a timer
 Typewriter letters
@@ -1090,7 +1043,6 @@ Winter
 Work day
 Your apps on the left edge
 Your setup is ready and on the desktop
-Your setup is ready. Press Turn on to see it on the desktop
 {} is cut off
 {} is hard to see on the wallpaper
 Terminal
@@ -1100,6 +1052,89 @@ Ember
 Dusk
 Midnight
 Or make your own
-A whole new setup with every click, until you like one
 Shows up when something is cut off, hard to read or in the way
-Open it again with the button next to the search
+Change it
+Click anything on the picture and its choices open next to it
+Live view
+A small strip on your real desktop, so you see every change for real
+Click one you like. There are more under Look, and you can change everything about them.
+It starts clean, with just your icons. Then three easy steps.
+Flip through wallpapers. The colours follow by themselves
+Ten ready layouts. A layout only moves things
+Click one to add it, click it again to remove it
+Every change shows right away, and Ctrl+Z takes it back.
+Top right. Press it again to turn everything off
+In Settings. Makes a picture or a code of your setup to post
+Open it again in Settings, under Help and safety
+Undo brings the old one back
+Pick a design
+Your old setup is gone. Pick another one under Look
+A whole new app
+Big pictures, four tabs, and one button that leads you on
+Your own setup starts clean
+Just your icons. Add only what you like
+Click a widget to add it
+Click it again to remove it. It finds a free place by itself
+Nothing is gone
+Every old setting is in the Settings tab, or one click deeper
+Ctrl+K finds it all
+Works while your setup is on. Turn it on at the top right first.
+Your setup is ready. You can still change everything about it.
+Taskbar, light or dark, borders
+Arrange open windows by themselves
+Hot corners, volume, a new song
+Search for apps, files and answers
+Your own keys and short words
+Another setup at night or in a game
+Start, size, language, updates
+A big clock when you are away
+A picture, a code or a file
+Take parts of another setup
+Everything in one file
+Guide, keys, put Windows back
+Not finished yet
+You stopped halfway. Nothing is lost.
+Its moods
+Your own
+Every look setting
+Goes with your wallpaper
+A layout only moves things. Your colours and wallpaper stay, and everything can still be changed after.
+On this PC
+Click it
+Its choices open right here
+Drag it
+It snaps into line by itself
+Pull a corner
+Makes it bigger or smaller
+Take it out
+Pick a look
+Welcome
+Where should things go?
+All layouts
+What do you want to see?
+Click what you want to change
+Settings
+Screen and pop-ups
+Shortcuts and words
+Share your setup
+Mix setups
+Help and safety
+More
+Pick a wallpaper
+See all {}
+Your own wallpaper
+Use this
+As it is now
+Floating
+Popular
+Change the ones I have
+Click to add, click again to remove.
+It finds a free place by itself. Or drag it where you want it.
+Everything on your desktop is in the row above
+Pick a setup to start from. You can change everything after.
+Look, layout, widgets. Three easy steps
+A whole new setup with every click
+If you come from Seelen UI
+How it all works, in one minute
+Let go where you want it
+Ready colours

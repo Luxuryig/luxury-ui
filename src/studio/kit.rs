@@ -20,6 +20,7 @@ pub const BASE: Color = Color::rgb(0x141012);
 pub const TEXT: &str = "Segoe UI Variable Text";
 pub const TITLE: &str = "Segoe UI Variable Display";
 pub const DIGITS: &str = "Bahnschrift";
+const BESIDE: f32 = 0.44;
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Input {
@@ -328,6 +329,7 @@ impl<'u, 'c> Ui<'u, 'c> {
     }
 
     pub fn middle(&mut self, s: &str, f: &Font, r: Rect, p: impl Into<Paint>) {
+        self.sought(s, r);
         let s = own(s);
         let wide = measure(s, f, self.c.scale, None).0;
         let f = Font { size: f.size * (r.w / wide.max(1.0)).clamp(0.8, 1.0), ..f.clone() };
@@ -356,12 +358,6 @@ impl<'u, 'c> Ui<'u, 'c> {
         self.y += h;
     }
 
-    pub fn rule(&mut self) {
-        let r = Rect::new(self.x, self.y + 6.0, self.w, 1.0);
-        self.c.fill(r, 0.0, INK.with_alpha(0.08));
-        self.y += 14.0;
-    }
-
     pub fn slot(&mut self, h: f32) -> Rect {
         let r = Rect::new(self.x, self.y, self.w, h);
         self.y += h + 8.0;
@@ -375,19 +371,19 @@ impl<'u, 'c> Ui<'u, 'c> {
         let r2 = if down { r.shift(0.0, 1.0) } else { r };
         let ink = match tone {
             Tone::Primary => {
-                self.c.fill(r2, 9.0, a.mix(Color::WHITE, 0.14 * h));
+                self.c.fill(r2, 11.0, a.mix(Color::WHITE, 0.14 * h));
                 a.readable()
             }
             Tone::Plain => {
-                self.c.fill(r2, 9.0, INK.with_alpha(0.08 + 0.06 * h));
+                self.c.fill(r2, 11.0, INK.with_alpha(0.08 + 0.06 * h));
                 INK
             }
             Tone::Quiet => {
-                self.c.fill(r2, 9.0, INK.with_alpha(0.08 * h));
+                self.c.fill(r2, 11.0, INK.with_alpha(0.08 * h));
                 MUTED.mix(INK, h)
             }
             Tone::Danger => {
-                self.c.fill(r2, 9.0, Color::rgb(0xE5484D).with_alpha(0.16 + 0.14 * h));
+                self.c.fill(r2, 11.0, Color::rgb(0xE5484D).with_alpha(0.16 + 0.14 * h));
                 Color::rgb(0xFF9EA0)
             }
         };
@@ -405,27 +401,39 @@ impl<'u, 'c> Ui<'u, 'c> {
         if tw > 0.0 {
             self.name(&label, &font, Rect::new(x + iw + gap, r2.y, tw + 1.0, r2.h), ink);
         }
-        self.ring(id, r, 9.0);
+        self.ring(id, r, 11.0);
         hit
     }
 
     pub fn button(&mut self, icon: &str, label: &str, tone: Tone) -> bool {
         let id = key_of(&("button", label));
-        let r = self.slot(34.0);
+        let r = self.slot(36.0);
         self.sought(label, r);
         self.button_at(id, r, icon, label, tone)
     }
 
     pub fn buttons(&mut self, list: &[(&str, &str, Tone)]) -> Option<usize> {
-        let r = self.slot(34.0);
+        let r = self.slot(36.0);
         let w = (r.w - 8.0 * (list.len() as f32 - 1.0)) / list.len() as f32;
         let mut hit = None;
         for (i, (icon, label, tone)) in list.iter().enumerate() {
             let b = Rect::new(r.x + i as f32 * (w + 8.0), r.y, w, r.h);
+            self.sought(label, b);
             if self.button_at(key_of(&("buttons", label, i)), b, icon, label, *tone) {
                 hit = Some(i);
             }
         }
+        hit
+    }
+
+    pub fn more(&mut self, label: &str) -> bool {
+        let id = key_of(&("more", label));
+        let r = self.slot(40.0);
+        let hit = self.press(id, r);
+        self.c.fill(r, 12.0, INK.with_alpha(0.06 + 0.06 * self.heat(id)));
+        self.line(label, &strong(13.0), Rect::new(r.x + 16.0, r.y, r.w - 52.0, r.h), INK);
+        self.glyph("\u{E76C}", 10.0, Rect::new(r.right() - 32.0, r.y, 20.0, r.h), MUTED);
+        self.ring(id, r, 12.0);
         hit
     }
 
@@ -455,10 +463,11 @@ impl<'u, 'c> Ui<'u, 'c> {
 
     pub fn slider(&mut self, label: &str, v: &mut f32, min: f32, max: f32, step: f32, unit: &str) -> bool {
         let id = key_of(&("slider", label));
-        let r = self.slot(44.0);
+        let short = self.beside(label);
+        let r = self.slot(if short { 28.0 } else { 44.0 });
         let before = *v;
-        self.line(label, &body(13.0), Rect::new(r.x, r.y, r.w - 76.0, 20.0), INK);
-        let field = Rect::new(r.right() - 70.0, r.y - 1.0, 70.0, 22.0);
+        self.line(label, &body(13.0), Rect::new(r.x, r.y, if short { r.w * BESIDE } else { r.w - 76.0 }, if short { r.h } else { 20.0 }), INK);
+        let field = Rect::new(r.right() - 62.0, if short { r.y + 3.0 } else { r.y - 1.0 }, 62.0, 22.0);
         let percent = unit == "%" && max <= 1.0;
         let shown = if percent { *v * 100.0 } else { *v };
         let text = if step < 1.0 && !percent { format!("{shown:.1}") } else { format!("{shown:.0}") };
@@ -485,7 +494,7 @@ impl<'u, 'c> Ui<'u, 'c> {
             }
         }
 
-        let track = Rect::new(r.x, r.y + 24.0, r.w, 18.0);
+        let track = if short { Rect::new(r.x + r.w * BESIDE + 6.0, r.y + 5.0, r.w * (1.0 - BESIDE) - 74.0, 18.0) } else { Rect::new(r.x, r.y + 24.0, r.w, 18.0) };
         self.press(id, track);
         if self.k.hot == Some(id) || self.k.active == id {
             self.k.cursor = IDC_SIZEWE;
@@ -521,13 +530,64 @@ impl<'u, 'c> Ui<'u, 'c> {
             self.line(label, &body(13.0), r, INK);
             self.y += 24.0;
         }
-        let r = self.slot(32.0);
+        let r = self.slot(36.0);
         self.segments_at(key_of(&("seg", label, options.first())), r, options, v)
     }
 
+    fn beside(&self, label: &str) -> bool {
+        self.w > 230.0 && measure(own(label), &body(13.0), self.c.scale, None).0 < self.w * BESIDE - 6.0
+    }
+
+    pub fn card(&mut self, name: &str, title: &str, f: impl FnOnce(&mut Self)) {
+        let id = key_of(&("card", name, title));
+        let (x, y, w) = (self.x, self.y, self.w);
+        let tall = self.k.tall.get(&id).copied().unwrap_or(0.0);
+        self.c.fill(Rect::new(x, y, w, tall), 14.0, INK.with_alpha(0.06));
+        (self.x, self.y, self.w) = (x + 16.0, y + 14.0, w - 32.0);
+        if !title.is_empty() {
+            self.line(title, &strong(14.0), Rect::new(self.x, self.y - 2.0, self.w, 22.0), INK);
+            self.y += 28.0;
+        }
+        f(self);
+        let high = self.y - y + 6.0;
+        if (high - tall).abs() > 0.5 {
+            self.k.tall.insert(id, high);
+            self.k.again = true;
+        }
+        (self.x, self.y, self.w) = (x, y + high + 14.0, w);
+    }
+
+    pub fn columns(&mut self, most: usize, count: usize, mut f: impl FnMut(&mut Self, usize)) {
+        let (x, y, w) = (self.x, self.y, self.w);
+        let n = most.min((w / 280.0) as usize).max(1);
+        let one = (w - 16.0 * (n as f32 - 1.0)) / n as f32;
+        let mut low = vec![y; n];
+        for i in 0..count {
+            let at = i % n;
+            (self.x, self.y, self.w) = (x + at as f32 * (one + 16.0), low[at], one);
+            f(self, i);
+            low[at] = self.y;
+        }
+        (self.x, self.y, self.w) = (x, low.into_iter().fold(y, f32::max), w);
+    }
+
+    pub fn cells(&mut self, count: usize, want: f32, tall: impl Fn(f32) -> f32) -> Vec<Rect> {
+        let n = (((self.w + 14.0) / (want + 14.0)) + 0.02).floor().max(1.0);
+        let wide = (self.w - 14.0 * (n - 1.0)) / n;
+        let high = tall(wide);
+        let list = (0..count).map(|i| Rect::new(self.x + (i % n as usize) as f32 * (wide + 14.0), self.y + (i / n as usize) as f32 * (high + 14.0), wide, high)).collect();
+        self.y += count.div_ceil(n as usize) as f32 * (high + 14.0);
+        list
+    }
+
+    pub fn sees(&self, r: Rect) -> bool {
+        let q = self.c.shown(r);
+        q.w > 0.0 && q.h > 0.0
+    }
+
     pub fn segments_at(&mut self, id: u64, r: Rect, options: &[&str], v: &mut usize) -> bool {
-        self.c.fill(r, 9.0, INK.with_alpha(0.07));
-        let k = self.c.scale;
+        self.c.fill(r, 11.0, INK.with_alpha(0.07));
+        let (k, a) = (self.c.scale, self.k.accent);
         let options: Vec<&str> = options.iter().map(|o| own(o)).collect();
         let widths = |size: f32| -> Vec<f32> { options.iter().map(|o| measure(o, &body(size), k, None).0).collect() };
         let wide = widths(12.5).iter().sum::<f32>();
@@ -552,11 +612,11 @@ impl<'u, 'c> Ui<'u, 'c> {
                 }
                 self.k.anim.aim(slide, b.x - r.x);
                 let at = Rect::new(r.x + self.k.anim.get(slide), b.y, b.w, b.h);
-                self.c.fill(at, 7.0, INK.with_alpha(0.16));
+                self.c.fill(at, 9.0, a);
             }
-            let ink = if on { INK } else { MUTED.mix(INK, self.heat(one)) };
+            let ink = if on { a.readable() } else { MUTED.mix(INK, 0.4 + 0.6 * self.heat(one)) };
             self.c.text_center(o, &font, b, ink);
-            self.ring(one, b, 7.0);
+            self.ring(one, b, 9.0);
         }
         changed
     }
@@ -568,15 +628,19 @@ impl<'u, 'c> Ui<'u, 'c> {
     pub fn combo_as(&mut self, name: &str, label: &str, options: &[String], v: &mut usize, fonts: bool) -> bool {
         let id = key_of(&("combo", name));
         let r = if label.is_empty() {
-            self.slot(32.0)
+            self.slot(34.0)
+        } else if self.beside(label) {
+            let r = self.slot(34.0);
+            self.line(label, &body(13.0), Rect::new(r.x, r.y, r.w * BESIDE, r.h), INK);
+            Rect::new(r.x + r.w * BESIDE + 6.0, r.y, r.w * (1.0 - BESIDE) - 6.0, r.h)
         } else {
             let r = Rect::new(self.x, self.y, self.w, 20.0);
             self.line(label, &body(13.0), r, INK);
             self.y += 24.0;
-            self.slot(32.0)
+            self.slot(34.0)
         };
         let hit = self.press(id, r);
-        self.c.fill(r, 9.0, INK.with_alpha(0.08 + 0.05 * self.heat(id)));
+        self.c.fill(r, 10.0, INK.with_alpha(0.08 + 0.05 * self.heat(id)));
         let name = options.get(*v).map_or("Choose", String::as_str);
         let room = Rect::new(r.x + 11.0, r.y, r.w - 40.0, r.h);
         if fonts { self.name(name, &Font::new(name, 13.0), room, INK) } else { self.line(name, &body(13.0), room, INK) }

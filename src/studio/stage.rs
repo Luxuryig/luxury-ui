@@ -38,6 +38,7 @@ pub struct Stage {
     wall_of: Option<(Wallpaper, u32, u32, u16)>,
     seen: Option<(Profile, u32, u32, String, Rect, Option<Extra>)>,
     pub stale: bool,
+    pub version: u32,
 }
 
 pub struct Selection {
@@ -167,6 +168,7 @@ impl Stage {
                 shell::draw_extra(&mut img, e, p, feeds, self.wall.as_ref(), w as f32 / m.dips().w, free(&visible(p, Some((m, all))), area));
             }
             self.image = Some(img);
+            self.version = self.version.wrapping_add(1);
             self.placed = placed;
             self.seen = Some((p.clone(), w, h, m.device.clone(), area, extra));
             self.stale = false;

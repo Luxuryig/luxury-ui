@@ -1,11 +1,8 @@
 use super::*;
-use crate::agenda;
-use crate::catalog::{self, Def};
-use crate::gfx::art;
+use crate::catalog;
 use crate::guard::PANIC_KEYS;
-use crate::lang::{self, tr};
+use crate::lang::tr;
 use crate::script;
-use crate::store::Parts;
 
 fn labels(l: &[&str]) -> Vec<String> {
     l.iter().map(|s| s.to_string()).collect()
@@ -20,7 +17,7 @@ macro_rules! choose {
     }};
 }
 
-fn font_combo(ui: &mut Ui, label: &str, fonts: &[String], v: &mut String) -> bool {
+pub(super) fn font_combo(ui: &mut Ui, label: &str, fonts: &[String], v: &mut String) -> bool {
     let mut i = fonts.iter().position(|f| f == v).unwrap_or(usize::MAX);
     let missing = i == usize::MAX;
     let list = if missing { std::iter::once(v.clone()).chain(fonts.iter().cloned()).collect() } else { fonts.to_vec() };
@@ -34,7 +31,7 @@ fn font_combo(ui: &mut Ui, label: &str, fonts: &[String], v: &mut String) -> boo
     false
 }
 
-fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut T)) {
+pub(super) fn own_value<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut T)) {
     let mut v = slot.clone().unwrap_or_else(|| theme.clone());
     let before = v.clone();
     f(&mut v);
@@ -43,17 +40,14 @@ fn own<T: Clone + PartialEq>(slot: &mut Option<T>, theme: T, f: impl FnOnce(&mut
     }
 }
 
-const NEWS: [(&str, &str, &str); 10] = [
-    ("\u{E710}", "Make your own", "Five easy steps to a desktop that looks good"),
-    ("\u{E8B9}", "Every wallpaper in six moods", "Autumn, moonlight, mist and more, each with matching colours"),
-    ("\u{E8A9}", "Tidy up", "One click puts all widgets in line. New ones find a free place"),
-    ("\u{E790}", "Fewer settings in the way", "One main colour, ready styles and layouts. Click the preview to change a thing"),
-    ("\u{E753}", "Click the weather, a song or a graph", "The next days, a big cover you can seek in, or how your PC is doing"),
-    ("\u{E70F}", "Right on the desktop", "Write on a note, move a widget with Alt, keep it above windows"),
-    ("\u{E721}", "The launcher does more", "Files, money, reminders, your own words. Type ? for ideas"),
-    ("\u{E7C4}", "The dock does more", "App groups, last files on a right-click, a mark when an app calls"),
-    ("\u{E787}", "Your calendar, habits and news", "The agenda reminds you. Headlines come from sites you follow"),
-    ("\u{E7FC}", "Games, clocks and graphs", "Your last Steam games with covers, new clocks, busiest apps"),
+const NEWS: [(&str, &str, &str); 7] = [
+    ("\u{E790}", "A whole new app", "Big pictures, four tabs, and one button that leads you on"),
+    ("\u{E70F}", "Change it", "Click anything on the picture and its choices open next to it"),
+    ("\u{E710}", "Your own setup starts clean", "Just your icons. Add only what you like"),
+    ("\u{E890}", "Live view", "A small strip on your real desktop, so you see every change for real"),
+    ("\u{F246}", "Click a widget to add it", "Click it again to remove it. It finds a free place by itself"),
+    ("\u{E713}", "Nothing is gone", "Every old setting is in the Settings tab, or one click deeper"),
+    ("\u{E721}", "Ctrl+K finds it all", "Type a word, like taskbar or font"),
 ];
 
 pub(super) const GROUPS: [(&str, &[&str]); 5] = [
@@ -63,18 +57,13 @@ pub(super) const GROUPS: [(&str, &[&str]); 5] = [
     ("Music", &["media", "visualizer", "volume"]),
     ("Yours", &["user", "text", "note", "todo", "habits", "photo", "rates", "custom", "script", "separator", "spacer"]),
 ];
+pub const POPULAR: usize = 0;
 pub const READY: usize = GROUPS.len() + 1;
-pub const ARRANGE: usize = GROUPS.len() + 2;
-
-pub fn window_of(s: &Surface) -> (f32, Rect) {
-    let k = (112.5 / s.height).clamp(0.52, 1.0);
-    let wide = (s.width * k).clamp(140.0, 240.0);
-    let k = k.min(wide / s.width);
-    (wide, Rect::new(0.0, 0.0, wide / k, 112.5 / k))
-}
+pub const ALL: usize = GROUPS.len() + 2;
+pub const LIKED: [&str; 10] = ["clock", "weather", "media", "calendar", "visualizer", "rings", "todo", "agenda", "habits", "moon"];
 
 const KEYS: [(&str, &str); 15] = [
-    ("Ctrl+1 to 8", "Go to a page"),
+    ("Ctrl+1 to 4", "Go to a page"),
     ("Ctrl+K", "Find a setting"),
     ("Ctrl+F", "Find a part or a setup"),
     ("Ctrl+Z, Ctrl+Y", "Undo, redo"),
@@ -108,24 +97,6 @@ pub(super) fn matches_words(text: &str, words: &str) -> bool {
 }
 
 impl Studio {
-    pub(super) fn inspector(&mut self, ui: &mut Ui, p: &mut Profile) {
-        match self.page {
-            Page::Setups => self.setups(ui, p),
-            Page::Look => self.look(ui, p),
-            Page::Layout => self.layout(ui, p),
-            Page::Wallpaper => self.wallpaper(ui, p),
-            Page::Windows => self.windows(ui, p),
-            Page::Launcher => {
-                self.launcher(ui, p);
-                self.words(ui);
-                self.shortcuts(ui);
-            }
-            Page::Scenes => self.scenes(ui),
-            Page::Computer => self.computer(ui),
-            Page::Make => self.making(ui, p),
-        }
-    }
-
     pub(super) fn head(&self, ui: &mut Ui, t: &str, about: &str) {
         let (x, y, w) = (ui.x, ui.y, ui.w);
         ui.line(t, &title(20.0), Rect::new(x, y, w, 28.0), INK);
@@ -136,158 +107,13 @@ impl Studio {
         ui.gap(4.0);
     }
 
-    fn setups(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "This setup", "");
-        self.health(ui);
-        if self.made.is_some() {
-            if ui.button("\u{E72A}", "Go on where you were", Tone::Primary) {
-                self.go_to(Page::Make);
-                ui.k.again = true;
-            }
-        } else if ui.button("\u{E710}", "Make your own", Tone::Plain) {
-            self.todo.push(Todo::Begin);
-        }
-        ui.rule();
-        ui.field("Made by", &mut p.author, "Your name", 60);
-        ui.field("In a few words", &mut p.tagline, "What makes it yours", 140);
-        ui.gap(4.0);
-        match ui.buttons(&[("\u{E8C8}", "Duplicate", Tone::Plain), ("\u{E74D}", "Delete", Tone::Danger)]) {
-            Some(0) => self.todo.push(Todo::Duplicate),
-            Some(1) if self.all.len() > 1 => self.dialog = Some(Dialog::Delete(self.profile.id.clone())),
-            Some(1) => self.toast = Some(("This is your only setup, so it stays".into(), Instant::now() + Duration::from_secs(3))),
-            _ => {}
-        }
-        ui.rule();
-        ui.heading("Share");
-        if ui.button("\u{E72D}", "Make a picture card", Tone::Primary) {
-            self.dialog = Some(Dialog::Card);
-        }
-        match ui.buttons(&[("\u{E8C8}", "Copy code", Tone::Plain), ("\u{E77F}", "Paste code", Tone::Plain)]) {
-            Some(0) => self.todo.push(Todo::CopyCode),
-            Some(1) => self.ask_for_code(),
-            _ => {}
-        }
-        match ui.buttons(&[("\u{E74E}", "Save file", Tone::Plain), ("\u{E8E5}", "Open file", Tone::Plain)]) {
-            Some(0) => self.todo.push(Todo::Export),
-            Some(1) => self.todo.push(Todo::Import),
-            _ => {}
-        }
-        ui.wrapped("Codes and files never include your apps, city, notes, lists or photo widgets. A file does carry your wallpaper picture, without its place and date. Text you typed into a part and the code of your own widgets do go along.", &body(12.0), FAINT);
-        if self.seelen.is_some() {
-            ui.rule();
-            ui.heading("Coming from Seelen UI?");
-            ui.wrapped("Copies your bar, dock, pinned apps, colours and wallpaper into a new setup. Seelen UI itself is not changed.", &body(12.0), FAINT);
-            if ui.button("\u{E896}", "Copy my Seelen setup", Tone::Plain) {
-                self.todo.push(Todo::Seelen);
-            }
-        }
-        ui.rule();
-        ui.heading("Mix in parts of another setup");
-        let others: Vec<Profile> = self.all.iter().filter(|q| q.id != p.id).chain(&self.presets).cloned().collect();
-        let names: Vec<String> = others.iter().map(|q| plain(&q.name)).collect();
-        self.mix.0 = self.mix.0.min(names.len().saturating_sub(1));
-        ui.combo_as("mix", "", &names, &mut self.mix.0, false);
-        for (i, l) in ["Colours and style", "Bars, docks and widgets", "Wallpaper", "Window settings"].iter().enumerate() {
-            ui.toggle(l, &mut self.mix.1[i]);
-        }
-        if ui.button("\u{E8B1}", "Mix in", Tone::Plain)
-            && let Some(from) = others.get(self.mix.0)
-        {
-            let [look, layout, wallpaper, windows] = self.mix.1;
-            store::take(p, from, Parts { look, layout, wallpaper, windows });
-            self.toast = Some((fill("Mixed in {}. Undo brings the old one back", &[&from.name]), Instant::now() + Duration::from_secs(4)));
-        }
-    }
-
-    fn load_fonts(&mut self) {
+    pub(super) fn load_fonts(&mut self) {
         if self.fonts.is_empty() {
             self.fonts = text::families();
         }
     }
 
-    fn look(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.load_fonts();
-        self.head(ui, "Look", "Applies to every bar, dock and widget that has no style of its own.");
-        self.health(ui);
-        self.main_colour(ui, p);
-        if ui.toggle("Colours follow the wallpaper", &mut p.wallpaper.follow) && p.wallpaper.follow {
-            self.todo.push(Todo::PickPreview);
-        }
-        ui.rule();
-        self.shape(ui, p);
-        ui.rule();
-        ui.wrapped("Every single setting is in here, for when you want to go further.", &body(12.0), FAINT);
-        self.fold(ui, "Colours", |_, ui| {
-            let t = &mut p.theme;
-            let one = t.surface == t.surface_end;
-            if ui.color("Background", &mut t.surface, false) && one {
-                t.surface_end = t.surface.clone();
-            }
-            ui.color("Fades into", &mut t.surface_end, false);
-            if t.surface != t.surface_end {
-                ui.slider("Fade direction", &mut t.angle, 0.0, 360.0, 15.0, "\u{B0}");
-            }
-            ui.color("Text", &mut t.text, false);
-            ui.color("Quiet text", &mut t.muted, false);
-            ui.color("Accent", &mut t.accent, false);
-            ui.color("Accent end", &mut t.accent_end, false);
-            ui.toggle("Accent follows the music", &mut t.music);
-            if t.music {
-                ui.wrapped("While something plays, the desktop borrows its accent from the album art. Your own accent comes back after.", &body(12.0), FAINT);
-            }
-        });
-        self.fold(ui, "Glass", |_, ui| {
-            let t = &mut p.theme;
-            let was = t.blur;
-            choose!(ui, "", Blur, t.blur);
-            if t.blur != was {
-                match (was == Blur::Liquid, t.blur == Blur::Liquid) {
-                    (false, true) if t.opacity > 0.4 => t.opacity = 0.18,
-                    (true, false) if t.opacity < 0.4 => t.opacity = 0.86,
-                    _ => {}
-                }
-            }
-            if t.blur == Blur::Liquid {
-                ui.slider("Frost", &mut t.frost, 0.0, 1.0, 0.01, "%");
-            }
-            if !t.blur.by_windows() {
-                ui.slider("Shadow", &mut t.shadow, 0.0, 1.0, 0.01, "%");
-            }
-            if p.surfaces.iter().any(|s| s.is_edge()) {
-                let mut clear = p.surfaces.iter().filter(|s| s.is_edge()).all(|s| s.clear);
-                if ui.toggle("No background behind bars", &mut clear) {
-                    p.surfaces.iter_mut().filter(|s| s.is_edge()).for_each(|s| s.clear = clear);
-                }
-            }
-        });
-        self.fold(ui, "Shape", |_, ui| {
-            let t = &mut p.theme;
-            ui.slider("Outline", &mut t.border_width, 0.0, 6.0, 0.5, "px");
-            if t.border_width > 0.0 {
-                ui.toggle("Outline uses the accent", &mut t.accent_border);
-                if !t.accent_border {
-                    ui.color("Outline colour", &mut t.border, true);
-                }
-            }
-            ui.slider("Inner space", &mut t.padding, 0.0, 40.0, 1.0, "px");
-            ui.slider("Space between items", &mut t.gap, 0.0, 40.0, 1.0, "px");
-        });
-        self.fold(ui, "Type", |s, ui| {
-            font_combo(ui, "Text font", &s.fonts, &mut p.theme.font);
-            font_combo(ui, "Number font", &s.fonts, &mut p.theme.number_font);
-        });
-        self.fold(ui, "Movement", |_, ui| {
-            let t = &mut p.theme;
-            choose!(ui, "When you point at something", Hover, t.hover);
-            choose!(ui, "Animation", Motion, t.motion);
-            if t.motion != Motion::None {
-                ui.slider("Animation speed", &mut t.speed, 0.25, 3.0, 0.05, "\u{D7}");
-            }
-        });
-        self.fold(ui, "Mac look", |s, ui| s.mac_look(ui, p));
-    }
-
-    fn mac_look(&mut self, ui: &mut Ui, p: &mut Profile) {
+    pub(super) fn mac_look(&mut self, ui: &mut Ui, p: &mut Profile) {
         let on = self.state.mac.contains_key(&p.id);
         let mut mac = on;
         if ui.toggle("Switch it on", &mut mac) {
@@ -307,20 +133,7 @@ impl Studio {
         ui.wrapped(if on { "Turn this off to go back to your own setup." } else { "A menu bar, a glass dock and round widgets. Your own setup is kept for when you turn it off." }, &body(12.0), FAINT);
     }
 
-    pub(super) fn layout(&mut self, ui: &mut Ui, p: &mut Profile) {
-        let id = self.sel.surface.clone();
-        let Some(i) = id.and_then(|id| p.surfaces.iter().position(|s| s.id == id)) else {
-            self.surfaces(ui, p);
-            return;
-        };
-        let m = self.sel.module.clone().and_then(|m| p.surfaces[i].modules.iter().position(|x| x.id == m));
-        match m {
-            Some(m) => self.module(ui, p, i, m),
-            None => self.surface(ui, p, i),
-        }
-    }
-
-    fn row(&mut self, ui: &mut Ui, id: u64, glyph: &str, name: &str, faint: bool) -> (bool, Rect) {
+    pub(super) fn row(&mut self, ui: &mut Ui, id: u64, glyph: &str, name: &str, faint: bool) -> (bool, Rect) {
         let r = ui.slot(36.0);
         ui.y -= 4.0;
         let hit = ui.press(id, Rect::new(r.x, r.y, r.w - 96.0, r.h));
@@ -332,370 +145,12 @@ impl Studio {
         (hit, r)
     }
 
-    fn surfaces(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "Layout", "Click anything on the screen to change it. Drag to move, pull the white handles to resize.");
-        self.health(ui);
-        self.rows(ui, p);
-        match ui.buttons(&[("\u{E8A9}", "Tidy up", Tone::Plain), ("\u{E77F}", "Paste code", Tone::Plain)]) {
-            Some(0) => self.todo.push(Todo::Tidy),
-            Some(_) => self.ask_for_code(),
-            None => {}
-        }
-        ui.wrapped("Pick something from the shelf below. A click finds a free place for it, or drag it where you want it.", &body(12.0), FAINT);
-    }
-
-    pub(super) fn rows(&mut self, ui: &mut Ui, p: &mut Profile) {
-        for i in 0..p.surfaces.len() {
-            let s = &p.surfaces[i];
-            let glyph = match s.kind {
-                Kind::Bar if s.edge == Edge::Left => "\u{E90C}",
-                Kind::Bar if s.edge == Edge::Right => "\u{E90D}",
-                Kind::Bar => "\u{E90E}",
-                Kind::Dock => "\u{ECAA}",
-                Kind::Widget => "\u{E737}",
-            };
-            let (name, id, on) = (s.name.clone(), s.id.clone(), s.enabled);
-            let (hit, r) = self.row(ui, key_of(&("surface", &id)), glyph, &name, !on);
-            if hit {
-                self.sel = Selection { surface: Some(id.clone()), module: None };
-                ui.k.again = true;
-            }
-            let eye = Rect::new(r.right() - 36.0, r.y + 2.0, 32.0, 32.0);
-            let eid = key_of(&("eye", &id));
-            if ui.button_at(eid, eye, if on { "\u{E7B3}" } else { "\u{ED1A}" }, "", Tone::Quiet) {
-                p.surfaces[i].enabled = !on;
-            }
-            ui.tip(eid, eye, if on { "Hide" } else { "Show" });
-        }
-        ui.gap(8.0);
-        let add = |p: &mut Profile, s: Surface| {
-            let id = s.id.clone();
-            p.surfaces.push(s);
-            Selection { surface: Some(id), module: None }
-        };
-        match ui.buttons(&[("\u{E710}", "Bar", Tone::Plain), ("\u{E710}", "Dock", Tone::Plain), ("\u{E710}", "Widget", Tone::Plain)]) {
-            Some(0) => {
-                let mut clock = Module::new("clock");
-                clock.zone = Align::Center;
-                self.sel = add(p, Surface { id: new_id(), monitor: self.target(), modules: vec![clock], ..Default::default() });
-            }
-            Some(1) => {
-                let mut apps = Module::new("apps");
-                apps.zone = Align::Center;
-                apps.set("icon", 38);
-                let s = Surface { id: new_id(), monitor: self.target(), name: "Dock".into(), kind: Kind::Dock, edge: Edge::Bottom, length: Length::Fit, thickness: 62.0, edge_gap: 12.0, modules: vec![apps], ..Default::default() };
-                self.sel = add(p, s);
-            }
-            Some(2) => self.add_module(p, "clock", None),
-            _ => {}
-        }
-    }
-
-    fn ask_for_code(&mut self) {
+    pub(super) fn ask_for_code(&mut self) {
         let text = clipboard::read().filter(|t| share::looks_like_code(t)).unwrap_or_default();
         self.dialog = Some(Dialog::Paste(text));
     }
 
-    fn back(&mut self, ui: &mut Ui, label: &str) -> bool {
-        let r = Rect::new(ui.x - 8.0, ui.y, 0.0, 28.0);
-        let w = text::measure(tr(label), &body(12.5), self.scale, None).0 + 40.0;
-        let r = Rect::new(r.x, r.y, w, r.h);
-        let id = key_of(&("back", label));
-        let hit = ui.press(id, r);
-        let ink = MUTED.mix(INK, ui.heat(id));
-        ui.glyph("\u{E76B}", 10.0, Rect::new(r.x + 4.0, r.y, 18.0, r.h), ink);
-        ui.line(label, &body(12.5), Rect::new(r.x + 26.0, r.y, w - 26.0, r.h), ink);
-        ui.ring(id, r, 8.0);
-        ui.y += 34.0;
-        hit
-    }
-
-    fn surface(&mut self, ui: &mut Ui, p: &mut Profile, i: usize) {
-        if self.back(ui, "Everything") {
-            self.sel.surface = None;
-            ui.k.again = true;
-        }
-        let theme = p.theme.clone();
-        let edge = p.surfaces[i].is_edge();
-        let all: Vec<(String, String)> = [("primary".to_string(), "Main screen".to_string()), ("all".into(), "Every screen".into())]
-            .into_iter()
-            .chain(self.monitors.iter().map(|m| (m.device.clone(), plain(&m.name()))))
-            .collect();
-        {
-            let s = &mut p.surfaces[i];
-            ui.field("", &mut s.name, "Name", 60);
-            if edge {
-                choose!(ui, "Side of the screen", Edge, s.edge);
-                ui.slider("Thickness", &mut s.thickness, 24.0, 160.0, 1.0, "px");
-            }
-        }
-        ui.rule();
-        ui.heading("Inside");
-        let count = p.surfaces[i].modules.len();
-        if count == 0 {
-            ui.wrapped("Empty. Add a part to it.", &body(12.5), MUTED);
-        }
-        let mut swap = None;
-        for n in 0..count {
-            let m = &p.surfaces[i].modules[n];
-            let Some(d) = catalog::find(&m.kind) else { continue };
-            let (id, on) = (m.id.clone(), m.enabled);
-            let (hit, r) = self.row(ui, key_of(&("module", &id)), d.icon, d.name, !on);
-            if hit {
-                self.sel.module = Some(id.clone());
-                ui.k.again = true;
-            }
-            let spot = |k: f32| Rect::new(r.right() - 4.0 - 30.0 * k, r.y + 3.0, 28.0, 30.0);
-            let small = |ui: &mut Ui, what: &str, k: f32, icon: &str, tip: &str| {
-                let one = key_of(&(what, &id));
-                let hit = ui.button_at(one, spot(k), icon, "", Tone::Quiet);
-                ui.tip(one, spot(k), tip);
-                hit
-            };
-            if n > 0 && small(ui, "up", 3.0, "\u{E70E}", "Move up") {
-                swap = Some((n, n - 1));
-            }
-            if n + 1 < count && small(ui, "down", 2.0, "\u{E70D}", "Move down") {
-                swap = Some((n, n + 1));
-            }
-            if small(ui, "see", 1.0, if on { "\u{E7B3}" } else { "\u{ED1A}" }, if on { "Hide" } else { "Show" }) {
-                p.surfaces[i].modules[n].enabled = !on;
-            }
-        }
-        if let Some((a, b)) = swap {
-            let list = &mut p.surfaces[i].modules;
-            let zone = list[b].zone;
-            if list[a].zone != zone {
-                list[a].zone = zone;
-            } else {
-                list.swap(a, b);
-            }
-        }
-        if self.inside || edge {
-            ui.wrapped("Now click a part on the shelf below and it goes in here.", &body(12.0), if self.inside { INK } else { FAINT });
-        }
-        let look = p.theme.clone();
-        let small = tidy::too_small(&p.surfaces[i], &look, &self.feeds);
-        let some = [("\u{E710}", "Add a part", Tone::Plain), ("\u{E9A6}", "Fit to content", if small { Tone::Primary } else { Tone::Plain })];
-        match ui.buttons(&some[..if edge { 1 } else { 2 }]) {
-            Some(0) => {
-                self.inside = true;
-                if self.group >= READY {
-                    self.group = 0;
-                }
-                ui.k.again = true;
-            }
-            Some(_) => {
-                tidy::fit(&mut p.surfaces[i], &look, &self.feeds, true);
-            }
-            None => {}
-        }
-        ui.rule();
-        self.fold(ui, "Place and size", |studio, ui| {
-            let pro = studio.state.advanced;
-            let s = &mut p.surfaces[i];
-            if studio.monitors.len() > 1 {
-                let names: Vec<String> = all.iter().map(|a| a.1.clone()).collect();
-                let mut at = all.iter().position(|a| a.0 == s.monitor).unwrap_or(0);
-                if ui.combo("Screen", &names, &mut at, false) {
-                    s.monitor = all[at].0.clone();
-                }
-            }
-            if edge {
-                let words: &[&str] = if s.vertical() { &["Full height", "Fit content"] } else { Length::LABELS };
-                let mut n = s.length.index();
-                if ui.segmented("Length", words, &mut n) {
-                    s.length = Length::ALL[n];
-                }
-                if s.length == Length::Fit {
-                    choose!(ui, "Sits at", Align, s.align);
-                }
-                ui.slider("Gap to the edge", &mut s.edge_gap, 0.0, 80.0, 1.0, "px");
-                if s.length == Length::Fill || s.align != Align::Center {
-                    ui.slider("Gap at the ends", &mut s.side_gap, 0.0, 800.0, 1.0, "px");
-                }
-                ui.toggle("Hide until pointed at", &mut s.auto_hide);
-                if !s.auto_hide {
-                    ui.toggle("Hide when a window covers it", &mut s.dodge);
-                }
-                if !s.auto_hide && !s.dodge {
-                    ui.toggle("Keep windows clear of it", &mut s.reserve);
-                }
-            } else {
-                ui.slider("Width", &mut s.width, 40.0, 1600.0, 1.0, "px");
-                ui.slider("Height", &mut s.height, 30.0, 1200.0, 1.0, "px");
-                match ui.buttons(&[("\u{E8E3}", "Centre across", Tone::Plain), ("\u{E8E3}", "Centre down", Tone::Plain)]) {
-                    Some(0) => (s.anchor_x, s.offset_x) = (Align::Center, 0.0),
-                    Some(1) => (s.anchor_y, s.offset_y) = (Align::Center, 0.0),
-                    _ => {}
-                }
-                ui.toggle("Stay above windows", &mut s.above);
-                if pro {
-                    choose!(ui, "Sticks to, across", Align, s.anchor_x);
-                    choose!(ui, "Sticks to, down", Align, s.anchor_y);
-                    ui.slider("Distance across", &mut s.offset_x, -2000.0, 2000.0, 1.0, "px");
-                    ui.slider("Distance down", &mut s.offset_y, -2000.0, 2000.0, 1.0, "px");
-                }
-            }
-        });
-        self.fold(ui, "Its own style", |studio, ui| {
-            let pro = studio.state.advanced;
-            let whole = &mut p.surfaces[i];
-            if edge {
-                ui.toggle("No background", &mut whole.clear);
-                if !whole.clear {
-                    ui.toggle("A bubble behind each part", &mut whole.bubbles);
-                }
-                if !whole.clear || whole.paints != Paints::Off {
-                    choose!(ui, "A colour for each part", Paints, whole.paints);
-                }
-                if !whole.clear && !whole.bubbles {
-                    ui.toggle("A tile behind each icon", &mut whole.tiles);
-                }
-            } else {
-                ui.toggle("Its name in the border", &mut whole.framed);
-            }
-            let s = &mut whole.style;
-            let r = s.resolve(&theme);
-            own(&mut s.surface, r.surface, |v| {
-                ui.color("Background", v, false);
-            });
-            own(&mut s.accent, r.accent, |v| {
-                ui.color("Accent", v, false);
-            });
-            own(&mut s.text, r.text, |v| {
-                ui.color("Text", v, false);
-            });
-            own(&mut s.opacity, r.opacity, |v| {
-                ui.slider("Opacity", v, 0.0, 1.0, 0.01, "%");
-            });
-            own(&mut s.radius, r.radius, |v| {
-                ui.slider("Corners", v, 0.0, 80.0, 1.0, "px");
-            });
-            own(&mut s.border_width, r.border_width, |v| {
-                ui.slider("Outline", v, 0.0, 6.0, 0.5, "px");
-            });
-            if pro {
-                own(&mut s.blur, r.blur, |v| choose!(ui, "Glass", Blur, *v));
-                own(&mut s.shadow, r.shadow, |v| {
-                ui.slider("Shadow", v, 0.0, 1.0, 0.01, "%");
-            });
-                own(&mut s.font_size, r.font_size, |v| {
-                ui.slider("Text size", v, 9.0, 28.0, 0.5, "px");
-            });
-                own(&mut s.padding, r.padding, |v| {
-                ui.slider("Inner space", v, 0.0, 60.0, 1.0, "px");
-            });
-                own(&mut s.gap, r.gap, |v| {
-                ui.slider("Space between items", v, 0.0, 60.0, 1.0, "px");
-            });
-            }
-            if *s != Style::default() && ui.button("\u{E7A7}", "Follow the main look again", Tone::Plain) {
-                *s = Style::default();
-            }
-        });
-        ui.rule();
-        if ui.button("\u{E8C8}", "Copy code", Tone::Plain) {
-            self.todo.push(Todo::CopyPiece(Box::new(p.surfaces[i].clone())));
-        }
-        match ui.buttons(&[("\u{E8C8}", "Duplicate", Tone::Plain), ("\u{E74D}", "Remove", Tone::Danger)]) {
-            Some(0) => {
-                let mut c = p.surfaces[i].clone();
-                c.id = new_id();
-                c.name = format!("{} copy", c.name);
-                c.offset_x += 24.0;
-                c.offset_y += 24.0;
-                c.modules.iter_mut().for_each(|m| m.id = new_id());
-                self.sel.surface = Some(c.id.clone());
-                p.surfaces.push(c);
-            }
-            Some(1) => {
-                p.surfaces.remove(i);
-                self.sel = Selection { surface: None, module: None };
-                self.say(REMOVED);
-            }
-            _ => {}
-        }
-    }
-
-    fn module(&mut self, ui: &mut Ui, p: &mut Profile, i: usize, n: usize) {
-        let name = p.surfaces[i].name.clone();
-        if self.back(ui, &name) {
-            self.sel.module = None;
-            ui.k.again = true;
-        }
-        let surface = p.surfaces[i].id.clone();
-        let Some(d) = catalog::find(&p.surfaces[i].modules[n].kind) else { return };
-        self.head(ui, d.name, d.about);
-        self.designs(ui, p, i, n);
-        let vertical = p.surfaces[i].vertical();
-        let widget = !p.surfaces[i].is_edge();
-        let deep = p.surfaces[i].may_go_behind() && crate::gfx::depth::has_front(&p.wallpaper);
-        let m = &mut p.surfaces[i].modules[n];
-        let words: &[&str] = match (widget, vertical) {
-            (true, _) => &["Left", "Centre", "Right"],
-            (false, true) => &["Top", "Centre", "Bottom"],
-            _ => &["Left", "Centre", "Right"],
-        };
-        let mut z = m.zone.index();
-        if ui.segmented("Position", words, &mut z) {
-            m.zone = Align::ALL[z];
-        }
-        let before = p.surfaces[i].modules[n].clone();
-        let (first, rest): (Vec<_>, Vec<_>) = d.settings.iter().filter(|s| s.key != "depth" || deep).filter(|s| !matches!(s.input, catalog::Input::Hidden)).partition(|s| !s.advanced && designs::first(s.key));
-        let (first, rest) = if first.is_empty() || rest.len() < 3 { ([first, rest].concat(), Vec::new()) } else { (first, rest) };
-        for s in &first {
-            self.setting(ui, &mut p.surfaces[i].modules[n], s, &surface);
-        }
-        if !rest.is_empty() {
-            self.fold(ui, "More settings", |studio, ui| rest.iter().for_each(|s| studio.setting(ui, &mut p.surfaces[i].modules[n], s, &surface)));
-        }
-        if widget && before != p.surfaces[i].modules[n] && !ui.k.typing() {
-            let look = p.theme.clone();
-            tidy::fit(&mut p.surfaces[i], &look, &self.feeds, false);
-        }
-        let m = &mut p.surfaces[i].modules[n];
-        if matches!(d.kind, "weather" | "sun") {
-            ui.wrapped("Weather comes from Open-Meteo. Only the city you type is sent.", &body(12.0), FAINT);
-        }
-        if d.kind == "news" {
-            for link in crate::headlines::links(m) {
-                let words = match self.feeds.papers.get(&link) {
-                    Some(p) if p.known => fill("Connected to {}.", &[if p.name.is_empty() { &link } else { &p.name }]),
-                    Some(p) if p.lost > 0 => fill("No news feed was found at {}. Try the address of its RSS feed.", &[&link]),
-                    _ => "Looking for the news feed\u{2026}".to_string(),
-                };
-                ui.wrapped(&words, &body(12.5), MUTED);
-            }
-            ui.wrapped("Most news sites and blogs have a feed. It is read every half hour, straight from the site. Click a headline to open it.", &body(12.0), FAINT);
-        }
-        if d.kind == "agenda" {
-            for link in agenda::links(m) {
-                let words = match self.feeds.agendas.get(&link) {
-                    Some(a) if a.known => fill("Connected. Events in the next six weeks: {}.", &[&a.events.len().to_string()]),
-                    Some(a) if a.lost > 0 => "No calendar was found there. Check the link.".into(),
-                    _ => "Looking for the calendar\u{2026}".to_string(),
-                };
-                ui.wrapped(&words, &body(12.5), MUTED);
-            }
-            ui.wrapped("Google: Settings, your calendar, Secret address in iCal format. Outlook: Settings, Shared calendars, Publish, ICS. Apple: share the calendar as a public one.", &body(12.0), FAINT);
-            ui.wrapped("It is only read, and goes straight from your PC to your calendar. Keep the link to yourself. It is left out when you share a setup.", &body(12.0), FAINT);
-        }
-        if d.kind == "custom" {
-            ui.wrapped("The part updates by itself when the file changes, so any script can feed it. # big, > quiet, * accent, --- line, bar 60 Name, chart 1 4 2 8.", &body(12.0), FAINT);
-        }
-        if d.kind == "visualizer" {
-            ui.wrapped("Listens to what your speakers play. Nothing is recorded.", &body(12.0), FAINT);
-        }
-        ui.rule();
-        if ui.button("\u{E74D}", "Remove", Tone::Danger) {
-            p.surfaces[i].modules.remove(n);
-            self.sel.module = None;
-            self.say(REMOVED);
-        }
-    }
-
-    fn setting(&mut self, ui: &mut Ui, m: &mut Module, s: &catalog::Setting, surface: &str) {
+    pub(super) fn setting(&mut self, ui: &mut Ui, m: &mut Module, s: &catalog::Setting, surface: &str) {
         match s.input {
             catalog::Input::Toggle => {
                 let mut v = m.on(s.key);
@@ -875,155 +330,8 @@ impl Studio {
         ui.wrapped("An icon pack is a folder of pictures named after your apps, such as Spotify.png. Icons you picked yourself stay.", &body(12.0), FAINT);
     }
 
-    fn wallpaper(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "Wallpaper", "Your current one is kept safe and comes back when you turn Luxury UI off.");
-        self.health(ui);
-        choose!(ui, "", PaperMode, p.wallpaper.mode);
-        ui.gap(4.0);
-        self.moods(ui, p);
-        let w = &mut p.wallpaper;
-        match w.mode {
-            PaperMode::Keep => ui.wrapped("Windows keeps the wallpaper you already have.", &body(12.5), MUTED),
-            PaperMode::Image => {
-                if ui.button("\u{E8B9}", if w.image.is_empty() { "Choose a picture" } else { "Choose another picture" }, Tone::Plain) {
-                    self.todo.push(Todo::PickWallpaper);
-                }
-                let name = std::path::Path::new(&w.image).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                ui.wrapped(&name, &body(12.0), MUTED);
-            }
-            PaperMode::Folder => {
-                if ui.button("\u{E8B7}", if w.folder.is_empty() { "Choose a folder" } else { "Choose another folder" }, Tone::Plain) {
-                    self.todo.push(Todo::PickFolder);
-                }
-                let name = std::path::Path::new(&w.folder).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                ui.wrapped(if name.is_empty() { "Pictures in the folder take turns on your desktop." } else { &name }, &body(12.0), MUTED);
-                ui.slider("Change every", &mut w.minutes, 1.0, 240.0, 1.0, "min");
-                ui.toggle("Random order", &mut w.shuffle);
-                if !w.folder.is_empty() && ui.button("\u{E72A}", "Next picture", Tone::Plain) {
-                    w.seed = w.seed.wrapping_add(1);
-                }
-            }
-            PaperMode::Art => {
-                self.shapes(ui, p);
-                ui.toggle("Changes with the time of day", &mut p.wallpaper.daylight);
-            }
-        }
-        let w = &mut p.wallpaper;
-        if matches!(w.mode, PaperMode::Image | PaperMode::Folder) {
-            ui.gap(4.0);
-            ui.slider("Darker", &mut w.dark, 0.0, 0.8, 0.05, "%");
-            ui.slider("Softer", &mut w.soft, 0.0, 1.0, 0.05, "%");
-            ui.wrapped("Makes widgets easier to read on a busy photo. Your file stays as it is.", &body(12.0), FAINT);
-        }
-        ui.rule();
-        if ui.toggle("Colours follow the wallpaper", &mut w.follow) && w.follow {
-            self.todo.push(Todo::PickPreview);
-        }
-        if !w.follow && ui.button("\u{EF3C}", "Take its colours once", Tone::Plain) {
-            self.todo.push(Todo::PickPreview);
-        }
-        if w.mode != PaperMode::Art {
-            return;
-        }
-        self.fold(ui, "Mix your own colours", |_, ui| {
-            let w = &mut p.wallpaper;
-            ui.color("Base", &mut w.a, false);
-            ui.color("Body", &mut w.b, false);
-            ui.color("Light", &mut w.c, false);
-            ui.wrapped("It looks best when the base is the darkest and the light is the brightest.", &body(12.0), FAINT);
-            if ui.button("\u{E790}", "Use my look", Tone::Plain) {
-                let (s, a, e) = (Color::hex(&p.theme.surface), Color::hex(&p.theme.accent), &p.theme.accent_end);
-                let base = if s.luma() > 0.5 { a.mix(Color::BLACK, 0.8) } else { s };
-                w.a = base.to_hex();
-                w.b = a.mix(base, 0.45).to_hex();
-                w.c = e.clone();
-            }
-        });
-    }
-
-    fn windows(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "Windows", "All of this is undone when you turn Luxury UI off.");
-        let covered = p.replaces_taskbar();
-        let s = &mut p.system;
-        ui.toggle("Hide the Windows taskbar", &mut s.hide_taskbar);
-        if s.hide_taskbar && !covered {
-            ui.wrapped("It stays for now: add Apps or a Launcher button to a bar first, so you can still open things.", &body(12.0), Color::rgb(0xF2B27A));
-        }
-        if p.surfaces.iter().any(|x| x.enabled && x.is_edge()) {
-            let before = !p.surfaces.iter().any(Surface::hides);
-            let mut always = before;
-            ui.toggle("Always show the bars", &mut always);
-            if always != before {
-                p.surfaces.iter_mut().for_each(|x| x.always_show(always));
-            }
-            if !always {
-                ui.wrapped("Bars hide while a window covers them. Point at the edge of the screen to see them.", &body(12.0), MUTED);
-            }
-        }
-        ui.toggle("Hide desktop icons", &mut s.hide_icons);
-        choose!(ui, "Windows colour mode", ColorMode, s.color_mode);
-        ui.rule();
-        ui.heading("Window frames");
-        ui.toggle("Coloured borders", &mut s.borders);
-        if s.borders {
-            ui.color("Window in use", &mut s.active_border, false);
-            ui.color("Other windows", &mut s.inactive_border, false);
-        }
-        choose!(ui, "Corners", Corners, s.corners);
-        ui.slider("Dim the other windows", &mut s.dim, 0.0, 0.8, 0.05, "%");
-        ui.rule();
-        ui.heading("Pop-ups");
-        ui.wrapped("Small notes in the style of your setup, in place of the grey one Windows shows for the volume.", &body(12.0), MUTED);
-        choose!(ui, "", GlancePlace, p.glance.place);
-        if p.glance.place != GlancePlace::Off {
-            ui.toggle("Volume keys", &mut p.glance.volume);
-            ui.toggle("A new song", &mut p.glance.songs);
-            ui.toggle("A finished timer", &mut p.glance.timers);
-            if win::sensors::battery().is_some() {
-                ui.toggle("Plugging in the charger", &mut p.glance.charging);
-                ui.toggle("A low battery", &mut p.glance.battery);
-            }
-        }
-        let s = &mut p.system;
-        ui.rule();
-        ui.heading("Tiling");
-        ui.toggle("Tile windows by themselves", &mut s.tiling.auto);
-        ui.slider("Gap between windows", &mut s.tiling.gap, 0.0, 60.0, 1.0, "px");
-        if matches!(s.tiling.layout, TileLayout::Main | TileLayout::Spiral) {
-            ui.slider("Main window size", &mut s.tiling.ratio, 0.3, 0.8, 0.01, "%");
-        }
-        if s.tiling.auto {
-            ui.area("Never tile these, one app per line", &mut s.tiling.skip, 1000);
-        }
-        ui.toggle("Keyboard shortcuts", &mut s.tiling.shortcuts);
-        if s.tiling.shortcuts {
-            for (k, v) in [("Ctrl+Alt+Arrows", "Half, again for a third"), ("Ctrl+Alt+C", "Centre"), ("Ctrl+Alt+T", "Tile all"), ("Ctrl+Alt+Z", "Put back")] {
-                let v = if win::hotkey::types_a_letter(k) { "Off, it types a letter here" } else { v };
-                let r = ui.slot(20.0);
-                ui.y -= 2.0;
-                ui.line(k, &body(12.0), Rect::new(r.x, r.y, 130.0, r.h), INK);
-                ui.line(v, &body(12.0), Rect::new(r.x + 134.0, r.y, r.w - 134.0, r.h), MUTED);
-            }
-        }
-        if s.tiling.shortcuts {
-            ui.wrapped("Two arrows in a row, like left then up, make a quarter.", &body(12.0), MUTED);
-        }
-        ui.rule();
-        ui.heading("Screen");
-        ui.slider("Round the screen itself", &mut s.screen_corners, 0.0, 48.0, 1.0, "px");
-        ui.gap(4.0);
-        ui.wrapped("Move the pointer into a corner to do something.", &body(12.0), MUTED);
-        let jobs: Vec<String> = HotCorner::LABELS.iter().map(|l| l.to_string()).collect();
-        for (place, job) in ["Top left", "Top right", "Bottom left", "Bottom right"].into_iter().zip(&mut s.hot_corners) {
-            let mut at = job.index();
-            if ui.combo(place, &jobs, &mut at, false) {
-                *job = HotCorner::ALL[at];
-            }
-        }
-    }
-
-    fn launcher(&mut self, ui: &mut Ui, p: &mut Profile) {
-        self.head(ui, "Launcher", "Type to open apps, jump to open windows, do a quick sum, lock or restart. Type ? to see what else it can do.");
+    pub(super) fn launcher(&mut self, ui: &mut Ui, p: &mut Profile) {
+        ui.wrapped("Type to open apps, jump to open windows, do a quick sum, lock or restart. Type ? to see what else it can do.", &body(12.5), MUTED);
         let l = &mut p.launcher;
         ui.toggle("Launcher on", &mut l.enabled);
         if !l.enabled {
@@ -1031,7 +339,7 @@ impl Studio {
         }
         ui.hotkey("Opens with", &mut l.hotkey);
         if !self.running {
-            ui.wrapped("Works while your setup is on. Press Turn on at the bottom left first.", &body(12.0), Color::rgb(0xF2B27A));
+            ui.wrapped("Works while your setup is on. Turn it on at the top right first.", &body(12.0), Color::rgb(0xF2B27A));
         }
         ui.wrapped("Ctrl+Alt+Space opens it instead if another app already uses these keys.", &body(12.0), MUTED);
         if win::hotkey::types_a_letter(&l.hotkey) {
@@ -1057,9 +365,7 @@ impl Studio {
         }
     }
 
-    fn words(&mut self, ui: &mut Ui) {
-        ui.rule();
-        ui.heading("Your own words");
+    pub(super) fn words(&mut self, ui: &mut Ui) {
         ui.wrapped("Type the word in the launcher and press Enter. A website, file or folder opens, any other text is copied.", &body(12.0), MUTED);
         let before = self.state.words.clone();
         let mut gone = None;
@@ -1088,9 +394,7 @@ impl Studio {
         }
     }
 
-    fn shortcuts(&mut self, ui: &mut Ui) {
-        ui.rule();
-        ui.heading("Your own shortcuts");
+    pub(super) fn shortcuts(&mut self, ui: &mut Ui) {
         let before = self.state.shortcuts.clone();
         let mut taken: Vec<String> = crate::shell::TILE_KEYS.iter().map(|k| k.1.to_string()).collect();
         taken.extend([PANIC_KEYS.to_string(), self.profile.launcher.hotkey.clone()]);
@@ -1149,15 +453,19 @@ impl Studio {
         ui.wrapped("They work in every setup, once you close this window.", &body(12.0), FAINT);
     }
 
-    fn scenes(&mut self, ui: &mut Ui) {
-        self.head(ui, "Scenes", "Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery, another when a second screen is there. The first match wins.");
+    pub(super) fn scenes(&mut self, ui: &mut Ui) {
+        ui.wrapped("Switch setups by themselves: a calm one at night, a lean one for a game, a plain one on battery, another when a second screen is there. The first match wins.", &body(12.5), MUTED);
+        ui.gap(6.0);
         let before = self.state.scenes.clone();
         let ids: Vec<String> = self.all.iter().map(|p| p.id.clone()).collect();
         let names: Vec<String> = self.all.iter().map(|p| plain(&p.name)).collect();
         let mut gone = None;
-        for (n, s) in self.state.scenes.iter_mut().enumerate() {
+        let mut scenes = std::mem::take(&mut self.state.scenes);
+        let count = scenes.len();
+        ui.columns(3, count, |ui, n| {
+            let s = &mut scenes[n];
             let tag = fill("Scene {}", &[&(n + 1).to_string()]);
-            ui.heading(&tag);
+            ui.card(&format!("scene-{n}"), &tag, |ui| {
             let sp = |t: &str| format!("{t}{}", "\u{200B}".repeat(n));
             ui.toggle(&sp("On"), &mut s.enabled);
             let mut at = ids.iter().position(|i| *i == s.profile).unwrap_or(usize::MAX);
@@ -1203,18 +511,21 @@ impl Studio {
             if ui.button("\u{E74D}", &sp("Remove"), Tone::Danger) {
                 gone = Some(n);
             }
-            ui.rule();
-        }
+            });
+        });
+        self.state.scenes = scenes;
         if let Some(n) = gone {
             self.state.scenes.remove(n);
         }
         if self.state.scenes.is_empty() {
             let other = ids.iter().find(|i| **i != self.profile.id).unwrap_or(&self.profile.id).clone();
-            for (icon, name, kind) in [("\u{E708}", "One for the evening", SceneKind::Time), ("\u{E7FC}", "One for a game or an app", SceneKind::App), ("\u{E83F}", "One for battery", SceneKind::Battery), ("\u{E7F4}", "One for a second screen", SceneKind::Screens)] {
+            let start = [("\u{E708}", "One for the evening", SceneKind::Time), ("\u{E7FC}", "One for a game or an app", SceneKind::App), ("\u{E83F}", "One for battery", SceneKind::Battery), ("\u{E7F4}", "One for a second screen", SceneKind::Screens)];
+            ui.columns(2, start.len(), |ui, n| {
+                let (icon, name, kind) = start[n];
                 if ui.button(icon, name, Tone::Plain) {
                     self.state.scenes.push(Scene { kind, profile: other.clone(), ..Default::default() });
                 }
-            }
+            });
         } else if self.state.scenes.len() < 8 && ui.button("\u{E710}", "Add a scene", Tone::Plain) {
             self.state.scenes.push(Scene { profile: self.profile.id.clone(), ..Default::default() });
         }
@@ -1222,204 +533,6 @@ impl Studio {
             self.save_at = Some(Instant::now() + Duration::from_millis(400));
         }
         ui.wrapped("Scenes take over once you close this window.", &body(12.0), FAINT);
-    }
-
-    fn computer(&mut self, ui: &mut Ui) {
-        self.head(ui, "This PC", "");
-        let before = self.state.clone();
-        ui.toggle("Start with Windows", &mut self.state.autostart);
-        ui.toggle("Step aside for games and full screen", &mut self.state.game_mode);
-        ui.toggle("Move less in battery saver", &mut self.state.save_battery);
-        ui.toggle("Follow the Windows animation setting", &mut self.state.like_windows);
-        ui.toggle("Show advanced settings", &mut self.state.advanced);
-        if self.state != before {
-            if self.state.autostart != before.autostart {
-                win::registry::switch_autostart(self.state.autostart);
-            }
-            self.save_at = Some(Instant::now());
-        }
-        ui.rule();
-        ui.heading("Size");
-        let sizes = crate::win::monitor::SIZES;
-        let mut at = sizes.iter().position(|s| *s == self.state.size).unwrap_or(2);
-        if ui.combo("Size of everything", &sizes.map(|s| format!("{s}%")), &mut at, false) {
-            self.state.size = sizes[at];
-            self.todo.push(Todo::Resize);
-        }
-        ui.wrapped("Bars, docks, widgets, pop-ups and the launcher, in every setup.", &body(12.0), MUTED);
-        ui.rule();
-        ui.heading("Language");
-        let names: Vec<String> = std::iter::once("Same as Windows").chain(lang::ALL.iter().map(|l| l.2)).map(String::from).collect();
-        let mut at = lang::ALL.iter().position(|l| l.0 == self.state.language).map_or(0, |i| i + 1);
-        if ui.combo("Luxury UI speaks", &names, &mut at, false) {
-            self.state.language = if at == 0 { String::new() } else { lang::ALL[at - 1].0.into() };
-            if lang::choose(&self.state.language) {
-                self.feeds.reread_specs();
-                self.language_changed();
-            }
-            self.todo.push(Todo::Standby(false));
-        }
-        ui.wrapped("The words you type for a sum, a timer or a reminder stay in English.", &body(12.0), MUTED);
-        if win::update::possible() {
-            ui.rule();
-            ui.heading("Updates");
-            let before = self.state.updates;
-            ui.toggle("Update by itself", &mut self.state.updates);
-            if self.state.updates != before {
-                self.save_at = Some(Instant::now());
-            }
-            ui.wrapped("Looks for a new version once a day. It goes in when Luxury UI starts, or while nobody uses the PC.", &body(12.0), MUTED);
-            let words = match &self.feeds.update {
-                _ if self.looking => "Looking for a new version".to_string(),
-                Some(Status::Ready(v)) if win::update::failed() => fill("Version {} could not be put in place. Try again, or download it from luxury-ui.com.", &[v]),
-                Some(Status::Ready(v)) => fill("Version {} is ready.", &[v]),
-                Some(Status::Newest) => "You have the newest version.".into(),
-                Some(Status::Offline) => "luxury-ui.com could not be reached. Try again later.".into(),
-                Some(Status::Refused) => "The download was not right, so it was not used. Nothing changed.".into(),
-                None => fill("You have version {}.", &[env!("CARGO_PKG_VERSION")]),
-            };
-            ui.wrapped(&words, &body(12.5), INK);
-            let ready = matches!(self.feeds.update, Some(Status::Ready(_)));
-            if ready && ui.button("\u{E777}", "Update now", Tone::Primary) {
-                self.todo.push(Todo::Update);
-            } else if !ready && !self.looking && ui.button("\u{E72C}", "Look now", Tone::Plain) {
-                self.todo.push(Todo::Look);
-            }
-        }
-        ui.rule();
-        ui.heading("Standby clock");
-        ui.wrapped("Fills the screen with one big clock, your music and the weather when nobody uses the PC. Move the mouse or press a key to come back.", &body(12.0), MUTED);
-        let before = self.state.standby;
-        let times = [0, 2, 5, 10, 20, 30];
-        let mut at = times.iter().position(|t| *t == self.state.standby.after).unwrap_or(0);
-        let names: Vec<String> = times.iter().map(|t| if *t == 0 { "Only when I ask".into() } else { fill("After {} minutes", &[&t.to_string()]) }).collect();
-        if ui.combo("Shows up", &names, &mut at, false) {
-            self.state.standby.after = times[at];
-        }
-        choose!(ui, "Clock face", Face, self.state.standby.face);
-        if self.profile.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "agenda") {
-            let mut next = !self.state.standby.discreet;
-            ui.toggle("Show the next appointment", &mut next);
-            self.state.standby.discreet = !next;
-        }
-        if self.state.standby != before {
-            self.facing = true;
-            self.todo.push(Todo::Standby(false));
-        }
-        if self.running && ui.button("\u{E823}", "Show it now", Tone::Plain) {
-            self.todo.push(Todo::Standby(true));
-        }
-        if self.state.standby.after > 0 {
-            ui.wrapped("It waits while a video plays or an app fills the screen.", &body(12.0), FAINT);
-        }
-        ui.rule();
-        ui.heading("Backup");
-        ui.wrapped("One file with all your setups, apps, notes, scenes, shortcuts and own words. Good before a new PC. Your own pictures and text files are not in it.", &body(12.0), MUTED);
-        match ui.buttons(&[("\u{E74E}", "Save a backup", Tone::Plain), ("\u{E7A7}", "Bring back", Tone::Plain)]) {
-            Some(0) => self.todo.push(Todo::Backup),
-            Some(1) => self.todo.push(Todo::BringBack),
-            _ => {}
-        }
-        ui.rule();
-        ui.heading("Memory");
-        let r = ui.slot(44.0);
-        let big = self.memory.map_or(tr("Off").to_string(), |m| format!("{m:.1} MB"));
-        ui.write(&big, &digits(30.0), r.x, r.y, INK);
-        ui.wrapped(if self.running { "Private memory of the desktop and its guard, measured now. This window uses its own while it is open." } else { "Turn your setup on to see what it uses." }, &body(12.0), MUTED);
-        ui.rule();
-        ui.heading("Safety");
-        ui.wrapped(&fill("{} stops Luxury UI and puts Windows back if anything ever looks wrong. System files are never touched.", &[PANIC_KEYS]), &body(12.5), MUTED);
-        if ui.button("\u{E7A7}", "Restore Windows now", Tone::Danger) {
-            self.dialog = Some(Dialog::Restore);
-        }
-        if ui.button("\u{E90F}", "Fix the Start menu", Tone::Plain) {
-            self.todo.push(Todo::FixStart);
-        }
-        ui.wrapped("Use this when the Windows key or the Start button does nothing. Your apps stay open.", &body(12.0), MUTED);
-        match ui.buttons(&[("\u{E8B7}", "Open its folder", Tone::Plain), ("\u{E72C}", "Refresh apps", Tone::Plain)]) {
-            Some(0) => self.todo.push(Todo::OpenLogs),
-            Some(1) => self.todo.push(Todo::ReloadApps),
-            _ => {}
-        }
-        ui.rule();
-        ui.heading("Help");
-        if ui.button("\u{EBE8}", "Copy a report", Tone::Plain) {
-            self.todo.push(Todo::Report);
-        }
-        ui.wrapped("For telling us about a bug. It holds your version, Windows, screens, the kinds of parts you use and the last lines of the log, without names, files or addresses. Nothing is sent.", &body(12.0), MUTED);
-        match ui.buttons(&[("\u{E897}", "Show the guide", Tone::Plain), ("\u{E789}", "What is new", Tone::Plain)]) {
-            Some(0) => self.dialog = Some(Dialog::Guide(Default::default())),
-            Some(1) => self.dialog = Some(Dialog::News),
-            _ => {}
-        }
-        if ui.button("\u{E765}", "Keyboard shortcuts", Tone::Plain) {
-            self.dialog = Some(Dialog::Keys);
-        }
-        ui.gap(6.0);
-        ui.wrapped(concat!("Luxury UI ", env!("CARGO_PKG_VERSION")), &body(12.0), FAINT);
-    }
-
-    pub(super) fn shelf(&mut self, ui: &mut Ui, r: Rect, p: &mut Profile) {
-        ui.c.fill(r, 16.0, Color::rgb(0x1C1619).with_alpha(0.7));
-        ui.c.stroke(r, 16.0, 1.0, INK.with_alpha(0.06));
-        let id = key_of(&("shelf", self.page as u8, match self.page {
-            Page::Setups => self.tab,
-            Page::Layout => self.group,
-            Page::Look => self.looks,
-            Page::Make => self.step,
-            _ => 0,
-        }));
-        let wide = ui.k.tall.get(&id).copied().unwrap_or(0.0);
-        let max = (wide - r.w + 28.0).max(0.0);
-        let mut at = ui.k.scroll.get(&id).copied().unwrap_or(0.0);
-        if ui.over(r) && ui.i.wheel != 0.0 {
-            at -= ui.i.wheel * 120.0;
-            ui.i.wheel = 0.0;
-        }
-        at = at.clamp(0.0, max);
-        ui.k.scroll.insert(id, at);
-        ui.k.shown_at = None;
-        let clip = ui.c.push_clip(r.inset(1.0));
-        let start = r.x + 14.0 - at;
-        let end = match self.page {
-            Page::Setups if self.tab == 3 => self.shelf_shared(ui, start, r, p),
-            Page::Setups => self.shelf_setups(ui, start, r),
-            Page::Look if self.looks == 0 => self.shelf_looks(ui, start, r, p),
-            Page::Look => self.shelf_feels(ui, start, r, p),
-            Page::Make if self.step == 0 => self.shelf_papers(ui, start, r, p),
-            Page::Make if self.step == 1 => self.shelf_looks(ui, start, r, p),
-            Page::Make if self.step == 3 => self.shelf_feels(ui, start, r, p),
-            Page::Layout if self.group == ARRANGE => self.shelf_plans(ui, start, r, p),
-            Page::Make if self.step == 2 => self.shelf_plans(ui, start, r, p),
-            Page::Layout | Page::Make if self.ready() => self.shelf_ready(ui, start, r, p),
-            Page::Layout => self.shelf_parts(ui, start, r, p),
-            Page::Wallpaper => self.shelf_papers(ui, start, r, p),
-            _ => self.shelf_tiles(ui, start, r, p),
-        };
-        ui.c.pop_clip(clip);
-        if ui.k.tall.insert(id, end - start).is_none_or(|w| (w - end + start).abs() > 1.0) {
-            ui.k.again = true;
-        }
-        if end - start < 1.0 {
-            let why = match &self.feeds.shared {
-                _ if self.page != Page::Setups || self.tab != 3 => "Nothing matches. Try another word",
-                Gallery::Unseen | Gallery::Asking => "Asking luxury-ui.com what people have shared",
-                Gallery::Away => "luxury-ui.com could not be reached. Open this tab again to try once more",
-                Gallery::Here(list) if list.is_empty() => "Nothing is shared yet. Yours can be the first",
-                Gallery::Here(_) => "Nothing matches. Try another word",
-            };
-            ui.line(why, &body(13.0), Rect::new(r.x + 20.0, r.y, r.w - 40.0, r.h), MUTED);
-        }
-        if let Some(b) = ui.k.shown_at.take() {
-            ui.k.reveal = false;
-            let to = if b.x < r.x + 20.0 { at - (r.x + 20.0 - b.x) } else { at + (b.right() - r.right() + 20.0).max(0.0) };
-            ui.k.again |= to != at;
-            ui.k.scroll.insert(id, to.max(0.0));
-        }
-        if max > 0.0 {
-            let w = (r.w * r.w / (r.w + max)).max(40.0);
-            ui.c.fill(Rect::new(r.x + 14.0 + (r.w - 28.0 - w) * at / max, r.bottom() - 6.0, w, 3.0), 1.5, INK.with_alpha(0.16));
-        }
     }
 
     pub(super) fn thumb(&mut self, ui: &mut Ui, q: &Profile, pic: Rect) {
@@ -1431,270 +544,6 @@ impl Studio {
         if made.is_none_or(|t| t.0 != *q) && !ui.i.held && !self.thumb_todo.iter().any(|t| t.id == q.id) {
             self.thumb_todo.push(q.clone());
         }
-    }
-
-    fn shelf_setups(&mut self, ui: &mut Ui, mut x: f32, r: Rect) -> f32 {
-        let own = self.tab == 2;
-        let mut list: Vec<Profile> = match self.tab {
-            0 => self.presets.clone(),
-            1 => self.presets.iter().filter(|q| q.id.starts_with("preset-mac")).cloned().collect(),
-            _ => self.all.clone(),
-        };
-        list.retain(|q| matches_words(&format!("{} {}", q.name, q.tagline), &self.finds[0]));
-        list.sort_by_key(|q| q.id != self.profile.id);
-        if self.tab != 1 && self.finds[0].is_empty() {
-            let b = Rect::new(x, r.y + 12.0, 170.0, 150.0);
-            x += 184.0;
-            let id = key_of("make-own");
-            if self.card(ui, id, b, false) {
-                self.todo.push(Todo::Begin);
-            }
-            let a = ui.k.accent;
-            ui.c.fill(b, 12.0, a.with_alpha(0.1));
-            ui.c.stroke(b, 12.0, 1.0, a.with_alpha(0.4 + 0.5 * ui.heat(id)));
-            ui.glyph("\u{E710}", 24.0, Rect::new(b.x, b.y + 22.0, b.w, 44.0), a);
-            ui.middle("Make your own", &strong(13.5), Rect::new(b.x, b.y + 78.0, b.w, 20.0), INK);
-            ui.middle("Five easy steps", &body(11.5), Rect::new(b.x, b.y + 99.0, b.w, 18.0), MUTED);
-        }
-        for q in list {
-            let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
-            let pic = Rect::new(b.x, b.y, 200.0, 112.5);
-            x += 214.0;
-            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
-                continue;
-            }
-            let id = key_of(&("setup", &q.id));
-            let hit = ui.press(id, b);
-            let on = q.id == self.profile.id;
-            self.thumb(ui, &q, pic);
-            let a = ui.k.accent;
-            let edge = if on { a } else { INK.with_alpha(0.12 + 0.3 * ui.heat(id)) };
-            ui.c.stroke(if on { pic.inset(-2.0) } else { pic }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, edge);
-            ui.name(&q.name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
-            let note = if on { "Open now" } else { q.tagline.as_str() };
-            ui.line(note, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
-            ui.ring(id, pic, 10.0);
-            if hit && !on {
-                self.todo.push(if own { Todo::Switch(q.id.clone()) } else { Todo::Adopt(Box::new(q)) });
-            }
-        }
-        x
-    }
-
-    fn shelf_shared(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &Profile) -> f32 {
-        if matches!(self.feeds.shared, Gallery::Unseen) {
-            self.feeds.look_in_gallery();
-        }
-        let shared = std::mem::replace(&mut self.feeds.shared, Gallery::Asking);
-        if let Gallery::Here(list) = &shared {
-            let words = self.finds[0].clone();
-            for i in list.iter().filter(|i| matches_words(&format!("{} {} {}", i.look.name, i.about, i.by), &words)) {
-                let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
-                let pic = Rect::new(b.x, b.y, 200.0, 112.5);
-                x += 214.0;
-                if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
-                    continue;
-                }
-                let id = key_of(&("shared", &i.look.id));
-                let hit = ui.press(id, b);
-                if i.piece {
-                    self.thumb(ui, &Profile { theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), ..i.look.clone() }, pic);
-                } else {
-                    self.thumb(ui, &i.look, pic);
-                }
-                ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
-                let name = if i.by.is_empty() { i.look.name.clone() } else { fill("{} by {}", &[&i.look.name, &i.by]) };
-                ui.name(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
-                ui.line(&i.about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
-                ui.ring(id, pic, 10.0);
-                if hit {
-                    self.todo.push(match i.look.surfaces.first().filter(|_| i.piece) {
-                        Some(s) => Todo::AddPiece(Box::new(s.clone())),
-                        None => Todo::Adopt(Box::new(i.look.clone())),
-                    });
-                }
-            }
-        }
-        self.feeds.shared = shared;
-        x
-    }
-
-    fn card(&mut self, ui: &mut Ui, id: u64, b: Rect, on: bool) -> bool {
-        let hit = ui.press(id, b);
-        let a = ui.k.accent;
-        ui.c.fill(b, 12.0, INK.with_alpha(0.05 + 0.05 * ui.heat(id)));
-        if on {
-            ui.c.stroke(b, 12.0, 2.0, a);
-        }
-        ui.ring(id, b, 12.0);
-        hit
-    }
-
-    fn shelf_looks(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        if self.matches.is_none() {
-            self.matches = self.stage.wall().map(art::matches_of);
-        }
-        let from_wall = self.matches.iter().flatten().enumerate().map(|(n, c)| (palettes::MATCHES[n].0, Some(palettes::MATCHES[n].1), *c));
-        let own = palettes::CURATED.iter().enumerate().map(|(n, c)| (c.0, None, palettes::curated(n)));
-        let list: Vec<_> = from_wall.chain(own).collect();
-        for (n, (name, about, c)) in list.into_iter().enumerate() {
-            let wide = if about.is_some() { 142.0 } else { 118.0 };
-            let b = Rect::new(x, r.y + 14.0, wide, r.h - 32.0);
-            x += wide + 10.0;
-            let on = p.theme.accent == c.accent.to_hex() && p.theme.surface == c.surface.to_hex() && p.theme.accent_end == c.accent_end.to_hex();
-            let id = key_of(&("palette", n, name));
-            if self.card(ui, id, b, on) {
-                if about.is_some() && n == 0 {
-                    p.wallpaper.follow |= self.page == Page::Make;
-                    self.todo.push(Todo::PickPreview);
-                } else {
-                    palettes::apply(p, &c);
-                }
-            }
-            if let Some(about) = about {
-                ui.tip(id, b, about);
-            }
-            let q = Rect::new(b.x + 10.0, b.y + 10.0, b.w - 20.0, 82.0);
-            ui.c.fill(q, 9.0, Paint::Linear(c.surface, c.surface_end, 45.0));
-            ui.c.stroke(q, 9.0, 1.0, INK.with_alpha(0.1));
-            ui.c.text("Aa", &title(24.0), q.x + 10.0, q.y + 6.0, c.text);
-            ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 30.0, 40.0, 4.0), 2.0, c.muted);
-            ui.c.fill(Rect::new(q.x + 10.0, q.bottom() - 18.0, q.w - 20.0, 8.0), 4.0, Paint::Linear(c.accent, c.accent_end, 0.0));
-            let name = if about.is_some() { name.to_string() } else { plain(name) };
-            ui.middle(&name, &body(12.5), Rect::new(b.x, q.bottom() + 8.0, b.w, 26.0), INK);
-        }
-        if self.page == Page::Look {
-            let b = Rect::new(x, r.y + 14.0, 136.0, r.h - 32.0);
-            x += 146.0;
-            if self.card(ui, key_of("surprise"), b, false) {
-                palettes::surprise(p);
-            }
-            let a = ui.k.accent;
-            ui.glyph("\u{E8B1}", 24.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), a);
-            ui.middle("Surprise me", &strong(13.0), Rect::new(b.x, b.y + 74.0, b.w, 20.0), INK);
-            ui.middle("A new look every time", &body(11.0), Rect::new(b.x, b.y + 94.0, b.w, 18.0), MUTED);
-        }
-        x
-    }
-
-    fn shelf_parts(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        let kind = self.sel.surface.as_ref().and_then(|id| p.surfaces.iter().find(|s| s.id == *id)).map(|s| s.is_edge());
-        let fits = |d: &Def| match kind {
-            Some(true) => d.in_bars,
-            Some(false) if self.inside => d.in_widgets,
-            _ => true,
-        };
-        let inside = |d: &Def| match self.group.checked_sub(1).and_then(|g| GROUPS.get(g)) {
-            Some(g) => g.1.contains(&d.kind),
-            None => true,
-        };
-        let words = self.finds[1].clone();
-        let list: Vec<&Def> = catalog::ALL.iter().filter(|d| fits(d) && inside(d) && matches_words(&format!("{} {} {} {} {}", d.name, d.about, d.kind, tr(d.name), tr(d.about)), &words)).collect();
-        for d in list {
-            let b = Rect::new(x, r.y + 14.0, 126.0, r.h - 32.0);
-            x += 134.0;
-            if b.right() < r.x - 140.0 || b.x > r.right() + 140.0 {
-                continue;
-            }
-            let id = key_of(&("part", d.kind));
-            self.card(ui, id, b, false);
-            if ui.i.down && ui.k.active == id {
-                self.carry = Some((d.kind.into(), (ui.i.x, ui.i.y)));
-            }
-            if ui.k.ring && ui.k.focus == id && ui.i.key == Some(VK_RETURN.0) {
-                self.add_module(p, d.kind, None);
-            }
-            let a = ui.k.accent;
-            ui.glyph(d.icon, 21.0, Rect::new(b.x + 10.0, b.y + 10.0, 30.0, 34.0), a);
-            let (k, name) = (ui.c.scale, strong(12.5));
-            let line = text::measure(tr("Time"), &name, k, None).1;
-            let more = if text::measure(tr(d.name), &name, k, None).0 > b.w - 20.0 { text::measure(tr(d.name), &name, k, Some(b.w - 20.0)).1 - line } else { 0.0 };
-            if more > 0.0 {
-                ui.c.text_in(tr(d.name), &name, b.x + 12.0, b.y + 47.0, Some(b.w - 20.0), INK);
-            } else {
-                ui.line(d.name, &name, Rect::new(b.x + 12.0, b.y + 50.0, b.w - 20.0, 20.0), INK);
-            }
-            ui.c.text_in(tr(d.about), &body(11.0), b.x + 12.0, b.y + 72.0 + (more - 3.0).max(0.0), Some(b.w - 22.0), MUTED);
-        }
-        x
-    }
-
-    fn shelf_ready(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        let words = self.finds[1].clone();
-        for (s, about) in crate::ready::all() {
-            if !matches_words(&format!("{} {about}", s.name), &words) {
-                continue;
-            }
-            let wide = window_of(&s).0;
-            let b = Rect::new(x, r.y + 12.0, wide, 150.0);
-            let pic = Rect::new(b.x, b.y, wide, 112.5);
-            x += wide + 14.0;
-            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
-                continue;
-            }
-            let (id, kind, name) = (key_of(&s.id), s.id.clone(), s.name.clone());
-            ui.press(id, b);
-            if ui.i.down && ui.k.active == id {
-                self.carry = Some((kind.clone(), (ui.i.x, ui.i.y)));
-            }
-            if ui.k.ring && ui.k.focus == id && ui.i.key == Some(VK_RETURN.0) {
-                self.add_module(p, &kind, None);
-            }
-            self.thumb(ui, &Profile { id: kind, theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), surfaces: vec![s], ..Default::default() }, pic);
-            ui.c.stroke(pic, 10.0, 1.0, INK.with_alpha(0.12 + 0.3 * ui.heat(id)));
-            ui.line(&name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, wide - 4.0, 20.0), INK);
-            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, wide - 4.0, 16.0), MUTED);
-            ui.ring(id, pic, 10.0);
-        }
-        x
-    }
-
-    fn shelf_papers(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        for (n, style) in ArtStyle::ALL.iter().enumerate() {
-            let b = Rect::new(x, r.y + 14.0, 200.0, 112.5);
-            x += 214.0;
-            let id = key_of(&("paper", n));
-            let hit = ui.press(id, b);
-            let on = p.wallpaper.mode == PaperMode::Art && p.wallpaper.art == *style;
-            let w = if on { Wallpaper { daylight: false, ..p.wallpaper.clone() } } else { crate::moods::paper(*style, 0, &Wallpaper::default()) };
-            self.paper_thumb(ui, &format!("paper-{n}"), &w, b);
-            let a = ui.k.accent;
-            ui.c.stroke(if on { b.inset(-2.0) } else { b }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, if on { a } else { INK.with_alpha(0.14 + 0.3 * ui.heat(id)) });
-            ui.name(ArtStyle::LABELS[n], &strong(12.5), Rect::new(b.x + 2.0, b.bottom() + 7.0, 190.0, 20.0), INK);
-            ui.ring(id, b, 10.0);
-            if hit && !on {
-                p.wallpaper = crate::moods::paper(*style, 0, &p.wallpaper);
-                p.wallpaper.follow |= self.page == Page::Make;
-            }
-        }
-        let b = Rect::new(x, r.y + 14.0, 150.0, 112.5);
-        if self.card(ui, key_of("paper-own"), b, p.wallpaper.mode == PaperMode::Image) {
-            self.todo.push(Todo::PickWallpaper);
-        }
-        ui.glyph("\u{E8B9}", 22.0, Rect::new(b.x, b.y + 22.0, b.w, 40.0), INK);
-        ui.middle("Your picture", &strong(12.5), Rect::new(b.x, b.y + 66.0, b.w, 22.0), INK);
-        x + 160.0
-    }
-
-    fn shelf_tiles(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        for (n, layout) in TileLayout::ALL.iter().enumerate() {
-            let b = Rect::new(x, r.y + 14.0, 184.0, r.h - 32.0);
-            x += 194.0;
-            let on = p.system.tiling.layout == *layout;
-            if self.card(ui, key_of(&("tile", n)), b, on) {
-                p.system.tiling.layout = *layout;
-            }
-            let area = RECT { left: 0, top: 0, right: 1480, bottom: 840 };
-            let t = Tiling { layout: *layout, ..p.system.tiling.clone() };
-            let gap = 2.0 + t.gap / 10.0;
-            let a = ui.k.accent;
-            for (i, q) in win::tiler::split(&t, area, 4).into_iter().enumerate() {
-                let f = Rect::new(b.x + 18.0 + q.left as f32 / 10.0, b.y + 14.0 + q.top as f32 / 10.0, (q.right - q.left) as f32 / 10.0, (q.bottom - q.top) as f32 / 10.0).inset(gap / 2.0);
-                ui.c.fill(f, 4.0, if i == 0 { a.with_alpha(0.85) } else { INK.with_alpha(0.16) });
-            }
-            ui.middle(TileLayout::LABELS[n], &strong(12.5), Rect::new(b.x, b.bottom() - 32.0, b.w, 22.0), INK);
-        }
-        x
     }
 
     pub(super) fn dialogs(&mut self, ui: &mut Ui, room: Rect, p: &mut Profile) {
@@ -1732,6 +581,21 @@ impl Studio {
         let enter = ui.i.key == Some(VK_RETURN.0) && !ui.k.ring && !ui.k.typing();
         match &mut d {
             Dialog::Guide(_) => {}
+            Dialog::Finish(name) => {
+                self.head(ui, "Give it a name", "Your setup is ready. You can still change everything about it.");
+                ui.field("", name, "My setup", 60);
+                if ui.button_at(key_of("go"), right, "\u{E73E}", "Done", Tone::Primary) || ui.i.key == Some(VK_RETURN.0) {
+                    if !name.trim().is_empty() {
+                        p.name = name.trim().into();
+                    }
+                    self.finished();
+                    return if self.dialog.is_some() { ui.layer = 0 } else {
+                        ui.layer = 0;
+                        ui.k.again = true;
+                        ui.k.stop_typing();
+                    };
+                }
+            }
             Dialog::Find(words, chosen) => keep &= self.finder(ui, words, chosen),
             Dialog::Keys => {
                 self.head(ui, "Keyboard shortcuts", "");

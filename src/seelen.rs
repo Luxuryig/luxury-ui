@@ -627,7 +627,7 @@ pub fn bring(dir: &Path, apps: &[App]) -> Result<Brought, String> {
         copied.push("Window tiling".into());
     }
     if p.surfaces.iter().flat_map(|s| &s.modules).any(|m| m.kind == "weather" && m.str("city").is_empty()) {
-        missed.push("Your city for the weather. Pick it on the Layout page".into());
+        missed.push("Your city for the weather. Pick it under Change it".into());
     }
     store::normalize(&mut p)?;
     missed.dedup();

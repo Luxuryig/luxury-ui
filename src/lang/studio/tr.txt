@@ -272,17 +272,10 @@ Uzunluk
 Çevresindeki boşluk
 Boşluk
 Boş alan
-Hava durumuna, bir şarkıya veya grafiğe tıkla
-Sonraki günler, ileri geri sarabildiğin büyük kapak ya da bilgisayarının durumu
-Doğrudan masaüstünde
-Bir nota yaz, widget'ı Alt ile taşı, pencerelerin üstünde tut
-Başlatıcı daha çok şey yapıyor
-Dosyalar, para, hatırlatıcılar, kendi kelimelerin. Fikirler için ? yaz
-Dock daha çok şey yapıyor
 Zaman
 Müzik
 Kişisel
-Ctrl+1 … 8
+Ctrl+1 … 4
 Bir sayfaya git
 Bir öğe veya kurulum bul
 Geri al, yinele
@@ -304,7 +297,6 @@ Yönetici olarak aç ya da klasörü göster
 Ctrl+1 … 9, başlatıcıda
 O sonucu aç
 Her yerden her şeyi kapat
-Bu kurulum
 Hazırlayan
 Birkaç kelimeyle
 Onu sana özgü yapan ne
@@ -327,7 +319,6 @@ Pencere ayarları
 Al
 Alındı: {}. “Geri al” eskisini getirir
 Görünüm
-Kendi stili olmayan her çubuk, dock ve widget için geçerlidir.
 Mac görünümü
 Klasik
 Koyu
@@ -357,11 +348,9 @@ Hareket
 Bir şeyin üzerine gelince
 Animasyon
 Animasyon hızı
-Değiştirmek için ekranda bir şeye tıkla. Taşımak için sürükle, boyutlandırmak için beyaz tutamaçları çek.
 Gizle
 Dock
 Widget
-Her şey
 Ana ekran
 Tüm ekranlar
 Ekran
@@ -468,7 +457,6 @@ Yeni şarkı
 Biten zamanlayıcı
 Şarj aletini takma
 Azalan pil
-Döşeme
 Pencereleri kendiliğinden döşe
 Pencereler arası boşluk
 Ana pencere boyutu
@@ -489,7 +477,6 @@ Sağ alt
 Yazarak uygulama aç, açık pencerelere geç, hızlı hesap yap, kilitle veya yeniden başlat. Başka neler yapabildiğini görmek için ? yaz.
 Başlatıcı açık
 Açma kısayolu
-Kurulumun etkinken çalışır. Önce sol alttaki “Etkinleştir” düğmesine bas.
 Bu tuşları zaten başka bir uygulama kullanıyorsa Ctrl+Alt+Space açar.
 Bu tuşlar klavyende bir harf yazıyor, bu yüzden onlara dokunulmadı. Başkalarını seç.
 Yazmaya başlamadan önce
@@ -641,7 +628,6 @@ Artık kendi rengin. Duvar kâğıdını izlemiyor
 Bu kurulum kaydedilemedi. Kaydetmeden çıkmak için yinele
 Kaydedilemedi: {}
 Geri dönüldü: {}
-Eski kurulumun artık yok. “Kurulumlar” sayfasından başka birini seç
 Liquid Glass açık
 Mac görünümü açık
 Mac görünümü açık. Kendi kurulumun saklandı
@@ -689,8 +675,6 @@ Etkinleştir
 Çalışıyor
 Yalnızca önizleme
 Bu kuruluma ad ver
-Paylaşmak için kurulumunun resmini yap
-Arkadaşlarının yapıştırabileceği bir kod kopyala
 Yinele (Ctrl+Y)
 Geri al (Ctrl+Z)
 {} (ana)
@@ -705,18 +689,11 @@ Kaydır ya da “İleri”ye bas
 Luxury UI'ye hoş geldin
 Masaüstüne kendi çubuklarını, dock'larını, widget'larını ve duvar kâğıdını ver. “Etkinleştir”e basana kadar hiçbir şey değişmez.
 Başlamak için bir kurulum seç
-Beğendiğine tıkla. “Kurulumlar” sayfasında daha fazlası var ve onlarla ilgili her şeyi değiştirebilirsin.
 Kendine göre yap
-Soldaki sayfaları kullan. Büyük önizleme her değişikliği hemen gösterir, Ctrl+Z geri alır.
 Kurulumun etkinken {} tuşlarına bas. Neler yapabildiğini görmek için ? yaz
-Renkler, köşeler, yazı tipleri ve animasyonlar
-Çubukları, dock'ları ve widget'ları istediğin yere sürükle
-Çizilmiş bir tane, kendi resmin ya da koca bir klasör
 Hazır olduğunda etkinleştir
 İlk seferde, bir şey olmadan önce nelerin değişeceğini gösterir.
-Sol altta. Her şeyi kapatmak için yeniden bas
 Her yerde çalışır ve Windows'u eski hâline getirir
-Sağ üstte. Paylaşman için kurulumunun resmini yapar
 Bu rehber
 Masaüstünde kısayol
 Luxury UI Yükleyicisi
@@ -837,7 +814,7 @@ Seelen mağazasından bir widget
 Widget'larının yerleri, çünkü Seelen UI çalışmıyor. Önizlemede yerlerine sürükle
 Duvar kâğıdın
 Pencere döşeme
-Hava durumu için şehrin. “Düzen” sayfasından seç
+Hava durumu için şehrin. “Değiştir” bölümünden seç
 Orman yeşili balonlar, kutucuklu bir dock ve büyük bir saat
 Aynı düzen, yaşlı ağaçların altında ve yumuşak ışıkta
 Kendi duvar kâğıdında yalnızca simgelerin
@@ -910,8 +887,6 @@ Bağlandı: {}.
 {} adresinde haber akışı bulunamadı. RSS akışının adresini dene.
 Haber akışı aranıyor…
 Çoğu haber sitesinin ve blogun bir akışı vardır. Yarım saatte bir doğrudan siteden okunur. Açmak için bir başlığa tıkla.
-Takvimin, alışkanlıkların ve haberler
-Ajanda hatırlatır, haberler takip ettiğin sitelerden gelir
 Bir uygulama kullanırken yanar
 Kullanılmadığında gizle
 Günüm
@@ -923,9 +898,6 @@ Dikkat isteyen uygulamaları işaretle
 Son oynadığın oyunlar, bir tık uzakta
 Adları göster
 Kaç tane
-Uygulama grupları, sağ tıkla son dosyalar, bir uygulama çağırınca işaret
-Oyunlar, saatler ve grafikler
-Kapaklarıyla son Steam oyunların, yeni saatler, en yoğun uygulamalar
 Tarih, istersen saat
 Döviz kurları
 Diğer paraların seninkindeki değeri
@@ -973,10 +945,8 @@ Karlı dağların ardında bir saat, günün son sıcak ışığında
 Alpler
 Üstte bir çubuk, altta bir dock, bir saat
 Senin renginde ince bir çizgi
-Diz
 Dizildi. Geri al eski düzenini getirir
 Sonbahar
-Sonbahar, ay ışığı, sis ve dahası, hepsi uyumlu renklerle
 Geri
 Çubuk ve dock
 Arkasındaki duvar kâğıdını büker
@@ -987,7 +957,6 @@ Bulanık cam
 Baloncuk
 Sakin, neredeyse gri
 Kiraz
-Aşağıdan bir widget'a tıkla, yerini kendi bulur. Taşımak için ekrandakine tıkla.
 Kahve
 Kontrol odası
 Kapak
@@ -996,14 +965,9 @@ Gösterge paneli
 Koyu yeşil
 Tırnaklı zarif harfler
 Boş. İçine bir öğe ekle.
-Daha ileri gitmek istersen bütün ayarlar burada.
-Her duvar kâğıdı altı havada
 Geri kalan her şey bu tek renkten hesaplanır, bu yüzden hep uyumludur.
 Her şey zaten hizalı
-Ayak altında daha az ayar
 İçeriğe sığdır
-Beş kolay adım
-Güzel bir masaüstüne beş kolay adım
 Benim için düzelt
 Düz
 Bir ad ver
@@ -1016,7 +980,6 @@ Tek satırda
 Yazıyla
 Senin renginde
 Adalar
-Taban en koyu, ışık en parlak olunca en güzeli olur.
 Öbür rengi öne çıkar
 Yalnızca şimdi
 Büyük
@@ -1033,19 +996,11 @@ Daha fazla ayar
 Sabah
 Kurulumum
 Neon
-Henüz fikrin yok mu? Beğenene kadar zar at, sonra oradan sürdür.
 Ortalıkta başka bir şey yok
-Şimdi aşağıdan bir öğeye tıkla, buraya gelir.
 Okyanus
 Altta tek çubuk, Windows gibi
-Tek tık bütün widget'ları hizalar. Yeniler boş yer bulur
-Tek ana renk, hazır stiller ve düzenler. Değiştirmek için önizlemeye tıkla
 Yalnızca bir dock
 Yalnızca bugün
-Aşağıdan bir düzen seç. Ekranda her şeyi sürükleyebilirsin.
-Her şeyin nasıl çizileceğini seç.
-Aşağıdan birini seç. Renkler ona kendiliğinden uyar.
-Aşağıdaki raftan bir şey seç. Tıklayınca boş yer bulur, ya da istediğin yere sürükle.
 Yer ve boyut
 Sakin
 Ferah
@@ -1072,13 +1027,11 @@ Duvar kâğıdının renkleri
 Önümüzdeki günler
 Önümüzdeki saatler
 Tam tersi
-Zaten uyumlu. Aşağıdan başka bir uyum ya da kendi ana rengini seç.
 Bu daha güzel olabilir
 Bu senin. Öbür kurulumların olduğu gibi kalır
 Vazgeç
 Vazgeçildi. Eski kurulumundasın
 Toparla
-Toparla: bütün widget'ları hizalar
 Başlık
 Yapılacaklar, takvim ve zamanlayıcı
 Daktilo harfleri
@@ -1090,7 +1043,6 @@ Kış
 İş günü
 Uygulamaların sol kenarda
 Kurulumun hazır ve masaüstünde
-Kurulumun hazır. Masaüstünde görmek için Etkinleştir'e bas
 {} kesiliyor
 {} duvar kâğıdında zor görünüyor
 Terminal
@@ -1100,6 +1052,89 @@ Kor
 Alacakaranlık
 Gece yarısı
 Ya da kendin yap
-Her tıkta yepyeni bir kurulum, beğenene kadar
 Bir şey kesilince, zor okununca ya da yol kapatınca çıkar
-Aramanın yanındaki düğmeyle yeniden aç
+Değiştir
+Resimde bir şeye tıkla, seçenekleri yanında açılır
+Canlı görünüm
+Gerçek masaüstünde küçük bir şerit, her değişikliği orada görürsün
+Beğendiğin birine tıkla. Görünüm sekmesinde daha fazlası var ve hepsini değiştirebilirsin.
+Sade başlar, sadece simgelerin var. Sonra üç kolay adım.
+Duvar kâğıtlarına göz at. Renkler kendiliğinden uyar
+On hazır düzen. Düzen yalnızca yerleri değiştirir
+Eklemek için tıkla, kaldırmak için yeniden tıkla
+Her değişiklik hemen görünür, Ctrl+Z geri alır.
+Sağ üstte. Her şeyi kapatmak için yeniden bas
+Ayarlarda. Kurulumunun paylaşılacak resmini ya da kodunu yapar
+Yeniden açmak için Ayarlar'da Yardım ve güvenlik
+Geri al, eskisini geri getirir
+Bir tasarım seç
+Eski kurulumun artık yok. Görünüm sekmesinden başka birini seç
+Yepyeni bir uygulama
+Büyük resimler, dört sekme ve seni ilerleten tek düğme
+Kendi kurulumun sade başlar
+Sadece simgelerin. Yalnızca sevdiklerini ekle
+Eklemek için bir widget'a tıkla
+Yeniden tıklarsan kalkar. Boş yeri kendi bulur
+Hiçbir şey kaybolmadı
+Eski ayarların hepsi Ayarlar sekmesinde ya da bir tık içeride
+Ctrl+K hepsini bulur
+Kurulumun etkinken çalışır. Önce sağ üstten etkinleştir.
+Kurulumun hazır. Hâlâ her şeyini değiştirebilirsin.
+Görev çubuğu, tema, kenarlıklar
+Pencereleri kendi yerleştirir
+Etkin köşeler, ses, yeni şarkı
+Uygulama, dosya ve yanıt arar
+Kendi tuşların ve sözcüklerin
+Gece ya da oyunda değişir
+Başlangıç, boyut, dil
+Sen yokken büyük bir saat
+Resim, kod ya da dosya
+Başka kurulumdan parçalar
+Her şey tek dosyada
+Kılavuz, tuşlar, kurtarma
+Henüz bitmedi
+Yarıda bıraktın. Hiçbir şey kaybolmadı.
+Havaları
+Kendi rengin
+Bütün görünüm ayarları
+Duvar kâğıdına uyar
+Düzen yalnızca yerleri değiştirir. Renklerin ve duvar kâğıdın kalır, sonra her şeyi yine değiştirebilirsin.
+Bu bilgisayarda
+Tıkla
+Seçenekleri tam burada açılır
+Sürükle
+Kendiliğinden hizalanır
+Köşeden çek
+Büyütür ya da küçültür
+Çıkar
+Bir görünüm seç
+Hoş geldin
+Neler nerede dursun?
+Bütün düzenler
+Neleri görmek istersin?
+Değiştirmek istediğine tıkla
+Ayarlar
+Ekran ve bildirimler
+Kısayollar ve sözcükler
+Kurulumunu paylaş
+Kurulumları karıştır
+Yardım ve güvenlik
+Daha fazla
+Bir duvar kâğıdı seç
+Hepsini gör ({})
+Kendi duvar kâğıdın
+Bunu kullan
+Şimdiki gibi
+Yüzen
+Popüler
+Bendekileri değiştir
+Eklemek için tıkla, kaldırmak için yeniden tıkla.
+Boş yeri kendi bulur. Ya da istediğin yere sürükle.
+Masaüstündeki her şey yukarıdaki sırada
+Başlamak için bir kurulum seç. Sonra her şeyi değiştirebilirsin.
+Görünüm, düzen, widget'lar. Üç kolay adım
+Her tıklamada yepyeni bir kurulum
+Seelen UI'dan geliyorsan
+Her şey nasıl çalışır, bir dakikada
+İstediğin yerde bırak
+Hazır renkler

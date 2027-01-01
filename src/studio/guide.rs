@@ -2,7 +2,6 @@ use super::*;
 use crate::guard::PANIC_KEYS;
 
 const STEPS: usize = 5;
-const CHANGED: [u32; 3] = [0, 6, 1];
 const REST: Duration = Duration::from_millis(280);
 
 #[derive(Clone, Default, PartialEq)]
@@ -11,11 +10,6 @@ pub struct Guide {
     pub pick: Option<String>,
     pub turned: f32,
     pub moved: Option<Instant>,
-}
-
-pub fn is_new_since(version: &str) -> bool {
-    let had: Vec<u32> = version.split('.').filter_map(|n| n.parse().ok()).collect();
-    had.as_slice() < CHANGED.as_slice()
 }
 
 impl Guide {
@@ -131,7 +125,7 @@ impl Studio {
     }
 
     fn guide_pick(&mut self, ui: &mut Ui, g: &mut Guide, live: bool) -> bool {
-        self.head(ui, "Pick a setup to start from", "Click one you like. There are more on the Setups page, and you can change everything about them.");
+        self.head(ui, "Pick a setup to start from", "Click one you like. There are more under Look, and you can change everything about them.");
         let (gap, high) = (14.0, 24.0);
         let w = (ui.w - gap * 2.0) / 3.0;
         let tall = w * 0.5625;
@@ -163,10 +157,10 @@ impl Studio {
     }
 
     fn guide_make(&mut self, ui: &mut Ui, live: bool) -> bool {
-        self.head(ui, "Or make your own", "Five easy steps to a desktop that looks good");
-        guide_row(ui, "\u{E8B9}", "Every wallpaper in six moods", "Autumn, moonlight, mist and more, each with matching colours");
-        guide_row(ui, "\u{E8B1}", "Surprise me", "A whole new setup with every click, until you like one");
-        guide_row(ui, "\u{E8A9}", "Tidy up", "One click puts all widgets in line. New ones find a free place");
+        self.head(ui, "Or make your own", "It starts clean, with just your icons. Then three easy steps.");
+        guide_row(ui, "\u{E790}", "Look", "Flip through wallpapers. The colours follow by themselves");
+        guide_row(ui, "\u{E8A9}", "Layout", "Ten ready layouts. A layout only moves things");
+        guide_row(ui, "\u{E710}", "Widgets", "Click one to add it, click it again to remove it");
         guide_row(ui, "\u{E8FB}", "Fix it for me", "Shows up when something is cut off, hard to read or in the way");
         ui.y += 4.0;
         if ui.button_at(key_of("guide-own"), Rect::new(ui.x, ui.y, 200.0, 34.0), "\u{E710}", "Make your own", Tone::Primary) && live {
@@ -177,28 +171,21 @@ impl Studio {
     }
 
     fn guide_edit(&mut self, ui: &mut Ui) -> bool {
-        self.head(ui, "Make it yours", "Use the pages on the left. The big preview shows every change right away, and Ctrl+Z takes it back.");
+        self.head(ui, "Make it yours", "Every change shows right away, and Ctrl+Z takes it back.");
         let keys = fill("Press {} once your setup is on. Type ? to see what it can do", &[&self.profile.launcher.hotkey]);
-        for (page, text) in [
-            (Page::Look, "Colours, corners, fonts and animations"),
-            (Page::Layout, "Drag bars, docks and widgets where you want them"),
-            (Page::Wallpaper, "A drawn one, your own picture or a whole folder"),
-            (Page::Launcher, keys.as_str()),
-        ] {
-            if let Some((_, name, glyph)) = PAGES.iter().find(|q| q.0 == page) {
-                guide_row(ui, glyph, name, text);
-            }
-        }
+        guide_row(ui, "\u{E70F}", "Change it", "Click anything on the picture and its choices open next to it");
+        guide_row(ui, "\u{E890}", "Live view", "A small strip on your real desktop, so you see every change for real");
+        guide_row(ui, "\u{E721}", "Launcher", &keys);
         guide_row(ui, "\u{E713}", "Ctrl+K", "Finds any setting by a word, like size or taskbar");
         true
     }
 
     fn guide_on(&mut self, ui: &mut Ui) -> bool {
         self.head(ui, "Turn it on when you are ready", "The first time, it shows what will change before anything happens.");
-        guide_row(ui, "\u{E7E8}", "Turn on", "Bottom left. Press it again to turn everything off");
+        guide_row(ui, "\u{E7E8}", "Turn on", "Top right. Press it again to turn everything off");
         guide_row(ui, "\u{E7A7}", PANIC_KEYS, "Works anywhere and puts Windows back to how it was");
-        guide_row(ui, "\u{E72D}", "Show it off", "Top right. Makes a picture of your setup to post");
-        guide_row(ui, "\u{E897}", "This guide", "Open it again with the button next to the search");
+        guide_row(ui, "\u{E72D}", "Share", "In Settings. Makes a picture or a code of your setup to post");
+        guide_row(ui, "\u{E897}", "This guide", "Open it again in Settings, under Help and safety");
         true
     }
 }
@@ -211,14 +198,4 @@ fn guide_row(ui: &mut Ui, glyph: &str, name: &str, text: &str) {
     ui.line(name, &strong(14.0), Rect::new(r.x + 62.0, r.y + 11.0, r.w - 76.0, 20.0), INK);
     ui.line(text, &body(12.5), Rect::new(r.x + 62.0, r.y + 32.0, r.w - 76.0, 18.0), MUTED);
     ui.y += 70.0;
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn the_new_guide_shows_once() {
-        let new = super::is_new_since;
-        assert!(new("0.5.1") && new("0.6.0") && new("") && new("0.4.7"));
-        assert!(!new("0.6.1") && !new("0.6.2") && !new("0.10.0") && !new("1.0.0"));
-    }
 }

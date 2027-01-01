@@ -272,17 +272,10 @@ Comprimento
 Espaço em volta
 Espaçador
 Espaço vazio
-Clique no clima, em uma música ou em um gráfico
-Os próximos dias, uma capa grande com barra de progresso ou como está seu PC
-Direto na área de trabalho
-Escreva em uma nota, mova um widget com Alt, mantenha acima das janelas
-O launcher faz mais
-Arquivos, dinheiro, lembretes, suas próprias palavras. Digite ? para ideias
-O dock faz mais
 Hora
 Música
 Seus
-Ctrl+1 a 8
+Ctrl+1 a 4
 Ir para uma página
 Achar uma peça ou um setup
 Desfazer, refazer
@@ -304,7 +297,6 @@ Como administrador, ou mostrar a pasta
 Ctrl+1 a 9, no launcher
 Abrir esse resultado
 Desligar tudo, em qualquer lugar
-Este setup
 Feito por
 Em poucas palavras
 O que faz dele o seu
@@ -327,7 +319,6 @@ Configurações de janelas
 Misturar
 {} entrou na mistura. Desfazer traz o anterior de volta
 Visual
-Vale para toda barra, dock e widget que não tem estilo próprio.
 Visual Mac
 Clássico
 Escuro
@@ -357,11 +348,9 @@ Movimento
 Ao apontar para algo
 Animação
 Velocidade da animação
-Clique em qualquer coisa na tela para mudar. Arraste para mover, puxe as alças brancas para redimensionar.
 Ocultar
 Dock
 Widget
-Tudo
 Tela principal
 Todas as telas
 Tela
@@ -468,7 +457,6 @@ Uma música nova
 Um timer concluído
 Conectar o carregador
 Bateria fraca
-Mosaico
 Mosaico automático
 Espaço entre janelas
 Tamanho da janela principal
@@ -489,7 +477,6 @@ Inferior direito
 Digite para abrir apps, ir para janelas abertas, fazer uma conta rápida, bloquear ou reiniciar. Digite ? para ver o que mais ele faz.
 Launcher ligado
 Abre com
-Funciona enquanto seu setup está ligado. Antes, clique em “Ligar” no canto inferior esquerdo.
 Se outro app já usa estas teclas, ele abre com Ctrl+Alt+Espaço.
 Estas teclas digitam uma letra no seu teclado, então não são usadas. Escolha outras.
 Antes de digitar
@@ -641,7 +628,6 @@ Agora é sua própria cor. Ela não segue mais o papel de parede
 Não foi possível salvar este setup. Repita para sair sem salvar
 Não foi possível salvar: {}
 De volta a {}
-Seu setup antigo não existe mais. Escolha outro na página “Setups”
 O Liquid Glass está ligado
 O visual Mac está ligado
 O visual Mac está ligado. Seu próprio setup fica guardado
@@ -689,8 +675,6 @@ Ligar
 Em execução
 Só prévia
 Dê um nome a este setup
-Criar uma imagem do seu setup para compartilhar
-Copiar um código que amigos podem colar
 Refazer (Ctrl+Y)
 Desfazer (Ctrl+Z)
 {} (principal)
@@ -705,18 +689,11 @@ Role ou clique em “Avançar”
 Boas-vindas ao Luxury UI
 Dê à sua área de trabalho barras, docks, widgets e papel de parede próprios. Nada muda no seu PC até você clicar em “Ligar”.
 Escolha um setup para começar
-Clique em um de que você goste. Há mais na página “Setups”, e você pode mudar tudo neles.
 Deixe do seu jeito
-Use as páginas à esquerda. A prévia grande mostra cada mudança na hora, e Ctrl+Z desfaz.
 Pressione {} quando seu setup estiver ligado. Digite ? para ver o que ele faz
-Cores, cantos, fontes e animações
-Arraste barras, docks e widgets para onde quiser
-Um desenhado, sua própria imagem ou uma pasta inteira
 Ligue quando quiser
 Na primeira vez, ele mostra o que vai mudar antes de fazer qualquer coisa.
-Canto inferior esquerdo. Clique de novo para desligar tudo
 Funciona em qualquer lugar e deixa o Windows como era
-Canto superior direito. Cria uma imagem do seu setup para postar
 Este guia
 Atalho na área de trabalho
 Instalação do Luxury UI
@@ -837,7 +814,7 @@ Um widget da loja do Seelen
 O lugar dos seus widgets, porque o Seelen UI não está aberto. Arraste-os para o lugar na prévia
 Seu papel de parede
 Mosaico de janelas
-Sua cidade para o clima. Escolha na página “Layout”
+Sua cidade para o clima. Escolha em “Mudar”
 Bolhas verde-floresta, um dock em blocos e um relógio grande
 O mesmo layout sob árvores antigas e luz suave
 Só seus ícones no seu próprio papel de parede
@@ -910,8 +887,6 @@ Conectado a {}.
 Nenhum feed encontrado em {}. Tente o endereço do feed RSS.
 Procurando o feed…
 A maioria dos sites de notícias e blogs tem um feed. Ele é lido a cada meia hora, direto do site. Clique em uma manchete para abri-la.
-Sua agenda, hábitos e notícias
-A agenda avisa você, e as manchetes vêm dos seus sites
 Acende enquanto um app os usa
 Ocultar quando nada os usa
 Meu dia
@@ -923,9 +898,6 @@ Marcar apps que pedem atenção
 Seus últimos jogos, a um clique
 Mostrar os nomes
 Quantos
-Grupos de apps, últimos arquivos no clique direito, um sinal quando um app chama
-Jogos, relógios e gráficos
-Seus últimos jogos da Steam com capa, novos relógios, apps mais ativos
 Data, e hora se quiser
 Câmbio
 Quanto valem outras moedas na sua
@@ -973,10 +945,8 @@ Um relógio atrás de montanhas nevadas, na última luz quente
 Alpes
 Uma barra em cima, um dock embaixo, um relógio
 Uma linha fina na sua cor
-Organizar
 Organizado. Desfazer traz o layout antigo de volta
 Outono
-Outono, luar, névoa e mais, cada um com cores que combinam
 Voltar
 Barra e dock
 Curva o papel de parede atrás dele
@@ -987,7 +957,6 @@ Vidro desfocado
 Bolhas
 Calmo, quase cinzento
 Cereja
-Clique em um widget embaixo e ele acha o próprio lugar. Clique em um na tela para mover.
 Café
 Sala de controle
 Capa
@@ -996,14 +965,9 @@ Painel
 Verde profundo
 Letras elegantes com serifas
 Vazio. Adicione um elemento.
-Todas as opções estão aqui, para quando você quiser ir além.
-Cada papel de parede em seis climas
 Tudo o resto é calculado a partir desta cor, por isso combina sempre.
 Já está tudo alinhado
-Menos opções no caminho
 Ajustar ao conteúdo
-Cinco passos fáceis
-Cinco passos fáceis para uma área de trabalho bonita
 Corrigir para mim
 Plano
 Dê um nome
@@ -1016,7 +980,6 @@ Em uma linha
 Por extenso
 Na sua cor
 Ilhas
-Fica melhor quando a base é a mais escura e a luz a mais clara.
 A outra cor dele comanda
 Só agora
 Grande
@@ -1033,19 +996,11 @@ Mais opções
 Manhã
 Meu setup
 Neon
-Ainda sem ideia? Role os dados até gostar e continue daí.
 Mais nada no caminho
-Agora clique em um elemento embaixo e ele entra aqui.
 Oceano
 Uma barra embaixo, como no Windows
-Um clique alinha todos os widgets. Os novos acham um lugar livre
-Uma cor principal e estilos prontos. Clique na prévia para mudar algo
 Só um dock
 Só hoje
-Escolha um arranjo embaixo. Você pode arrastar as coisas na tela.
-Escolha como tudo é desenhado.
-Escolha um embaixo. As cores acompanham sozinhas.
-Escolha algo na prateleira embaixo. Um clique acha um lugar livre, ou arraste para onde quiser.
 Lugar e tamanho
 Calmo
 Espaçoso
@@ -1072,13 +1027,11 @@ As cores do papel de parede
 Os próximos dias
 As próximas horas
 Ao contrário
-Elas já combinam. Escolha outra combinação embaixo ou sua cor principal.
 Isto pode ficar melhor
 Este é seu. Seus outros setups ficam como estão
 Descartar
 Descartado. Você voltou ao setup anterior
 Arrumar
-Arrumar: alinha todos os widgets
 Título
 Lista de tarefas, calendário e um timer
 Letras de máquina de escrever
@@ -1090,7 +1043,6 @@ Inverno
 Dia de trabalho
 Seus apps na borda esquerda
 Seu setup está pronto e na área de trabalho
-Seu setup está pronto. Clique em Ligar para ver na área de trabalho
 {} está cortado
 {} está difícil de ver no fundo
 Terminal
@@ -1100,6 +1052,89 @@ Brasa
 Anoitecer
 Meia-noite
 Ou crie o seu
-Um setup novo a cada clique, até você gostar de um
 Aparece quando algo está cortado, ilegível ou atrapalhando
-Abra de novo com o botão ao lado da busca
+Mudar
+Clique em algo na imagem e as opções abrem ao lado
+Ver ao vivo
+Uma faixa pequena na sua área de trabalho real, para ver cada mudança de verdade
+Clique em um de que você goste. Há mais em Visual, e você pode mudar tudo neles.
+Começa limpo, só com seus ícones. Depois, três passos fáceis.
+Passe pelos papéis de parede. As cores acompanham sozinhas
+Dez layouts prontos. Um layout só muda as coisas de lugar
+Clique para adicionar, clique de novo para remover
+Cada mudança aparece na hora, e Ctrl+Z desfaz.
+No canto superior direito. Clique de novo para desligar tudo
+Em Ajustes. Cria uma imagem ou um código do seu setup para postar
+Abra de novo em Ajustes, em Ajuda e segurança
+Desfazer traz o anterior de volta
+Escolha um design
+Seu setup antigo sumiu. Escolha outro em Visual
+Um app totalmente novo
+Imagens grandes, quatro abas e um botão que leva você adiante
+Seu próprio setup começa limpo
+Só seus ícones. Adicione apenas o que gostar
+Clique em um widget para adicioná-lo
+Outro clique remove. Ele acha um lugar livre sozinho
+Nada sumiu
+Todo ajuste antigo está na aba Ajustes ou a um clique a mais
+Ctrl+K encontra tudo
+Funciona enquanto seu setup está ligado. Antes, ligue no canto superior direito.
+Seu setup está pronto. Você ainda pode mudar tudo nele.
+Barra de tarefas, modo, bordas
+Organiza sozinho as janelas
+Cantos, volume, música nova
+Busca apps, arquivos e respostas
+Suas teclas e palavras curtas
+À noite ou durante um jogo
+Início, tamanho, idioma
+Um relógio quando você sai
+Uma imagem, um código ou um arquivo
+Pegue partes de outro setup
+Tudo em um arquivo
+Guia, teclas, restaurar o Windows
+Ainda não terminado
+Você parou no meio. Nada se perdeu.
+Seus climas
+O seu
+Todos os ajustes de visual
+Combina com seu papel de parede
+Um layout só muda as coisas de lugar. Suas cores e o papel de parede ficam, e tudo ainda pode ser mudado depois.
+Neste PC
+Clique
+As opções abrem bem aqui
+Arraste
+Ele se alinha sozinho
+Puxe um canto
+Aumenta ou diminui
+Tirar
+Escolha um visual
+Boas-vindas
+Onde as coisas ficam?
+Todos os layouts
+O que você quer ver?
+Clique no que você quer mudar
+Ajustes
+Tela e avisos
+Atalhos e palavras
+Compartilhe seu setup
+Misturar setups
+Ajuda e segurança
+Mais
+Escolha um papel de parede
+Ver todos ({})
+Seu próprio papel de parede
+Usar este
+Como está agora
+Flutuante
+Populares
+Mudar os que tenho
+Clique para adicionar, de novo para remover.
+Ele acha um lugar livre sozinho. Ou arraste para onde quiser.
+Tudo da sua área de trabalho está na linha acima
+Escolha um setup para começar. Depois você pode mudar tudo.
+Visual, layout, widgets. Três passos fáceis
+Um setup totalmente novo a cada clique
+Se você vem do Seelen UI
+Como tudo funciona, em um minuto
+Solte onde quiser
+Cores prontas

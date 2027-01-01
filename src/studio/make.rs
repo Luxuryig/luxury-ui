@@ -3,100 +3,31 @@ use super::*;
 use crate::lang::tr;
 use crate::moods;
 
-pub const STEPS: [(&str, &str); 5] = [
-    ("Wallpaper", "Pick one below. The colours of your setup follow it by themselves."),
-    ("Colours", "They already match. Pick another match below, or your own main colour."),
-    ("Layout", "Pick an arrangement below. You can drag things around on the screen."),
-    ("Style", "Pick how everything is drawn."),
-    ("Widgets", "Click a widget below and it finds its own place. Click one on the screen to move it."),
-];
-
 fn match_paper(p: &mut Profile) {
     let wall = crate::gfx::art::render(&p.wallpaper, 160, 90);
     palettes::apply(p, &crate::gfx::art::palette_of(&wall));
 }
 
-pub(super) fn first_try(from: &Profile, area: Rect, feeds: &Feeds) -> Profile {
-    let mut p = from.clone();
+pub(super) fn first_try(from: &Profile) -> Profile {
+    let mut p = presets::clean();
     p.name = tr("My setup").into();
+    p.author.clone_from(&from.author);
     p.tagline.clear();
-    p.wallpaper = moods::paper(ArtStyle::Forest, 0, &Wallpaper::default());
-    p.wallpaper.follow = true;
-    p.theme.music = false;
-    palettes::feel(&mut p, 0);
-    match_paper(&mut p);
-    let list = plans::build(0, &p.theme, &p.wallpaper, area, feeds);
-    let n = list.len();
-    plans::wear(&mut p, list);
-    p.surfaces.truncate(n);
-    p.surfaces.iter_mut().for_each(|s| s.monitor = "primary".into());
     p
-}
-
-fn sketch(ui: &mut Ui, list: &[Surface], t: &Theme, area: Rect, pic: Rect) {
-    let k = pic.w / area.w;
-    let (card, ink, accent) = (Color::hex(&t.surface), Color::hex(&t.text), Color::hex(&t.accent));
-    let on = |r: Rect| Rect::new(pic.x + r.x * k, pic.y + r.y * k, r.w * k, r.h * k);
-    for s in list {
-        let apps = s.modules.iter().any(|m| m.kind == "apps");
-        if s.is_edge() {
-            let tall = matches!(s.edge, Edge::Left | Edge::Right);
-            let r = on(crate::layout::place(s, area, if tall { (s.thickness, 470.0) } else { (470.0, s.thickness) }));
-            let r = if tall { Rect::new(r.x + 2.0, r.y, r.w.max(11.0), r.h) } else { Rect::new(r.x, if s.edge == Edge::Bottom { r.bottom() - r.h.max(11.0) } else { r.y }, r.w, if apps { r.h.max(11.0) } else { r.h.max(7.0) }) };
-            let r = if r.w > pic.w - 12.0 { Rect::new(pic.x + 6.0, if s.edge == Edge::Bottom { r.y - 5.0 } else { pic.y + 5.0 }, pic.w - 12.0, r.h) } else { r };
-            let round = 3.5;
-            ui.c.fill(r, round, card.with_alpha(0.94));
-            ui.c.stroke(r, round, 1.0, ink.with_alpha(0.28));
-            if apps {
-                for n in 0..5 {
-                    let at = (n as f32 - 2.0) * 9.0;
-                    let b = if tall { Rect::new(r.cx() - 3.0, r.cy() + at - 3.0, 6.0, 6.0) } else { Rect::new(r.cx() + at - 3.0, r.cy() - 3.0, 6.0, 6.0) };
-                    ui.c.fill(b, 2.0, if n == 0 { accent } else { ink.with_alpha(0.55) });
-                }
-            } else {
-                for (x, w) in [(5.0, 16.0), (r.w / 2.0 - 7.0, 14.0), (r.w - 25.0, 20.0)] {
-                    ui.c.fill(Rect::new(r.x + x, r.cy() - 1.0, w, 2.0), 1.0, ink.with_alpha(0.55));
-                }
-            }
-            continue;
-        }
-        let r = on(crate::layout::place(s, area, (s.width, s.height)));
-        let Some(first) = s.modules.first() else { continue };
-        let bare = tidy::see_through(s, t);
-        if bare && first.kind == "clock" {
-            let size = (first.num("size") * k * 1.5).clamp(15.0, 27.0);
-            let wide = size * 3.0;
-            let x = if s.anchor_x == Align::Center { r.cx() - wide / 2.0 } else { r.x };
-            let at = Rect::new(x, r.cy() - size * 0.8, wide, size * 1.3);
-            if s.anchor_x == Align::Center { ui.middle("10:10", &strong(size), at, Color::WHITE) } else { ui.name("10:10", &strong(size), at, Color::WHITE) }
-            continue;
-        }
-        if bare {
-            let n = (r.w / 4.0) as usize;
-            for i in 0..n {
-                let h = r.h.max(16.0) * (0.3 + 0.35 * ((i as f32 * 0.9).sin() + 1.0));
-                ui.c.fill(Rect::new(r.x + i as f32 * 4.0, r.cy() - h / 2.0, 2.0, h), 1.0, accent);
-            }
-            continue;
-        }
-        ui.c.fill(r, 4.0, card.with_alpha(0.94));
-        ui.c.stroke(r, 4.0, 1.0, ink.with_alpha(0.28));
-        if let Some(d) = crate::catalog::find(&first.kind) {
-            ui.glyph(d.icon, (r.h * 0.62).clamp(8.0, 13.0), r, accent);
-        }
-    }
 }
 
 impl Studio {
     pub(super) fn begin(&mut self) {
         let before = self.profile.id.clone();
-        let area = self.area();
-        let p = first_try(&self.profile, area, &self.feeds);
+        let mut p = first_try(&self.profile);
+        if let Some(w) = self.stand_in(&p) {
+            p.wallpaper = w;
+        }
         self.adopt(p, "This one is yours. Your other setups stay as they are");
         if self.profile.id != before {
             self.made = Some(before);
-            (self.step, self.plan) = (0, Some((self.profile.id.clone(), 0)));
-            self.go_to(Page::Make);
+            self.plan = None;
+            self.open_tab(0);
         }
     }
 
@@ -108,7 +39,7 @@ impl Studio {
         if self.switch(&back) {
             self.all.retain(|p| p.id != id);
             store::delete_profile(&id);
-            self.go_to(Page::Setups);
+            self.open_tab(0);
             self.say("Thrown away. You are back in your old setup");
         }
     }
@@ -122,9 +53,7 @@ impl Studio {
         self.sel = Selection { surface: None, module: None };
         self.plan = Some((p.id.clone(), n));
         self.remake(0, p);
-        if self.page != Page::Make {
-            self.say("Arranged. Undo brings your old layout back");
-        }
+        self.say("Arranged. Undo brings your old layout back");
     }
 
     pub(super) fn luck(&mut self) {
@@ -142,6 +71,9 @@ impl Studio {
         self.sel = Selection { surface: None, module: None };
         self.plan = Some((p.id.clone(), n));
         self.remake(0, p);
+        if self.page != Page::Welcome {
+            self.say("Undo brings the old one back");
+        }
     }
 
     fn laid(&self, p: &Profile, area: Rect) -> Vec<stage::Placed> {
@@ -266,97 +198,6 @@ impl Studio {
         ui.gap(4.0);
     }
 
-    pub(super) fn making(&mut self, ui: &mut Ui, p: &mut Profile) {
-        let (x, y, w) = (ui.x, ui.y, ui.w);
-        let each = (w - 4.0 * 6.0) / STEPS.len() as f32;
-        for n in 0..STEPS.len() {
-            let r = Rect::new(x + n as f32 * (each + 6.0), y, each, 16.0);
-            let id = key_of(&("make-step", n));
-            if ui.press(id, r) {
-                self.turn_step(n);
-                ui.k.again = true;
-            }
-            let ink = if n <= self.step { ui.k.accent } else { INK.with_alpha(0.14 + 0.2 * ui.heat(id)) };
-            ui.c.fill(Rect::new(r.x, r.cy() - 2.0, r.w, 4.0), 2.0, ink);
-            ui.ring(id, r, 6.0);
-            ui.tip(id, r, STEPS[n].0);
-        }
-        ui.y += 24.0;
-        let (name, about) = STEPS[self.step];
-        ui.line(&fill("Step {} of {}", &[&(self.step + 1).to_string(), &STEPS.len().to_string()]), &body(12.0), Rect::new(x, ui.y, w, 18.0), FAINT);
-        ui.y += 20.0;
-        self.head(ui, name, about);
-        match self.step {
-            0 => {
-                self.moods(ui, p);
-                if p.wallpaper.mode == PaperMode::Art {
-                    self.shapes(ui, p);
-                } else {
-                    if ui.button("\u{E8B9}", if p.wallpaper.image.is_empty() { "Choose a picture" } else { "Choose another picture" }, Tone::Plain) {
-                        self.todo.push(Todo::PickWallpaper);
-                    }
-                    ui.slider("Darker", &mut p.wallpaper.dark, 0.0, 0.8, 0.05, "%");
-                    ui.slider("Softer", &mut p.wallpaper.soft, 0.0, 1.0, 0.05, "%");
-                }
-                ui.rule();
-                ui.wrapped("No idea yet? Roll the dice until you like one, then go on from there.", &body(12.0), FAINT);
-                if ui.button("\u{E8B1}", "Surprise me", Tone::Plain) {
-                    self.todo.push(Todo::Luck);
-                }
-            }
-            1 => self.main_colour(ui, p),
-            2 | 4 if self.sel.surface.is_some() => {
-                self.layout(ui, p);
-                return;
-            }
-            2 | 4 => {
-                self.rows(ui, p);
-                if ui.button("\u{E8A9}", "Tidy up", Tone::Plain) {
-                    self.todo.push(Todo::Tidy);
-                }
-            }
-            _ => self.shape(ui, p),
-        }
-        self.health(ui);
-        if self.step + 1 == STEPS.len() {
-            ui.rule();
-            ui.field("Give it a name", &mut p.name, "My setup", 60);
-        }
-    }
-
-    pub(super) fn making_foot(&mut self, ui: &mut Ui, r: Rect) {
-        let half = (r.w - 8.0) / 2.0;
-        let (left, right) = (Rect::new(r.x, r.y, half, 36.0), Rect::new(r.x + half + 8.0, r.y, half, 36.0));
-        if self.step == 0 {
-            if self.made.is_some() && ui.button_at(key_of("make-drop"), left, "", "Throw it away", Tone::Quiet) {
-                self.todo.push(Todo::ThrowAway);
-            }
-        } else if ui.button_at(key_of("make-back"), left, "\u{E72B}", "Back", Tone::Plain) {
-            self.turn_step(self.step - 1);
-            ui.k.again = true;
-        }
-        let last = self.step + 1 == STEPS.len();
-        if ui.button_at(key_of("make-next"), right, if last { "\u{E73E}" } else { "" }, if last { "Done" } else { "Next" }, Tone::Primary) {
-            if last {
-                self.made = None;
-                self.go_to(Page::Setups);
-                self.show_mine();
-                self.say(if self.running { "Your setup is ready and on the desktop" } else { "Your setup is ready. Press Turn on to see it on the desktop" });
-            } else {
-                self.turn_step(self.step + 1);
-            }
-            ui.k.again = true;
-        }
-    }
-
-    fn turn_step(&mut self, n: usize) {
-        self.step = n;
-        self.sel = Selection { surface: None, module: None };
-        self.finds[1].clear();
-        self.kit.stop_typing();
-        self.dirty = true;
-    }
-
     pub(super) fn paper_thumb(&mut self, ui: &mut Ui, key: &str, w: &Wallpaper, r: Rect) {
         let fake = Profile { wallpaper: w.clone(), ..Default::default() };
         if self.thumbs.get(key).is_none_or(|t| t.0 != fake) {
@@ -366,12 +207,6 @@ impl Studio {
         if let Some((_, img)) = self.thumbs.get(key) {
             ui.c.image(img, r, 10.0, 1.0, false);
         }
-    }
-
-    pub(super) fn picked(&self, ui: &mut Ui, id: u64, r: Rect, on: bool) {
-        let ink = if on { ui.k.accent } else { INK.with_alpha(0.14 + 0.3 * ui.heat(id)) };
-        ui.c.stroke(if on { r.inset(-2.0) } else { r }, if on { 12.0 } else { 10.0 }, if on { 2.0 } else { 1.0 }, ink);
-        ui.ring(id, r, 10.0);
     }
 
     pub(super) fn point(&mut self, ui: &mut Ui, r: Rect, screen: Rect, p: &Profile) {
@@ -393,18 +228,15 @@ impl Studio {
         let f = strong(12.0);
         let w = text::measure(&words, &f, self.scale, None).0 + 22.0;
         let tag = Rect::new((ui.i.x + 14.0).min(r.right() - w - 6.0), (ui.i.y + 18.0).min(r.bottom() - 32.0), w, 26.0);
-        if hit.is_some() || self.page != Page::Wallpaper {
-            ui.c.fill(tag, 8.0, Color::rgb(0x1C1619).with_alpha(0.94));
-            ui.c.stroke(tag, 8.0, 1.0, INK.with_alpha(0.14));
-            ui.c.text_center(&words, &f, tag, INK);
-        }
+        ui.c.fill(tag, 8.0, Color::rgb(0x1C1619).with_alpha(0.94));
+        ui.c.stroke(tag, 8.0, 1.0, INK.with_alpha(0.14));
+        ui.c.text_center(&words, &f, tag, INK);
         if ui.i.down {
             match hit {
                 Some(q) => {
                     let at = ((ui.i.x - r.x) / k, (ui.i.y - r.y) / k);
                     let module = q.modules.iter().find(|m| m.1.contains(at.0, at.1)).map(|m| m.0.clone());
-                    self.go_to(Page::Layout);
-                    self.sel = Selection { surface: Some(q.id), module };
+                    self.to_change(Some(q.id), module);
                 }
                 None => self.go_to(Page::Wallpaper),
             }
@@ -423,10 +255,9 @@ impl Studio {
     pub(super) fn wear_picture(&mut self, file: String) {
         let mut p = self.profile.clone();
         (p.wallpaper.mode, p.wallpaper.image) = (PaperMode::Image, file);
-        if self.page == Page::Make {
-            p.wallpaper.follow = true;
-        } else {
-            self.page = Page::Wallpaper;
+        p.wallpaper.follow |= self.made.is_some();
+        if self.page != Page::Look && self.live.is_none() {
+            self.go_to(Page::Wallpaper);
         }
         self.remake(0, p);
     }
@@ -435,23 +266,21 @@ impl Studio {
         if p.wallpaper.mode != PaperMode::Art {
             return;
         }
-        let wide = (ui.w - 12.0) / 2.0;
-        let tall = wide * 0.5625;
         let (_, list) = moods::of(p.wallpaper.art);
+        let cells = ui.cells(list.len(), 170.0, |w| w * 0.5 + 22.0);
         for (n, mood) in list.iter().enumerate() {
-            let r = Rect::new(ui.x + (n % 2) as f32 * (wide + 12.0), ui.y + (n / 2) as f32 * (tall + 28.0), wide, tall);
+            let r = Rect { h: cells[n].h - 22.0, ..cells[n] };
             let mut w = Wallpaper { daylight: false, follow: false, ..p.wallpaper.clone() };
             moods::paint(&mut w, mood);
             let id = key_of(&("mood", n));
             let hit = ui.press(id, Rect::new(r.x, r.y, r.w, r.h + 22.0));
             self.paper_thumb(ui, &format!("mood-{n}"), &w, r);
-            self.picked(ui, id, r, moods::wears(&p.wallpaper, mood));
-            ui.line(mood.0, &body(12.5), Rect::new(r.x + 2.0, r.bottom() + 4.0, r.w - 4.0, 18.0), INK);
+            super::sheets::picked(ui, id, r, moods::wears(&p.wallpaper, mood));
+            ui.middle(mood.0, &body(12.5), Rect::new(r.x + 2.0, r.bottom() + 5.0, r.w - 4.0, 18.0), INK);
             if hit {
                 moods::paint(&mut p.wallpaper, mood);
             }
         }
-        ui.y += 3.0 * (tall + 28.0) + 4.0;
     }
 
     pub(super) fn main_colour(&mut self, ui: &mut Ui, p: &mut Profile) {
@@ -467,82 +296,19 @@ impl Studio {
         ui.wrapped("Everything else is worked out from this one colour, so it always fits together.", &body(12.0), FAINT);
     }
 
-    pub(super) fn shape(&mut self, ui: &mut Ui, p: &mut Profile) {
-        let t = &mut p.theme;
-        ui.slider("Corners", &mut t.radius, 0.0, 40.0, 1.0, "px");
-        ui.slider("Opacity", &mut t.opacity, 0.0, 1.0, 0.01, "%");
-        ui.slider("Text size", &mut t.font_size, 9.0, 24.0, 0.5, "px");
-    }
-
-    pub(super) fn shelf_feels(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &mut Profile) -> f32 {
-        let now = palettes::feel_of(&p.theme);
-        for (n, (name, about)) in palettes::FEELS.iter().enumerate() {
-            let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
-            let pic = Rect::new(b.x, b.y, 200.0, 112.5);
-            x += 214.0;
-            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
-                continue;
-            }
-            let id = key_of(&("feel", n));
-            let hit = ui.press(id, b);
-            let mut q = Profile { id: format!("feel-{n}"), theme: p.theme.clone(), wallpaper: p.wallpaper.clone(), ..Default::default() };
-            palettes::feel(&mut q, n);
-            let parts = vec![presets::m("clock", Align::Start, &[("size", "44"), ("stack", "Stacked"), ("date", "Long")]), presets::m("progress", Align::Start, &[("span", "Day"), ("width", "190")])];
-            q.surfaces = vec![presets::widget("", (Align::Center, Align::Center, 0.0, 0.0), (250.0, 160.0), Style { padding: Some(20.0), gap: Some(14.0), ..Default::default() }, parts)];
-            q.surfaces[0].id = q.id.clone();
-            q.surfaces[0].modules.iter_mut().for_each(|m| m.id = m.kind.clone());
-            self.thumb(ui, &q, pic);
-            self.picked(ui, id, pic, now == Some(n));
-            ui.line(name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
-            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
-            if hit {
-                palettes::feel(p, n);
-                self.todo.push(Todo::Settle);
-            }
-        }
-        x
-    }
-
-    pub(super) fn shelf_plans(&mut self, ui: &mut Ui, mut x: f32, r: Rect, p: &Profile) -> f32 {
-        let area = Rect::new(0.0, 0.0, 1600.0, 900.0);
-        let paper = Wallpaper { follow: false, ..p.wallpaper.clone() };
-        if self.plans.as_ref().is_none_or(|k| k.0 != p.theme || k.1 != paper) && !ui.i.held {
-            let list = (0..plans::PLANS.len()).map(|n| plans::build(n, &p.theme, &paper, area, &self.feeds)).collect();
-            self.plans = Some((p.theme.clone(), paper, list));
-        }
-        let Some((theme, paper, lists)) = self.plans.take() else { return x };
-        for (n, (name, about)) in plans::PLANS.iter().enumerate() {
-            let b = Rect::new(x, r.y + 12.0, 200.0, 150.0);
-            let pic = Rect::new(b.x, b.y, 200.0, 112.5);
-            x += 214.0;
-            if b.right() < r.x - 220.0 || b.x > r.right() + 220.0 {
-                continue;
-            }
-            let id = key_of(&("plan", n));
-            let hit = ui.press(id, b);
-            self.thumb(ui, &Profile { id: "plan-paper".into(), wallpaper: paper.clone(), ..Default::default() }, pic);
-            sketch(ui, &lists[n], &theme, area, pic);
-            self.picked(ui, id, pic, self.plan.as_ref().is_some_and(|k| k.0 == p.id && k.1 == n));
-            ui.line(name, &strong(13.0), Rect::new(b.x + 2.0, pic.bottom() + 8.0, 196.0, 20.0), INK);
-            ui.line(about, &body(11.5), Rect::new(b.x + 2.0, pic.bottom() + 25.0, 196.0, 16.0), MUTED);
-            if hit {
-                self.todo.push(Todo::Plan(n));
-            }
-        }
-        self.plans = Some((theme, paper, lists));
-        x
-    }
-
     pub(super) fn designs(&mut self, ui: &mut Ui, p: &mut Profile, i: usize, n: usize) {
         let list = designs::of(&p.surfaces[i].modules[n].kind);
         if list.is_empty() || p.surfaces[i].is_edge() {
             return;
         }
-        let wide = (ui.w - 12.0) / 2.0;
-        let tall = wide * 0.5625;
+        ui.line("Pick a design", &strong(14.0), Rect::new(ui.x, ui.y, ui.w, 22.0), INK);
+        ui.y += 30.0;
+        let across = if list.len() > 4 { 4 } else { list.len() };
+        let wide = ((ui.w - 6.0 - 10.0 * (across as f32 - 1.0)) / across as f32).min(108.0);
+        let tall = wide * 0.62;
         let mut chosen = None;
         for (k, d) in list.iter().enumerate() {
-            let r = Rect::new(ui.x + (k % 2) as f32 * (wide + 12.0), ui.y + (k / 2) as f32 * (tall + 28.0), wide, tall);
+            let r = Rect::new(ui.x + 3.0 + (k % across) as f32 * (wide + 10.0), ui.y + (k / across) as f32 * (tall + 30.0), wide, tall);
             let id = key_of(&("design", k));
             if ui.press(id, Rect::new(r.x, r.y, r.w, r.h + 22.0)) {
                 chosen = Some(d);
@@ -559,16 +325,15 @@ impl Studio {
             }
             let q = Profile { id: s.id.clone(), theme: p.theme.clone(), wallpaper: Wallpaper { follow: false, ..p.wallpaper.clone() }, surfaces: vec![s], ..Default::default() };
             self.thumb(ui, &q, r);
-            self.picked(ui, id, r, on);
-            ui.line(d.0, &body(12.5), Rect::new(r.x + 2.0, r.bottom() + 4.0, r.w - 4.0, 18.0), INK);
+            super::sheets::picked(ui, id, r, on);
+            ui.middle(d.0, &if on { strong(12.0) } else { body(12.0) }, Rect::new(r.x - 4.0, r.bottom() + 5.0, r.w + 8.0, 18.0), INK);
         }
-        ui.y += list.len().div_ceil(2) as f32 * (tall + 28.0) + 4.0;
+        ui.y += list.len().div_ceil(across) as f32 * (tall + 30.0) + 4.0;
         if let Some(d) = chosen {
             designs::wear(&mut p.surfaces[i].modules[n], d);
             let alone = p.surfaces[i].modules.len() == 1;
             tidy::fit(&mut p.surfaces[i], &p.theme, &self.feeds, alone);
         }
-        ui.rule();
     }
 
     pub(super) fn fold(&mut self, ui: &mut Ui, name: &'static str, f: impl FnOnce(&mut Self, &mut Ui)) {
@@ -597,7 +362,7 @@ impl Studio {
 
 #[cfg(test)]
 pub(super) fn said() -> Vec<&'static str> {
-    let pairs = STEPS.iter().chain(&plans::PLANS).chain(&palettes::FEELS).chain(&palettes::MATCHES).flat_map(|p| [p.0, p.1]);
+    let pairs = plans::PLANS.iter().chain(&palettes::FEELS).chain(&palettes::MATCHES).flat_map(|p| [p.0, p.1]);
     pairs.chain(crate::catalog::ALL.iter().flat_map(|d| designs::of(d.kind)).map(|d| d.0)).chain(["My setup"]).collect()
 }
 
@@ -608,15 +373,15 @@ mod tests {
 
     fn studio() -> Studio {
         let mut s = Studio::bare(Feeds::sample(), 1.0, presets::velvet());
-        s.size = (1360, 860);
+        s.size = (1120, 740);
         let all = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
         s.monitors = vec![Monitor { handle: 0, device: "sample".into(), primary: true, bounds: all, work: all, scale: 1.0 }];
         s
     }
 
     fn send(s: &mut Studio, i: Input) {
-        let mut img = Image::blank(1360, 860);
-        let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+        let mut img = Image::blank(1120, 740);
+        let mut c = Canvas::new(&mut img.data, 1120, 740, 1.0).unwrap();
         s.compose(&mut c, i);
         s.mouse.held = i.held;
         while let Some(t) = s.todo.pop() {
@@ -634,46 +399,97 @@ mod tests {
     #[test]
     fn a_click_on_the_preview_opens_what_was_clicked() {
         let mut s = studio();
-        s.page = Page::Look;
+        s.page = Page::Layout;
         send(&mut s, Input { x: -1.0, y: -1.0, ..Default::default() });
         let (r, before) = (s.stage_rect, s.profile.clone());
         let q = s.stage.placed.last().cloned().unwrap();
         let k = r.w / 1920.0;
         click(&mut s, r.x + q.rect.cx() * k, r.y + q.rect.cy() * k);
-        assert!(s.page == Page::Layout && s.sel.surface == Some(q.id), "{:?}", s.page);
+        assert!(s.page == Page::Change && s.home == 1 && s.sel.surface == Some(q.id), "{:?}", s.page);
         assert!(s.profile == before);
     }
 
+    fn press(s: &mut Studio, name: &str) {
+        (s.kit.ring, s.kit.focus) = (true, key_of(name));
+        send(s, Input { x: -1.0, y: -1.0, key: Some(VK_RETURN.0), ..Default::default() });
+        s.kit.ring = false;
+    }
+
+    fn kinds(p: &Profile) -> Vec<String> {
+        p.surfaces.iter().flat_map(|s| std::iter::once(s.name.clone()).chain(s.modules.iter().map(|m| m.kind.clone()))).collect()
+    }
+
     #[test]
-    fn every_step_and_choice_works_and_can_be_undone() {
+    fn your_own_setup_starts_clean() {
+        let s = studio();
+        let (p, base) = (first_try(&s.profile), presets::clean());
+        assert!(kinds(&p) == kinds(&base) && p.theme == base.theme && p.wallpaper == base.wallpaper);
+        assert!(p.name == tr("My setup") && p.tagline.is_empty() && p.author == s.profile.author);
+    }
+
+    #[test]
+    fn three_steps_make_a_setup() {
         let mut s = studio();
-        s.profile = first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
-        s.page = Page::Make;
-        for step in 0..STEPS.len() {
-            s.step = step;
-            for n in 0..3 {
-                let before = s.undo.len();
-                send(&mut s, Input { x: -1.0, y: -1.0, ..Default::default() });
-                let y = s.stage_rect.bottom().max(700.0) + 60.0;
-                click(&mut s, NAV + 60.0 + 200.0 * n as f32, y.min(790.0));
-                assert!(s.undo.len() <= before + 3, "step {step} choice {n}");
-                assert!(s.page == Page::Make && s.step == step);
-            }
-        }
-        assert!(s.profile.wallpaper.art == ArtStyle::Horizon && s.profile.surfaces.len() > 3, "{:?} {}", s.profile.wallpaper.art, s.profile.surfaces.len());
-        let last = s.profile.clone();
+        s.profile = first_try(&s.profile);
+        s.made = Some("before".into());
+        s.open_tab(0);
+        send(&mut s, Input { x: -1.0, y: -1.0, ..Default::default() });
+        press(&mut s, "hero-go");
+        assert!(s.page == Page::Change);
+        s.open_tab(0);
+        s.turns = 1;
+        press(&mut s, "next");
+        assert!(s.page == Page::Layout && s.profile.wallpaper.mode == PaperMode::Art && s.undo.len() == 1, "{:?}", s.page);
+        s.turns = 3;
+        s.kit.anim.set(key_of("hero"), 3.0);
+        let before = s.profile.surfaces.clone();
+        press(&mut s, "hero-go");
+        assert!(s.page == Page::Layout && s.turns == 0 && s.profile.surfaces != before);
+        press(&mut s, "next");
+        assert!(s.page == Page::Widgets);
+        press(&mut s, "next");
+        assert!(matches!(s.dialog, Some(Dialog::Finish(_))));
         while !s.undo.is_empty() {
             s.step_back();
         }
-        assert!(s.profile.wallpaper.art == ArtStyle::Forest && s.profile != last);
+        assert!(kinds(&s.profile) == kinds(&presets::clean()));
+    }
+
+    #[test]
+    fn a_widget_comes_and_goes_with_a_click() {
+        let mut s = studio();
+        s.profile = first_try(&s.profile);
+        s.open_tab(2);
+        let mut p = s.profile.clone();
+        s.click_part(&mut p, "weather");
+        assert!(p.surfaces.len() == s.profile.surfaces.len() + 1 || s.todo.pop().is_some());
+        let with = p.clone();
+        s.click_part(&mut p, "weather");
+        assert!(p != with && s.page == Page::Widgets);
+    }
+
+    #[test]
+    fn every_page_fits_every_window() {
+        for (w, h) in [(1000, 610), (1120, 740), (1900, 1000)] {
+            let mut s = studio();
+            s.size = (w, h);
+            let mut img = Image::blank(w as u32, h as u32);
+            for page in super::super::shell::PAGES {
+                s.go_to(page);
+                s.sel.surface = s.profile.surfaces.first().filter(|_| page.changes()).map(|x| x.id.clone());
+                let mut c = Canvas::new(&mut img.data, w as u32, h as u32, 1.0).unwrap();
+                s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
+                assert!(s.page == page && s.dialog.is_none());
+            }
+        }
     }
 
     #[test]
     fn your_own_picture_keeps_you_in_the_steps() {
         let mut s = studio();
-        (s.page, s.step) = (Page::Make, 0);
+        (s.page, s.made) = (Page::Look, Some(String::new()));
         s.wear_picture("C:/a.png".into());
-        assert!(s.page == Page::Make && s.profile.wallpaper.follow && s.profile.wallpaper.mode == PaperMode::Image);
+        assert!(s.page == Page::Look && s.profile.wallpaper.follow && s.profile.wallpaper.mode == PaperMode::Image);
         s.page = Page::Layout;
         s.wear_picture("C:/b.png".into());
         assert!(s.page == Page::Wallpaper && s.profile.wallpaper.image == "C:/b.png" && !s.undo.is_empty());
@@ -682,7 +498,8 @@ mod tests {
     #[test]
     fn one_press_mends_a_mess() {
         let mut s = studio();
-        s.profile = first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
+        s.profile = first_try(&s.profile);
+        s.profile.wallpaper = moods::paper(ArtStyle::Forest, 0, &s.profile.wallpaper);
         s.page = Page::Layout;
         let mut p = s.profile.clone();
         for _ in 0..3 {

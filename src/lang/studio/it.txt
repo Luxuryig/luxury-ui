@@ -272,17 +272,10 @@ Lunghezza
 Spazio intorno
 Spazio
 Spazio vuoto
-Fai clic sul meteo, su una canzone o su un grafico
-I prossimi giorni, una grande copertina per spostarti nel brano, o come sta il tuo PC
-Direttamente sul desktop
-Scrivi su una nota, sposta un widget con Alt, tienilo sopra le finestre
-Il launcher fa di più
-File, denaro, promemoria, le tue parole. Scrivi ? per le idee
-Il dock fa di più
 Ora
 Musica
 Tuoi
-Ctrl+1 a 8
+Ctrl+1 a 4
 Vai a una pagina
 Trova un elemento o un setup
 Annulla, ripeti
@@ -304,7 +297,6 @@ Come amministratore, o mostra la cartella
 Ctrl+1 a 9, nel launcher
 Apri quel risultato
 Disattiva tutto, da qualsiasi punto
-Questo setup
 Creato da
 In poche parole
 Cosa lo rende tuo
@@ -327,7 +319,6 @@ Impostazioni delle finestre
 Mescola
 {} è stato mescolato al tuo. Annulla riporta quello vecchio
 Aspetto
-Vale per ogni barra, dock e widget che non ha uno stile proprio.
 Stile Mac
 Classico
 Scuro
@@ -357,11 +348,9 @@ Movimento
 Quando punti qualcosa
 Animazione
 Velocità dell'animazione
-Fai clic su qualsiasi cosa sullo schermo per cambiarla. Trascina per spostare, tira le maniglie bianche per ridimensionare.
 Nascondi
 Dock
 Widget
-Tutto
 Schermo principale
 Tutti gli schermi
 Schermo
@@ -468,7 +457,6 @@ Una nuova canzone
 Un timer finito
 Il collegamento del caricatore
 Una batteria scarica
-Affiancamento
 Affianca le finestre in automatico
 Spazio tra le finestre
 Dimensione finestra principale
@@ -489,7 +477,6 @@ In basso a destra
 Scrivi per aprire app, passare a una finestra aperta, fare un calcolo veloce, bloccare o riavviare. Scrivi ? per vedere cos'altro sa fare.
 Launcher attivo
 Si apre con
-Funziona quando il tuo setup è attivo. Prima premi Attiva in basso a sinistra.
 Se un'altra app usa già questi tasti, si apre con Ctrl+Alt+Spazio.
 Questi tasti scrivono una lettera sulla tua tastiera, quindi restano liberi. Scegline altri.
 Prima di scrivere
@@ -641,7 +628,6 @@ Ora è un colore tuo. Non segue più lo sfondo
 Impossibile salvare questo setup. Ripeti per uscire senza salvare
 Impossibile salvare: {}
 Si torna a {}
-Il tuo vecchio setup non c'è più. Scegline un altro nella pagina Setup
 Liquid Glass è attivo
 Lo stile Mac è attivo
 Lo stile Mac è attivo. Il tuo setup è conservato
@@ -689,8 +675,6 @@ Attiva
 In esecuzione
 Solo anteprima
 Dai un nome a questo setup
-Crea un'immagine del tuo setup da condividere
-Copia un codice che gli amici possono incollare
 Ripeti (Ctrl+Y)
 Annulla (Ctrl+Z)
 {} (principale)
@@ -705,18 +689,11 @@ Scorri o premi Avanti
 Ti diamo il benvenuto in Luxury UI
 Dai al tuo desktop barre, dock, widget e uno sfondo tutti suoi. Sul PC non cambia nulla finché non premi Attiva.
 Scegli un setup da cui partire
-Fai clic su uno che ti piace. Ce ne sono altri nella pagina Setup, e puoi cambiarne ogni dettaglio.
 Rendilo tuo
-Usa le pagine a sinistra. La grande anteprima mostra subito ogni modifica, e Ctrl+Z la annulla.
 Premi {} quando il tuo setup è attivo. Scrivi ? per vedere cosa sa fare
-Colori, angoli, caratteri e animazioni
-Trascina barre, dock e widget dove vuoi
-Uno disegnato, una tua immagine o un'intera cartella
 Attivalo quando vuoi
 La prima volta mostra cosa cambierà prima di fare qualsiasi cosa.
-In basso a sinistra. Premilo di nuovo per disattivare tutto
 Funziona ovunque e riporta Windows com'era
-In alto a destra. Crea un'immagine del tuo setup da pubblicare
 Questa guida
 Collegamento sul desktop
 Installazione di Luxury UI
@@ -837,7 +814,7 @@ Un widget dello store di Seelen
 Dove stanno i tuoi widget, perché Seelen UI non è aperto. Trascinali al loro posto nell'anteprima
 Il tuo sfondo
 Affiancamento delle finestre
-La tua città per il meteo. Sceglila nella pagina Layout
+La tua città per il meteo. Sceglila in Modifica
 Bolle verde bosco, un dock a riquadri e un grande orologio
 Lo stesso layout sotto vecchi alberi e luce soffusa
 Solo le tue icone sul tuo sfondo
@@ -910,8 +887,6 @@ Collegato a {}.
 Nessun feed trovato su {}. Prova l'indirizzo del suo feed RSS.
 Ricerca del feed…
 La maggior parte dei siti di notizie e dei blog ha un feed. Viene letto ogni mezz'ora, direttamente dal sito. Fai clic su un titolo per aprirlo.
-Calendario, abitudini e notizie
-L'agenda ti avvisa, le notizie arrivano dai tuoi siti
 Si accende quando un'app li usa
 Nascondi se nessuno li usa
 La mia giornata
@@ -923,9 +898,6 @@ Segna le app che chiedono attenzione
 Gli ultimi giochi, a un clic
 Mostra i nomi
 Quanti
-Gruppi di app, ultimi file col clic destro, un segno quando un'app chiama
-Giochi, orologi e grafici
-Gli ultimi giochi Steam con copertina, nuovi orologi, app più attive
 Data, e ora se vuoi
 Cambi
 Quanto valgono le altre valute nella tua
@@ -973,10 +945,8 @@ Un orologio dietro montagne innevate, nell'ultima luce calda
 Alpi
 Una barra in alto, un dock in basso, un orologio
 Una linea sottile nel tuo colore
-Disponi
 Disposto. Annulla riporta la disposizione di prima
 Autunno
-Autunno, chiaro di luna, foschia e altro, con colori abbinati
 Indietro
 Barra e dock
 Piega lo sfondo che ha dietro
@@ -987,7 +957,6 @@ Vetro sfocato
 Bolle
 Calmo, quasi grigio
 Ciliegia
-Fai clic su un widget qui sotto e trova il suo posto. Fai clic su uno sullo schermo per spostarlo.
 Caffè
 Sala di controllo
 Copertina
@@ -996,14 +965,9 @@ Pannello
 Verde profondo
 Lettere eleganti con grazie
 Vuoto. Aggiungi un elemento.
-Qui ci sono tutte le impostazioni, se vuoi andare oltre.
-Ogni sfondo in sei atmosfere
 Tutto il resto nasce da questo colore, quindi sta sempre bene insieme.
 È già tutto allineato
-Meno impostazioni di mezzo
 Adatta al contenuto
-Cinque passi facili
-Cinque passi facili verso un desktop bello
 Sistemalo tu
 Piatto
 Dagli un nome
@@ -1016,7 +980,6 @@ In una riga
 A parole
 Nel tuo colore
 Isole
-Rende meglio se la base è la più scura e la luce la più chiara.
 Guida l'altro suo colore
 Solo adesso
 Grande
@@ -1033,19 +996,11 @@ Altre impostazioni
 Mattino
 Il mio setup
 Neon
-Nessuna idea? Tira i dadi finché non ti piace, poi parti da lì.
 Nient'altro di mezzo
-Ora fai clic su un elemento qui sotto e finisce qui dentro.
 Oceano
 Una barra in basso, come Windows
-Un clic allinea tutti i widget. I nuovi trovano un posto libero
-Un colore principale, stili pronti. Fai clic sull'anteprima per cambiare
 Solo un dock
 Solo oggi
-Scegli una disposizione qui sotto. Puoi trascinare le cose sullo schermo.
-Scegli come viene disegnato tutto.
-Scegline uno qui sotto. I colori lo seguono da soli.
-Scegli qualcosa qui sotto. Un clic gli trova un posto libero, oppure trascinalo dove vuoi.
 Posto e dimensioni
 Tranquillo
 Spazioso
@@ -1072,13 +1027,11 @@ I colori dello sfondo
 I prossimi giorni
 Le prossime ore
 Al contrario
-Sono già abbinati. Scegli un altro abbinamento qui sotto o il tuo colore principale.
 Potrebbe essere più bello
 Questo è tuo. Gli altri setup restano come sono
 Butta via
 Buttato via. Sei tornato al setup di prima
 Riordina
-Riordina: allinea tutti i widget
 Titolo
 Lista di cose da fare, calendario e timer
 Lettere da macchina da scrivere
@@ -1090,7 +1043,6 @@ Inverno
 Giornata di lavoro
 Le tue app sul bordo sinistro
 Il tuo setup è pronto e sul desktop
-Il tuo setup è pronto. Premi Attiva per vederlo sul desktop
 {} è tagliato
 {} si vede male sullo sfondo
 Terminale
@@ -1100,6 +1052,89 @@ Brace
 Crepuscolo
 Mezzanotte
 O crea il tuo
-Un setup nuovo a ogni clic, finché non ne trovi uno
 Compare se qualcosa è tagliato, illeggibile o di intralcio
-Riaprila con il pulsante accanto alla ricerca
+Modifica
+Fai clic su qualcosa nell'immagine e le sue opzioni si aprono accanto
+Vista dal vivo
+Una piccola striscia sul desktop vero, così vedi davvero ogni modifica
+Fai clic su quello che ti piace. Ce ne sono altri in Aspetto, e puoi cambiare tutto.
+Parte pulito, solo con le tue icone. Poi tre passi facili.
+Sfoglia gli sfondi. I colori seguono da soli
+Dieci layout pronti. Un layout sposta soltanto le cose
+Fai clic per aggiungerlo, di nuovo per toglierlo
+Ogni modifica si vede subito, e Ctrl+Z la annulla.
+In alto a destra. Premilo di nuovo per spegnere tutto
+Nelle Impostazioni. Crea un'immagine o un codice del tuo setup da pubblicare
+Riaprila nelle Impostazioni, in Aiuto e sicurezza
+Annulla riporta il precedente
+Scegli un design
+Il tuo vecchio setup non c'è più. Scegline un altro in Aspetto
+Un'app tutta nuova
+Immagini grandi, quattro schede e un pulsante che ti guida
+Il tuo setup parte pulito
+Solo le tue icone. Aggiungi solo ciò che ti piace
+Fai clic su un widget per aggiungerlo
+Un altro clic lo toglie. Trova da solo un posto libero
+Non manca niente
+Ogni vecchia impostazione è nella scheda Impostazioni o a un clic in più
+Ctrl+K trova tutto
+Funziona quando il tuo setup è attivo. Prima attivalo in alto a destra.
+Il tuo setup è pronto. Puoi ancora cambiare tutto.
+Barra, chiaro o scuro, bordi
+Dispone da solo le finestre
+Angoli, volume, nuovo brano
+Cerca app, file e risposte
+I tuoi tasti e parole brevi
+Cambia di notte o in gioco
+Avvio, dimensioni, lingua
+Un orologio quando non ci sei
+Un'immagine, un codice o un file
+Prendi parti di un altro setup
+Tutto in un file
+Guida, tasti, ripristina Windows
+Non ancora finito
+Ti sei fermato a metà. Non si è perso niente.
+Le sue atmosfere
+Il tuo
+Tutte le impostazioni di aspetto
+Si abbina al tuo sfondo
+Un layout sposta soltanto le cose. Colori e sfondo restano, e dopo puoi ancora cambiare tutto.
+Su questo PC
+Fai clic
+Le sue opzioni si aprono qui
+Trascina
+Si allinea da solo
+Tira un angolo
+Lo ingrandisce o rimpicciolisce
+Toglilo
+Scegli un aspetto
+Benvenuto
+Dove vanno le cose?
+Tutti i layout
+Cosa vuoi vedere?
+Fai clic su ciò che vuoi cambiare
+Impostazioni
+Schermo e popup
+Scorciatoie e parole
+Condividi il tuo setup
+Mescola setup
+Aiuto e sicurezza
+Altro
+Scegli uno sfondo
+Vedi tutti ({})
+Il tuo sfondo
+Usa questo
+Com'è adesso
+Fluttuante
+Popolari
+Modifica quelli che ho
+Clic per aggiungere, di nuovo per togliere.
+Trova da solo un posto libero. Oppure trascinalo dove vuoi.
+Tutto ciò che è sul desktop è nella riga qui sopra
+Scegli un setup da cui partire. Dopo puoi cambiare tutto.
+Aspetto, layout, widget. Tre passi facili
+Un setup tutto nuovo a ogni clic
+Se vieni da Seelen UI
+Come funziona tutto, in un minuto
+Lascialo dove lo vuoi
+Colori pronti

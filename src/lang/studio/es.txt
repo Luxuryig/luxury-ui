@@ -272,17 +272,10 @@ Longitud
 Espacio alrededor
 Espaciador
 Espacio vacío
-Haz clic en el tiempo, una canción o un gráfico
-Los próximos días, una carátula grande con barra de avance o cómo va tu PC
-En el propio escritorio
-Escribe en una nota, mueve un widget con Alt, mantenlo sobre las ventanas
-El lanzador hace más cosas
-Archivos, dinero, avisos, tus palabras. Escribe ? para ver ideas
-El dock hace más cosas
 Hora
 Música
 Tuyos
-Ctrl+1 a 8
+Ctrl+1 a 4
 Ir a una página
 Buscar una pieza o un setup
 Deshacer, rehacer
@@ -304,7 +297,6 @@ Como administrador, o mostrar la carpeta
 Ctrl+1 a 9, en el lanzador
 Abrir ese resultado
 Desactivarlo todo, desde cualquier sitio
-Este setup
 Hecho por
 En pocas palabras
 Qué lo hace tuyo
@@ -327,7 +319,6 @@ Ajustes de ventanas
 Mezclar
 Se ha mezclado {}. Deshacer recupera lo anterior
 Aspecto
-Se aplica a cada barra, dock y widget que no tenga estilo propio.
 Aspecto Mac
 Clásico
 Oscuro
@@ -357,11 +348,9 @@ Movimiento
 Al señalar algo
 Animación
 Velocidad de la animación
-Haz clic en cualquier cosa de la pantalla para cambiarla. Arrastra para mover y tira de los puntos blancos para cambiar el tamaño.
 Ocultar
 Dock
 Widget
-Todo
 Pantalla principal
 Todas las pantallas
 Pantalla
@@ -468,7 +457,6 @@ Una canción nueva
 Un temporizador terminado
 Al enchufar el cargador
 Batería baja
-Mosaico
 Mosaico automático
 Separación entre ventanas
 Tamaño de la ventana principal
@@ -489,7 +477,6 @@ Abajo derecha
 Escribe para abrir apps, ir a ventanas abiertas, hacer un cálculo rápido, bloquear o reiniciar. Escribe ? para ver qué más sabe hacer.
 Lanzador activado
 Se abre con
-Funciona mientras tu setup está activado. Pulsa antes «Activar», abajo a la izquierda.
 Si otra app ya usa estas teclas, se abre con Ctrl+Alt+Espacio.
 Estas teclas escriben una letra en tu teclado, así que no se usan. Elige otras.
 Antes de escribir
@@ -641,7 +628,6 @@ Ahora es tu propio color. Ya no sigue el fondo
 No se ha podido guardar este setup. Repítelo para salir sin guardar
 No se ha podido guardar: {}
 De vuelta a {}
-Tu setup anterior ya no existe. Elige otro en la página «Setups»
 Liquid Glass está activado
 El aspecto Mac está activado
 El aspecto Mac está activado. Tu setup se conserva
@@ -689,8 +675,6 @@ Activar
 En marcha
 Solo vista previa
 Pon nombre a este setup
-Crear una imagen de tu setup para compartir
-Copiar un código que tus amigos pueden pegar
 Rehacer (Ctrl+Y)
 Deshacer (Ctrl+Z)
 {} (principal)
@@ -705,18 +689,11 @@ Desplázate o pulsa «Siguiente»
 Te damos la bienvenida a Luxury UI
 Dale a tu escritorio sus propias barras, docks, widgets y fondo. Nada cambia en tu PC hasta que pulses «Activar».
 Elige un setup para empezar
-Haz clic en uno que te guste. Hay más en la página «Setups», y puedes cambiarlo todo.
 Hazlo tuyo
-Usa las páginas de la izquierda. La vista previa grande muestra cada cambio al momento, y Ctrl+Z lo deshace.
 Pulsa {} cuando tu setup esté activado. Escribe ? para ver qué sabe hacer
-Colores, esquinas, fuentes y animaciones
-Arrastra barras, docks y widgets a donde los quieras
-Uno dibujado, tu propia imagen o una carpeta entera
 Actívalo cuando quieras
 La primera vez te muestra qué va a cambiar antes de hacer nada.
-Abajo a la izquierda. Púlsalo otra vez para desactivarlo todo
 Funciona en cualquier sitio y deja Windows como estaba
-Arriba a la derecha. Crea una imagen de tu setup para publicar
 Esta guía
 Acceso directo en el escritorio
 Instalación de Luxury UI
@@ -837,7 +814,7 @@ Un widget de la tienda de Seelen
 El lugar de tus widgets, porque Seelen UI no está abierto. Arrástralos a su sitio en la vista previa
 Tu fondo
 Mosaico de ventanas
-Tu ciudad para el tiempo. Elígela en la página «Disposición»
+Tu ciudad para el tiempo. Elígela en «Cambiarlo»
 Burbujas verde bosque, un dock en mosaico y un reloj grande
 La misma disposición bajo árboles viejos y luz suave
 Solo tus iconos sobre tu propio fondo
@@ -910,8 +887,6 @@ Conectado a {}.
 No se encontró ningún feed en {}. Prueba con la dirección de su feed RSS.
 Buscando el feed…
 La mayoría de los sitios de noticias y blogs tienen un feed. Se lee cada media hora, directamente del sitio. Haz clic en un titular para abrirlo.
-Tu calendario, hábitos y noticias
-La agenda te avisa y los titulares vienen de tus sitios
 Se enciende mientras una app los usa
 Ocultar si nada los usa
 Mi día
@@ -923,9 +898,6 @@ Marcar las apps que piden atención
 Tus últimos juegos, a un clic
 Mostrar los nombres
 Cuántos
-Grupos de apps, últimos archivos con clic derecho y una marca si una app te llama
-Juegos, relojes y gráficos
-Tus últimos juegos de Steam con portada, nuevos relojes, apps más activas
 Fecha, y hora si quieres
 Tipos de cambio
 Cuánto valen otras monedas en la tuya
@@ -973,10 +945,8 @@ Un reloj tras montañas nevadas, con la última luz cálida
 Alpes
 Una barra arriba, un dock abajo, un reloj
 Una línea fina en tu color
-Ordenar
 Ordenado. Deshacer recupera tu disposición anterior
 Otoño
-Otoño, luz de luna, niebla y más, cada uno con colores a juego
 Atrás
 Barra y dock
 Curva el fondo que tiene detrás
@@ -987,7 +957,6 @@ Cristal difuminado
 Burbujas
 Tranquilo, casi gris
 Cereza
-Haz clic en un widget de abajo y encuentra su sitio. Haz clic en uno de la pantalla para moverlo.
 Café
 Sala de control
 Carátula
@@ -996,14 +965,9 @@ Panel
 Verde profundo
 Letras elegantes con serifas
 Vacío. Añade un elemento.
-Aquí están todos los ajustes, por si quieres ir más allá.
-Cada fondo en seis ambientes
 Todo lo demás sale de este color, así que siempre combina.
 Todo está ya alineado
-Menos ajustes por medio
 Ajustar al contenido
-Cinco pasos fáciles
-Cinco pasos fáciles hacia un escritorio bonito
 Arréglalo por mí
 Plano
 Ponle un nombre
@@ -1016,7 +980,6 @@ En una línea
 En palabras
 En tu color
 Islas
-Queda mejor si la base es la más oscura y la luz la más clara.
 Manda su otro color
 Solo ahora
 Grande
@@ -1033,19 +996,11 @@ Más ajustes
 Mañana
 Mi setup
 Neón
-¿Sin ideas? Tira los dados hasta que te guste algo y sigue desde ahí.
 Nada más por medio
-Ahora haz clic en un elemento de abajo y entra aquí.
 Océano
 Una barra abajo, como en Windows
-Un clic alinea todos los widgets. Los nuevos buscan un hueco
-Un color principal y estilos listos. Haz clic en la vista para cambiar algo
 Solo un dock
 Solo hoy
-Elige una disposición abajo. Puedes arrastrar las cosas por la pantalla.
-Elige cómo se dibuja todo.
-Elige uno abajo. Los colores lo siguen por sí solos.
-Elige algo del estante de abajo. Un clic le busca un hueco, o arrástralo donde quieras.
 Lugar y tamaño
 Tranquilo
 Amplio
@@ -1072,13 +1027,11 @@ Los colores del fondo
 Los próximos días
 Las próximas horas
 Al revés
-Ya combinan. Elige otra combinación abajo o tu propio color principal.
 Esto podría quedar mejor
 Este es tuyo. Tus otros setups siguen igual
 Descartar
 Descartado. Has vuelto a tu setup anterior
 Poner en orden
-Poner en orden: alinea todos los widgets
 Título
 Lista de tareas, calendario y temporizador
 Letras de máquina de escribir
@@ -1090,7 +1043,6 @@ Invierno
 Día de trabajo
 Tus apps en el borde izquierdo
 Tu setup está listo y en el escritorio
-Tu setup está listo. Pulsa Activar para verlo en el escritorio
 {} se corta
 {} se ve mal sobre el fondo
 Terminal
@@ -1100,6 +1052,89 @@ Brasa
 Anochecer
 Medianoche
 O crea el tuyo
-Un setup nuevo con cada clic, hasta que te guste uno
 Aparece si algo se corta, se lee mal o estorba
-Ábrela otra vez con el botón junto a la búsqueda
+Cambiarlo
+Haz clic en algo de la imagen y sus opciones se abren al lado
+Vista en vivo
+Una franja pequeña en tu escritorio real, para ver cada cambio de verdad
+Haz clic en el que te guste. Hay más en Aspecto, y puedes cambiarlo todo.
+Empieza limpio, solo con tus iconos. Luego, tres pasos fáciles.
+Pasa los fondos. Los colores se adaptan solos
+Diez disposiciones listas. Una disposición solo mueve cosas
+Haz clic para añadirlo y otra vez para quitarlo
+Cada cambio se ve al momento, y Ctrl+Z lo deshace.
+Arriba a la derecha. Púlsalo otra vez para apagarlo todo
+En Ajustes. Crea una imagen o un código de tu setup para publicar
+Ábrela otra vez en Ajustes, en Ayuda y seguridad
+Deshacer recupera lo anterior
+Elige un diseño
+Tu setup anterior ya no está. Elige otro en Aspecto
+Una app totalmente nueva
+Imágenes grandes, cuatro pestañas y un botón que te guía
+Tu propio setup empieza limpio
+Solo tus iconos. Añade solo lo que te guste
+Haz clic en un widget para añadirlo
+Otro clic lo quita. Encuentra solo un sitio libre
+No falta nada
+Cada ajuste antiguo está en la pestaña Ajustes o a un clic más
+Ctrl+K lo encuentra todo
+Funciona mientras tu setup está activado. Actívalo antes arriba a la derecha.
+Tu setup está listo. Aún puedes cambiarlo todo.
+Barra de tareas, modo, bordes
+Ordena solo tus ventanas
+Esquinas, volumen, canciones
+Busca apps, archivos y respuestas
+Tus propias teclas y palabras cortas
+De noche o en un juego
+Inicio, tamaño, idioma
+Un reloj grande cuando no estás
+Una imagen, un código o un archivo
+Toma partes de otro setup
+Todo en un archivo
+Guía, teclas, restaurar Windows
+Aún sin terminar
+Lo dejaste a medias. No se ha perdido nada.
+Sus ambientes
+Tuyo
+Todos los ajustes de aspecto
+Combina con tu fondo
+Una disposición solo mueve cosas. Tus colores y tu fondo se quedan, y todo se puede cambiar después.
+En este PC
+Haz clic
+Sus opciones se abren aquí
+Arrástralo
+Se alinea solo
+Tira de una esquina
+Lo hace más grande o más pequeño
+Quitarlo
+Elige un aspecto
+Bienvenida
+¿Dónde va cada cosa?
+Todas las disposiciones
+¿Qué quieres ver?
+Haz clic en lo que quieras cambiar
+Ajustes
+Pantalla y avisos
+Atajos y palabras
+Comparte tu setup
+Mezclar setups
+Ayuda y seguridad
+Más
+Elige un fondo
+Ver los {}
+Tu propio fondo
+Usar este
+Como está ahora
+Flotante
+Populares
+Cambiar los que tengo
+Haz clic para añadir, otra vez para quitar.
+Encuentra solo un sitio libre. O arrástralo donde quieras.
+Todo lo de tu escritorio está en la fila de arriba
+Elige un setup para empezar. Después puedes cambiarlo todo.
+Aspecto, disposición, widgets. Tres pasos fáciles
+Un setup nuevo con cada clic
+Si vienes de Seelen UI
+Cómo funciona todo, en un minuto
+Suéltalo donde lo quieras
+Colores listos

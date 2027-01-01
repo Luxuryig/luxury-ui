@@ -160,18 +160,20 @@ fn site(dir: &Path, only: &str, s: &mut Studio, snap: &dyn Fn(&mut Studio, &str)
         }
         s.profile = p;
         s.stage.stale = true;
-        for (page, name) in [(Page::Look, "look"), (Page::Layout, "layout"), (Page::Wallpaper, "wallpaper")] {
-            s.page = page;
-            s.sel = Selection { surface: s.profile.surfaces.first().filter(|_| page == Page::Layout).map(|x| x.id.clone()), module: None };
+        for (page, name) in [(Page::Look, "look"), (Page::Change, "layout"), (Page::Wallpaper, "wallpaper")] {
+            s.go_to(page);
+            s.sel = Selection { surface: s.profile.surfaces.first().filter(|_| page == Page::Change).map(|x| x.id.clone()), module: None };
             snap(s, &format!("site-{slug}-{name}"));
         }
         if !only.is_empty() {
-            s.profile = make::first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
+            s.profile = make::first_try(&s.profile);
             pin(&mut s.profile, &pinned);
-            (s.page, s.made, s.step, s.stage.stale) = (Page::Make, Some(String::new()), 0, true);
+            s.profile.wallpaper = crate::moods::paper(ArtStyle::Forest, 0, &s.profile.wallpaper);
+            (s.page, s.made, s.stage.stale) = (Page::Look, Some(String::new()), true);
             s.sel = Selection { surface: None, module: None };
+            s.turns = 4;
             snap(s, &format!("site-{slug}-make"));
-            (s.page, s.made) = (Page::Setups, None);
+            (s.page, s.made, s.turns) = (Page::Look, None, 0);
         }
     }
 }
@@ -283,7 +285,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     }
     let (only, small) = if only == "small" { ("studio", true) } else { (only, false) };
     let want = |group: &str| only.is_empty() || only == group;
-    let (scale, broad, tall): (f32, f32, f32) = if small { (1.0, 1080.0, 634.0) } else if only == "site" { (24.0 / 17.0, 1360.0, 765.0) } else { (1.25, 1360.0, 860.0) };
+    let (scale, broad, tall): (f32, f32, f32) = if small { (1.0, 1000.0, 610.0) } else if only == "site" { (12.0 / 7.0, 1120.0, 700.0) } else { (1.25, 1120.0, 740.0) };
     let (w, h) = ((broad * scale).round() as i32, (tall * scale).round() as i32);
     let mut feeds = Feeds::sample();
     if only == "codes" {
@@ -523,7 +525,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     if only == "own" {
         let turn: usize = name.parse().unwrap_or(0);
         for n in 0..plans::PLANS.len() {
-            let mut p = make::first_try(&first, screen, &feeds);
+            let mut p = make::first_try(&first);
             let k = n + turn * 7;
             p.wallpaper = crate::moods::paper(ArtStyle::ALL[k % ArtStyle::ALL.len()], k % crate::moods::EACH, &p.wallpaper);
             let wall = crate::gfx::art::render(&p.wallpaper, 1600, 900);
@@ -574,6 +576,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         if share.is_some_and(|(a, b)| turn.replace(turn.get() + 1) % b != a) {
             return;
         }
+        let (w, h) = s.size;
         let mut img = Image::blank(w as u32, h as u32);
         for _ in 0..10 {
             while let Some(p) = s.thumb_todo.pop() {
@@ -622,47 +625,22 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         return 0;
     }
     if only == "make" || want("studio") {
-        let fresh = make::first_try(&s.profile, Rect::new(0.0, 0.0, 1920.0, 1080.0), &s.feeds);
+        let fresh = make::first_try(&s.profile);
         let old = std::mem::replace(&mut s.profile, fresh);
-        (s.page, s.made) = (Page::Make, Some(old.id.clone()));
-        for step in 0..make::STEPS.len() {
-            s.step = step;
-            snap(&mut s, &format!("make-{}", step + 1));
+        s.made = Some(old.id.clone());
+        for (n, name) in ["look", "layout", "widgets"].into_iter().enumerate() {
+            s.open_tab(n);
+            snap(&mut s, &format!("make-{}-{name}", n + 1));
         }
-        let art = s.profile.wallpaper.clone();
-        (s.step, s.profile.wallpaper.mode, s.profile.wallpaper.image) = (0, PaperMode::Image, "sample.png".into());
-        snap(&mut s, "make-picture");
-        s.profile.wallpaper = art;
-        (s.page, s.made) = (Page::Layout, None);
-        for (n, name) in ["arrange", "ready", "all"].into_iter().enumerate() {
-            s.group = [pages::ARRANGE, pages::READY, 0][n];
-            snap(&mut s, &format!("make-layout-{name}"));
-        }
-        let own = s.profile.surfaces.iter().find(|x| !x.is_edge()).cloned();
-        if let Some(own) = own {
-            s.sel.surface = Some(own.id.clone());
-            snap(&mut s, "make-widget");
-            s.sel.module = own.modules.first().map(|m| m.id.clone());
-            snap(&mut s, "make-part");
-        }
-        s.sel = Selection { surface: None, module: None };
-        (s.page, s.looks) = (Page::Look, 1);
-        snap(&mut s, "make-style");
-        s.looks = 0;
-        s.open.extend(["Colours", "Glass", "Shape"]);
-        snap(&mut s, "make-look-open");
-        s.open.clear();
-        s.page = Page::Wallpaper;
-        snap(&mut s, "make-wallpaper");
-        for x in s.profile.surfaces.iter_mut().filter(|x| !x.is_edge()) {
-            (x.anchor_y, x.offset_y) = (Align::Start, 0.0);
-        }
-        s.profile.wallpaper.follow = false;
-        s.profile.theme.accent = "#F03080".into();
-        s.profile.theme.accent_end = "#F03080".into();
-        s.page = Page::Setups;
-        snap(&mut s, "make-troubles");
-        (s.profile, s.group) = (old, 0);
+        s.open_tab(0);
+        s.turns = 1;
+        snap(&mut s, "make-1-next");
+        s.open_tab(0);
+        s.dialog = Some(Dialog::Finish("My setup".into()));
+        snap(&mut s, "make-4-name");
+        (s.dialog, s.made) = (None, None);
+        s.profile = old;
+        s.stage.stale = true;
         if only == "make" {
             return 0;
         }
@@ -672,15 +650,59 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         site(dir, name, &mut s, &snap);
         return 0;
     }
-    for (page, name, _) in PAGES {
-        s.page = page;
-        if page == Page::Layout {
-            s.sel.surface = s.profile.surfaces.get(1).map(|x| x.id.clone());
+    for page in shell::PAGES {
+        s.go_to(page);
+        s.sel = Selection { surface: None, module: None };
+        if page.changes() && page != Page::Change {
+            s.sel.surface = s.profile.surfaces.iter().find(|x| x.is_edge() == (page != Page::Full)).map(|x| x.id.clone());
         }
-        snap(&mut s, &format!("studio-{}", name.to_lowercase().replace(' ', "-")));
+        snap(&mut s, &format!("studio-{}", format!("{page:?}").to_lowercase()));
     }
+    let own: Vec<(bool, Selection)> = s.profile.surfaces.iter().map(|x| (x.is_edge(), Selection { surface: Some(x.id.clone()), module: x.modules.first().map(|m| m.id.clone()) })).collect();
+    s.go_to(Page::Change);
+    for (edge, sel) in own.into_iter().take(4) {
+        let n = turn.get();
+        s.sel = Selection { surface: sel.surface.clone(), module: None };
+        snap(&mut s, &format!("studio-change-{n}-{}", if edge { "bar" } else { "widget" }));
+        s.sel = sel;
+        snap(&mut s, &format!("studio-change-{n}-part"));
+    }
+    s.sel = Selection { surface: None, module: None };
+    for (page, name) in [(Page::Look, "look"), (Page::Layout, "layout")] {
+        s.go_to(page);
+        s.turns = 2;
+        snap(&mut s, &format!("studio-{name}-next"));
+    }
+    s.open_tab(2);
+    for (n, name) in [(pages::READY, "ready"), (pages::ALL, "all"), (3, "pc")] {
+        s.group = n;
+        snap(&mut s, &format!("studio-widgets-{name}"));
+    }
+    s.group = 0;
+    for n in 1..3 {
+        s.go_to(Page::Setups);
+        s.tab = n;
+        snap(&mut s, &format!("studio-setups-{n}"));
+    }
+    s.tab = 0;
+    let full = s.size;
+    s.go_to(Page::Look);
+    for n in 0..6 {
+        s.live = Some(n);
+        let (w, h) = s.live_size();
+        s.size = ((w * scale) as i32, (h * scale) as i32);
+        s.backdrop = None;
+        snap(&mut s, &format!("live-{n}"));
+    }
+    s.go_to(Page::Change);
+    s.sel.surface = s.profile.surfaces.iter().find(|x| !x.is_edge()).map(|x| x.id.clone());
+    let (w, h) = s.live_size();
+    s.size = ((w * scale) as i32, (h * scale) as i32);
+    s.backdrop = None;
+    snap(&mut s, "live-widget");
+    (s.live, s.size, s.backdrop) = (None, full, None);
     s.sel.surface = None;
-    s.page = Page::Layout;
+    s.go_to(Page::Layout);
     s.dialog = Some(Dialog::Find(String::new(), 0));
     s.kit.type_in(key_of("find-setting"));
     snap(&mut s, "studio-finder");
@@ -689,23 +711,21 @@ pub fn export(dir: &Path, only: &str) -> i32 {
     snap(&mut s, "studio-finder-word");
     s.dialog = None;
     s.kit.stop_typing();
-    s.page = Page::Computer;
+    s.page = Page::Standby;
     s.kit.seek = Some(("Clock face", true));
     snap(&mut s, "studio-sought");
+    s.page = Page::Help;
     s.kit.seek = Some(("Help", true));
     snap(&mut s, "studio-report");
     s.crashed = true;
     snap(&mut s, "studio-crashed");
     s.crashed = false;
     s.kit.seek = None;
-    s.page = Page::Layout;
+    s.page = Page::Widgets;
     s.group = 0;
     s.finds[1] = "clock".into();
     snap(&mut s, "studio-find");
     s.finds[1].clear();
-    s.group = pages::READY;
-    snap(&mut s, "studio-ready");
-    s.group = 0;
     s.page = Page::Setups;
     s.tab = 3;
     s.feeds.shared = Gallery::Asking;
@@ -724,7 +744,8 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         snap(&mut s, &format!("studio-guide-{}", step + 1));
     }
     s.dialog = None;
-    s.page = Page::Layout;
+    s.page = Page::Change;
+    s.sel.surface = s.profile.surfaces.get(1).map(|x| x.id.clone());
     let pinned = s.feeds.apps.iter().take(3).map(|a| a.id.clone()).collect::<Vec<_>>().join("|");
     if let Some(m) = s.profile.surfaces.get_mut(1).and_then(|x| x.modules.first_mut()) {
         m.set("pinned", pinned);
@@ -771,7 +792,7 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         s.profile.launcher.layout = layout;
         snap(&mut s, name);
     }
-    s.page = Page::Windows;
+    s.page = Page::Screen;
     s.profile.glance.place = GlancePlace::Bottom;
     snap(&mut s, "studio-popups");
     s.page = Page::Scenes;
@@ -786,33 +807,30 @@ pub fn export(dir: &Path, only: &str) -> i32 {
         let _ = std::fs::remove_file(&photo);
         s.profile.wallpaper = kept;
     }
-    (s.facing, s.state.size) = (false, 150);
+    (s.page, s.state.size) = (Page::Layout, 150);
     s.monitors[0].scale *= 1.5;
     s.stage.stale = true;
     snap(&mut s, "studio-bigger");
     s.monitors[0].scale /= 1.5;
     s.state.size = 100;
     s.stage.stale = true;
-    s.page = Page::Launcher;
-    s.profile.launcher.enabled = false;
+    s.page = Page::Keys;
     s.state.words = [("mail", "https://mail.example.com"), ("address", "12 Garden Street, Haarlem")].map(|(w, t)| Word { word: w.into(), text: t.into() }).to_vec();
     snap(&mut s, "studio-words");
-    s.profile.launcher.enabled = true;
+    s.page = Page::Scenes;
     s.state.scenes = vec![Scene { profile: s.profile.id.clone(), days: Days::Weekend, ..Default::default() }, Scene { profile: s.profile.id.clone(), kind: SceneKind::Screens, ..Default::default() }];
     snap(&mut s, "studio-scene-days");
     s.state.scenes.clear();
-    s.page = Page::Computer;
-    (s.facing, s.state.standby.face) = (true, Face::Flip);
+    (s.page, s.state.standby.face) = (Page::Standby, Face::Flip);
     snap(&mut s, "studio-standby");
-    (s.facing, s.state.size) = (false, 150);
+    (s.page, s.state.size) = (Page::Layout, 150);
     s.monitors[0].scale *= 1.5;
     s.stage.stale = true;
     snap(&mut s, "studio-bigger");
     s.monitors[0].scale /= 1.5;
     s.state.size = 100;
     s.stage.stale = true;
-    s.page = Page::Launcher;
-    s.profile.launcher.enabled = false;
+    s.page = Page::Keys;
     let app = s.feeds.apps.get(1).map(|a| a.id.clone()).unwrap_or_default();
     s.state.shortcuts = [("Ctrl+Alt+M", ShortcutJob::App, app), ("Ctrl+Alt+N", ShortcutJob::Next, String::new())].map(|(keys, job, target)| Shortcut { keys: keys.into(), job, target }).to_vec();
     snap(&mut s, "studio-shortcuts");

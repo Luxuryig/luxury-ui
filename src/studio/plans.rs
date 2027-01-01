@@ -41,7 +41,7 @@ fn status(clock: bool) -> Vec<Module> {
     all
 }
 
-fn top(clock: bool, media: bool) -> Surface {
+pub fn top(clock: bool, media: bool) -> Surface {
     let mut modules = vec![m("launcher", A, &[]), m("title", A, &[])];
     if clock {
         modules.push(m("clock", B, &[]));
@@ -53,7 +53,7 @@ fn top(clock: bool, media: bool) -> Surface {
     Surface { id: new_id(), name: "Top bar".into(), thickness: 38.0, modules, ..Default::default() }
 }
 
-fn dock(more: bool) -> Surface {
+pub fn dock(more: bool) -> Surface {
     let mut modules = vec![m("apps", B, &[("icon", "40"), ("magnify", "30")])];
     if more {
         modules.insert(0, m("launcher", B, &[("size", "24")]));

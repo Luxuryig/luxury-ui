@@ -2,7 +2,7 @@
 
 The **Custom** part shows a text file. Anything that can write a file can feed it: a script, a game mod, a home server, or you in Notepad. When the file changes, the part changes with it, usually within two seconds.
 
-1. Add **Custom** to a widget or a bar on the Layout page.
+1. Add **Custom** to a widget or a bar on the Widgets tab.
 2. Press **Make an example to edit**, or choose a text file you already have.
 3. Save the file. That is all.
 

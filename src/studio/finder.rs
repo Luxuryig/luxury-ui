@@ -1,11 +1,10 @@
 use super::kit::*;
 use super::pages::matches_words;
-use super::{Dialog, PAGES, Page, Selection, Studio};
+use super::{Dialog, Page, Selection, Studio};
 use crate::catalog;
 use crate::lang::tr;
 use crate::model::Rect;
 use crate::view::key_of;
-use crate::win;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
 const SHOWN: usize = 8;
@@ -14,14 +13,16 @@ pub(super) const SIZE: (f32, f32) = (520.0, 172.0 + SHOWN as f32 * ROW);
 
 const COMMON: [&str; SHOWN] = ["Hide the Windows taskbar", "Accent", "Text size", "Opens with", "Pop-ups", "Start with Windows", "Luxury UI speaks", "Standby clock"];
 
-const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
-    (Page::Setups, &[("Make your own", "new setup start create easy steps"), ("Made by", "author name"), ("Share", "code file export import picture card"), ("Mix in parts of another setup", "combine merge")]),
+const SETTINGS: [(Page, &[(&str, &str)]); 21] = [
+    (Page::Setups, &[("Make your own", "new setup start create easy steps clean")]),
+    (Page::Wallpaper, &[("Wallpaper", "background picture slideshow folder"), ("Changes with the time of day", "day night"), ("Colours follow the wallpaper", "color match"), ("Mix your own colours", "color base body light")]),
+    (Page::Colours, &[("Main colour", "color accent theme palette light dark"), ("Ready colours", "color theme palette")]),
+    (Page::Style, &[("Text size", "letters bigger smaller"), ("Style", "soft frosted glass flat sharp terminal")]),
     (
-        Page::Look,
+        Page::Every,
         &[
             ("Mac look", "apple macos menu bar"),
             ("No background behind bars", "transparent clear bar"),
-            ("Main colour", "color accent theme palette light dark"),
             ("Colours", "color theme palette"),
             ("Background", "color surface"),
             ("Text", "color"),
@@ -33,27 +34,24 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Corners", "round radius"),
             ("Outline", "border"),
             ("Type", "font letters"),
-            ("Text size", "font bigger smaller"),
             ("When you point at something", "hover"),
             ("Animation", "motion movement"),
         ],
     ),
+    (Page::Plans, &[("All layouts", "arrange plan ready")]),
+    (Page::Change, &[("Side of the screen", "position edge top bottom left right"), ("Thickness", "height bar size icons bigger")]),
     (
-        Page::Layout,
+        Page::Place,
         &[
             ("Place and size", "width height move screen"),
-            ("Its own style", "color colour background"),
-            ("Side of the screen", "position edge top bottom left right"),
             ("Length", "width full"),
-            ("Thickness", "height bar size icons bigger"),
             ("Gap to the edge", "floating distance"),
-            ("No background", "transparent clear"),
             ("Hide until pointed at", "auto hide autohide"),
             ("Hide when a window covers it", "dodge auto hide"),
             ("Keep windows clear of it", "reserve space overlap"),
         ],
     ),
-    (Page::Wallpaper, &[("Wallpaper", "background picture slideshow folder"), ("Changes with the time of day", "day night"), ("Colours follow the wallpaper", "color match"), ("Mix your own colours", "color base body light")]),
+    (Page::Own, &[("Its own style", "color colour background"), ("No background", "transparent clear")]),
     (
         Page::Windows,
         &[
@@ -63,12 +61,10 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Windows colour mode", "dark light mode color"),
             ("Coloured borders", "color outline frame"),
             ("Dim the other windows", "focus darker"),
-            ("Pop-ups", "volume song osd notification timer charger battery"),
-            ("Tile windows by themselves", "tiling arrange grid"),
-            ("Gap between windows", "tiling"),
-            ("Screen", "hot corners round"),
         ],
     ),
+    (Page::Tiling, &[("Tile windows by themselves", "tiling arrange grid"), ("Gap between windows", "tiling")]),
+    (Page::Screen, &[("Pop-ups", "volume song osd notification timer charger battery"), ("Screen", "hot corners round")]),
     (
         Page::Launcher,
         &[
@@ -78,10 +74,9 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Dim the screen behind it", "launcher"),
             ("Find files", "launcher documents recent"),
             ("Remember what you copy", "clipboard history paste"),
-            ("Your own words", "alias snippet text website"),
-            ("Your own shortcuts", "keys hotkey keyboard"),
         ],
     ),
+    (Page::Keys, &[("Your own words", "alias snippet text website launcher"), ("Your own shortcuts", "keys hotkey keyboard")]),
     (Page::Scenes, &[("Scenes", "switch by themselves evening night game battery second screen schedule")]),
     (
         Page::Computer,
@@ -95,19 +90,19 @@ const SETTINGS: [(Page, &[(&str, &str)]); 8] = [
             ("Language", "german spanish french italian polish portuguese russian turkish"),
             ("Luxury UI speaks", "language translate"),
             ("Update by itself", "updates version automatic"),
-            ("Standby clock", "screensaver idle"),
-            ("Clock face", "standby digits flip analog"),
-            ("Backup", "export save new pc move"),
             ("Memory", "ram usage"),
-            ("Safety", "restore windows fix start menu reset undo"),
-            ("Help", "bug report problem log feedback guide shortcuts keys new"),
         ],
     ),
+    (Page::Standby, &[("Standby clock", "screensaver idle"), ("Clock face", "standby digits flip analog")]),
+    (Page::Share, &[("Share", "show off post"), ("Made by", "author name"), ("Copy code", "code file export import"), ("Make a picture card", "share show off image")]),
+    (Page::Mix, &[("Mix in parts of another setup", "combine merge")]),
+    (Page::Backup, &[("Backup", "export save new pc move")]),
+    (Page::Help, &[("Safety", "restore windows fix start menu reset undo"), ("Help", "bug report problem log feedback guide shortcuts keys new")]),
 ];
 
 pub fn names() -> impl Iterator<Item = (&'static str, &'static str)> {
     SETTINGS.iter().flat_map(|(page, list)| {
-        let glyph = PAGES.iter().find(|p| p.0 == *page).map_or("", |p| p.2);
+        let glyph = page.info().3;
         list.iter().map(move |s| (glyph, s.0))
     })
 }
@@ -126,7 +121,7 @@ fn hits(words: &str) -> Vec<Hit> {
     let named = |name: &str| matches_words(&format!("{name} {}", tr(name)), words);
     let mut found: Vec<(bool, Hit)> = Vec::new();
     for (page, name, more) in all() {
-        let place = PAGES.iter().find(|p| p.0 == page).map_or("", |p| p.1);
+        let place = page.info().1;
         if matches_words(&format!("{name} {} {more} {place} {}", tr(name), tr(place)), words) {
             found.push((!named(name), Hit::Setting(page, name)));
         }
@@ -145,14 +140,14 @@ impl Studio {
     }
 
     fn turn_to(&mut self, page: Page) {
-        self.facing = false;
-        self.open_apps.clear();
+        if page.changes() && !self.page.changes() {
+            self.home = self.tab().min(2);
+        }
+        self.go_to(page);
         self.sel = Selection { surface: None, module: None };
-        self.page = page;
-        match page {
-            Page::Layout => self.sel.surface = self.profile.surfaces.iter().filter(|s| s.is_edge()).max_by_key(|s| s.enabled).map(|s| s.id.clone()),
-            Page::Windows => self.feeds.volume = win::audio::volume(),
-            _ => {}
+        self.inside = false;
+        if page.changes() {
+            self.sel.surface = self.profile.surfaces.iter().filter(|s| s.is_edge()).max_by_key(|s| s.enabled).map(|s| s.id.clone());
         }
     }
 
@@ -193,7 +188,7 @@ impl Studio {
             }
             ui.c.fill(q, 10.0, INK.with_alpha(if n == *chosen { 0.09 } else { 0.05 * ui.heat(id) }));
             let (glyph, name, place) = match hit {
-                Hit::Setting(page, name) => PAGES.iter().find(|p| p.0 == page).map_or(("", name, ""), |p| (p.2, name, p.1)),
+                Hit::Setting(page, name) => (page.info().3, name, page.info().1),
                 Hit::Part(d) => (d.icon, d.name, "Add a part"),
             };
             let accent = ui.k.accent;
@@ -217,9 +212,8 @@ impl Studio {
                 ui.k.seek = Some((name, true));
             }
             Hit::Part(d) => {
-                self.turn_to(Page::Layout);
-                self.sel.surface = None;
-                self.group = 0;
+                self.turn_to(Page::Widgets);
+                self.group = super::pages::POPULAR;
                 self.finds[1] = tr(d.name).to_string();
             }
         }
@@ -263,11 +257,11 @@ mod tests {
     #[test]
     fn typing_and_enter_open_the_page() {
         let mut s = Studio::bare(Feeds::sample(), 1.0, crate::presets::all().into_iter().next().unwrap());
-        s.size = (1360, 860);
+        s.size = (1120, 740);
         s.open_finder();
-        let mut img = Image::blank(1360, 860);
+        let mut img = Image::blank(1120, 740);
         let mut send = |s: &mut Studio, i: Input| {
-            let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+            let mut c = Canvas::new(&mut img.data, 1120, 740, 1.0).unwrap();
             s.compose(&mut c, Input { x: -1.0, y: -1.0, ..i });
         };
         let key = |k: VIRTUAL_KEY| Input { key: Some(k.0), ..Default::default() };
@@ -275,7 +269,7 @@ mod tests {
         "tiling".chars().for_each(|c| send(&mut s, Input { ch: Some(c), ..Default::default() }));
         send(&mut s, key(VK_DOWN));
         send(&mut s, key(VK_RETURN));
-        assert!(s.dialog.is_none() && s.page == Page::Windows && s.kit.seek == Some(("Gap between windows", true)));
+        assert!(s.dialog.is_none() && s.page == Page::Tiling && s.kit.seek == Some(("Gap between windows", true)));
         send(&mut s, Input::default());
         assert_eq!(s.kit.seek, Some(("Gap between windows", false)));
         send(&mut s, key(VK_DOWN));
@@ -293,13 +287,13 @@ mod tests {
     #[test]
     fn a_hidden_setting_leads_to_the_one_that_hides_it() {
         let mut s = Studio::bare(Feeds::sample(), 1.0, crate::presets::all().into_iter().next().unwrap());
-        s.size = (1360, 860);
+        s.size = (1120, 740);
         s.profile.launcher.enabled = false;
-        let mut img = Image::blank(1360, 860);
+        let mut img = Image::blank(1120, 740);
         let mut look = |s: &mut Studio, page: Page, name: &'static str| {
             (s.page, s.kit.seek) = (page, Some((name, true)));
             for _ in 0..3 {
-                let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+                let mut c = Canvas::new(&mut img.data, 1120, 740, 1.0).unwrap();
                 s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
             }
             s.kit.seek
@@ -309,7 +303,8 @@ mod tests {
         assert!(s.toast.is_none());
         s.profile.surfaces.clear();
         s.sel.surface = None;
-        assert_eq!(look(&mut s, Page::Layout, "Keep windows clear of it"), None);
+        s.home = 0;
+        assert_eq!(look(&mut s, Page::Place, "Keep windows clear of it"), None);
         assert!(s.toast.is_some());
     }
 
@@ -317,15 +312,15 @@ mod tests {
     fn every_setting_is_where_the_search_says() {
         let profile = crate::presets::all().into_iter().next().unwrap();
         let mut s = Studio::bare(Feeds::sample(), 1.0, profile);
-        s.size = (1360, 860);
-        let mut img = Image::blank(1360, 860);
+        s.size = (1120, 740);
+        let mut img = Image::blank(1120, 740);
         let mut lost = Vec::new();
         for (page, list) in SETTINGS {
             s.page = page;
-            s.sel.surface = s.profile.surfaces.iter().find(|x| page == Page::Layout && x.is_edge()).map(|x| x.id.clone());
+            s.sel.surface = s.profile.surfaces.iter().find(|x| page.changes() && x.is_edge()).map(|x| x.id.clone());
             for (name, _) in list {
                 s.kit.seek = Some((name, true));
-                let mut c = Canvas::new(&mut img.data, 1360, 860, 1.0).unwrap();
+                let mut c = Canvas::new(&mut img.data, 1120, 740, 1.0).unwrap();
                 s.compose(&mut c, Input { x: -1.0, y: -1.0, ..Default::default() });
                 if s.kit.seek != Some((*name, false)) {
                     lost.push(*name);

@@ -156,7 +156,7 @@ dependencies = [
 
 [[package]]
 name = "luxury"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "miniz_oxide",
  "mlua",

@@ -130,7 +130,7 @@ fn owner_two() -> Profile {
     }
 }
 
-fn clean() -> Profile {
+pub fn clean() -> Profile {
     Profile {
         id: "preset-clean".into(),
         name: "Clean".into(),

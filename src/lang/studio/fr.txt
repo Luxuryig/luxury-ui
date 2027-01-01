@@ -272,17 +272,10 @@ Longueur
 Espace autour
 Espace
 Espace vide
-Cliquez sur la météo, une chanson ou un graphique
-Les prochains jours, une grande pochette pour avancer dans le titre, ou l'état de votre PC
-Directement sur le bureau
-Écrivez sur une note, déplacez un widget avec Alt, gardez-le au-dessus des fenêtres
-Le lanceur en fait plus
-Fichiers, argent, rappels, vos propres mots. Tapez ? pour des idées
-Le dock en fait plus
 Heure
 Musique
 À vous
-Ctrl+1 à 8
+Ctrl+1 à 4
 Aller à une page
 Trouver un élément ou un setup
 Annuler, rétablir
@@ -304,7 +297,6 @@ En administrateur, ou montrer le dossier
 Ctrl+1 à 9, dans le lanceur
 Ouvrir ce résultat
 Tout désactiver, depuis n'importe où
-Ce setup
 Créé par
 En quelques mots
 Ce qui le rend unique
@@ -327,7 +319,6 @@ Réglages des fenêtres
 Mélanger
 {} a été mélangé au vôtre. Annuler ramène l'ancien
 Apparence
-S'applique à chaque barre, dock et widget qui n'a pas son propre style.
 Style Mac
 Classique
 Sombre
@@ -357,11 +348,9 @@ Mouvement
 Quand vous pointez un élément
 Animation
 Vitesse de l'animation
-Cliquez sur n'importe quoi à l'écran pour le modifier. Glissez pour déplacer, tirez les poignées blanches pour redimensionner.
 Masquer
 Dock
 Widget
-Tout
 Écran principal
 Tous les écrans
 Écran
@@ -468,7 +457,6 @@ Une nouvelle chanson
 Un minuteur terminé
 Le branchement du chargeur
 Une batterie faible
-Mosaïque
 Disposer les fenêtres automatiquement
 Espace entre les fenêtres
 Taille de la fenêtre principale
@@ -489,7 +477,6 @@ En bas à droite
 Tapez pour ouvrir des applis, passer à une fenêtre ouverte, faire un calcul rapide, verrouiller ou redémarrer. Tapez ? pour voir le reste.
 Lanceur activé
 S'ouvre avec
-Fonctionne quand votre setup est activé. Appuyez d'abord sur Activer en bas à gauche.
 Ctrl+Alt+Espace l'ouvre à la place si une autre appli utilise déjà ces touches.
 Ces touches tapent une lettre sur votre clavier, elles sont donc laissées tranquilles. Choisissez-en d'autres.
 Avant de taper
@@ -641,7 +628,6 @@ Votre propre couleur désormais. Elle ne suit plus le fond d'écran
 Ce setup n'a pas pu être enregistré. Recommencez pour le quitter sans enregistrer
 Enregistrement impossible : {}
 Retour à {}
-Votre ancien setup n'existe plus. Choisissez-en un autre sur la page Setups
 Liquid Glass est activé
 Le style Mac est activé
 Le style Mac est activé. Votre propre setup est conservé
@@ -689,8 +675,6 @@ Activer
 Actif
 Aperçu seulement
 Nommez ce setup
-Créer une image de votre setup à partager
-Copier un code que vos amis peuvent coller
 Rétablir (Ctrl+Y)
 Annuler (Ctrl+Z)
 {} (principal)
@@ -705,18 +689,11 @@ Défilez ou appuyez sur Suivant
 Bienvenue dans Luxury UI
 Donnez à votre bureau ses propres barres, docks, widgets et fond d'écran. Rien ne change sur votre PC tant que vous n'appuyez pas sur Activer.
 Choisissez un setup de départ
-Cliquez sur celui qui vous plaît. Il y en a d'autres sur la page Setups, et vous pouvez tout y changer.
 Faites-le vôtre
-Utilisez les pages à gauche. Le grand aperçu montre aussitôt chaque changement, et Ctrl+Z l'annule.
 Appuyez sur {} une fois votre setup activé. Tapez ? pour voir ce qu'il sait faire
-Couleurs, coins, polices et animations
-Glissez les barres, docks et widgets où vous voulez
-Un fond dessiné, votre propre image ou tout un dossier
 Activez-le le moment venu
 La première fois, il montre ce qui va changer avant de faire quoi que ce soit.
-En bas à gauche. Appuyez de nouveau pour tout désactiver
 Fonctionne partout et remet Windows comme avant
-En haut à droite. Crée une image de votre setup à publier
 Ce guide
 Raccourci sur le bureau
 Installation de Luxury UI
@@ -837,7 +814,7 @@ Un widget du magasin Seelen
 L'emplacement de vos widgets, car Seelen UI n'est pas ouvert. Glissez-les à leur place dans l'aperçu
 Votre fond d'écran
 Mosaïque de fenêtres
-Votre ville pour la météo. Choisissez-la sur la page Disposition
+Votre ville pour la météo. Choisissez-la dans Modifier
 Bulles vert forêt, un dock en tuiles et une grande horloge
 La même disposition sous de vieux arbres et une lumière douce
 Juste vos icônes sur votre propre fond d'écran
@@ -910,8 +887,6 @@ Connecté à {}.
 Aucun flux trouvé sur {}. Essayez l'adresse de son flux RSS.
 Recherche du flux…
 La plupart des sites d'actualité et des blogs ont un flux. Il est lu toutes les demi-heures, directement sur le site. Cliquez sur un titre pour l'ouvrir.
-Agenda, habitudes et actualités
-L'agenda vous prévient, les actualités viennent de vos sites
 S'allume quand une appli les utilise
 Masquer si rien ne les utilise
 Ma journée
@@ -923,9 +898,6 @@ Marquer les applis qui vous appellent
 Vos derniers jeux, à un clic
 Afficher les noms
 Combien
-Groupes d'applis, derniers fichiers au clic droit, un repère quand une appli appelle
-Jeux, horloges et graphiques
-Vos derniers jeux Steam avec jaquette, nouvelles horloges, applis les plus actives
 Date, et heure si vous voulez
 Taux de change
 La valeur d'autres devises dans la vôtre
@@ -973,10 +945,8 @@ Une horloge derrière des montagnes enneigées, dans la dernière lumière chaud
 Alpes
 Une barre en haut, un dock en bas, une horloge
 Un trait fin dans votre couleur
-Disposer
 C'est disposé. Annuler rétablit l'ancienne disposition
 Automne
-Automne, clair de lune, brume et plus, avec des couleurs assorties
 Retour
 Barre et dock
 Déforme le fond d'écran derrière
@@ -987,7 +957,6 @@ Verre flou
 Bulles
 Calme, presque gris
 Cerise
-Cliquez sur un widget en bas et il trouve sa place. Cliquez sur un widget à l'écran pour le déplacer.
 Café
 Salle de contrôle
 Pochette
@@ -996,14 +965,9 @@ Tableau de bord
 Vert profond
 Lettres élégantes à empattements
 Vide. Ajoutez un élément.
-Tous les réglages sont ici, si vous voulez aller plus loin.
-Chaque fond d'écran en six ambiances
 Tout le reste est calculé à partir de cette couleur, donc tout va ensemble.
 Tout est déjà aligné
-Moins de réglages dans le passage
 Ajuster au contenu
-Cinq étapes faciles
-Cinq étapes faciles vers un beau bureau
 Corriger pour moi
 Plat
 Donnez-lui un nom
@@ -1016,7 +980,6 @@ Sur une ligne
 En toutes lettres
 Dans votre couleur
 Îlots
-C'est plus beau quand la base est la plus sombre et la lumière la plus claire.
 Son autre couleur domine
 Maintenant seulement
 Grand
@@ -1033,19 +996,11 @@ Plus de réglages
 Matin
 Mon setup
 Néon
-Pas encore d'idée ? Lancez les dés jusqu'à trouver, puis partez de là.
 Rien d'autre à l'écran
-Cliquez maintenant sur un élément en bas et il vient ici.
 Océan
 Une barre en bas, comme Windows
-Un clic aligne tous les widgets. Les nouveaux trouvent une place libre
-Une couleur principale, des styles prêts. Cliquez sur l'aperçu pour modifier
 Seulement un dock
 Seulement aujourd'hui
-Choisissez une disposition en bas. Vous pouvez tout déplacer à l'écran.
-Choisissez l'aspect de l'ensemble.
-Choisissez-en un en bas. Les couleurs suivent d'elles-mêmes.
-Prenez un élément en bas. Un clic lui trouve une place libre, ou glissez-le où vous voulez.
 Place et taille
 Discret
 Aéré
@@ -1072,13 +1027,11 @@ Les couleurs du fond d'écran
 Les prochains jours
 Les prochaines heures
 À l'inverse
-Elles sont déjà assorties. Choisissez un autre accord en bas ou votre propre couleur.
 Cela pourrait être plus beau
 Celui-ci est à vous. Vos autres setups ne changent pas
 Jeter
 C'est jeté. Vous revoilà dans l'ancien setup
 Ranger
-Ranger : aligne tous les widgets
 Titre
 Liste de tâches, calendrier et minuteur
 Lettres de machine à écrire
@@ -1090,7 +1043,6 @@ Hiver
 Journée de travail
 Vos applis sur le bord gauche
 Votre setup est prêt et sur le bureau
-Votre setup est prêt. Cliquez sur Activer pour le voir sur le bureau
 {} est coupé
 {} se voit mal sur le fond d'écran
 Terminal
@@ -1100,6 +1052,89 @@ Braise
 Crépuscule
 Minuit
 Ou créez le vôtre
-Un nouveau setup à chaque clic, jusqu'au bon
 Apparaît si quelque chose est coupé, illisible ou gênant
-Rouvrez-le avec le bouton à côté de la recherche
+Modifier
+Cliquez sur un élément de l'image et ses choix s'ouvrent à côté
+Vue en direct
+Une petite bande sur votre vrai bureau, pour voir chaque changement en vrai
+Cliquez sur celui qui vous plaît. Il y en a d'autres dans Apparence, et tout peut être modifié.
+Il commence épuré, avec vos icônes seulement. Puis trois étapes faciles.
+Faites défiler les fonds d'écran. Les couleurs suivent toutes seules
+Dix dispositions prêtes. Une disposition ne fait que déplacer
+Cliquez pour l'ajouter, encore une fois pour l'enlever
+Chaque changement se voit aussitôt, et Ctrl+Z l'annule.
+En haut à droite. Appuyez encore pour tout désactiver
+Dans Réglages. Crée une image ou un code de votre setup à publier
+Rouvrez-le dans Réglages, sous Aide et sécurité
+Annuler ramène l'ancien
+Choisissez un modèle
+Votre ancien setup n'existe plus. Choisissez-en un autre dans Apparence
+Une toute nouvelle appli
+De grandes images, quatre onglets et un bouton qui vous guide
+Votre propre setup commence épuré
+Vos icônes seulement. Ajoutez ce qui vous plaît
+Cliquez sur un widget pour l'ajouter
+Un autre clic l'enlève. Il trouve seul une place libre
+Rien n'a disparu
+Chaque ancien réglage est dans l'onglet Réglages, ou un clic plus loin
+Ctrl+K trouve tout
+Fonctionne quand votre setup est activé. Activez-le d'abord en haut à droite.
+Votre setup est prêt. Vous pouvez encore tout modifier.
+Barre des tâches, mode, bordures
+Range vos fenêtres tout seul
+Coins, volume, morceaux
+Applis, fichiers et réponses
+Vos touches et mots courts
+Autre setup la nuit ou en jeu
+Démarrage, taille, langue
+Une grande horloge au repos
+Une image, un code ou un fichier
+Des parties d'un autre setup
+Tout dans un fichier
+Guide, touches, rétablir Windows
+Pas encore fini
+Vous vous êtes arrêté en route. Rien n'est perdu.
+Ses ambiances
+À vous
+Tous les réglages d'apparence
+Va avec votre fond d'écran
+Une disposition ne fait que déplacer. Vos couleurs et votre fond restent, et tout peut encore être modifié après.
+Sur ce PC
+Cliquez
+Ses choix s'ouvrent ici
+Faites glisser
+Il s'aligne tout seul
+Tirez un coin
+L'agrandit ou le réduit
+Retirer
+Choisissez une apparence
+Bienvenue
+Où placer les choses ?
+Toutes les dispositions
+Que voulez-vous voir ?
+Cliquez sur ce que vous voulez modifier
+Réglages
+Écran et pop-ups
+Raccourcis et mots
+Partagez votre setup
+Mélanger des setups
+Aide et sécurité
+Plus
+Choisissez un fond d'écran
+Voir les {}
+Votre propre fond d'écran
+Utiliser
+Comme maintenant
+Flottant
+Populaires
+Modifier les miens
+Cliquez pour ajouter, encore pour enlever.
+Il trouve seul une place libre. Ou faites-le glisser où vous voulez.
+Tout ce qui est sur votre bureau est dans la rangée au-dessus
+Choisissez un setup de départ. Vous pourrez tout modifier après.
+Apparence, disposition, widgets. Trois étapes faciles
+Un tout nouveau setup à chaque clic
+Si vous venez de Seelen UI
+Comment tout marche, en une minute
+Relâchez où vous le voulez
+Couleurs prêtes

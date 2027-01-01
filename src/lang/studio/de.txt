@@ -272,17 +272,10 @@ Länge
 Abstand ringsum
 Abstandhalter
 Leerer Platz
-Klick auf das Wetter, ein Lied oder einen Graphen
-Die nächsten Tage, ein großes Cover zum Spulen oder wie es deinem PC geht
-Direkt auf dem Desktop
-Schreib auf eine Notiz, verschiebe ein Widget mit Alt, halte es über den Fenstern
-Der Launcher kann mehr
-Dateien, Geld, Erinnerungen, deine eigenen Wörter. ? zeigt Ideen
-Das Dock kann mehr
 Zeit
 Musik
 Persönlich
-Strg+1 bis 8
+Strg+1 bis 4
 Zu einer Seite gehen
 Ein Element oder Setup finden
 Rückgängig, wiederholen
@@ -304,7 +297,6 @@ Als Administrator, oder Ordner anzeigen
 Strg+1 bis 9, im Launcher
 Dieses Ergebnis öffnen
 Alles ausschalten, von überall
-Dieses Setup
 Erstellt von
 In wenigen Worten
 Was es zu deinem macht
@@ -327,7 +319,6 @@ Fenstereinstellungen
 Übernehmen
 {} übernommen. „Rückgängig“ bringt das alte zurück
 Aussehen
-Gilt für jede Leiste, jedes Dock und jedes Widget ohne eigenen Stil.
 Mac-Look
 Klassisch
 Dunkel
@@ -357,11 +348,9 @@ Bewegung
 Wenn du auf etwas zeigst
 Animation
 Animationstempo
-Klick auf dem Bildschirm an, was du ändern willst. Zieh zum Verschieben, die weißen Griffe ändern die Größe.
 Ausblenden
 Dock
 Widget
-Alles
 Hauptbildschirm
 Alle Bildschirme
 Bildschirm
@@ -468,7 +457,6 @@ Ein neues Lied
 Ein abgelaufener Timer
 Anschließen des Ladegeräts
 Ein fast leerer Akku
-Kacheln
 Fenster automatisch kacheln
 Abstand zwischen Fenstern
 Größe des Hauptfensters
@@ -489,7 +477,6 @@ Unten rechts
 Tippe, um Apps zu öffnen, zu offenen Fenstern zu springen, schnell zu rechnen, zu sperren oder neu zu starten. ? zeigt, was er sonst noch kann.
 Launcher an
 Öffnet mit
-Funktioniert, solange dein Setup an ist. Klicke zuerst unten links auf „Einschalten“.
 Strg+Alt+Leertaste öffnet ihn stattdessen, falls eine andere App diese Tasten schon nutzt.
 Diese Tasten tippen auf deiner Tastatur einen Buchstaben, darum bleiben sie frei. Wähle andere.
 Bevor du tippst
@@ -641,7 +628,6 @@ Jetzt deine eigene Farbe. Sie folgt nicht mehr dem Hintergrund
 Dieses Setup konnte nicht gespeichert werden. Mach das noch einmal, um es ohne Speichern zu verlassen
 Speichern nicht möglich: {}
 Zurück zu {}
-Dein altes Setup ist weg. Wähle ein anderes auf der Seite „Setups“
 Liquid Glass ist an
 Mac-Look ist an
 Mac-Look ist an. Dein eigenes Setup bleibt erhalten
@@ -689,8 +675,6 @@ Einschalten
 Läuft
 Nur Vorschau
 Setup benennen
-Bild deines Setups zum Teilen erstellen
-Code kopieren, den Freunde einfügen können
 Wiederholen (Strg+Y)
 Rückgängig (Strg+Z)
 {} (Haupt)
@@ -705,18 +689,11 @@ Scrolle oder klicke auf „Weiter“
 Willkommen bei Luxury UI
 Gib deinem Desktop eigene Leisten, Docks, Widgets und einen Hintergrund. An deinem PC ändert sich nichts, bis du auf „Einschalten“ klickst.
 Wähle ein Setup für den Anfang
-Klicke eins an, das dir gefällt. Auf der Seite „Setups“ gibt es mehr, und du kannst alles daran ändern.
 Mach es zu deinem
-Nutze die Seiten links. Die große Vorschau zeigt jede Änderung sofort, und Strg+Z nimmt sie zurück.
 Drücke {}, sobald dein Setup an ist. ? zeigt, was er kann
-Farben, Ecken, Schriften und Animationen
-Zieh Leisten, Docks und Widgets, wohin du willst
-Ein gezeichneter, dein eigenes Bild oder ein ganzer Ordner
 Schalte es ein, wenn du so weit bist
 Beim ersten Mal siehst du, was sich ändert, bevor etwas passiert.
-Unten links. Noch ein Klick schaltet alles aus
 Funktioniert überall und setzt Windows auf vorher zurück
-Oben rechts. Macht ein Bild deines Setups zum Posten
 Diese Anleitung
 Verknüpfung auf dem Desktop
 Luxury UI-Installation
@@ -837,7 +814,7 @@ Ein Widget aus dem Seelen-Store
 Wo deine Widgets sitzen, weil Seelen UI nicht läuft. Zieh sie in der Vorschau an ihren Platz
 Dein Hintergrund
 Fenster kacheln
-Deine Stadt für das Wetter. Wähle sie auf der Seite „Layout“
+Deine Stadt für das Wetter. Wähle sie unter „Ändern“
 Waldgrüne Blasen, ein gekacheltes Dock und eine große Uhr
 Dasselbe Layout unter alten Bäumen und sanftem Licht
 Nur deine Symbole auf deinem eigenen Hintergrund
@@ -910,8 +887,6 @@ Verbunden mit {}.
 Unter {} wurde kein News-Feed gefunden. Probiere die Adresse des RSS-Feeds.
 Suche den News-Feed …
 Die meisten Nachrichtenseiten und Blogs haben einen Feed. Er wird jede halbe Stunde direkt von der Seite gelesen. Klicke auf eine Schlagzeile, um sie zu öffnen.
-Kalender, Gewohnheiten und Nachrichten
-Termine erinnern dich, Schlagzeilen kommen von deinen Seiten
 Leuchtet, solange eine App sie nutzt
 Ausblenden, wenn nichts sie nutzt
 Mein Tag
@@ -923,9 +898,6 @@ Apps markieren, die etwas von dir wollen
 Deine zuletzt gespielten Spiele, einen Klick entfernt
 Namen anzeigen
 Wie viele
-App-Gruppen, letzte Dateien per Rechtsklick, eine Marke, wenn eine App ruft
-Spiele, Uhren und Graphen
-Deine letzten Steam-Spiele mit Cover, neue Uhren, aktivste Apps
 Datum, gern mit Uhrzeit
 Wechselkurse
 Was anderes Geld in deinem wert ist
@@ -973,10 +945,8 @@ Eine Uhr hinter verschneiten Bergen, im letzten warmen Licht
 Alpen
 Oben eine Leiste, unten ein Dock, eine Uhr
 Eine dünne Linie in deiner Farbe
-Anordnen
 Angeordnet. Rückgängig bringt dein altes Layout zurück
 Herbst
-Herbst, Mondlicht, Nebel und mehr, jeweils mit passenden Farben
 Zurück
 Leiste und Dock
 Verbiegt das Hintergrundbild dahinter
@@ -987,7 +957,6 @@ Unscharfes Glas
 Blasig
 Ruhig, fast grau
 Kirsche
-Klicke unten auf ein Widget und es findet selbst seinen Platz. Klicke eins auf dem Bildschirm an, um es zu verschieben.
 Kaffee
 Leitstand
 Cover
@@ -996,14 +965,9 @@ Creme
 Tiefgrün
 Elegante Buchstaben mit Serifen
 Leer. Füge ein Element hinzu.
-Hier stecken alle Einstellungen, falls du weiter gehen willst.
-Jedes Hintergrundbild in sechs Stimmungen
 Alles andere wird aus dieser einen Farbe berechnet und passt so immer zusammen.
 Alles steht schon in einer Linie
-Weniger Einstellungen im Weg
 An Inhalt anpassen
-Fünf einfache Schritte
-Fünf einfache Schritte zu einem schönen Desktop
 Für mich beheben
 Flach
 Gib ihm einen Namen
@@ -1016,7 +980,6 @@ In einer Zeile
 In Worten
 In deiner Farbe
 Inseln
-Am besten sieht es aus, wenn die Basis am dunkelsten und das Licht am hellsten ist.
 Seine zweite Farbe führt
 Nur jetzt
 Groß
@@ -1033,19 +996,11 @@ Mehr Einstellungen
 Morgen
 Mein Setup
 Neonlicht
-Noch keine Idee? Würfle, bis dir etwas gefällt, und mach dann dort weiter.
 Sonst nichts im Weg
-Klicke jetzt unten auf ein Element und es kommt hier hinein.
 Ozean
 Eine Leiste unten, wie bei Windows
-Ein Klick richtet alle Widgets aus. Neue finden einen freien Platz
-Eine Hauptfarbe, fertige Stile und Layouts. Zum Ändern in die Vorschau klicken
 Nur ein Dock
 Nur heute
-Wähle unten eine Anordnung. Auf dem Bildschirm kannst du alles verschieben.
-Wähle, wie alles aussieht.
-Wähle unten eins aus. Die Farben deines Setups folgen von selbst.
-Wähle etwas aus dem Regal unten. Ein Klick findet einen freien Platz, oder zieh es dorthin, wo du es willst.
 Platz und Größe
 Ruhig
 Geräumig
@@ -1072,13 +1027,11 @@ Die Farben des Hintergrundbilds
 Die nächsten Tage
 Die nächsten Stunden
 Andersherum
-Sie passen schon. Wähle unten eine andere Kombination oder deine eigene Hauptfarbe.
 Das könnte besser aussehen
 Das hier gehört dir. Deine anderen Setups bleiben, wie sie sind
 Verwerfen
 Verworfen. Du bist wieder in deinem alten Setup
 Aufräumen
-Aufräumen: richtet alle Widgets aus
 Titel
 Aufgabenliste, Kalender und ein Timer
 Schreibmaschinenschrift
@@ -1090,7 +1043,6 @@ Winter
 Arbeitstag
 Deine Apps am linken Rand
 Dein Setup ist fertig und auf dem Desktop
-Dein Setup ist fertig. Schalte es ein, um es auf dem Desktop zu sehen
 {} ist abgeschnitten
 {} ist schwer zu erkennen
 Terminal
@@ -1100,6 +1052,89 @@ Glut
 Dämmerung
 Mitternacht
 Oder gestalte selbst
-Mit jedem Klick ein ganz neues Setup, bis dir eins gefällt
 Erscheint, wenn etwas abgeschnitten, schwer lesbar oder im Weg ist
-Öffne ihn wieder mit dem Knopf neben der Suche
+Ändern
+Klicke im Bild auf etwas, und daneben öffnen sich seine Einstellungen
+Live-Ansicht
+Ein kleiner Streifen auf deinem echten Desktop, so siehst du jede Änderung sofort
+Klicke auf eins, das dir gefällt. Unter Aussehen gibt es mehr, und du kannst alles daran ändern.
+Es beginnt leer, nur mit deinen Symbolen. Dann drei einfache Schritte.
+Blättere durch die Hintergründe. Die Farben passen sich selbst an
+Zehn fertige Layouts. Ein Layout verschiebt nur Dinge
+Klicke, um es hinzuzufügen, und noch einmal, um es zu entfernen
+Jede Änderung ist sofort zu sehen, und Strg+Z nimmt sie zurück.
+Oben rechts. Noch einmal drücken schaltet alles aus
+In den Einstellungen. Macht ein Bild oder einen Code von deinem Setup
+Öffne sie wieder in den Einstellungen unter Hilfe und Sicherheit
+Rückgängig bringt das alte zurück
+Wähle ein Design
+Dein altes Setup ist weg. Wähle unter Aussehen ein anderes
+Eine ganz neue App
+Große Bilder, vier Tabs und ein Knopf, der dich weiterführt
+Dein eigenes Setup beginnt leer
+Nur deine Symbole. Füge hinzu, was dir gefällt
+Klicke auf ein Widget, um es hinzuzufügen
+Noch ein Klick entfernt es. Es findet selbst einen freien Platz
+Nichts ist weg
+Jede alte Einstellung ist im Tab Einstellungen oder einen Klick tiefer
+Strg+K findet alles
+Funktioniert, solange dein Setup an ist. Schalte es zuerst oben rechts ein.
+Dein Setup ist fertig. Du kannst immer noch alles daran ändern.
+Taskleiste, hell/dunkel, Rahmen
+Ordnet offene Fenster selbst
+Ecken, Lautstärke, neuer Song
+Apps, Dateien und Antworten
+Eigene Tasten und kurze Wörter
+Nachts oder im Spiel wechseln
+Start, Größe, Sprache, Updates
+Eine große Uhr, wenn du weg bist
+Ein Bild, ein Code oder eine Datei
+Teile aus anderen Setups
+Alles in einer Datei
+Anleitung, Tasten, Rettung
+Noch nicht fertig
+Du hast mittendrin aufgehört. Nichts ist verloren.
+Seine Stimmungen
+Deine eigene
+Alle Aussehen-Einstellungen
+Passt zu deinem Hintergrund
+Ein Layout verschiebt nur Dinge. Farben und Hintergrund bleiben, und alles lässt sich danach noch ändern.
+Auf diesem PC
+Anklicken
+Seine Einstellungen öffnen sich hier
+Ziehen
+Es rastet von selbst ein
+Ecke ziehen
+Macht es größer oder kleiner
+Herausnehmen
+Wähle ein Aussehen
+Willkommen
+Wo soll alles hin?
+Alle Layouts
+Was möchtest du sehen?
+Klicke auf das, was du ändern willst
+Einstellungen
+Bildschirm und Pop-ups
+Tastenkürzel und Wörter
+Teile dein Setup
+Setups mischen
+Hilfe und Sicherheit
+Mehr
+Wähle einen Hintergrund
+Alle {} ansehen
+Dein eigener Hintergrund
+Das nehmen
+So wie jetzt
+Schwebend
+Beliebt
+Meine Widgets ändern
+Klick fügt hinzu, noch ein Klick entfernt.
+Es findet selbst einen freien Platz. Oder zieh es an die gewünschte Stelle.
+Alles auf deinem Desktop steht in der Reihe darüber
+Wähle ein Setup zum Start. Danach kannst du alles ändern.
+Aussehen, Layout, Widgets. Drei einfache Schritte
+Mit jedem Klick ein ganz neues Setup
+Wenn du von Seelen UI kommst
+Wie alles funktioniert, in einer Minute
+Lass los, wo du es haben willst
+Fertige Farben

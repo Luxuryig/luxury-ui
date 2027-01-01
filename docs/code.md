@@ -20,7 +20,7 @@ function draw(c)
 end
 ```
 
-`widget` says how big your drawing is. `draw` runs every time the widget is drawn again. Everything starts at the top left, so `0, 0` is that corner. If you make the widget bigger on the Layout page, your drawing grows with it.
+`widget` says how big your drawing is. `draw` runs every time the widget is drawn again. Everything starts at the top left, so `0, 0` is that corner. If you make the widget bigger on the Change it page, your drawing grows with it.
 
 ## Example: a clock
 
@@ -204,7 +204,7 @@ Things that change something, like `music.next()`, only work inside `click` and 
 - `saved.get(name)` and `saved.set(name, value)` keep numbers, text and yes or no.
 - `http.get(address, function)` loads a page from a website in `sites`, and `json.read(text)` reads it.
 - `open(address)` opens a page from a website in `sites`. It only works inside `click`.
-- `print(anything)` shows up under the part on the Layout page. Good for finding mistakes.
+- `print(anything)` shows up under the part on the Change it page. Good for finding mistakes.
 - `math`, `string`, `table` and the other usual Lua tools. It's Luau, so `count += 1` works too.
 
 ## What it can't do

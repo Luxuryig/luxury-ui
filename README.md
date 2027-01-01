@@ -41,18 +41,18 @@ Bars, docks, widgets, a launcher, window tiling and wallpaper art for Windows 11
 
 ## Make it yours
 
-**Make your own** builds a setup in five easy steps: wallpaper, colours, layout, style and widgets. The colours match your wallpaper by themselves, and **Surprise me** rolls a whole new one until you like it.
+**Make your own** starts from a clean desktop with just your icons, then takes three easy steps: look, layout and widgets. The colours match your wallpaper by themselves, and **Surprise me** rolls a whole new one until you like it.
 
-<img src="docs/images/studio-make.webp" alt="The first step of Make your own: a forest wallpaper in six moods, with a preview beside it">
+<img src="docs/images/studio-make.webp" alt="The first step of Make your own: big wallpaper pictures to flip through">
 
-After that, change anything. Studio shows a live copy of your screen: click a thing to change it, drag to move it, pull the handles to resize. **Tidy up** puts every widget in line, and `Ctrl+K` finds any setting by a word.
+After that, press **Change it** and click anything on the picture: its choices open next to it. Drag to move it, pull the handles to resize. **Live view** turns the app into a small strip on your real desktop, so you see every change there. **Tidy up** puts every widget in line, and `Ctrl+K` finds any setting by a word.
 
-<img src="docs/images/studio-layout.webp" alt="The Layout page in Studio, with a bar selected and its settings on the right">
+<img src="docs/images/studio-layout.webp" alt="The Change it page, with a bar selected and its settings on the right">
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/images/studio-look.webp" alt="The Look page in Studio, with colours, glass and palettes"><br>Look</td>
-<td width="50%" align="center"><img src="docs/images/studio-wallpaper.webp" alt="The Wallpaper page in Studio, with generated art"><br>Wallpaper</td>
+<td width="50%" align="center"><img src="docs/images/studio-look.webp" alt="The Look tab, with a big picture of the setup and three cards below it"><br>Look</td>
+<td width="50%" align="center"><img src="docs/images/studio-wallpaper.webp" alt="The Wallpaper page, with generated art"><br>Wallpaper</td>
 </tr>
 </table>
 
@@ -116,7 +116,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>. Everyt
 
 A guard watches the desktop, so a crash or a freeze puts Windows back too. Luxury UI never edits system files, and it writes down every setting before it changes it.
 
-If the Start menu does nothing, press **Fix the Start menu** on the This PC page.
+If the Start menu does nothing, press **Fix the Start menu** in Settings, under Help and safety.
 
 ## Privacy
 
@@ -154,7 +154,7 @@ More to read: [how it is built](docs/architecture.md), [what Windows allows](doc
 
 ## Feedback
 
-Suggestions and bugs are welcome. Send a DM on Discord to **itsnotluxury**. For a bug, press **Copy a report** at the bottom of the This PC page, paste it and add what happened. The report has your version, Windows, screens and the last lines of the log, without names, files or addresses, and the app sends nothing by itself.
+Suggestions and bugs are welcome. Send a DM on Discord to **itsnotluxury**. For a bug, press **Copy a report** in Settings, under Help and safety, paste it and add what happened. The report has your version, Windows, screens and the last lines of the log, without names, files or addresses, and the app sends nothing by itself.
 
 ## Licence
 

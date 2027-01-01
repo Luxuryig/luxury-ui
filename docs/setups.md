@@ -33,7 +33,7 @@ A setup may be 512 KB without its picture, and the picture 40 MB and 150 million
 
 [luxury-ui.com](https://luxury-ui.com) shows setups and widgets people sent in, as codes you copy. Every one is looked at first.
 
-The Shared tab on the Setups page shows the same list inside the settings window. It reads `https://luxury-ui.com/gallery.json` when the tab is opened, never before, and forgets it when the tab is closed:
+The Shared tab under Look, See all shows the same list inside the settings window. It reads `https://luxury-ui.com/gallery.json` when the tab is opened, never before, and forgets it when the tab is closed:
 
 ```json
 [{ "name": "Clock", "about": "A big clock with seconds", "by": "someone", "code": "LUXW1-..." }]
@@ -43,7 +43,7 @@ Every code goes through the same checks as one you paste. Broken ones are left o
 
 ## Coming from Seelen UI
 
-If Seelen UI has been used on the PC, the Setups page shows "Copy my Seelen setup". It reads the files in `%APPDATA%\com.seelen.seelen-ui` and makes a new setup from them. Those files are only read, never changed, and the clipboard history in that folder is not opened.
+If Seelen UI has been used on the PC, the first page and Settings, Mix setups show "Copy my Seelen setup". It reads the files in `%APPDATA%\com.seelen.seelen-ui` and makes a new setup from them. Those files are only read, never changed, and the clipboard history in that folder is not opened.
 
 | Copied | Not copied |
 |---|---|

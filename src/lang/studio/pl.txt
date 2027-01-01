@@ -272,17 +272,10 @@ Długość
 Odstęp dookoła
 Odstęp
 Puste miejsce
-Kliknij pogodę, piosenkę lub wykres
-Najbliższe dni, duża okładka z przewijaniem albo stan komputera
-Prosto na pulpicie
-Pisz na notatce, przesuń widżet z Alt, trzymaj go nad oknami
-Launcher potrafi więcej
-Pliki, pieniądze, przypomnienia, twoje własne słowa. Wpisz ?, a zobaczysz pomysły
-Dock potrafi więcej
 Czas
 Muzyka
 Osobiste
-Ctrl+1 do 8
+Ctrl+1 do 4
 Przejdź do strony
 Znajdź element lub setup
 Cofnij, ponów
@@ -304,7 +297,6 @@ Jako administrator lub pokaż folder
 Ctrl+1 do 9, w launcherze
 Otwórz ten wynik
 Wyłącz wszystko, z dowolnego miejsca
-Ten setup
 Autor
 W kilku słowach
 Co czyni go twoim
@@ -327,7 +319,6 @@ Ustawienia okien
 Domieszaj
 Domieszano: {}. „Cofnij” przywróci poprzedni
 Wygląd
-Dotyczy każdego paska, docka i widżetu bez własnego stylu.
 Wygląd Maca
 Klasyczny
 Ciemny
@@ -357,11 +348,9 @@ Ruch
 Gdy na coś wskazujesz
 Animacja
 Szybkość animacji
-Kliknij cokolwiek na ekranie, aby to zmienić. Przeciągnij, aby przesunąć, a białe uchwyty zmienią rozmiar.
 Ukryj
 Dock
 Widżet
-Wszystko
 Ekran główny
 Każdy ekran
 Ekran
@@ -468,7 +457,6 @@ Nowa piosenka
 Koniec odliczania minutnika
 Podłączenie ładowarki
 Niski poziom baterii
-Kafelkowanie
 Układaj okna automatycznie
 Odstęp między oknami
 Rozmiar głównego okna
@@ -489,7 +477,6 @@ Prawy dolny
 Pisz, aby otwierać aplikacje, przechodzić do otwartych okien, szybko coś policzyć, zablokować lub uruchomić ponownie. Wpisz ?, a zobaczysz, co jeszcze potrafi.
 Launcher włączony
 Otwierany przez
-Działa, gdy twój setup jest włączony. Najpierw naciśnij „Włącz” w lewym dolnym rogu.
 Jeśli inna aplikacja używa już tych klawiszy, otworzy go Ctrl+Alt+Spacja.
 Te klawisze wpisują literę na twojej klawiaturze, więc pozostają nietknięte. Wybierz inne.
 Zanim zaczniesz pisać
@@ -641,7 +628,6 @@ To teraz twój własny kolor. Nie podąża już za tapetą
 Nie udało się zapisać setupu. Zrób to ponownie, aby wyjść bez zapisywania
 Nie udało się zapisać: {}
 Powrót do: {}
-Twojego starego setupu już nie ma. Wybierz inny na stronie „Setupy”
 Liquid Glass włączone
 Wygląd Maca włączony
 Wygląd Maca włączony. Twój setup został zachowany
@@ -689,8 +675,6 @@ Włącz
 Działa
 Tylko podgląd
 Nazwij ten setup
-Utwórz obraz setupu do udostępnienia
-Skopiuj kod, który znajomi mogą wkleić
 Ponów (Ctrl+Y)
 Cofnij (Ctrl+Z)
 {} (główny)
@@ -705,18 +689,11 @@ Przewiń lub naciśnij „Dalej”
 Witaj w Luxury UI
 Nadaj pulpitowi własne paski, docki, widżety i tapetę. Na komputerze nic się nie zmieni, dopóki nie naciśniesz „Włącz”.
 Wybierz setup na początek
-Kliknij ten, który ci się podoba. Na stronie „Setupy” jest ich więcej i możesz w nich zmienić wszystko.
 Dostosuj go do siebie
-Użyj stron po lewej. Duży podgląd od razu pokazuje każdą zmianę, a Ctrl+Z ją cofa.
 Naciśnij {}, gdy setup jest włączony. Wpisz ?, a zobaczysz, co potrafi
-Kolory, rogi, czcionki i animacje
-Przeciągaj paski, docki i widżety, gdzie chcesz
-Rysowana, twój własny obraz lub cały folder
 Włącz, gdy wszystko będzie gotowe
 Za pierwszym razem zobaczysz, co się zmieni, zanim cokolwiek się stanie.
-Lewy dolny róg. Naciśnij ponownie, aby wszystko wyłączyć
 Działa wszędzie i przywraca poprzedni stan Windows
-Prawy górny róg. Tworzy obraz setupu do publikacji
 Ten przewodnik
 Skrót na pulpicie
 Instalator Luxury UI
@@ -837,7 +814,7 @@ Widżet ze sklepu Seelen
 Położenie widżetów, bo Seelen UI nie działa. Przeciągnij je na miejsce w podglądzie
 Twoja tapeta
 Kafelkowanie okien
-Twoje miasto dla pogody. Wybierz je na stronie „Układ”
+Twoje miasto dla pogody. Wybierz je w „Zmień”
 Leśnozielone bąbelki, dock z kafelkami i duży zegar
 Ten sam układ pod starymi drzewami, w miękkim świetle
 Tylko twoje ikony na twojej własnej tapecie
@@ -910,8 +887,6 @@ Połączono z {}.
 Pod adresem {} nie znaleziono kanału. Spróbuj adresu kanału RSS.
 Szukam kanału…
 Większość serwisów i blogów ma kanał. Jest czytany co pół godziny, prosto ze strony. Kliknij nagłówek, aby go otworzyć.
-Kalendarz, nawyki i wiadomości
-Terminarz przypomina, nagłówki są z twoich stron
 Świeci, gdy używa ich aplikacja
 Ukryj, gdy nic ich nie używa
 Mój dzień
@@ -923,9 +898,6 @@ Oznacz aplikacje, które wołają
 Ostatnio grane gry, o jedno kliknięcie
 Pokaż nazwy
 Ile
-Grupy aplikacji, ostatnie pliki pod prawym przyciskiem, znak, gdy aplikacja woła
-Gry, zegary i wykresy
-Ostatnie gry ze Steama z okładkami, nowe zegary, najaktywniejsze aplikacje
 Data, a jeśli chcesz, to i godzina
 Kursy walut
 Ile są warte inne waluty w twojej
@@ -973,10 +945,8 @@ Zegar za ośnieżonymi górami, w ostatnim ciepłym świetle
 Alpy
 Pasek u góry, dock na dole, zegar
 Cienka linia w twoim kolorze
-Układ
 Ułożone. Cofnij przywraca poprzedni układ
 Jesień
-Jesień, blask księżyca, mgła i inne, z pasującymi kolorami
 Wstecz
 Pasek i dock
 Zagina tapetę za sobą
@@ -987,7 +957,6 @@ Rozmyte szkło
 Bąbelki
 Spokojne, prawie szare
 Wiśnia
-Kliknij widżet poniżej, a sam znajdzie miejsce. Kliknij widżet na ekranie, aby go przesunąć.
 Kawa
 Centrum kontroli
 Okładka
@@ -996,14 +965,9 @@ Panel
 Głęboka zieleń
 Eleganckie litery z szeryfami
 Pusto. Dodaj element.
-Tu są wszystkie ustawienia, gdy chcesz pójść dalej.
-Każda tapeta w sześciu nastrojach
 Cała reszta wynika z tego jednego koloru, więc zawsze do siebie pasuje.
 Wszystko jest już równo
-Mniej ustawień po drodze
 Dopasuj do treści
-Pięć prostych kroków
-Pięć prostych kroków do ładnego pulpitu
 Napraw to za mnie
 Płaski
 Nadaj nazwę
@@ -1016,7 +980,6 @@ W jednej linii
 Słownie
 W twoim kolorze
 Wyspy
-Najlepiej wygląda, gdy baza jest najciemniejsza, a światło najjaśniejsze.
 Prowadzi jej drugi kolor
 Tylko teraz
 Duży
@@ -1033,19 +996,11 @@ Więcej ustawień
 Poranek
 Mój setup
 Neon
-Brak pomysłu? Rzucaj kostką, aż coś ci się spodoba, i idź dalej.
 Nic więcej nie przeszkadza
-Teraz kliknij element na dole, a trafi tutaj.
 Ocean
 Jeden pasek na dole, jak w Windows
-Jedno kliknięcie wyrównuje widżety. Nowe znajdują wolne miejsce
-Jeden główny kolor, gotowe style i układy. Kliknij podgląd, aby coś zmienić
 Tylko dock
 Tylko dziś
-Wybierz układ poniżej. Na ekranie możesz wszystko przeciągać.
-Wybierz, jak wszystko ma wyglądać.
-Wybierz jedną poniżej. Kolory dopasują się same.
-Wybierz coś z półki poniżej. Kliknięcie znajdzie wolne miejsce albo przeciągnij, gdzie chcesz.
 Miejsce i rozmiar
 Spokojne
 Przestronny
@@ -1072,13 +1027,11 @@ Kolory tapety
 Najbliższe dni
 Najbliższe godziny
 Odwrotnie
-Już pasują. Wybierz inne dopasowanie poniżej albo własny główny kolor.
 To może wyglądać lepiej
 Ten jest twój. Inne setupy zostają bez zmian
 Odrzuć
 Odrzucone. Znów masz poprzedni setup
 Uporządkuj
-Uporządkuj: wyrównuje wszystkie widżety
 Tytuł
 Lista zadań, kalendarz i minutnik
 Litery jak z maszyny do pisania
@@ -1090,7 +1043,6 @@ Zima
 Dzień pracy
 Twoje aplikacje przy lewej krawędzi
 Twój setup jest gotowy i na pulpicie
-Twój setup jest gotowy. Kliknij Włącz, aby zobaczyć go na pulpicie
 {} jest ucięty
 {} słabo widać na tapecie
 Terminal
@@ -1100,6 +1052,89 @@ Róż
 Zmierzch
 Północ
 Albo stwórz własny
-Nowy setup po każdym kliknięciu, aż któryś ci się spodoba
 Pojawia się, gdy coś jest ucięte, nieczytelne lub przeszkadza
-Otwórz go znów przyciskiem obok wyszukiwania
+Zmień
+Kliknij coś na obrazku, a obok otworzą się jego opcje
+Podgląd na żywo
+Mały pasek na prawdziwym pulpicie, żeby widzieć każdą zmianę na żywo
+Kliknij ten, który ci się podoba. Więcej jest w zakładce Wygląd i wszystko można zmienić.
+Zaczyna się od czystego pulpitu z samymi ikonami. Potem trzy łatwe kroki.
+Przeglądaj tapety. Kolory dopasują się same
+Dziesięć gotowych układów. Układ tylko przesuwa rzeczy
+Kliknij, aby dodać, kliknij ponownie, aby usunąć
+Każdą zmianę widać od razu, a Ctrl+Z ją cofa.
+W prawym górnym rogu. Naciśnij ponownie, aby wszystko wyłączyć
+W Ustawieniach. Tworzy obraz albo kod twojego setupu do wstawienia
+Otworzysz go znowu w Ustawieniach, w części Pomoc i bezpieczeństwo
+Cofnij przywraca poprzedni
+Wybierz wzór
+Twojego starego setupu już nie ma. Wybierz inny w zakładce Wygląd
+Zupełnie nowa aplikacja
+Duże obrazy, cztery karty i jeden przycisk, który cię prowadzi
+Twój własny setup zaczyna się czysto
+Same ikony. Dodaj tylko to, co lubisz
+Kliknij widżet, aby go dodać
+Kolejne kliknięcie go usuwa. Sam znajduje wolne miejsce
+Nic nie zniknęło
+Każde dawne ustawienie jest w karcie Ustawienia albo o jedno kliknięcie dalej
+Ctrl+K znajdzie wszystko
+Działa, gdy twój setup jest włączony. Najpierw włącz go w prawym górnym rogu.
+Twój setup jest gotowy. Nadal możesz w nim wszystko zmienić.
+Pasek zadań, jasny lub ciemny, ramki
+Samo układa otwarte okna
+Rogi, głośność, nowa piosenka
+Aplikacje, pliki, odpowiedzi
+Własne klawisze i krótkie słowa
+Inny setup w nocy lub w grze
+Start, rozmiar, język, aktualizacje
+Duży zegar, gdy cię nie ma
+Obraz, kod albo plik
+Weź części innego setupu
+Wszystko w jednym pliku
+Przewodnik, klawisze, ratunek
+Jeszcze nieskończone
+Praca została przerwana w połowie. Nic nie przepadło.
+Jej nastroje
+Własny
+Wszystkie ustawienia wyglądu
+Pasuje do twojej tapety
+Układ tylko przesuwa rzeczy. Kolory i tapeta zostają, a potem nadal można wszystko zmienić.
+Na tym komputerze
+Kliknij
+Jego opcje otworzą się tutaj
+Przeciągnij
+Samo się wyrówna
+Pociągnij róg
+Powiększa lub zmniejsza
+Wyjmij
+Wybierz wygląd
+Witaj
+Gdzie co ma być?
+Wszystkie układy
+Co chcesz widzieć?
+Kliknij to, co chcesz zmienić
+Ustawienia
+Ekran i powiadomienia
+Skróty i słowa
+Udostępnij swój setup
+Mieszaj setupy
+Pomoc i bezpieczeństwo
+Więcej
+Wybierz tapetę
+Zobacz wszystkie ({})
+Twoja własna tapeta
+Użyj tego
+Tak jak teraz
+Pływający
+Popularne
+Zmień te, które mam
+Kliknij, aby dodać, ponownie, aby usunąć.
+Sam znajduje wolne miejsce. Albo przeciągnij go, gdzie chcesz.
+Wszystko z twojego pulpitu jest w rzędzie powyżej
+Wybierz setup na początek. Potem wszystko możesz zmienić.
+Wygląd, układ, widżety. Trzy łatwe kroki
+Zupełnie nowy setup z każdym kliknięciem
+Jeśli przechodzisz z Seelen UI
+Jak to wszystko działa, w minutę
+Puść tam, gdzie ma być
+Gotowe kolory
