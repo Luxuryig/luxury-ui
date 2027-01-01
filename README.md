@@ -124,6 +124,14 @@ No account and no telemetry. The app itself uses the network for six things. Onc
 
 With liquid glass on, a menu or the launcher takes one picture of the spot it opens on, to bend it at its edges. The full-screen launcher takes one of the whole screen, to blur it. These pictures stay in memory and are gone when the menu closes.
 
+## Code signing policy
+
+Luxury UI isn't signed yet. The plan is to use a free certificate from [SignPath Foundation](https://signpath.org). Signed versions will be built by GitHub from the code in this repository, and approved by hand one by one.
+
+- Author, reviewer and approver: [Luxuryig](https://github.com/Luxuryig)
+- [Code signing policy](https://luxury-ui.com/docs/signing/)
+- [Privacy policy](https://luxury-ui.com/docs/privacy/)
+
 ## Build
 
 You need Rust 1.88 or newer with the MSVC toolchain.
@@ -133,6 +141,8 @@ cargo build --release
 ```
 
 The result is a single file, `target/release/luxury.exe`. `package.ps1` builds it and writes the installer and the portable zip to `dist`.
+
+GitHub also tests and builds every change on its own computers. The results are under [Actions](https://github.com/Luxuryig/luxury-ui/actions).
 
 <details>
 <summary><b>Commands</b></summary>
